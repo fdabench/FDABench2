@@ -1,0 +1,6 @@
+{
+ "description": "TX plant 6146 reports an additional subbituminous-coal line on a second steam unit configuration for Nov-Dec 2023 (cloned from its ST/SUB rows as prime mover CA). Coal is reported in short tons, so a physical-unit sum moves ~17x less than MMBtu.",
+ "sql": [
+  "INSERT INTO fact_eia923_fuel_consumption SELECT * REPLACE ('CA' AS prime_mover_code) FROM fact_eia923_fuel_consumption WHERE plant_id_eia = '6146' AND year = 2023 AND energy_source_code = 'SUB' AND report_month >= 11 LIMIT 2"
+ ]
+}

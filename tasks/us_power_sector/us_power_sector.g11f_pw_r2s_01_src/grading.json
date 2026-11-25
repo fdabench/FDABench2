@@ -1,0 +1,67 @@
+{
+ "det": [
+  {
+   "field": "average_dollars_per_ton",
+   "check": "numeric_tolerance",
+   "expected": 53.952447,
+   "critical": true,
+   "atol": 1e-05,
+   "rtol": 0
+  },
+  {
+   "field": "highest_cost_supplier",
+   "check": "field_equals",
+   "expected": "NTEC-KENNECOTT",
+   "critical": false
+  },
+  {
+   "field": "supplier_premium_dollars_per_ton",
+   "check": "numeric_tolerance",
+   "expected": 2.396127,
+   "critical": true,
+   "atol": 1e-05,
+   "rtol": 0
+  },
+  {
+   "field": "supplier_volume_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 11.548657,
+   "critical": false,
+   "atol": 1e-05,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_01_src.average_dollars_per_ton",
+   "kind": "naive",
+   "tag": "raw_price_as_dollars",
+   "detect": {
+    "field": "average_dollars_per_ton",
+    "value": 5395.244747,
+    "atol": 1e-05,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_01_src.supplier_premium_dollars_per_ton",
+   "kind": "naive",
+   "tag": "raw_price_as_dollars",
+   "detect": {
+    "field": "supplier_premium_dollars_per_ton",
+    "value": 239.612732,
+    "atol": 1e-05,
+    "rtol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "average_dollars_per_ton": 53.952447,
+   "highest_cost_supplier": "NTEC-KENNECOTT",
+   "supplier_premium_dollars_per_ton": 2.396127,
+   "supplier_volume_share_pct": 11.548657
+  }
+ }
+}

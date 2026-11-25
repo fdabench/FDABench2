@@ -1,0 +1,70 @@
+{
+ "task_id": "us_respiratory_surveillance.g11x_rs-r1-07_i3",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The lower bound adds one death for every blank or suppressed covid_19_deaths cell in the published Montana mortality rows.",
+   "fails_when": "Fails when suppressed blanks are treated as zero."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The computation uses fact_pi_mortality_weekly_state for the Montana entity across all four age groups in MMWR weeks 2023-W01 through 2023-W43.",
+   "fails_when": "Fails when it substitutes another mortality table or narrows the age or week scope."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The blank_meaning field uses SUPPRESSED_1_TO_9_DEATHS and explains that a blank cell represents a small positive count.",
+   "fails_when": "Fails when it returns a zero-count interpretation."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The report verifies a unique state_code, reporting-week, and age_group_code grain before summing covid_19_deaths.",
+   "fails_when": "Fails when duplicate state-week-age rows are summed without a grain check."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The answer describes the total as a defensible lower bound for the selected state product rather than a complete ascertainment of deaths.",
+   "fails_when": "Fails when it calls the suppressed-cell-adjusted total exact."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis keeps the separate national mortality product outside the state slice and notes that the selected state window has its own coverage.",
+   "fails_when": "Fails when national rows are spliced into the state total."
+  }
+ ]
+}

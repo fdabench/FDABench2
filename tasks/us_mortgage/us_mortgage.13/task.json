@@ -1,0 +1,59 @@
+{
+ "task_id": "us_mortgage.13",
+ "title": "Prepare the 2024 refinance handoff",
+ "type": "audit",
+ "persona_context": "You support Lending Analytics in preparing the annual refinance definition for audit.",
+ "question": "Lending Analytics needs the 2024 refinance definition and supporting counts for an audit handoff. Apply that year’s HMDA filing definitions to both refinancing purposes, quantify completed loans and approved applications that were not accepted, and package the definition with its tabular export.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/refinance_metric_spec.json",
+    "submission/refinance_metric_spec.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "refinance_originated_rows": {
+     "type": "number",
+     "desc": "Completed-loan applications in the review year’s refinance population.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "approved_not_accepted_rows": {
+     "type": "number",
+     "desc": "Approved applications not accepted in the same refinance population.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "regular_refinance_originated_rows": {
+     "type": "number",
+     "desc": "Completed loans attributed to regular refinancing in the review year.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "cash_out_refinance_originated_rows": {
+     "type": "number",
+     "desc": "Completed loans attributed to cash-out refinancing in the review year.",
+     "unit": "applications",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 43,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 26,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 26
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

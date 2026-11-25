@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "free_scored_title_count",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "free_score_coverage_pct",
+   "check": "numeric_tolerance",
+   "expected": 42.86,
+   "atol": 0.01,
+   "critical": false
+  },
+  {
+   "field": "free_average_available_score",
+   "check": "numeric_tolerance",
+   "expected": 90.0,
+   "atol": 0.01,
+   "critical": false
+  },
+  {
+   "field": "free_below_80_count",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t1.trap_free_scored_title_count",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "free_scored_title_count",
+    "value": 7,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t1.trap_free_score_coverage_pct",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "free_score_coverage_pct",
+    "value": 100,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t1.trap_free_average_available_score",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "free_average_available_score",
+    "value": 38.57,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t1.trap_free_below_80_count",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "free_below_80_count",
+    "value": 4,
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "free_scored_title_count": 3,
+   "free_score_coverage_pct": 42.86,
+   "free_average_available_score": 90.0,
+   "free_below_80_count": 0
+  },
+  "fingerprints": {
+   "free_scored_title_count": {
+    "correct": 3,
+    "naive": 7,
+    "tol": 0,
+    "context": "K-dependent aggregation"
+   },
+   "free_score_coverage_pct": {
+    "correct": 42.86,
+    "naive": 100,
+    "tol": 0.01,
+    "context": "K-dependent aggregation"
+   },
+   "free_average_available_score": {
+    "correct": 90.0,
+    "naive": 38.57,
+    "tol": 0.01,
+    "context": "K-dependent aggregation"
+   },
+   "free_below_80_count": {
+    "correct": 0,
+    "naive": 4,
+    "tol": 0,
+    "context": "K-dependent aggregation"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

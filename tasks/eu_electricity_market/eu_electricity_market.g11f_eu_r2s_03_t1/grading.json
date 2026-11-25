@@ -1,0 +1,36 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "france_allocation_eur",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "germany_allocation_eur",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "france_allocation_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "larger_allocation",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  }
+ ],
+ "det_gate": "all"
+}

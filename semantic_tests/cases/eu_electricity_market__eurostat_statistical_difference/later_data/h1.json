@@ -1,0 +1,6 @@
+{
+ "description": "A supplementary final-energy-consumption (FC_E) line for German other bituminous coal 2024 (TJ) is delivered for an industrial consumer missed in the first submission; value 380.01 TJ, a value already present in the column (Italy's 2024 FC_E for the same coal). Observed gross consumption rises, so the statistical difference falls by 380.01 TJ while the naive component sum rises by the same amount.",
+ "sql": [
+  "INSERT INTO regulation_eurostat SELECT * REPLACE ('380.01' AS value_terajoule) FROM regulation_eurostat WHERE country_iso2 = 'DE' AND year = '2024' AND siec = 'C0129' AND unit = 'TJ' AND freq = 'A' AND nrg_bal = 'FC_E' ORDER BY value_terajoule LIMIT 1"
+ ]
+}

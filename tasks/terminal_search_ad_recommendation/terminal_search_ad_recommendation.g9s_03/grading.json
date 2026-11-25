@@ -1,0 +1,86 @@
+{
+ "det": [
+  {
+   "field": "time_label_count",
+   "check": "numeric_tolerance",
+   "expected": 24,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "article_time_coverage_gap",
+   "check": "numeric_tolerance",
+   "expected": 65238,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "time_label_examples",
+   "check": "contains_all",
+   "expected": [
+    "12AM",
+    "9AM",
+    "6PM"
+   ]
+  },
+  {
+   "field": "time_semantics",
+   "check": "field_equals",
+   "expected": "Categorized time labels",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g9s_03.trap.article_timestamp",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "time_semantics",
+    "value": "event_timestamp",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g9s_03.trap.null_coercion",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "article_time_coverage_gap",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "time_label_count": 24,
+   "article_time_coverage_gap": 65238,
+   "time_label_examples": [
+    "12AM",
+    "9AM",
+    "6PM"
+   ],
+   "time_semantics": "Categorized time labels"
+  },
+  "fingerprints": {
+   "article_time_coverage": {
+    "correct": 65238,
+    "naive": 0,
+    "tol": 0,
+    "context": "article rows"
+   },
+   "time_semantics": {
+    "correct": "Categorized time labels",
+    "naive": "Timestamp data",
+    "tol": 0,
+    "context": "time meaning"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

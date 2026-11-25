@@ -1,0 +1,81 @@
+{
+ "det": [
+  {
+   "field": "flight_count",
+   "check": "numeric_tolerance",
+   "expected": 547271,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "source_line_count",
+   "check": "numeric_tolerance",
+   "expected": 547271,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "calendar_days_covered",
+   "check": "numeric_tolerance",
+   "expected": 31,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "reporting_carriers",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.january_header_included",
+   "ku_id": "us_aviation_ops.bts_monthly_csv",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "source_line_count",
+    "value": 547272,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.january_distinct_flight_number",
+   "ku_id": "us_aviation_ops.bts_monthly_csv",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "flight_count",
+    "value": 5914,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.january_cancelled_filter",
+   "ku_id": "us_aviation_ops.bts_monthly_csv",
+   "kind": "naive",
+   "tag": "scope_exclusion",
+   "detect": {
+    "field": "flight_count",
+    "value": 526882,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "calendar_days_covered": 31,
+   "flight_count": 547271,
+   "reporting_carriers": 15,
+   "source_line_count": 547271
+  },
+  "cross_check": "agree:runtime-derived wrapper and legacy calculation",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "task_id": "terminal_search_ad_recommendation.23",
+ "title": "Audit sports-news time-field coverage",
+ "type": "analyze",
+ "persona_context": "You are the temporal-data lead advising the news product team on its sports-coverage report.",
+ "question": "The news product team is preparing time-of-day comparisons for sports coverage. Repeat the time coverage review for sports news in the captured MIND feed. Characterize the available impression labels and article coverage, with representative labels for the implementation notes, and assess whether the data supports timestamp-level analysis.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "time_label_count": {
+     "type": "number",
+     "desc": "Distinct time labels observed on sports-news impressions.",
+     "unit": "labels",
+     "rounding": "integer"
+    },
+    "time_label_examples": {
+     "type": "list",
+     "desc": "The first three distinct sports-impression labels in lexical order, preserving their delivered text."
+    },
+    "time_semantics": {
+     "type": "string",
+     "desc": "Interpretation of the available sports-impression time values.",
+     "allowed_values": [
+      "Category",
+      "Timestamp",
+      "Number"
+     ]
+    },
+    "article_audit_rows": {
+     "type": "number",
+     "desc": "Article population represented in the requested sports time-field audit.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 31,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 24,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 24
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

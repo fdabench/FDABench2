@@ -1,0 +1,69 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-04_generalized",
+ "title": "Reconcile the week-53 vaccination feed snapshot",
+ "type": "analyze",
+ "persona_context": "You are a CDC respiratory-surveillance analyst preparing a source-aware release reconciliation.",
+ "question": "The release desk is reviewing the vaccination warehouse snapshot for reporting week 53 of 2025 before approving a migration. Prepare a product inventory and reconciliation summary for the combined and standalone extracts, with a release recommendation and review status.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "product_rows": {
+     "type": "list",
+     "desc": "Inventory of each product represented in the extract with its stored record count.",
+     "items": {
+      "type": "object",
+      "required": [
+       "source_label",
+       "pathogen_label",
+       "row_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "source_label": {
+        "type": "string",
+        "description": "The source identifier stored on the vaccination record."
+       },
+       "pathogen_label": {
+        "type": "string",
+        "description": "The pathogen code stored on the vaccination record."
+       },
+       "row_count": {
+        "type": "integer",
+        "description": "Number of stored records for this product in the requested reporting period."
+       }
+      }
+     }
+    },
+    "jurisdiction_observation_count": {
+     "type": "number",
+     "desc": "Count of COVID jurisdiction observations represented in the requested extract."
+    },
+    "measurement_review_count": {
+     "type": "number",
+     "desc": "Count of COVID jurisdiction observations requiring measurement review in the requested extract."
+    },
+    "unmatched_observation_count": {
+     "type": "number",
+     "desc": "Count of COVID observations without a corresponding record in the comparison extract."
+    },
+    "union_caveat": {
+     "type": "string",
+     "desc": "Release recommendation that states whether the source streams remain separate or are combined and whether reconciliation is still needed or complete.",
+     "allowed_values": [
+      "Keep products distinct; review complete.",
+      "Keep products distinct; review pending.",
+      "Combine products; review complete.",
+      "Combine products; review pending."
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "content_interaction_mind_news_rec",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"content_interaction_mind_news_rec\" VALUES ('3027', '0', '11AM', 'U30684', 'N11093', 'news', 'newspolitics', 'Q1370', 'Q1370^Q596021^Q661736', 'N49702^N15655^N54434^N36759^N55266^N33976^N7884^N30967^N24699^N58580^N38105', 'news^tv^sports^finance^finance^sports^news^finance^news^tv^sports', 'newscrime^tv-celebrity^football_nfl^personalfinance^finance-career^football_nfl^newsworld^personalfinance^newsscienceandtechnology^tv-gallery^football_nfl', 'mind_news_rec', NULL, NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "content_interaction_mind_news_rec",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"content_interaction_mind_news_rec\" VALUES ('4892', '0', '11AM', 'U77473', 'N47652', 'sports', 'football_nfl', 'Q2947411^Q1215884', NULL, 'N848^N37091^N3491', 'lifestyle^news^foodanddrink', 'shop-all^newscrime^restaurantsandnews', 'mind_news_rec', NULL, NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "content_interaction_mind_news_rec",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"content_interaction_mind_news_rec\" VALUES ('655', '1', '2PM', 'U66039', 'N29536', 'movies', 'movievideo', NULL, NULL, 'N20263^N27448^N55189^N51706^N306^N34455^N5283^N51503^N18870^N46655^N64836^N47277^N28257^N62714^N39979', 'news^sports^tv^sports^movies^movies^foodanddrink^sports^lifestyle^sports^foodanddrink^foodanddrink^news^music^news', 'newsus^football_nfl^tvnews^football_nfl^movies-celebrity^movies-oscars^foodnews^football_ncaa^shop-holidays^football_ncaa^tipsandtricks^recipes^newspolitics^music-gallery^newspolitics', 'mind_news_rec', NULL, NULL)"
+  ],
+  "expected_diff": {
+   "movies": [
+    111.0,
+    112.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "content_interaction_mind_news_rec",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"content_interaction_mind_news_rec\" VALUES ('3027', '1', '11AM', 'U30684', 'N11093', 'movies', 'newspolitics', 'Q1370', 'Q1370^Q596021^Q661736', 'N49702^N15655^N54434^N36759^N55266^N33976^N7884^N30967^N24699^N58580^N38105', 'news^tv^sports^finance^finance^sports^news^finance^news^tv^sports', 'newscrime^tv-celebrity^football_nfl^personalfinance^finance-career^football_nfl^newsworld^personalfinance^newsscienceandtechnology^tv-gallery^football_nfl', 'mind_news_rec', NULL, NULL)"
+  ],
+  "expected_diff": {
+   "movies": [
+    111.0,
+    112.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "invariance",
+  "table": "content_interaction_mind_news_rec",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"content_interaction_mind_news_rec\" VALUES ('3111', '0', '11AM', 'U64792', 'N53585', 'tv', 'tvnews', 'Q1354181', NULL, 'N59026^N12785^N62209', 'news^sports^foodanddrink', 'newsus^baseball_mlb^foodnews', 'mind_news_rec', NULL, NULL)"
+  ],
+  "expected_diff": {}
+ }
+]

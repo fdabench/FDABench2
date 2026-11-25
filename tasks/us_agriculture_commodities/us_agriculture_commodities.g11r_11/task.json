@@ -1,0 +1,36 @@
+{
+ "task_id": "us_agriculture_commodities.g11r_11",
+ "title": "Analytical review",
+ "type": "analyze",
+ "persona_context": "US agriculture commodities analyst preparing a business briefing.",
+ "question": "As the commodities analytics lead, prepare the January 7, 2025 drought briefing. Confirm how broadly the snapshot covers jurisdictions and report the mean shares experiencing D1-or-worse and D2-or-worse conditions.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "snapshot_date": {
+     "type": "string",
+     "desc": "Drought snapshot date."
+    },
+    "jurisdiction_count": {
+     "type": "integer",
+     "desc": "Jurisdictions represented."
+    },
+    "average_d1_or_worse": {
+     "type": "number",
+     "desc": "Average D1-or-worse share in percentage points.",
+     "unit": "percentage points"
+    },
+    "average_d2_or_worse": {
+     "type": "number",
+     "desc": "Average D2-or-worse share in percentage points.",
+     "unit": "percentage points"
+    }
+   }
+  }
+ }
+}

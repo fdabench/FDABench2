@@ -1,0 +1,10 @@
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import os,json,duckdb
+TASK_ID="us_retail_banking_supervision.08"; DATA=f"{_DATA_ROOT}/us_retail_banking_supervision"
+def main():
+ os.chdir(DATA); c=duckdb.connect("output/duckdb/us_retail_banking_supervision.duckdb",read_only=True)
+ q="""SELECT count(*) total,count(*) FILTER(WHERE try_cast(NETINC AS DOUBLE) IS NULL) netnull,count(*) FILTER(WHERE try_cast(NETINC AS DOUBLE)=0) netzero,count(*) FILTER(WHERE try_cast(ROE AS DOUBLE) IS NULL) roenull,count(*) FILTER(WHERE try_cast(ROE AS DOUBLE)=0) roezero,count(*) FILTER(WHERE try_cast(NUMEMP AS DOUBLE) IS NULL) empnull,count(*) FILTER(WHERE try_cast(NUMEMP AS DOUBLE)=0) empzero,count(*) FILTER(WHERE try_cast(NETINC AS DOUBLE) IS NOT NULL) netnum,count(*) FILTER(WHERE try_cast(ROE AS DOUBLE) IS NOT NULL) roenum,count(*) FILTER(WHERE try_cast(NUMEMP AS DOUBLE) IS NOT NULL) empnum FROM fact_fdic_financials_quarterly"""
+ total,netnull,netzero,roenull,roezero,empnull,empzero,netnum,roenum,empnum=map(int,c.execute(q).fetchone()); ans={"source_rows":total,"measure_one_unavailable_rows":netnull,"measure_one_zero_rows":netzero,"measure_two_unavailable_rows":roenull,"measure_two_zero_rows":roezero,"measure_three_unavailable_rows":empnull,"measure_three_zero_rows":empzero,"numeric_denominators":{"NETINC":netnum,"ROE":roenum,"NUMEMP":empnum},"denominator_rule":"Observed-value denominator"}; fp={"measure_one_unavailable_rows":{"correct":netnull,"naive":0,"tol":0},"measure_one_zero_rows":{"correct":netzero,"naive":netnull+netzero,"tol":0},"measure_two_unavailable_rows":{"correct":roenull,"naive":0,"tol":0},"measure_two_zero_rows":{"correct":roezero,"naive":roenull+roezero,"tol":0},"measure_three_unavailable_rows":{"correct":empnull,"naive":0,"tol":0},"measure_three_zero_rows":{"correct":empzero,"naive":empnull+empzero,"tol":0},"source_rows":{"correct":total,"naive":None,"tol":0}}
+ print(json.dumps({"task_id":TASK_ID,"answer":ans,"fingerprints":fp,"cross_check":"agree:explicit casts with separate null and numeric-zero counts"},separators=(",",":")))
+if __name__=='__main__': main()

@@ -1,0 +1,771 @@
+scenario_id: us_aviation_ops
+sources:
+- id: bts_ontime
+  name: BTS Reporting Carrier On-Time Performance (monthly)
+  layer: flight_event
+  official_url: https://www.transtats.bts.gov/Tables.asp?DB_ID=120
+  description: 'One row per scheduled domestic flight with carrier (op_carrier_airline_id,
+    op_unique_carrier), origin/destination airport (origin, dest), scheduled and actual
+    departure/arrival times, taxi-out/in durations, airborne time, cancelled/diverted
+    flags, tail_num, and the 5-cause delay-minute decomposition (carrier, weather,
+    NAS, security, late_aircraft). PRIMARY flight-event anchor. PREZIP monthly archives
+    are publicly downloadable ZIPs at the URL pattern below.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-30T05:34:43.039845+00:00'
+  entities:
+  - flight
+  - carrier
+  - airport
+  - aircraft
+  - time
+  join_keys:
+  - op_unique_carrier
+  - op_carrier_airline_id
+  - op_carrier_fl_num
+  - fl_date
+  - origin
+  - dest
+  - tail_num
+  join_strength: strong
+  supports_tables:
+  - fact_flight_event
+  outputs:
+  - output/datasets/flight_event/raw/bts_ontime/
+  - output/datasets/flight_event/tables/bts_ontime/
+  script: scripts/bts_ontime.py
+  implementation_status: implemented
+  notes:
+  - 'URL pattern: https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_YYYY_M.zip
+    (no zero-padding on month). Each ZIP is ~25-30 MB and contains On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_YYYY_M.csv
+    plus a readme.html.
+
+    '
+  - 'Ingest writes raw CSV + parquet partitioned by year. Source columns kept as strings
+    per modeling-rules.md (no NA-coercion of "" / cancelled-row blanks). Schema is
+    stable since 2018; no per-year column mapping needed in this window.
+
+    '
+  - '[time_scope.end shortened from 2026-02 to 2025-12] BTS PREZIP not yet published
+    for 2026-01/2026-02 as of bootstrap (publication lag ~2 months); will be backfilled
+    at next refresh.'
+- id: bts_t100_segment
+  name: "BTS T-100 Segment \u2014 All Carriers Annual"
+  layer: segment_traffic
+  official_url: https://www.transtats.bts.gov/Tables.asp?DB_ID=111
+  description: "One row per (carrier, origin_airport, dest_airport, aircraft_type,\
+    \ service_class, year, month) with departures_performed, payload, seats, passengers,\
+    \ freight, mail, ramp_to_ramp_time, air_time, and distance. Best-effort fetch\
+    \ \u2014 TranStats Download_Lookup form posts do not have a stable curl-friendly\
+    \ URL, so this scenario fetches via the BTS T-100 Segment Domestic geodata layer\
+    \ (ArcGIS REST, paginated JSON) and falls back to manual_reference if blocked.\n"
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: '2023'
+    end: '2025'
+    last_extracted: null
+  entities:
+  - carrier
+  - airport
+  - aircraft
+  - segment
+  - time
+  join_keys:
+  - unique_carrier
+  - origin
+  - dest
+  - aircraft_type
+  - year
+  - month
+  join_strength: moderate
+  supports_tables:
+  - fact_t100_segment
+  outputs:
+  - output/datasets/segment_traffic/raw/bts_t100_segment/
+  - output/datasets/segment_traffic/tables/bts_t100_segment/
+  script: scripts/bts_t100_segment.py
+  implementation_status: skipped
+  notes:
+  - 'ArcGIS REST endpoint: https://services2.arcgis.com/ZOyb2t4B0UYuYNYH/ArcGIS/rest/services/T_100_Domestic_Segment_Data/FeatureServer/0/query
+    Paginated by year; ?where=YEAR%3DYYYY&outFields=*&f=json&resultOffset=N&resultRecordCount=2000.
+
+    '
+  - 'join_strength is moderate (not strong) because T-100 carrier names use a different
+    code list than On-Time (some carrier rebrandings differ); join via L_UNIQUE_CARRIERS
+    bridge in carrier_dimension.
+
+    '
+  - '[skipped] TranStats Tables.asp form-post endpoint has no curl-friendly URL; ArcGIS
+    REST mirrors of T_100_Segment_All_Carriers all returned 4xx/5xx during bootstrap
+    window.'
+- id: noaa_lcd_airport
+  name: "NOAA Local Climatological Data \u2014 top US hub airports (yearly)"
+  layer: weather
+  official_url: https://www.ncei.noaa.gov/data/local-climatological-data/
+  description: "Hourly weather observations (temperature, wind, visibility, precip,\
+    \ sky-cover) at airport ASOS stations, packaged as one CSV per (station_id, year).\
+    \ Stations limited to the top US hubs by enplanements (KATL, KORD, KDFW, KDEN,\
+    \ KLAX, KCLT, KMCO, KLAS, KPHX, KMIA, KSEA, KIAH, KJFK, KEWR, KSFO, KBOS, KMSP,\
+    \ KFLL, KDTW, KLGA, KPHL, KBWI, KSLC, KIAD, KDCA \u2014 25 stations \xD7 4 years\
+    \ = 100 files).\n"
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: '2023'
+    end: '2026'
+    last_extracted: '2026-04-30T05:04:22.401622+00:00'
+  entities:
+  - airport
+  - weather_station
+  - time
+  join_keys:
+  - station_id
+  - airport_icao
+  - date
+  join_strength: strong
+  supports_tables:
+  - fact_weather_hourly
+  - dim_weather_station
+  outputs:
+  - output/datasets/weather/raw/noaa_lcd_airport/
+  - output/datasets/weather/tables/noaa_lcd_airport/
+  script: scripts/noaa_lcd_airport.py
+  implementation_status: implemented
+  notes:
+  - 'URL pattern: https://www.ncei.noaa.gov/data/local-climatological-data/access/YYYY/<USAF><WBAN>.csv
+    2026 files exist as partial-year (Jan-Apr) at fetch time; recorded as ok with
+    a partial=true flag in manifest.
+
+    '
+- id: faa_aircraft_registry
+  name: "FAA Aircraft Registry \u2014 Releasable Database (snapshot)"
+  layer: aircraft_dimension
+  official_url: https://registry.faa.gov/aircraftinquiry/
+  description: "Bulk ZIP of FAA-registered US civil aircraft. Files include MASTER.txt\
+    \ (one row per N-number with manufacturer/model code, tail/serial, owner type,\
+    \ registration date), ACFTREF.txt (aircraft model dictionary), ENGINE.txt, DEALER.txt,\
+    \ etc. Snapshot only \u2014 FAA does not publish a historical archive; the current\
+    \ snapshot is taken once during bootstrap.\n"
+  acquisition_mode: structured_download
+  artifact_format: zip
+  cadence: monthly
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2026-04
+    end: 2026-04
+    last_extracted: '2026-04-30T04:33:42.962475+00:00'
+  entities:
+  - aircraft
+  join_keys:
+  - n_number
+  - mfr_mdl_code
+  - serial_number
+  join_strength: moderate
+  supports_tables:
+  - dim_aircraft_registry
+  - dim_aircraft_model
+  outputs:
+  - output/datasets/aircraft_dimension/raw/faa_aircraft_registry/
+  - output/datasets/aircraft_dimension/tables/faa_aircraft_registry/
+  script: scripts/faa_aircraft_registry.py
+  implementation_status: implemented
+  notes:
+  - "Direct GET https://registry.faa.gov/database/ReleasableAircraft.zip (~70 MB).\
+    \ HEAD requests are blocked by Akamai but GET succeeds with a browser User-Agent.\
+    \ Tail-number \u2194 flight join is moderate because FAA Registry is a current-snapshot-only\
+    \ view; aircraft re-registered or sold during the time_scope window will not appear\
+    \ under their prior tails. Documented as a deliberate imperfection in notes/task_design_hooks.md\
+    \ (Hook 1).\n"
+- id: faa_nasr_airports
+  name: FAA NASR Airport Master CSV (28-day cycle snapshot)
+  layer: airport_metric
+  official_url: https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/
+  description: "Airport master record extracted from the FAA 28-day NASR subscription\
+    \ CSV bundle. One row per FAA-identified airport with ICAO, IATA (where applicable),\
+    \ location identifier, lat/lon, elevation, runway count, longest runway length,\
+    \ ARFF index (rescue/fire-fighting category), and \"facility type\" classification.\
+    \ Snapshot only \u2014 the latest available cycle is fetched.\n"
+  acquisition_mode: structured_download
+  artifact_format: zip
+  cadence: monthly
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2026-01
+    end: 2026-04
+    last_extracted: null
+  entities:
+  - airport
+  join_keys:
+  - airport_icao
+  - airport_iata
+  - location_identifier
+  join_strength: strong
+  supports_tables:
+  - dim_airport
+  - dim_airport_runway
+  outputs:
+  - output/datasets/airport_metric/raw/faa_nasr_airports/
+  - output/datasets/airport_metric/tables/faa_nasr_airports/
+  script: scripts/faa_nasr_airports.py
+  implementation_status: skipped
+  notes:
+  - 'URL pattern: https://nfdc.faa.gov/webContent/28DaySub/<YYYY-MM-DD>/CSV_Data/Airports.zip.
+    The script enumerates plausible cycle dates from late 2025 to early 2026 (cycles
+    are 28 days apart) and writes a slice for the first one that returns a valid ZIP.
+    Falls back to the Wayback Machine for the 28-day NASR subscription page.
+
+    '
+  - "[skipped] nfdc.faa.gov 28DaySub direct URLs returned 503/404 across 14 cycle\
+    \ dates \xD7 5 templates; Wayback had no machine-readable capture of the CSV bundle.\
+    \ Layer covered by the hub-airport dimension."
+  - "[skipped] nfdc.faa.gov 28DaySub direct URLs returned 503/404 across 14 cycles\
+    \ \xD7 5 templates; Wayback had no machine-readable capture of the CSV bundle."
+- id: bts_carrier_decode
+  name: "BTS L_UNIQUE_CARRIERS Lookup (carrier code \u2192 name)"
+  layer: carrier_dimension
+  official_url: https://www.transtats.bts.gov/Download_Lookup.asp
+  description: "Master lookup mapping unique_carrier codes (e.g. AA, UA, DL, B6, WN,\
+    \ etc.) to carrier names. Snapshot derived directly from the BTS Download_Lookup\
+    \ CSV endpoint plus enriched with carrier_history lookup so legacy mergers (e.g.\
+    \ US Airways\u2192AA) carry forward.\n"
+  acquisition_mode: html_capture
+  artifact_format: csv
+  cadence: yearly
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2026-04
+    end: 2026-04
+    last_extracted: '2026-04-30T04:33:25.990553+00:00'
+  entities:
+  - carrier
+  join_keys:
+  - unique_carrier
+  - carrier_name
+  join_strength: strong
+  supports_tables:
+  - dim_carrier
+  outputs:
+  - output/datasets/carrier_dimension/raw/bts_carrier_decode/
+  - output/datasets/carrier_dimension/tables/bts_carrier_decode/
+  script: scripts/bts_carrier_decode.py
+  implementation_status: implemented
+  notes:
+  - 'BTS Download_Lookup.asp uses ROT13-style obfuscated query parameters that 5xx
+    for some pages. The script tries the L_UNIQUE_CARRIERS direct download first;
+    if that fails, it derives the carrier dim from the unique_carrier values in the
+    already-fetched bts_ontime CSVs. Either path produces the same dim_carrier table
+    contract.
+
+    '
+- id: dot_atcr_monthly
+  name: DOT Air Travel Consumer Reports (monthly PDF)
+  layer: regulation
+  official_url: https://www.transportation.gov/individuals/aviation-consumer-protection/air-travel-consumer-reports
+  description: 'Monthly DOT Office of Aviation Consumer Protection report covering
+    airline on-time performance, mishandled baggage, mishandled wheelchairs/scooters,
+    oversales (involuntary denied boardings), and consumer complaints. Each issue
+    is a PDF that summarises a reporting month. Published with ~2-month lag. The transportation.gov
+    origin returns 403 to direct programmatic GETs (Akamai bot challenge), so the
+    script fetches via the Wayback Machine.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: monthly
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2025-11
+    last_extracted: '2026-04-30T05:11:15.550083+00:00'
+  entities:
+  - regulator
+  - document
+  - time
+  join_keys:
+  - report_month
+  - report_year
+  join_strength: weak
+  supports_tables:
+  - dim_document_atcr
+  outputs:
+  - output/documents/regulation/dot_atcr_monthly/
+  - output/datasets/regulation/tables/dot_atcr_monthly/
+  script: scripts/dot_atcr_monthly.py
+  implementation_status: implemented
+  notes:
+  - 'Title pattern: "<MonthName> YYYY ATCR.pdf" placed in /sites/dot.gov/files/<post-month>/
+    where post-month = report month + ~2 months. The script enumerates 36 candidate
+    months and uses the Wayback Machine availability API (https://archive.org/wayback/available?url=...)
+    to resolve a canonical archived URL per candidate, then fetches the PDF through
+    https://web.archive.org/web/<ts>id_/<url>.
+
+    '
+  - "join_strength is weak \u2014 these PDFs are policy/communication evidence, not\
+    \ row-level joins. Bound to scenario time via report_year+report_month columns\
+    \ added at ingest.\n"
+  - '[time_scope.end shortened from 2025-12 to 2025-11] Wayback CDX has no machine-readable
+    capture of the December 2025 ATCR PDF as of bootstrap; will be backfilled at next
+    refresh.'
+- id: ntsb_aviation_events
+  name: NTSB Aviation Accident & Incident events (CAROL paginated)
+  layer: operational_notice
+  official_url: https://data.ntsb.gov/carol-main-public/basic-search
+  description: 'US civil aviation accidents, incidents, and selected operational events
+    from the NTSB CAROL system, filtered to the scenario time_scope window. One row
+    per investigation with event_id, NTSB number, event_date, event_city, event_state,
+    airport_id (where reported), aircraft N-number, make/model, operator name, injury_severity,
+    and probable_cause status. Provides operational notices that anchor "what disrupted
+    operations on day X" queries.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: '2023'
+    end: '2026'
+    last_extracted: null
+  entities:
+  - safety_event
+  - aircraft
+  - airport
+  - time
+  join_keys:
+  - ntsb_no
+  - event_id
+  - event_date
+  - n_number
+  join_strength: moderate
+  supports_tables:
+  - fact_safety_event
+  outputs:
+  - output/datasets/operational_notice/raw/ntsb_aviation_events/
+  - output/datasets/operational_notice/tables/ntsb_aviation_events/
+  - output/documents/events/ntsb_aviation_events/
+  script: scripts/ntsb_aviation_events.py
+  implementation_status: skipped
+  notes:
+  - 'CAROL public JSON endpoint: https://data.ntsb.gov/carol-main-public/api/Query/MainResultsService/POST
+    with body filtered by EventDate between fromDate and toDate per year. If POST
+    is blocked, falls back to per-year HTML scrape through Wayback. Document archive
+    of the CAROL query landing page is captured to satisfy document_archive check
+    (events layer).
+
+    '
+  - '[skipped] NTSB CAROL public POST endpoint returns SPA HTML (no public JSON API);
+    Wayback has no machine-readable snapshot; bulk avall.zip retired. Operational_notice
+    layer covered by carol_landing.html document archive only.'
+  - '[skipped] NTSB CAROL public POST endpoint returns SPA HTML (no machine-readable
+    JSON); Wayback has no programmatic snapshot; bulk avall.zip retired upstream.'
+- id: faa_news_aviation
+  name: FAA Newsroom press releases (Wayback-archived)
+  layer: events
+  official_url: https://www.faa.gov/newsroom/
+  description: "FAA press releases \u2014 groundings, AD issuances, accident statements,\
+    \ ATC outage post-mortems. Captured via Wayback CDX one detail page per article,\
+    \ capped 60 per year."
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: yearly
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023
+    end: 2025
+    last_extracted: '2026-04-30T06:18:21.738070+00:00'
+  entities:
+  - regulator
+  - document
+  - time
+  join_keys:
+  - year
+  - wayback_timestamp
+  join_strength: weak
+  supports_tables: []
+  outputs:
+  - output/documents/events/faa_news_aviation/
+  script: scripts/faa_news_aviation.py
+  implementation_status: implemented
+  notes:
+  - Detail-page filter accepts /newsroom/press-releases/, /newsroom/<year>/, and /newsroom/<slug>?...
+    URLs.
+- id: ntsb_news_aviation
+  name: NTSB News press releases & aviation investigation pages (Wayback)
+  layer: events
+  official_url: https://www.ntsb.gov/news/
+  description: 'NTSB press releases and per-event news pages: board meetings, accident
+    announcements, hearing notices. Captured via Wayback CDX, capped 50 per year.'
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: yearly
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023
+    end: 2025
+    last_extracted: '2026-04-30T06:18:51.718003+00:00'
+  entities:
+  - safety_event
+  - regulator
+  - document
+  - time
+  join_keys:
+  - year
+  - wayback_timestamp
+  join_strength: weak
+  supports_tables: []
+  outputs:
+  - output/documents/events/ntsb_news_aviation/
+  script: scripts/ntsb_news_aviation.py
+  implementation_status: implemented
+  notes:
+  - Detail-page filter accepts /news/press-releases/, /news/<year>/, /news/*.aspx,
+    /news/*.htm.
+- id: dot_aviation_orders
+  name: DOT Aviation Enforcement Orders (Wayback)
+  layer: enforcement
+  official_url: https://www.transportation.gov/airconsumer/aviation-enforcement-actions
+  description: DOT Office of Aviation Consumer Protection enforcement orders, consent
+    decrees, civil penalty notices against US carriers. Captured via Wayback CDX,
+    capped 40 per year.
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: yearly
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023
+    end: 2025
+    last_extracted: '2026-04-30T06:22:07.149387+00:00'
+  entities:
+  - regulator
+  - carrier
+  - document
+  - time
+  join_keys:
+  - year
+  - wayback_timestamp
+  join_strength: weak
+  supports_tables: []
+  outputs:
+  - output/documents/enforcement/dot_aviation_orders/
+  script: scripts/dot_aviation_orders.py
+  implementation_status: implemented
+  notes:
+  - Akamai blocks programmatic GETs to transportation.gov; Wayback Machine has captures
+    of the live pages.
+- id: aviation_data_methodology
+  name: Aviation data dictionaries and methodology (BTS / FAA / NOAA)
+  layer: methodology
+  official_url: https://www.transtats.bts.gov/
+  description: 'Authoritative field-level data dictionaries for the upstream BTS Reporting
+    Carrier On-Time Performance, T-100 segment, carrier decode tables, NOAA LCD station
+    data, FAA Aircraft Registry releasable database, and FAA NASR airport subscriber
+    files. Patch-fetched 2026-05 to close schema-doc gap.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: mixed
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-05T04:33:42.146236+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/methodology/aviation_data_methodology/
+  script: scripts/aviation_methodology.py
+  implementation_status: implemented
+  notes:
+  - 'weak join: methodology document. Joins to fact tables only via interpretive context.'
+
+- id: access_disclosure_rules
+  name: Field-level access / suppression rules
+  layer: data_access_policy
+  official_url: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-47
+  description: 'Curated field-level public / aggregate-only / confidential access and suppression rules citing the domain governing public regulation, plus the archived regulation text. A request for a restricted field must be refused or down-scoped with a citation.'
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope: {start: 2010-01, end: 2026-06, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [data_access_rule]
+  join_keys: [dataset_id, field_name]
+  join_strength: strong
+  supports_tables: [fact_registry_access_rule]
+  outputs: [output/datasets/data_access_policy/tables/, output/documents/data_access_policy/]
+  script: scripts/access_disclosure_rules.py
+  implementation_status: implemented
+  notes: 'Curated access/suppression rules from the domain disclosure regulation; governing doc archived.'
+
+- id: prov_materialized_dim_aircraft_registry_2026_07
+  source_id: prov_materialized_dim_aircraft_registry_2026_07
+  name: Provenance addendum - dim_aircraft_registry materialization from FAA MASTER
+  layer: provenance_table_materialization
+  official_url: https://registry.faa.gov/database/ReleasableAircraft.zip
+  url: https://registry.faa.gov/database/ReleasableAircraft.zip
+  license: "U.S. federal public data; privacy caveat under 49 U.S.C. 44114(b)"
+  caveat: "FAA Releasable Aircraft Database MASTER.txt materialized as a snapshot-only table; cannot reconstruct historical tail-number transfers."
+  acquisition_mode: provenance_addendum
+  artifact_format: zip
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: audit
+  time_scope: {start: 2026-07-08, end: 2026-07-08, last_extracted: '2026-07-08T00:00:00+00:00'}
+  entities: [aircraft, provenance]
+  join_keys: [n_number]
+  join_strength: moderate
+  supports_tables: [dim_aircraft_registry]
+  outputs:
+  - output/datasets/_collected/dim_aircraft_registry/raw/dim_aircraft_registry.zip
+  - output/documents/aircraft_dimension/tables/faa_aircraft_registry/MASTER.csv
+  implementation_status: materialized
+  notes:
+  - "Added by prov-us_aviation_ops from output/audit/provenance/materialize_us_aviation_ops.json; n_rows=314545; grain=one row per registered N-number snapshot; coverage=FAA MASTER.txt snapshot_date=2026-07-08."
+
+- id: prov_materialized_dim_aircraft_model_2026_07
+  source_id: prov_materialized_dim_aircraft_model_2026_07
+  name: Provenance addendum - dim_aircraft_model materialization from FAA ACFTREF
+  layer: provenance_table_materialization
+  official_url: https://registry.faa.gov/database/ReleasableAircraft.zip
+  url: https://registry.faa.gov/database/ReleasableAircraft.zip
+  license: "U.S. federal public data; privacy caveat under 49 U.S.C. 44114(b)"
+  caveat: "FAA ACFTREF model reference materialized at mfr_mdl_code grain; BTS T-100 AircraftType is a different coding system and should not be treated as the same key."
+  acquisition_mode: provenance_addendum
+  artifact_format: zip
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: audit
+  time_scope: {start: 2026-07-08, end: 2026-07-08, last_extracted: '2026-07-08T00:00:00+00:00'}
+  entities: [aircraft_model, provenance]
+  join_keys: [mfr_mdl_code]
+  join_strength: moderate
+  supports_tables: [dim_aircraft_model]
+  outputs:
+  - output/datasets/_collected/dim_aircraft_model/raw/dim_aircraft_model.zip
+  - output/documents/aircraft_dimension/tables/faa_aircraft_registry/ACFTREF.csv
+  implementation_status: materialized
+  notes:
+  - "Added by prov-us_aviation_ops from output/audit/provenance/materialize_us_aviation_ops.json; n_rows=93874; grain=one row per FAA mfr_mdl_code from ACFTREF; coverage=FAA ACFTREF.txt snapshot_date=2026-07-08."
+
+- id: prov_materialized_fact_t100_segment_proxy_2026_07
+  source_id: prov_materialized_fact_t100_segment_proxy_2026_07
+  name: Provenance addendum - fact_t100_segment proxy materialization
+  layer: provenance_table_materialization
+  official_url: https://www.transtats.bts.gov/Tables.asp?DB_ID=111
+  url: https://services2.arcgis.com/ZOyb2t4B0UYuYNYH/ArcGIS/rest/services/T_100_Domestic_Segment_Data/FeatureServer/0/query
+  license: unverified
+  caveat: "Substitute only: local raw CSV is a BTS/NTAD ArcGIS 2024 annual airport aggregate, not the declared carrier-origin-dest-aircraft-service-class monthly T-100 segment detail. Declared join columns unique_carrier, dest, and aircraft_type are retained as empty probe columns; only origin has source values."
+  acquisition_mode: provenance_addendum
+  artifact_format: csv
+  cadence: annual_proxy
+  refresh_strategy: snapshot
+  priority: audit
+  time_scope: {start: 2024, end: 2024, last_extracted: null}
+  entities: [airport, segment, provenance]
+  join_keys: [origin]
+  join_strength: weak
+  supports_tables: [fact_t100_segment]
+  outputs:
+  - output/datasets/_collected/fact_t100_segment/raw/fact_t100_segment.csv
+  - output/datasets/_collected/fact_t100_segment/tables/fact_t100_segment.parquet
+  implementation_status: materialized_substitute
+  notes:
+  - "Added by prov-us_aviation_ops from output/audit/provenance/materialize_us_aviation_ops.json; n_rows=1279; grain=annual_aggregate; is_substitute=true."
+
+- id: prov_materialized_fact_weather_hourly_2026_07
+  source_id: prov_materialized_fact_weather_hourly_2026_07
+  name: Provenance addendum - fact_weather_hourly materialization from retained NOAA LCD CSVs
+  layer: provenance_table_materialization
+  official_url: https://www.ncei.noaa.gov/data/local-climatological-data/
+  url: https://www.ncei.noaa.gov/data/local-climatological-data/access/YYYY/<USAF><WBAN>.csv
+  license: unverified
+  caveat: "Built from locally retained NOAA LCD source CSVs for 24 stations; 2026 source slices were 404 in the existing manifest and are not included."
+  acquisition_mode: provenance_addendum
+  artifact_format: parquet
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: audit
+  time_scope: {start: 2023-01-01, end: 2025-08-25, last_extracted: '2026-07-08T06:38:16.349909+00:00'}
+  entities: [weather_station, airport, time, provenance]
+  join_keys: [station_id, observation_datetime_utc]
+  join_strength: strong
+  supports_tables: [fact_weather_hourly]
+  outputs:
+  - output/datasets/weather/tables/fact_weather_hourly/year=2023/fact_weather_hourly_2023.parquet
+  - output/datasets/weather/tables/fact_weather_hourly/year=2024/fact_weather_hourly_2024.parquet
+  - output/datasets/weather/tables/fact_weather_hourly/year=2025/fact_weather_hourly_2025.parquet
+  implementation_status: materialized
+  notes:
+  - "Added by prov-us_aviation_ops from output/audit/_work/stage1_final_us_aviation_ops.json and output/datasets/weather/tables/fact_weather_hourly/_materialization.json; rows=851245 across 2023, 2024, and 2025 partitions."
+
+- id: prov_doc_faa_registry_master_csv_2026_07
+  source_id: prov_doc_faa_registry_master_csv_2026_07
+  name: Provenance addendum - FAA MASTER.csv source document for dim_aircraft_registry
+  layer: provenance_document_evidence
+  official_url: https://registry.faa.gov/database/ReleasableAircraft.zip
+  url: https://registry.faa.gov/database/ReleasableAircraft.zip
+  license: unverified
+  caveat: "Local CSV is extracted from the FAA releasable ZIP and supports row provenance for dim_aircraft_registry; snapshot-only."
+  acquisition_mode: provenance_addendum
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: audit
+  time_scope: {start: 2026-07-08, end: 2026-07-08, last_extracted: null}
+  entities: [document, aircraft, provenance]
+  join_keys: [n_number]
+  join_strength: strong
+  supports_tables: [dim_aircraft_registry]
+  outputs: [output/documents/aircraft_dimension/tables/faa_aircraft_registry/MASTER.csv]
+  implementation_status: documented
+  notes:
+  - "Added from output/audit/_work/stage1_discovered_docs_us_aviation_ops.json; csv_rows=311868 matched SQLite rows after BOM normalization."
+
+- id: prov_doc_faa_registry_acftref_csv_2026_07
+  source_id: prov_doc_faa_registry_acftref_csv_2026_07
+  name: Provenance addendum - FAA ACFTREF.csv source document for dim_aircraft_model
+  layer: provenance_document_evidence
+  official_url: https://registry.faa.gov/database/ReleasableAircraft.zip
+  url: https://registry.faa.gov/database/ReleasableAircraft.zip
+  license: unverified
+  caveat: "Local CSV is extracted from the FAA releasable ZIP and supports row provenance for dim_aircraft_model; not a BTS AircraftType lookup."
+  acquisition_mode: provenance_addendum
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: audit
+  time_scope: {start: 2026-07-08, end: 2026-07-08, last_extracted: null}
+  entities: [document, aircraft_model, provenance]
+  join_keys: [mfr_mdl_code]
+  join_strength: strong
+  supports_tables: [dim_aircraft_model]
+  outputs: [output/documents/aircraft_dimension/tables/faa_aircraft_registry/ACFTREF.csv]
+  implementation_status: documented
+  notes:
+  - "Added from output/audit/_work/stage1_discovered_docs_us_aviation_ops.json; csv_rows=93691 matched SQLite rows after BOM normalization."
+
+- id: prov_doc_dot_atcr_pdf_series_2026_07
+  source_id: prov_doc_dot_atcr_pdf_series_2026_07
+  name: Provenance addendum - DOT ATCR PDF series for dim_document_atcr
+  layer: provenance_document_evidence
+  official_url: https://www.transportation.gov/individuals/aviation-consumer-protection/air-travel-consumer-reports
+  url: https://www.transportation.gov/individuals/aviation-consumer-protection/air-travel-consumer-reports
+  license: unverified
+  caveat: "ATCR report_year/report_month are issue-month fields; covered flight-delay month can lag the issue month and must not be treated as a same-month join to flight events."
+  acquisition_mode: provenance_addendum
+  artifact_format: pdf
+  cadence: monthly
+  refresh_strategy: append
+  priority: audit
+  time_scope: {start: 2023-01, end: 2025-11, last_extracted: '2026-04-30T05:08:14.347135+00:00'}
+  entities: [document, regulator, time, provenance]
+  join_keys: [report_year, report_month]
+  join_strength: weak
+  supports_tables: [dim_document_atcr]
+  outputs:
+  - output/documents/regulation/dot_atcr_monthly/raw/
+  - output/datasets/regulation/tables/dot_atcr_monthly/dim_document_atcr.csv
+  implementation_status: documented
+  notes:
+  - "Added from output/audit/_work/stage1_discovered_docs_us_aviation_ops.json and stage1_docfix_us_aviation_ops.json; regulation manifest has 35 ok ATCR rows."
+
+- id: prov_doc_noaa_lcd_documentation_2026_07
+  source_id: prov_doc_noaa_lcd_documentation_2026_07
+  name: Provenance addendum - NOAA LCD documentation for weather fields
+  layer: provenance_document_evidence
+  official_url: https://www.ncei.noaa.gov/data/local-climatological-data/doc/
+  url: https://www.ncei.noaa.gov/data/local-climatological-data/doc/
+  license: unverified
+  caveat: "Field-definition support is partial: document describes station/date row format and weather fields used by fact_weather_hourly, but row provenance comes from retained station-year CSVs."
+  acquisition_mode: provenance_addendum
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: audit
+  time_scope: {start: 2023, end: 2025, last_extracted: '2026-05-05T04:33:42.145790+00:00'}
+  entities: [document, weather_station, weather_observation, provenance]
+  join_keys: [station_id]
+  join_strength: weak
+  supports_tables: [dim_weather_station, fact_weather_hourly]
+  outputs: [output/documents/methodology/aviation_data_methodology/raw/noaa_lcd_documentation.pdf]
+  implementation_status: documented
+  notes:
+  - "Added from output/audit/_work/stage1_discovered_docs_us_aviation_ops.json; confidence=medium DOC_FIELD_DEFINITION_PARTIAL."
+
+- id: prov_doc_bts_ontime_fields_2026_07
+  source_id: prov_doc_bts_ontime_fields_2026_07
+  name: Provenance addendum - BTS On-Time fields and carrier join-key evidence
+  layer: provenance_document_evidence
+  official_url: https://www.transtats.bts.gov/Fields.asp
+  url: https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ
+  license: unverified
+  caveat: "Supports field and join-key semantics for Reporting_Airline/IATA_CODE_Reporting_Airline; does not define hardcoded ICAO enrichment or decode_snapshot_date in dim_carrier."
+  acquisition_mode: provenance_addendum
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: audit
+  time_scope: {start: 2023-01, end: 2025-12, last_extracted: '2026-05-05T04:33:42.145790+00:00'}
+  entities: [document, flight, carrier, provenance]
+  join_keys: [Reporting_Airline, IATA_CODE_Reporting_Airline]
+  join_strength: weak
+  supports_tables: [flight_event_bts_ontime, dim_carrier]
+  outputs: [output/documents/methodology/aviation_data_methodology/raw/bts_ontime_fields.html]
+  implementation_status: documented
+  notes:
+  - "Added from output/audit/_work/stage1_discovered_docs_us_aviation_ops.json and keyfix_us_aviation_ops.json; Reporting_Airline was selected as the actual carrier join key."
+
+- id: prov_doc_bts_t100_segment_fields_2026_07
+  source_id: prov_doc_bts_t100_segment_fields_2026_07
+  name: Provenance addendum - BTS T-100 segment field document
+  layer: provenance_document_evidence
+  official_url: https://www.transtats.bts.gov/Tables.asp?DB_ID=111
+  url: https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FIM
+  license: unverified
+  caveat: "Defines the intended monthly T-100 segment detail fields, but local fact_t100_segment materialization is only a 2024 annual aggregate proxy."
+  acquisition_mode: provenance_addendum
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: audit
+  time_scope: {start: 2023, end: 2025, last_extracted: '2026-05-05T04:33:42.145790+00:00'}
+  entities: [document, segment, carrier, airport, aircraft, provenance]
+  join_keys: [UniqueCarrier, Origin, Dest, AircraftType, Year, Month]
+  join_strength: weak
+  supports_tables: [fact_t100_segment]
+  outputs: [output/documents/methodology/aviation_data_methodology/raw/bts_t100_segment_fields.html]
+  implementation_status: documented
+  notes:
+  - "Added from output/audit/_work/stage1_phase2_us_aviation_ops.json; authoritative field definition exists even though populated segment detail was not obtained."

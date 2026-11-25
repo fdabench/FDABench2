@@ -1,0 +1,6 @@
+{
+ "description": "The flat-file refresh adds three more model-year/component rows to existing 2015 investigation PE15004, repeating its already-linked recall campaign (new investigation_row_ids).",
+ "sql": [
+  "INSERT INTO fact_defect_investigation SELECT * REPLACE (investigation_row_id || '_h1' AS investigation_row_id) FROM fact_defect_investigation WHERE action_number = 'PE15004' AND investigation_row_id IS NOT NULL ORDER BY investigation_row_id LIMIT 3"
+ ]
+}

@@ -1,0 +1,181 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "reference_population_delta",
+   "expected": 81435096,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "reference_population_rows",
+   "expected": 364083792,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "bridge_key_audit_count",
+   "expected": 1371,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unmapped_observed_keys",
+   "expected": 257,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "reference_population_change_percent",
+   "expected": 28.81,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "reconciled_population_delta",
+   "expected": 0,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "reconciled_population_change_percent",
+   "expected": 0.0,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "release_verdict",
+   "expected": "Hold release",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.trap.cems_raw_bridge_fanout",
+   "ku_id": "us_power_sector.cems_bridge_is_one_to_many",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "reference_population_rows",
+    "value": 282648696,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.trap.cems_grain_assumed_one_to_one",
+   "ku_id": "us_power_sector.cems_bridge_is_one_to_many",
+   "kind": "overgeneralization",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "release_verdict",
+    "value": "Release",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.04.observed_subset_duplicate_keys",
+   "kind": "naive",
+   "tag": "wrong_denominator",
+   "detect": {
+    "field": "bridge_key_audit_count",
+    "value": 1200,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "fanout_root_cause",
+    "weight": 0.5,
+    "desc": "The report identifies that repeated bridge mappings for one EPA plant/unit create a many-to-many fan-out and bias additive rollups.",
+    "anchors": {
+     "1.0": "Names the EPA plant/unit key, multiple generator/subplant mappings, and fan-out/double-count risk.",
+     "0.5": "Recognizes row multiplication but omits either the key or additive-rollup consequence.",
+     "0.0": "Attributes the increase to a source-volume change or calls the bridge one-to-one."
+    }
+   },
+   {
+    "id": "grain_correction",
+    "weight": 0.5,
+    "desc": "The report recommends one mapping per EPA plant/unit at the hourly emitting-unit grain while preserving unmapped source rows.",
+    "anchors": {
+     "1.0": "Explicitly recommends deduplication to EPA plant/unit and a source-preserving left join (or equivalent), with no row expansion.",
+     "0.5": "Recommends deduplication or unit-hour grain but does not clearly preserve source rows.",
+     "0.0": "Recommends generator-level additive aggregation over the raw bridge join."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "reconciled_population_change_percent": 0.0,
+   "reconciled_population_delta": 0,
+   "reference_population_change_percent": 28.81,
+   "reference_population_delta": 81435096,
+   "reference_population_rows": 364083792,
+   "release_verdict": "Hold release",
+   "bridge_key_audit_count": 1371,
+   "unmapped_observed_keys": 257
+  },
+  "cross_check": "agree:weighted bridge multiplicity",
+  "fingerprints": {
+   "bridge_key_audit_count": {
+    "context": "keys",
+    "correct": 1371,
+    "naive": 0,
+    "tol": 0
+   },
+   "bridge_extra_mappings": {
+    "context": "mappings",
+    "correct": 1921,
+    "naive": 0,
+    "tol": 0
+   },
+   "cems_hourly_population": {
+    "context": "rows",
+    "correct": 282648696,
+    "naive": null,
+    "tol": 0
+   },
+   "dedup_left_join_rows": {
+    "context": "rows",
+    "correct": 282648696,
+    "naive": 364083792,
+    "tol": 0
+   },
+   "raw_mapping_expansion_percent": {
+    "context": "percent",
+    "correct": 28.81,
+    "naive": 0.0,
+    "tol": 0.01
+   },
+   "raw_mapping_rows": {
+    "context": "rows",
+    "correct": 364083792,
+    "naive": 282648696,
+    "tol": 0
+   },
+   "unmapped_observed_keys": {
+    "context": "keys",
+    "correct": 257,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

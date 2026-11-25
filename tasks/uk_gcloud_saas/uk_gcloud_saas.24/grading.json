@@ -1,0 +1,188 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "all_sales_gbp",
+   "expected": 251127276.92,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "non_sme_sales_gbp",
+   "expected": 155996267.54,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "sme_line_share_pct",
+   "expected": 58.5654,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "sme_sales_gbp",
+   "expected": 95131009.38,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "sme_supplier_count",
+   "expected": 160,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "sme_value_share_pct",
+   "expected": 37.8816,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "supplier_count",
+   "expected": 260,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "top5_sme_concentration_pct",
+   "expected": 34.1602,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "field_equals",
+   "field": "top_sme_suppliers",
+   "expected": [
+    {
+     "share_pct": 10.2991,
+     "sme_line_count": 119,
+     "sme_value_gbp": 9797598.12,
+     "supplier": "UKCloud Ltd"
+    },
+    {
+     "share_pct": 9.0212,
+     "sme_line_count": 8,
+     "sme_value_gbp": 8582000.18,
+     "supplier": "Solirius Ltd"
+    },
+    {
+     "share_pct": 5.473,
+     "sme_line_count": 113,
+     "sme_value_gbp": 5206481.59,
+     "supplier": "Eduserv"
+    },
+    {
+     "share_pct": 4.8286,
+     "sme_line_count": 5,
+     "sme_value_gbp": 4593462.5,
+     "supplier": "Allen Lane Ltd"
+    },
+    {
+     "share_pct": 4.5383,
+     "sme_line_count": 12,
+     "sme_value_gbp": 4317353.13,
+     "supplier": "Lifecycle Sourcing Limited"
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.24.trap.sme_line_share_pct",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "sme_line_share_pct",
+    "value": 37.8816,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.24.trap.sme_supplier_count",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "sme_supplier_count",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.24.trap.sme_value_share_pct",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "sme_value_share_pct",
+    "value": 58.5654,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.24.trap.top5_sme_concentration_pct",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "top5_sme_concentration_pct",
+    "value": 100.0,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "all_sales_gbp": 251127276.92,
+   "non_sme_sales_gbp": 155996267.54,
+   "sme_line_share_pct": 58.5654,
+   "sme_sales_gbp": 95131009.38,
+   "sme_supplier_count": 160,
+   "sme_value_share_pct": 37.8816,
+   "supplier_count": 260,
+   "top5_sme_concentration_pct": 34.1602,
+   "top_sme_suppliers": [
+    {
+     "share_pct": 10.2991,
+     "sme_line_count": 119,
+     "sme_value_gbp": 9797598.12,
+     "supplier": "UKCloud Ltd"
+    },
+    {
+     "share_pct": 9.0212,
+     "sme_line_count": 8,
+     "sme_value_gbp": 8582000.18,
+     "supplier": "Solirius Ltd"
+    },
+    {
+     "share_pct": 5.473,
+     "sme_line_count": 113,
+     "sme_value_gbp": 5206481.59,
+     "supplier": "Eduserv"
+    },
+    {
+     "share_pct": 4.8286,
+     "sme_line_count": 5,
+     "sme_value_gbp": 4593462.5,
+     "supplier": "Allen Lane Ltd"
+    },
+    {
+     "share_pct": 4.5383,
+     "sme_line_count": 12,
+     "sme_value_gbp": 4317353.13,
+     "supplier": "Lifecycle Sourcing Limited"
+    }
+   ]
+  },
+  "script": "reference/gold.py"
+ }
+}

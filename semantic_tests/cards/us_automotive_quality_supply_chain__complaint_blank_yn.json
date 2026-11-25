@@ -1,0 +1,270 @@
+{
+ "card_id": "us_automotive_quality_supply_chain__complaint_blank_yn",
+ "space": "us_automotive_quality_supply_chain",
+ "key_cols": [
+  "make",
+  "received_year"
+ ],
+ "metric": {
+  "name": "No-crash consumer complaints by make and received year",
+  "description": "Number of consumer complaints, counted once per complaint number, whose crash indicator reads 'N' (no crash), for one vehicle make and one calendar year in which the complaint was received. Each output value is the count of surviving complaint rows for that make and year, returned as a double. The output is sorted by make and then received_year.",
+  "unit": "complaints (count)",
+  "grain": [
+   {
+    "column": "make",
+    "meaning": "Vehicle make complained about: the text of fact_consumer_complaint.make with leading and trailing whitespace removed. Case, internal spacing and spelling are preserved as-is, so 'FORD' and 'Ford' remain separate groups."
+   },
+   {
+    "column": "received_year",
+    "meaning": "Calendar year the complaint was received: the first 4 characters of the text in fact_consumer_complaint.received_month (for example '2023' out of '2023-05'), read as an integer. The month part is discarded; no date parsing or validation is applied."
+   }
+  ],
+  "tables": [
+   "fact_consumer_complaint"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Scope: only complaint rows whose odi_number is filled in are considered. Rows with a NULL odi_number are dropped before any counting, even if they carry a make, received_month or crash value.",
+   "misreading": "An analyst would plausibly count every row in fact_consumer_complaint, including records without an official complaint number, inflating the totals.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Deduplication: each complaint is counted at most once per odi_number. When the same odi_number appears on several rows, exactly one row is kept: a row with a non-blank crash value if one exists (rows with blank/NULL crash sort last), and among non-blank crash texts the alphabetically first one (so 'false' beats 'n', 'no' and 'y'). The kept row also supplies the make and received_year used for grouping. If several kept candidates tie on crash value, the choice among them is arbitrary.",
+   "misreading": "An analyst would plausibly count every duplicate row for the same odi_number (double-counting complaints that appear several times in the table), or de-duplicate keeping the first or last row in table order, which can attribute the complaint to a different make, year or crash flag when duplicates disagree.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Blank crash means no crash: before classification the crash field is converted to text, stripped of leading and trailing whitespace and lowercased; if the result is empty, or the field is NULL, it is replaced by the literal 'false', i.e. treated as 'no crash'. Rationale from the complaint dictionary: previously blank Y/N fields such as crash now show as 'N', so blank is a valid 'no', not a missing value.",
+   "misreading": "An analyst would plausibly filter out blank-crash complaints as 'unknown or missing data', or classify them as crashes ('Y'); both change the counts.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Recognized 'no' values: a complaint is classified 'N' (no crash) only when its normalized crash text (whitespace-trimmed and lowercased, blank handled per the blank rule) equals one of the literals 'false', 'n' or 'no'. Every other value — for example 'y', 'yes', 'true', '0' or a typo — is classified 'Y' (crash).",
+   "misreading": "An analyst would plausibly accept a wider set of no-values (such as '0', 'f', 'none', 'not applicable') or match the raw crash text without trimming and lowercasing, misclassifying entries like 'False' or 'No '.",
+   "sites": [
+    "s4",
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Counted population: only complaints classified with crash_flag 'N' are counted. Complaints classified 'Y' (crash) are simply excluded from the count, not subtracted. For each make and received_year the value is the number of surviving rows, cast to a double.",
+   "misreading": "An analyst would plausibly report all complaints per make and year regardless of crash, or the number of crash ('Y') complaints — the exact opposite population.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t02",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Make grouping: the group key is the make text of fact_consumer_complaint.make with only leading and trailing whitespace removed. Case, internal spacing and spelling are not normalized, so values that still differ after trimming form separate groups.",
+   "misreading": "An analyst would plausibly group by the raw make string without trimming (splitting 'Ford ' and 'Ford' into two makes), or normalize case and spelling to canonical manufacturer names, merging groups the certified metric keeps apart.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "Year derivation: the year is taken solely from the first 4 characters of the received_month text in fact_consumer_complaint.received_month (e.g. '2023' from '2023-05') and read as an integer. Anything after the 4th character — month digits, separators — is ignored, and the string is not parsed or validated as a date.",
+   "misreading": "An analyst would plausibly parse received_month as a full date, keep month-level granularity, or extract the year from a different position of the string, producing different year buckets (especially for malformed values).",
+   "sites": [
+    "s8"
+   ],
+   "tests": [
+    "t00",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "crash_flag = 'N'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t02",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT odi_number IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "ROW_NUMBER() OVER (PARTITION BY odi_number ORDER BY crash_raw) = 1",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "CASE WHEN COALESCE(crash_raw, 'false') IN ('false', 'n', 'no') THEN 'N' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "COALESCE(crash_raw, 'false') IN ('false', 'n', 'no')",
+   "ops": [
+    "drop_in_item"
+   ],
+   "mids": [
+    "m06",
+    "m07",
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "COALESCE(crash_raw, 'false')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_consumer_complaint.make",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "fact_consumer_complaint.received_month",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t00",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

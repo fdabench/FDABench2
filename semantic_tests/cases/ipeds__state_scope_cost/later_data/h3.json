@@ -1,0 +1,7 @@
+{
+ "description": "Ten new California for-profit institutions (cloned rows, new unitids) report costs; four Puerto Rico for-profit branches are added with 'NA' (unavailable) cost.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(92000000 + ROW_NUMBER() OVER (ORDER BY unitid) AS VARCHAR) AS unitid) FROM fact_scorecard_institution WHERE state = 'CA' AND control = '3' AND TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL ORDER BY unitid LIMIT 10",
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(93000000 + ROW_NUMBER() OVER (ORDER BY unitid) AS VARCHAR) AS unitid, 'NA' AS cost_attendance) FROM fact_scorecard_institution WHERE state = 'PR' AND control = '3' ORDER BY unitid LIMIT 4"
+ ]
+}

@@ -1,0 +1,221 @@
+{
+ "det": [
+  {
+   "field": "snapshot_rows",
+   "check": "numeric_tolerance",
+   "expected": 6273,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "institutions",
+   "check": "numeric_tolerance",
+   "expected": 2325,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "usable_earnings",
+   "check": "numeric_tolerance",
+   "expected": 1745,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unavailable_earnings",
+   "check": "numeric_tolerance",
+   "expected": 580,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "earnings",
+   "check": "numeric_tolerance",
+   "expected": 30072,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/for_profit_earnings.csv",
+   "format": "csv",
+   "schema": {
+    "unitid": "number",
+    "instnm": "string",
+    "state": "string",
+    "control": "number",
+    "earnings": "number",
+    "population": "string",
+    "statistic": "string",
+    "institution_count": "number"
+   },
+   "row_count": 2325,
+   "key_cols": [
+    "unitid"
+   ],
+   "float_round": 0,
+   "canonical_sha256": "84d92e008ac9f404140049032d60458924eca1b944e122ea9bf1fa22791b11d9",
+   "cell_probes": [
+    {
+     "key": {
+      "unitid": 101116
+     },
+     "column": "control",
+     "expected": 3,
+     "atol": 0
+    },
+    {
+     "key": {
+      "unitid": 101116
+     },
+     "column": "population",
+     "expected": "for_profit_control_3"
+    },
+    {
+     "key": {
+      "unitid": 102845
+     },
+     "column": "earnings",
+     "expected": 35504,
+     "atol": 0
+    },
+    {
+     "key": {
+      "unitid": 127945
+     },
+     "column": "state",
+     "expected": "CO"
+    },
+    {
+     "key": {
+      "unitid": 233286
+     },
+     "column": "earnings",
+     "expected": 17106,
+     "atol": 0
+    },
+    {
+     "key": {
+      "unitid": 447883
+     },
+     "column": "statistic",
+     "expected": "median_10yr_earnings_usd"
+    },
+    {
+     "key": {
+      "unitid": 49362801
+     },
+     "column": "institution_count",
+     "expected": 2325,
+     "atol": 0
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact",
+     "expected": 2325,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FILTER (WHERE earnings IS NOT NULL) FROM artifact",
+     "expected": 1745,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT median(earnings) FROM artifact",
+     "expected": 30072,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(DISTINCT population) FROM artifact",
+     "expected": 1,
+     "atol": 0
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.forprofit_private_pool",
+   "ku_id": "ipeds.doc.private_forprofit_split",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "institutions",
+    "value": 4226,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.forprofit_average_earnings",
+   "ku_id": "ipeds.doc.earnings_median",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "earnings",
+    "value": 33445,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "earnings": 30072,
+   "institutions": 2325,
+   "snapshot_rows": 6273,
+   "unavailable_earnings": 580,
+   "usable_earnings": 1745
+  },
+  "cross_check": "agree:duckdb-median-and-python-recomputation",
+  "fingerprints": {
+   "duplicate_forprofit_unitids": {
+    "context": "duplicate rows",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   },
+   "forprofit_earnings_headline": {
+    "context": "dollars",
+    "correct": 30072,
+    "naive": 33445,
+    "tol": 0
+   },
+   "forprofit_institution_count": {
+    "context": "institutions",
+    "correct": 2325,
+    "naive": 4226,
+    "tol": 0
+   },
+   "forprofit_numeric_earnings_count": {
+    "context": "earnings rows",
+    "correct": 1745,
+    "naive": 2325,
+    "tol": 0
+   },
+   "private_pool_median_headline": {
+    "context": "dollars",
+    "correct": 30072,
+    "naive": 38933,
+    "tol": 0
+   },
+   "snapshot_row_count": {
+    "context": "rows",
+    "correct": 6273,
+    "naive": null,
+    "tol": 0
+   },
+   "unavailable_earnings_rows": {
+    "context": "unavailable rows",
+    "correct": 580,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

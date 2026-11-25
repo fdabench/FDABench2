@@ -1,0 +1,6 @@
+{
+ "description": "TD Bank launches one more regional plan with the same 16-state footprint as TD Cash (existing generic product name Visa Platinum). Gold q1 rises by 16, naive by 1.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Platinum' AS \"Product Name\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Td Bank, National Association' AND \"Product Name\" = 'TD Cash' LIMIT 1"
+ ]
+}

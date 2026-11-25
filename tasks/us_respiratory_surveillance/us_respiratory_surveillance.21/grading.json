@@ -1,0 +1,139 @@
+{
+ "det": [
+  {
+   "id": "all_cause_deaths",
+   "field": "all_cause_deaths",
+   "expected": 8920,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "monthly_intervals",
+   "field": "monthly_intervals",
+   "expected": [
+    {
+     "lower_pct": 0.147547,
+     "month": "2024-01",
+     "upper_pct": 1.327923
+    },
+    {
+     "lower_pct": 0.14404,
+     "month": "2024-02",
+     "upper_pct": 1.296363
+    },
+    {
+     "lower_pct": 0.437063,
+     "month": "2024-03",
+     "upper_pct": 1.369464
+    }
+   ],
+   "critical": false,
+   "check": "list_exact"
+  },
+  {
+   "id": "quarter_lower_pct",
+   "field": "quarter_lower_pct",
+   "expected": 0.257848,
+   "critical": true,
+   "check": "numeric_tolerance",
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "quarter_upper_pct",
+   "field": "quarter_upper_pct",
+   "expected": 1.334081,
+   "critical": true,
+   "check": "numeric_tolerance",
+   "atol": 1e-06,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.21.mean_weekly_percent",
+   "ku_id": "us_respiratory_surveillance.state_mortality_ends_2023w43",
+   "kind": "naive",
+   "tag": "mean_weekly_percent",
+   "detect": {
+    "field": "quarter_upper_pct",
+    "value": 1.336484,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.21.retired_state_year_fallback",
+   "ku_id": "us_respiratory_surveillance.state_mortality_ends_2023w43",
+   "kind": "naive",
+   "tag": "retired_state_year_fallback",
+   "detect": {
+    "field": "quarter_lower_pct",
+    "value": 1.146236,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.21.suppression_zero",
+   "ku_id": "us_respiratory_surveillance.state_mortality_ends_2023w43",
+   "kind": "naive",
+   "tag": "suppression_zero",
+   "detect": {
+    "field": "quarter_lower_pct",
+    "value": 0.123318,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "all_cause_deaths": 8920,
+   "monthly_intervals": [
+    {
+     "lower_pct": 0.147547,
+     "month": "2024-01",
+     "upper_pct": 1.327923
+    },
+    {
+     "lower_pct": 0.14404,
+     "month": "2024-02",
+     "upper_pct": 1.296363
+    },
+    {
+     "lower_pct": 0.437063,
+     "month": "2024-03",
+     "upper_pct": 1.369464
+    }
+   ],
+   "quarter_lower_pct": 0.257848,
+   "quarter_upper_pct": 1.334081
+  },
+  "fingerprints": {
+   "mean_weekly_percent": {
+    "correct": 1.334081,
+    "field": "quarter_upper_pct",
+    "naive": 1.336484,
+    "tol": 1e-06
+   },
+   "retired_state_year_fallback": {
+    "correct": 0.257848,
+    "field": "quarter_lower_pct",
+    "naive": 1.146236,
+    "tol": 1e-06
+   },
+   "suppression_zero": {
+    "correct": 0.257848,
+    "field": "quarter_lower_pct",
+    "naive": 0.123318,
+    "tol": 1e-06
+   }
+  },
+  "cross_check": "Runtime warehouse calculation; scoped factory and independent reconciliation recorded in acceptance report.",
+  "program": "reference/gold.py"
+ }
+}

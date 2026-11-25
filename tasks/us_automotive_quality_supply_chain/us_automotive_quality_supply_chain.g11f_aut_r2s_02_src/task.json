@@ -1,0 +1,58 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_02_src",
+ "title": "Compare Volt driving cycles",
+ "type": "query",
+ "question": "Powertrain research is reviewing the 2011 Chevrolet Volt's EPA efficiency under typical gasoline-and-electricity use. How large is the gap between city and highway performance, which cycle is stronger, and what is the overall rating? Also express highway efficiency as a percentage of city efficiency so the team can compare the two cycles.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "cycle_gap_mpge": {
+     "type": "number",
+     "desc": "Absolute difference between city and highway efficiency.",
+     "critical": false,
+     "unit": "MPGe",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "composite_rating_mpge": {
+     "type": "number",
+     "desc": "Overall efficiency for gasoline-and-electricity driving.",
+     "critical": true,
+     "unit": "MPGe",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "highway_retention_pct": {
+     "type": "number",
+     "desc": "Highway efficiency as a percentage of city efficiency.",
+     "critical": true,
+     "unit": "percent",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "stronger_cycle": {
+     "type": "enum",
+     "desc": "Driving cycle with higher efficiency.",
+     "critical": false,
+     "allowed_values": [
+      "City",
+      "Highway",
+      "Equal"
+     ]
+    }
+   },
+   "critical_fields": [
+    "composite_rating_mpge",
+    "highway_retention_pct"
+   ]
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "Design target; no empirical timing claim."
+  }
+ }
+}

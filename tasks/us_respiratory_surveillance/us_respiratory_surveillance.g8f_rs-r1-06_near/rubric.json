@@ -1,0 +1,92 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-06_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The service-area reconstruction applies the state-population combination described in ilinet_overview.html to final total-age ILI percentages and matched ACS populations.",
+   "fails_when": "States receive equal weights, survey visit counts supply the weights, or the stored US aggregate is substituted for the service-area reconstruction."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Final spring observations are selected within each state/year/week/total-age key by numeric issue descending and lag ascending before population is attached.",
+   "fails_when": "Multiple release issues for the same state-week are retained in the reconstruction or one global latest issue discards otherwise valid state reports."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The spring movement categories use the outpatient ILI paragraph's strict percentage-point change threshold, including its stable boundary.",
+   "fails_when": "Every nonzero change is classified as movement, the clinical-laboratory positivity threshold is borrowed, or relative percent change replaces percentage points."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The area estimate and the state-category tally cover the same matched reporting jurisdictions in both spring weeks.",
+   "fails_when": "The prior-week rate, current-week rate or classification distribution uses a different set of reporting states."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The contiguous service-area filter excludes Alaska and Hawaii as well as federal aggregate rows while retaining the District of Columbia.",
+   "fails_when": "Alaska or Hawaii contributes to the area's population weighting, DC is excluded as a non-state, or US/HHS rows are counted as jurisdictions."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The population_denominator is the ACS resident population of the matched service area, distinct from num_patients in the ILINet visit reports.",
+   "fails_when": "ILINet patient visits are described as the population denominator or the entire ACS table is summed before the reporting-area match."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The spring area classification is obtained from the change in the two reconstructed area percentages before rounding, rather than from a majority vote of state classifications.",
+   "fails_when": "The most common state category determines the area label or rounded weekly estimates control a threshold-boundary decision."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The briefing interprets the reconstructed ILI percentages as outpatient symptom-defined visits rather than influenza-confirmed infections among all residents.",
+   "fails_when": "The population-weighted ILI percentage is described as the fraction of residents with laboratory-confirmed flu."
+  }
+ ]
+}

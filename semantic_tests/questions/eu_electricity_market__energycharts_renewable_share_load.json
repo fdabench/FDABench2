@@ -1,0 +1,56 @@
+{
+ "case": "eu_electricity_market__energycharts_renewable_share_load",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In how many hours of 2025 did Germany's renewable share reach or exceed 100%?",
+   "gold": "WITH hourly_ren AS (\n  SELECT ts_utc, SUM(generation_mw) AS ren_mw\n  FROM (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE' AND year = 2025\n  ) g\n  JOIN dim_production_type d USING (production_type_code)\n  WHERE d.renewable_flag = '1'\n  GROUP BY ts_utc\n),\nhourly_load AS (\n  SELECT DISTINCT ts_utc, load_mw\n  FROM energycharts_de_2\n  WHERE country_iso2 = 'DE' AND year = 2025\n)\nSELECT COUNT(*)\nFROM hourly_ren r\nJOIN hourly_load l USING (ts_utc)\nWHERE 100.0 * r.ren_mw / l.load_mw >= 100.0",
+   "gold_base": 489.0,
+   "naive": "WITH hourly_gen AS (\n  SELECT ts_utc,\n    SUM(CASE WHEN d.renewable_flag = '1' THEN g.generation_mw ELSE 0 END) AS ren_mw,\n    SUM(g.generation_mw) AS tot_gen_mw\n  FROM (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE' AND year = 2025\n  ) g\n  JOIN dim_production_type d USING (production_type_code)\n  GROUP BY ts_utc\n)\nSELECT COUNT(*)\nFROM hourly_gen\nWHERE 100.0 * ren_mw / tot_gen_mw >= 100.0",
+   "naive_reason": "The analyst divides hourly renewable electricity by total generation from energycharts_de instead of dividing by public-grid load from energycharts_de_2.",
+   "naive_base": 811.0,
+   "heldout": {
+    "description": "Late filing adds an extra high-renewable hour in 2025 where renewable generation exceeds public-grid load.",
+    "sql": [
+     "INSERT INTO energycharts_de SELECT * REPLACE ('2025-12-31T23:30:00Z' AS ts_utc, 2025 AS year) FROM energycharts_de WHERE ts_utc = '2026-03-22T12:00:00Z' LIMIT 85",
+     "INSERT INTO energycharts_de_2 SELECT * REPLACE ('2025-12-31T23:30:00Z' AS ts_utc, 2025 AS year) FROM energycharts_de_2 WHERE ts_utc = '2026-03-22T12:00:00Z' LIMIT 5"
+    ]
+   },
+   "gold_held": 490.0,
+   "naive_held": 812.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In how many hours of February 2026 did Germany's renewable share reach or exceed 110%?",
+   "gold": "WITH hourly_ren AS (\n  SELECT ts_utc, SUM(generation_mw) AS ren_mw\n  FROM (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE' AND year = 2026 AND ts_utc LIKE '2026-02%'\n  ) g\n  JOIN dim_production_type d USING (production_type_code)\n  WHERE d.renewable_flag = '1'\n  GROUP BY ts_utc\n),\nhourly_load AS (\n  SELECT DISTINCT ts_utc, load_mw\n  FROM energycharts_de_2\n  WHERE country_iso2 = 'DE' AND year = 2026 AND ts_utc LIKE '2026-02%'\n)\nSELECT COUNT(*)\nFROM hourly_ren r\nJOIN hourly_load l USING (ts_utc)\nWHERE 100.0 * r.ren_mw / l.load_mw >= 110.0",
+   "gold_base": 0.0,
+   "naive": "WITH hourly_gen AS (\n  SELECT ts_utc,\n    SUM(CASE WHEN d.renewable_flag = '1' THEN g.generation_mw ELSE 0 END) AS ren_mw,\n    SUM(CASE WHEN g.generation_mw > 0 THEN g.generation_mw ELSE 0 END) AS pos_gen_mw\n  FROM (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE' AND year = 2026 AND ts_utc LIKE '2026-02%'\n  ) g\n  JOIN dim_production_type d USING (production_type_code)\n  GROUP BY ts_utc\n)\nSELECT COUNT(*)\nFROM hourly_gen\nWHERE 100.0 * ren_mw / pos_gen_mw >= 110.0",
+   "naive_reason": "The analyst divides renewable generation by total positive generation from energycharts_de instead of dividing by public-grid load from energycharts_de_2; in February 2026 no hour currently reaches 110% of load, so both return 0 today, but positive generation can never be less than renewable generation so the naive query stays at 0 even when an hour exceeding 110% of load is added.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Late-arriving February 2026 telemetry adds an hour with high solar and wind output where renewable generation exceeds 110% of public-grid load.",
+    "sql": [
+     "INSERT INTO energycharts_de SELECT * REPLACE ('2026-02-28T23:30:00Z' AS ts_utc) FROM energycharts_de WHERE ts_utc = '2026-03-22T12:00:00Z' LIMIT 85",
+     "INSERT INTO energycharts_de_2 SELECT * REPLACE ('2026-02-28T23:30:00Z' AS ts_utc) FROM energycharts_de_2 WHERE ts_utc = '2026-03-22T12:00:00Z' LIMIT 5"
+    ]
+   },
+   "gold_held": 1.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the ratio of total fossil-fuel electricity generation to total public-grid load in Germany in 2025, expressed in percent?",
+   "gold": "WITH fossil_gen AS (\n  SELECT SUM(generation_mw) AS fossil_mw\n  FROM (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE' AND year = 2025\n  ) g\n  JOIN dim_production_type d USING (production_type_code)\n  WHERE d.fuel_class = 'fossil'\n),\ntot_load AS (\n  SELECT SUM(load_mw) AS load_mw\n  FROM (\n    SELECT DISTINCT country_iso2, ts_utc, load_mw, year\n    FROM energycharts_de_2\n    WHERE country_iso2 = 'DE' AND year = 2025\n  )\n)\nSELECT 100.0 * f.fossil_mw / l.load_mw\nFROM fossil_gen f\nCROSS JOIN tot_load l",
+   "gold_base": 33.17406994916529,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

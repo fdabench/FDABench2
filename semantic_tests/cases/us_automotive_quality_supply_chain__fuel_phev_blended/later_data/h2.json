@@ -1,0 +1,6 @@
+{
+ "description": "A new 2013 blended plug-in variant is added (cloned from the 2013 Ford C-MAX Energi row with phev_blended=true). Both the flag rule and the text match increase.",
+ "sql": [
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33416' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"33336\"', '\"id\": \"33416\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33336'"
+ ]
+}

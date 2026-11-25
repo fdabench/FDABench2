@@ -1,0 +1,97 @@
+{
+ "det": [
+  {
+   "id": "lower_income_share_pct",
+   "field": "lower_income_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 43.54,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "id": "mean_home_value",
+   "field": "mean_home_value",
+   "check": "numeric_tolerance",
+   "expected": 515231.08,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "id": "median_household_income",
+   "field": "median_household_income",
+   "check": "numeric_tolerance",
+   "expected": 79033.0,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "tract_observations",
+   "field": "tract_observations",
+   "check": "numeric_tolerance",
+   "expected": 27026,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_33.trap.lower_income_share_pct",
+   "kind": "naive",
+   "tag": "lower_income_share_pct",
+   "detect": {
+    "field": "lower_income_share_pct",
+    "value": 1.53,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_33.trap.tract_observations",
+   "kind": "naive",
+   "tag": "tract_observations",
+   "detect": {
+    "field": "tract_observations",
+    "value": 767708,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "lower_income_share_pct": 43.54,
+   "mean_home_value": 515231.08,
+   "median_household_income": 79033.0,
+   "tract_observations": 27026
+  },
+  "fingerprints": {
+   "lower_income_share_pct": {
+    "context": "lower_income_share_pct",
+    "correct": 43.54,
+    "naive": 1.53,
+    "tol": 0.01
+   },
+   "mean_home_value": {
+    "context": "mean_home_value",
+    "correct": 515231.08,
+    "naive": null,
+    "tol": 0.01
+   },
+   "median_household_income": {
+    "context": "median_household_income",
+    "correct": 79033.0,
+    "naive": null,
+    "tol": 0.01
+   },
+   "tract_observations": {
+    "context": "tract_observations",
+    "correct": 27026,
+    "naive": 767708,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "case": "us_mortgage__refinance_action_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "How many distinct lenders recorded a refinance volume of at least $50,000,000 in 2023?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT f.lender_id\n    FROM fact_hmda_applications f\n    JOIN dim_loan_features d ON f.loan_feature_id = d.loan_feature_id\n    WHERE f.activity_year = '2023'\n      AND d.loan_purpose IN ('31', '32')\n      AND f.action_taken = '1'\n    GROUP BY f.lender_id\n    HAVING SUM(TRY_CAST(f.loan_amount AS BIGINT)) >= 50000000\n)",
+   "gold_base": 87.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT f.lender_id\n    FROM fact_hmda_applications f\n    JOIN dim_loan_features d ON f.loan_feature_id = d.loan_feature_id\n    WHERE f.activity_year = '2023'\n      AND d.loan_purpose IN ('31', '32')\n      AND f.action_taken IN ('1', '2')\n    GROUP BY f.lender_id\n    HAVING SUM(TRY_CAST(f.loan_amount AS BIGINT)) >= 50000000\n)",
+   "naive_reason": "Without knowing the refinance reporting rule that restricts refinance volume strictly to originated loans, an analyst includes all lender-approved refinance applications—both originated loans (`action_taken = '1'`) and applications approved by the lender but not accepted by the applicant (`action_taken = '2'`).",
+   "naive_base": 92.0,
+   "heldout": {
+    "description": "Late-filed 2023 refinance applications that were approved but not accepted are loaded into the HMDA applications fact table.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 9000000 AS VARCHAR) AS application_id, '2' AS action_taken) FROM fact_hmda_applications WHERE activity_year = '2023' AND lender_id = '463' AND action_taken = '1' LIMIT 10"
+    ]
+   },
+   "gold_held": 87.0,
+   "naive_held": 92.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "What was the year-over-year change in total refinance volume (in dollars, 2023 minus 2022) across all lenders?",
+   "gold": "SELECT\n    SUM(TRY_CAST(f.loan_amount AS BIGINT)) FILTER (WHERE f.activity_year = '2023') -\n    SUM(TRY_CAST(f.loan_amount AS BIGINT)) FILTER (WHERE f.activity_year = '2022')\nFROM fact_hmda_applications f\nJOIN dim_loan_features d ON f.loan_feature_id = d.loan_feature_id\nWHERE f.activity_year IN ('2022', '2023')\n  AND d.loan_purpose IN ('31', '32')\n  AND f.action_taken = '1'",
+   "gold_base": -33858280000.0,
+   "naive": "SELECT\n    SUM(TRY_CAST(f.loan_amount AS BIGINT)) FILTER (WHERE f.activity_year = '2023') -\n    SUM(TRY_CAST(f.loan_amount AS BIGINT)) FILTER (WHERE f.activity_year = '2022')\nFROM fact_hmda_applications f\nJOIN dim_loan_features d ON f.loan_feature_id = d.loan_feature_id\nWHERE f.activity_year IN ('2022', '2023')\n  AND d.loan_purpose IN ('31', '32')\n  AND f.action_taken IN ('1', '2')",
+   "naive_reason": "An analyst unfamiliar with the refinance reporting view definition includes both originated loans (`action_taken = '1'`) and approved-but-not-accepted applications (`action_taken = '2'`) when computing total refinance dollar volume.",
+   "naive_base": -35002370000.0,
+   "heldout": {
+    "description": "Additional 2023 refinance applications that were approved but not accepted arrive in a subsequent regulatory filing update.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 9100000 AS VARCHAR) AS application_id, '2' AS action_taken) FROM fact_hmda_applications WHERE activity_year = '2023' AND action_taken = '1' AND loan_feature_id = '1' LIMIT 20"
+    ]
+   },
+   "gold_held": -33858280000.0,
+   "naive_held": -34994160000.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In county 36123 (Yates County, NY), what was the change in total refinance volume (in dollars, 2023 minus 2024) between 2024 and 2023, and wait—specifically, what was the total refinance volume (in dollars) in county 36123 in 2023 across all lenders that had at least 5 refinance applications in that county in 2023?",
+   "gold": "SELECT SUM(TRY_CAST(f.loan_amount AS BIGINT))\nFROM fact_hmda_applications f\nJOIN dim_loan_features d ON f.loan_feature_id = d.loan_feature_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2023'\n  AND g.county_code = '36123'\n  AND d.loan_purpose IN ('31', '32')\n  AND f.action_taken = '1'\n  AND f.lender_id IN (\n      SELECT f2.lender_id\n      FROM fact_hmda_applications f2\n      JOIN dim_loan_features d2 ON f2.loan_feature_id = d2.loan_feature_id\n      JOIN dim_geography g2 ON f2.geography_id = g2.geography_id\n      WHERE f2.activity_year = '2023'\n        AND g2.county_code = '36123'\n        AND d2.loan_purpose IN ('31', '32')\n      GROUP BY f2.lender_id\n      HAVING COUNT(*) >= 5\n  )",
+   "gold_base": 5590000.0,
+   "naive": "SELECT SUM(TRY_CAST(f.loan_amount AS BIGINT))\nFROM fact_hmda_applications f\nJOIN dim_loan_features d ON f.loan_feature_id = d.loan_feature_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2023'\n  AND g.county_code = '36123'\n  AND d.loan_purpose IN ('31', '32')\n  AND f.action_taken IN ('1', '2')\n  AND f.lender_id IN (\n      SELECT f2.lender_id\n      FROM fact_hmda_applications f2\n      JOIN dim_loan_features d2 ON f2.loan_feature_id = d2.loan_feature_id\n      JOIN dim_geography g2 ON f2.geography_id = g2.geography_id\n      WHERE f2.activity_year = '2023'\n        AND g2.county_code = '36123'\n        AND d2.loan_purpose IN ('31', '32')\n      GROUP BY f2.lender_id\n      HAVING COUNT(*) >= 5\n  )",
+   "naive_reason": "Without the business rule, the analyst counts both originated loans (`action_taken = '1'`) and approved-but-not-accepted applications (`action_taken = '2'`) toward refinance volume; in the current snapshot, county 36123 happens to have zero `action_taken = '2'` refinance records in 2023.",
+   "naive_base": 5590000.0,
+   "heldout": {
+    "description": "Late-reported 2023 refinance applications in county 36123 that were approved by the lender but not accepted by the borrower are added in a subsequent filing submission.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 9200000 AS VARCHAR) AS application_id, '2' AS action_taken) FROM fact_hmda_applications WHERE activity_year = '2023' AND lender_id = '199' AND action_taken = '1' AND geography_id IN (SELECT geography_id FROM dim_geography WHERE county_code = '36123') LIMIT 5"
+    ]
+   },
+   "gold_held": 5590000.0,
+   "naive_held": 5875000.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In 2023, what was the total dollar loan amount of home purchase applications (loan purpose 1) that were either originated or approved but not accepted?",
+   "gold": "SELECT SUM(TRY_CAST(f.loan_amount AS BIGINT))\nFROM fact_hmda_applications f\nJOIN dim_loan_features d ON f.loan_feature_id = d.loan_feature_id\nWHERE f.activity_year = '2023'\n  AND d.loan_purpose = '1'\n  AND f.action_taken IN ('1', '2')",
+   "gold_base": 57126180000.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

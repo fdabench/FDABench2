@@ -1,0 +1,77 @@
+{
+ "task_id": "terminal_search_ad_recommendation.23",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The time-domain audit selects sports rows before enumerating non-null impression labels.",
+   "fails_when": "The label census uses the full MIND feed or treats null as an observed impression label."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The article coverage count includes sports article rows whose hour is null.",
+   "fails_when": "The answer copies the all-category article total, counts impressions as articles, or drops null hours before the census."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The interpretation identifies hour labels as time-of-day categories without a calendar date.",
+   "fails_when": "The answer treats the delivered text as an event timestamp or claims timestamp-level analysis is supported."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The label count distinguishes each observed AM label from its PM counterpart.",
+   "fails_when": "The computation strips AM/PM before counting distinct values or counts impression rows instead of labels."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The examples preserve the first three distinct sports-impression labels in lexical order.",
+   "fails_when": "A label is reformatted, duplicated, not observed on sports impressions, or selected outside the requested lexical positions."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The explanation distinguishes absent article timing from missing impression-event timestamps.",
+   "fails_when": "The answer describes article nulls as damaged or lost impression timestamps, or imputes an impression time to article records."
+  }
+ ]
+}

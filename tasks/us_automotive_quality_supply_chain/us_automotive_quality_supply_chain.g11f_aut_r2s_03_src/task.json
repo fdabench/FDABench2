@@ -1,0 +1,55 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_03_src",
+ "title": "Compare BMW ownership bills",
+ "type": "query",
+ "question": "BMW's ownership team needs a fuel-cost comparison across the 2010 configurations in our extract for drivers covering 10,000 miles a year, using EPA's published prices and driving mix. What would the median annual bill be, how far below it is the cheapest option, how far above it is the most expensive, and how many configurations are represented?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "median_owner_bill_usd": {
+     "type": "number",
+     "desc": "Median annual fuel bill for the proposed driving schedule.",
+     "critical": true,
+     "unit": "USD",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "economy_saving_usd": {
+     "type": "number",
+     "desc": "Annual saving of the cheapest configuration relative to the median.",
+     "critical": true,
+     "unit": "USD",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "premium_extra_usd": {
+     "type": "number",
+     "desc": "Annual premium of the most expensive configuration relative to the median.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "catalog_configurations": {
+     "type": "number",
+     "desc": "Configurations represented in the ownership comparison.",
+     "critical": false,
+     "unit": "configurations",
+     "rounding": "Up to six decimal places; counts are integers."
+    }
+   },
+   "critical_fields": [
+    "median_owner_bill_usd",
+    "economy_saving_usd"
+   ]
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "Design target; no empirical timing claim."
+  }
+ }
+}

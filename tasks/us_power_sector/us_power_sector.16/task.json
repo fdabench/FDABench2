@@ -1,0 +1,82 @@
+{
+ "task_id": "us_power_sector.16",
+ "title": "Bound the Texas boiler-fuel heat outlook",
+ "type": "audit",
+ "persona_context": "You support a planning brief.",
+ "question": "The Texas planning desk is checking a 2024 boiler-fuel filing before using it in a heat outlook. Reconcile the source, plant, and plant-boiler identity populations, summarize the filing's exceptions, and give a lower-bound, upper-bound, and midpoint heat range from the published fuel intervals.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "boiler_rows": {
+     "type": "number",
+     "desc": "Texas 2024 boiler-fuel filing rows in the review population.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "distinct_plants": {
+     "type": "number",
+     "desc": "Distinct Texas plant identities represented in that population.",
+     "unit": "plants",
+     "rounding": "integer"
+    },
+    "distinct_boilers": {
+     "type": "number",
+     "desc": "Distinct boiler identities represented in that population.",
+     "unit": "boilers",
+     "rounding": "integer"
+    },
+    "exception_rows": {
+     "type": "number",
+     "desc": "Rows identified for quantity review in the filing",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "numeric_rows": {
+     "type": "number",
+     "desc": "Rows with a quantity available for the heat calculation.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "heat_range_low_mmbtu": {
+     "type": "number",
+     "desc": "Total heat using the lower published heat-content bound for each fuel.",
+     "unit": "MMBtu",
+     "rounding": "1 decimal"
+    },
+    "heat_range_high_mmbtu": {
+     "type": "number",
+     "desc": "Total heat using the upper published heat-content bound for each fuel.",
+     "unit": "MMBtu",
+     "rounding": "1 decimal"
+    },
+    "midpoint_heat_mmbtu": {
+     "type": "number",
+     "desc": "Total heat using the midpoint of each published fuel heat-content interval.",
+     "unit": "MMBtu",
+     "rounding": "1 decimal"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 40,
+   "basis": "A9f rebuild"
+  },
+  "efficiency": {
+   "max_tool_calls": 30,
+   "basis": "A9f rebuild"
+  },
+  "capped": {
+   "max_tool_calls": 30
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

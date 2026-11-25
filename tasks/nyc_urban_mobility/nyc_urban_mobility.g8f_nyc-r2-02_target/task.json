@@ -1,0 +1,102 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r2-02_target",
+ "title": "Station reference crosswalk audit",
+ "type": "audit",
+ "persona_context": "You are a NYC transit data analyst preparing a station performance brief.",
+ "question": "The transit data steward is validating a maintained station crosswalk before it is used in a network map. Reconcile every station complex with the catalogue and taxi-zone reference, summarize coverage by station borough, and quantify residual identifiers and distance evidence for the handoff.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "mapping_rows": {
+     "type": "integer",
+     "unit": "mappings",
+     "rounding": "integer",
+     "desc": "Rows in the maintained station-to-zone crosswalk delivered for review."
+    },
+    "station_ids": {
+     "type": "integer",
+     "unit": "station identifiers",
+     "rounding": "integer",
+     "desc": "Distinct station complexes represented in the crosswalk."
+    },
+    "matched_station_ids": {
+     "type": "integer",
+     "unit": "station identifiers",
+     "rounding": "integer",
+     "desc": "Crosswalk station identifiers that have a catalogue record."
+    },
+    "unmatched_station_ids": {
+     "type": "integer",
+     "unit": "station identifiers",
+     "rounding": "integer",
+     "desc": "Crosswalk station identifiers without a catalogue record."
+    },
+    "borough_summary": {
+     "type": "list",
+     "desc": "One row per station borough, including residual or unassigned entries, with mapping and station counts, missing catalogue count, and distance totals and averages; sorted by borough. Each item carries the keys borough, distance_mean, distance_total, mapping_count, missing_catalogue_count, station_count.",
+     "item_fields": {
+      "borough": {
+       "type": "string",
+       "desc": "Borough of the item."
+      },
+      "distance_mean": {
+       "type": "number",
+       "desc": "Distance mean of the item."
+      },
+      "distance_total": {
+       "type": "number",
+       "desc": "Distance total of the item."
+      },
+      "mapping_count": {
+       "type": "number",
+       "desc": "Mapping count of the item."
+      },
+      "missing_catalogue_count": {
+       "type": "number",
+       "desc": "Missing catalogue count of the item."
+      },
+      "station_count": {
+       "type": "number",
+       "desc": "Station count of the item."
+      }
+     }
+    },
+    "bridge_distance_total": {
+     "type": "number",
+     "unit": "miles",
+     "rounding": "2 decimals",
+     "desc": "Total distance represented by the crosswalk entries with a distance value."
+    },
+    "bridge_distance_mean": {
+     "type": "number",
+     "unit": "miles",
+     "rounding": "4 decimals",
+     "desc": "Average distance represented by the crosswalk entries with a distance value."
+    },
+    "coverage_reconciliation_rows": {
+     "type": "integer",
+     "unit": "mappings",
+     "rounding": "integer",
+     "desc": "Crosswalk mappings accounted for by catalogue-found and catalogue-not-found outcomes."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20
+  },
+  "efficiency": {
+   "max_tool_calls": 14
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

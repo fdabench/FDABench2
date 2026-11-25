@@ -1,0 +1,47 @@
+{
+ "task_id": "ny_labor_market.g9s_21",
+ "title": "Resolve LAUS measure codes before reporting",
+ "type": "analyze",
+ "persona_context": "You are preparing an auditable county labor-market snapshot for February 2024.",
+ "question": "Report Albany’s February 2024 unemployment rate, unemployed and employed populations, and civilian labor force, with the source interpretations supporting the snapshot.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "unemployment_rate": {
+     "type": "number",
+     "desc": "Albany February 2024 unemployment rate.",
+     "unit": "percent",
+     "rounding": "one decimal"
+    },
+    "unemployed_people": {
+     "type": "number",
+     "desc": "Albany February 2024 unemployed people.",
+     "unit": "people",
+     "rounding": "nearest person"
+    },
+    "employment_people": {
+     "type": "number",
+     "desc": "Albany February 2024 employed people.",
+     "unit": "people",
+     "rounding": "nearest person"
+    },
+    "labor_force_people": {
+     "type": "number",
+     "desc": "Albany February 2024 civilian labor force.",
+     "unit": "people",
+     "rounding": "nearest person"
+    },
+    "measure_mapping": {
+     "type": "string",
+     "desc": "Explain the source measure meanings supporting the reported figures.",
+     "allowed_values": null
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "description": "An existing weak-labelled Latin alias population for individuals receives 10 re-issued alias records labelled strong (cloned from weak rows with alias_strength set to 'strong'), plus 5 new weak Cyrillic aliases for entities.",
+ "sql": [
+  "INSERT INTO fact_sdn_alias SELECT * REPLACE ('strong' AS alias_strength) FROM fact_sdn_alias WHERE alias_strength = 'weak' AND alias_script = 'Latin' AND entity_uid IN (SELECT entity_uid FROM fact_sdn_entity WHERE entity_type = 'individual') ORDER BY alias_uid DESC LIMIT 10",
+  "INSERT INTO fact_sdn_alias SELECT * FROM fact_sdn_alias WHERE alias_strength = 'weak' AND alias_script = 'Cyrillic' AND entity_uid IN (SELECT entity_uid FROM fact_sdn_entity WHERE entity_type = 'entity') ORDER BY alias_uid LIMIT 5"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "The impression log delivers 20 extra sports candidates inside existing sports impressions (rows cloned from existing sports behavior rows, same user and impression, news_id swapped to another sports article seen in the log). Impression-row count rises, the user population does not.",
+ "sql": [
+  "INSERT INTO content_interaction_mind_news_rec SELECT s.* EXCLUDE (rn) REPLACE (n.news_id AS news_id) FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY imp_id, news_id) AS rn FROM content_interaction_mind_news_rec WHERE cat = 'sports' AND user_id IS NOT NULL ORDER BY imp_id, news_id LIMIT 20) s JOIN (SELECT news_id, ROW_NUMBER() OVER (ORDER BY news_id DESC) AS rn FROM (SELECT DISTINCT news_id FROM content_interaction_mind_news_rec WHERE cat = 'sports' AND user_id IS NOT NULL)) n USING (rn)"
+ ]
+}

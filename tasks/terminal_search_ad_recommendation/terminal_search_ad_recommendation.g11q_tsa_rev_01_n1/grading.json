@@ -1,0 +1,125 @@
+{
+ "det": [
+  {
+   "field": "test_cases",
+   "check": "numeric_tolerance",
+   "expected": 132,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "review_batches",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "reviewer_hours",
+   "check": "numeric_tolerance",
+   "expected": 15.4,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "unused_batch_capacity",
+   "check": "numeric_tolerance",
+   "expected": 18,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11q_tsa_rev_01_n1.new_rule",
+   "kind": "naive",
+   "tag": "new_rule",
+   "detect": {
+    "field": "test_cases",
+    "value": 408,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11q_tsa_rev_01_n1.new_rule",
+   "kind": "naive",
+   "tag": "new_rule",
+   "detect": {
+    "field": "review_batches",
+    "value": 14,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11q_tsa_rev_01_n1.new_rule",
+   "kind": "naive",
+   "tag": "new_rule",
+   "detect": {
+    "field": "reviewer_hours",
+    "value": 47.6,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11q_tsa_rev_01_n1.new_rule",
+   "kind": "naive",
+   "tag": "new_rule",
+   "detect": {
+    "field": "unused_batch_capacity",
+    "value": 12,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "test_cases": 132,
+   "review_batches": 5,
+   "reviewer_hours": 15.4,
+   "unused_batch_capacity": 18
+  },
+  "fingerprints": {
+   "test_cases": {
+    "context": "Launch membership substituted for the archived release",
+    "correct": 132,
+    "naive": 408,
+    "tol": 0
+   },
+   "review_batches": {
+    "context": "Launch membership substituted for the archived release",
+    "correct": 5,
+    "naive": 14,
+    "tol": 0
+   },
+   "reviewer_hours": {
+    "context": "Launch membership substituted for the archived release",
+    "correct": 15.4,
+    "naive": 47.6,
+    "tol": 0
+   },
+   "unused_batch_capacity": {
+    "context": "Launch membership substituted for the archived release",
+    "correct": 18,
+    "naive": 12,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

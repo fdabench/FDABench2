@@ -1,0 +1,6 @@
+{
+ "description": "DE 2025 gains an 'Other renewables' power category (0.45 GW), cloned from the DE 2025 Biomass row; a genuine GW addition that changes the power total.",
+ "sql": [
+  "INSERT INTO generation_installed_power SELECT * REPLACE ('Other renewables' AS production_type_code, '0.45' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2='DE' AND year='2025' AND production_type_code='Biomass' LIMIT 1"
+ ]
+}

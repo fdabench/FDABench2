@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.17",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Removed coverage agrees with the reference count of prior-release tracts absent from the current release.",
+   "fails_when": "The removal count differs from the reference or reports additions instead."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Prior, current and shared tract coverage agree with the reference counts for the requested release pair.",
+   "fails_when": "Any supporting coverage count is missing or differs from the reference."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The comparison uses tract membership in the 2022 and 2023 ACS releases.",
+   "fails_when": "Another release pair is used or coverage is computed from community profiles instead of ACS tract membership."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation identifies removed tracts by prior-minus-current membership.",
+   "fails_when": "It substitutes the difference of population sizes without checking tract membership."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Coverage is expressed as distinct tracts rather than repeated source or community rows.",
+   "fails_when": "Repeated identifiers are treated as additional tracts in any reported population."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported prior coverage equals shared coverage plus removed coverage.",
+   "fails_when": "Those counts fail to reconcile or the report reverses which release is prior."
+  }
+ ]
+}

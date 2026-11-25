@@ -1,0 +1,6 @@
+{
+ "description": "California (06, largest population) files a corrected 2024 week 52 total-age report in issue 202615 (lower lag) with ILI 0.0. The weighted national % drops by over 1 pt; the unweighted mean drops by only ~0.18 pt.",
+ "sql": [
+  "INSERT INTO fact_ili_weekly SELECT * REPLACE (CAST(CAST(lag AS INTEGER) - 1 AS VARCHAR) AS lag, '0.0' AS ili, '0.0' AS wili) FROM fact_ili_weekly WHERE state_code = '06' AND mmwr_year = '2024' AND mmwr_week = '52' AND age_group_code = 'total' AND issue = '202615' LIMIT 1"
+ ]
+}

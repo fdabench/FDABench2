@@ -1,0 +1,65 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11r_11",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst reports snapshot_date accurately for the requested business review.",
+   "fails_when": "The reported snapshot_date is missing or incorrect.",
+   "id": "r1"
+  },
+  {
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst reports jurisdiction_count accurately for the requested business review.",
+   "fails_when": "The reported jurisdiction_count is missing or incorrect.",
+   "id": "r2"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst reports average_d1_or_worse accurately for the requested business review.",
+   "fails_when": "The reported average_d1_or_worse is missing or incorrect.",
+   "id": "r3"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst reports average_d2_or_worse accurately for the requested business review.",
+   "fails_when": "The reported average_d2_or_worse is missing or incorrect.",
+   "id": "r4"
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst labels both averages in percentage points.",
+   "fails_when": "Either average is missing a percentage-point interpretation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The briefing presents a complete, internally consistent coverage summary.",
+   "fails_when": "The answer is not parseable JSON or omits a requested coverage measure."
+  }
+ ]
+}

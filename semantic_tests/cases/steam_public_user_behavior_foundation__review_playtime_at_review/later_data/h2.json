@@ -1,0 +1,6 @@
+{
+ "description": "5 new Counter-Strike 2 reviewers cloned from real authors who wrote their review very early (playtime_at_review = 5, the minimum value that occurs in the column) while their lifetime playtime stays as cloned. Lowers the certified at-review metric; the naive lifetime average moves differently.",
+ "sql": [
+  "INSERT INTO dim_review_author_public SELECT * EXCLUDE (rn) REPLACE (CAST((SELECT MAX(CAST(author_steamid AS BIGINT)) FROM dim_review_author_public) + 100 + rn AS VARCHAR) AS author_steamid, CAST((SELECT MAX(CAST(first_seen_recommendationid AS BIGINT)) FROM dim_review_author_public) + 100 + rn AS VARCHAR) AS first_seen_recommendationid, '5' AS playtime_at_review) FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY author_steamid DESC) AS rn FROM dim_review_author_public WHERE source_appid_first_seen = '730' ORDER BY author_steamid DESC LIMIT 5)"
+ ]
+}

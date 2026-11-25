@@ -1,0 +1,76 @@
+{
+ "task_id": "ipeds.g8f_ip-r2-02_target",
+ "title": "New York enrollment assurance queue",
+ "type": "semantic",
+ "persona_context": "You support an enrollment quality team deciding whether a benchmark can be certified.",
+ "question": "Before we certify an enrollment benchmark, prepare an assurance handoff for New York public institutions represented in the delivered directory and annual enrollment extract. Reconcile the published men-and-women headcount with the attributable enrollment amount. Quantify institutions needing review, prioritize the five largest, and recommend whether certification can proceed. Explain the evidence behind the recommendation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/methods.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "published_enrollment": {
+     "type": "number",
+     "unit": "students",
+     "desc": "Sum of the published annual men-and-women grand total for public institutions in New York with an all-students total in the annual enrollment extract. Count each institution total once and use the men-and-women measure."
+    },
+    "priority_institutions": {
+     "type": "list",
+     "desc": "The five largest institutions in the review set, or all if fewer than five qualify, ordered by published men-and-women total descending with institution identifier as the tie-breaker. For each institution, provide its identifier, name, and integer enrollment total. Each item carries the keys enrollment, institution_name, unitid.",
+     "item_fields": {
+      "enrollment": {
+       "type": "number",
+       "desc": "Enrollment of the item."
+      },
+      "institution_name": {
+       "type": "string",
+       "desc": "Institution name of the item."
+      },
+      "unitid": {
+       "type": "string",
+       "desc": "Unitid of the item."
+      }
+     }
+    },
+    "release_decision": {
+     "type": "string",
+     "allowed_values": [
+      "Proceed",
+      "Proceed with limitations",
+      "Hold for review"
+     ],
+     "desc": "Recommendation on whether the enrollment benchmark can be certified based on the available evidence."
+    },
+    "attributable_enrollment": {
+     "type": "number",
+     "nullable": true,
+     "unit": "students",
+     "desc": "Enrollment amount attributable to the selected source subset in the same cohort, or null when that amount cannot be identified from the delivered evidence."
+    },
+    "institutions_for_review": {
+     "type": "number",
+     "unit": "institutions",
+     "desc": "Cohort institutions whose enrollment total needs review before certification."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 16
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "case_id": "ipeds__private_scope_completion",
+ "space": "ipeds",
+ "def_id": "ipeds.doc.private_scope_completion",
+ "rule": "A private-institution completion rate averages the four-year completion rate over both private nonprofit (control 2) and private for-profit (control 3) institutions, using only numerically reported outcomes.",
+ "quote": "Institutions under private control are further classified as either nonprofit or for-profit.",
+ "doc_path": "output/documents/survey_methodology/08_institutional_groupings_in_ipeds.md",
+ "db": "${DATA_ROOT}/ipeds/output/duckdb/ipeds.duckdb",
+ "tables": [
+  "fact_scorecard_institution"
+ ],
+ "key_cols": [
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Private control in IPEDS spans nonprofit and for-profit; an analyst who equates private with nonprofit filters control='2' only and gets a different completion rate (0.626 vs 0.612 in CA, 0.561 vs 0.550 nationally)."
+ },
+ "definition": "Private-control aggregates include both private nonprofit and private for-profit institutions, so both controls belong in a private completion-rate summary."
+}

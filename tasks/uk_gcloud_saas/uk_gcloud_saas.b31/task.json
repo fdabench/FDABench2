@@ -1,0 +1,74 @@
+{
+ "task_id": "uk_gcloud_saas.b31",
+ "title": "Recalculate supplier filing exceptions",
+ "type": "analyze",
+ "persona_context": "You support procurement assurance by checking whether active marketplace suppliers have missed statutory accounts deadlines.",
+ "question": "The supplier-risk team is closing its May 2026 roster review on 1 October 2026. Match the active suppliers to Companies House and prepare an exception report with coverage counts, current filing status, and any records missing a deadline so the team can follow up before sign-off.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "active_matched_suppliers": {
+     "type": "number",
+     "desc": "Active Companies House records matched to the May supplier roster."
+    },
+    "dated_accounts": {
+     "type": "number",
+     "desc": "Matched active companies with an available accounts-filing deadline."
+    },
+    "undated_accounts": {
+     "type": "number",
+     "desc": "Matched active companies without an available accounts-filing deadline."
+    },
+    "overdue_suppliers": {
+     "type": "number",
+     "desc": "Matched active companies overdue for accounts filing at the review date."
+    },
+    "overdue_share_pct": {
+     "type": "number",
+     "desc": "Accounts-filing overdue rate among matched active companies, percent to four decimals."
+    },
+    "reported_overdue_companies": {
+     "type": "number",
+     "desc": "Matched active companies reported as overdue in the supplied company records."
+    },
+    "exceptions": {
+     "type": "list",
+     "desc": "Overdue supplier exceptions, identifying each supplier, company registration number, and next filing date; sort by supplier name then company number. Each item carries the keys company_number, next_due, supplier_name.",
+     "item_fields": {
+      "company_number": {
+       "type": "string",
+       "desc": "Company number of the item."
+      },
+      "next_due": {
+       "type": "string",
+       "desc": "Next due of the item."
+      },
+      "supplier_name": {
+       "type": "string",
+       "desc": "Supplier name of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 36,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

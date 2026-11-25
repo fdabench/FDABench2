@@ -1,0 +1,72 @@
+{
+ "case": "us_mortgage__income_thousands",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "For lender LEI 7H6GLXDRUGQFU57RNE97 in activity year 2021, what was the ratio of total gross annual applicant income (in dollars) to total loan amount (in dollars) across all mortgage applications?",
+   "gold": "SELECT \n    SUM(CASE WHEN TRY_CAST(f.income AS DOUBLE) > 0 THEN TRY_CAST(f.income AS DOUBLE) * 1000 ELSE 0 END) / SUM(TRY_CAST(f.loan_amount AS DOUBLE)) AS income_to_loan_ratio\nFROM fact_hmda_applications f\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '7H6GLXDRUGQFU57RNE97' AND f.activity_year = '2021'",
+   "gold_base": 0.32326774765014854,
+   "naive": "SELECT \n    SUM(TRY_CAST(f.income AS DOUBLE)) / SUM(TRY_CAST(f.loan_amount AS DOUBLE)) AS income_to_loan_ratio\nFROM fact_hmda_applications f\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '7H6GLXDRUGQFU57RNE97' AND f.activity_year = '2021'",
+   "naive_reason": "Because `loan_amount` and fee columns in `fact_hmda_applications` are stored directly in dollars, a careful analyst who does not know the HMDA income rule will assume `income` is also stored in dollars and sum it directly without multiplying positive values by 1000.",
+   "naive_base": 0.0003232677476501485,
+   "heldout": {
+    "description": "Additional late-filed 2021 mortgage applications for lender LEI 7H6GLXDRUGQFU57RNE97 are loaded into fact_hmda_applications.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 9000000 AS VARCHAR) AS application_id, '150.0' AS income) FROM fact_hmda_applications WHERE lender_id = '259' AND activity_year = '2021' LIMIT 10"
+    ]
+   },
+   "gold_held": 0.3232715758912915,
+   "naive_held": 0.0003232715758912915
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In Erie County, NY (county code 36029) in activity year 2021, how many distinct lenders had a total gross annual applicant income (in dollars) of at least $100,000,000 across their mortgage applications?",
+   "gold": "WITH lender_income AS (\n    SELECT \n        f.lender_id,\n        SUM(CASE WHEN TRY_CAST(f.income AS DOUBLE) > 0 THEN TRY_CAST(f.income AS DOUBLE) * 1000 ELSE 0 END) AS total_income_dollars\n    FROM fact_hmda_applications f\n    JOIN dim_geography g ON f.geography_id = g.geography_id\n    WHERE g.county_code = '36029' AND f.activity_year = '2021'\n    GROUP BY f.lender_id\n)\nSELECT COUNT(*) AS lender_count\nFROM lender_income\nWHERE total_income_dollars >= 100000000",
+   "gold_base": 10.0,
+   "naive": "WITH lender_income AS (\n    SELECT \n        f.lender_id,\n        SUM(TRY_CAST(f.income AS DOUBLE)) AS total_income_dollars\n    FROM fact_hmda_applications f\n    JOIN dim_geography g ON f.geography_id = g.geography_id\n    WHERE g.county_code = '36029' AND f.activity_year = '2021'\n    GROUP BY f.lender_id\n)\nSELECT COUNT(*) AS lender_count\nFROM lender_income\nWHERE total_income_dollars >= 100000000",
+   "naive_reason": "An analyst unaware that HMDA stores gross annual income in thousands of dollars will sum the raw `income` column as if it were already in dollars when comparing against the $100,000,000 threshold, undercounting the qualifying lenders.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Late-reported 2021 mortgage applications in Erie County, NY are added to fact_hmda_applications.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 9100000 AS VARCHAR) AS application_id, '25000.0' AS income) FROM fact_hmda_applications WHERE application_id IN ('722258', '722270', '722471', '722557', '722586') LIMIT 5"
+    ]
+   },
+   "gold_held": 10.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For lender LEI 549300JZD4L02YZI3Z50 in activity year 2020, what was the ratio of total gross annual applicant income (in dollars) to total loan amount (in dollars) across all mortgage applications?",
+   "gold": "SELECT \n    SUM(CASE WHEN TRY_CAST(f.income AS DOUBLE) > 0 THEN TRY_CAST(f.income AS DOUBLE) * 1000 ELSE 0 END) / SUM(TRY_CAST(f.loan_amount AS DOUBLE)) AS income_to_loan_ratio\nFROM fact_hmda_applications f\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '549300JZD4L02YZI3Z50' AND f.activity_year = '2020'",
+   "gold_base": 0.0,
+   "naive": "SELECT \n    SUM(TRY_CAST(f.income AS DOUBLE)) / SUM(TRY_CAST(f.loan_amount AS DOUBLE)) AS income_to_loan_ratio\nFROM fact_hmda_applications f\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '549300JZD4L02YZI3Z50' AND f.activity_year = '2020'",
+   "naive_reason": "The analyst sums `income` without multiplying positive values by 1000. In the current 2020 data for lender LEI 549300JZD4L02YZI3Z50, all numeric income records are 0.0 (and none are positive), so both queries return 0.0 today, but they diverge as soon as applications with positive reported income arrive.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Amended 2020 HMDA filings for lender LEI 549300JZD4L02YZI3Z50 with positive applicant incomes are loaded into fact_hmda_applications.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 9200000 AS VARCHAR) AS application_id, '175.0' AS income) FROM fact_hmda_applications WHERE lender_id = '716' AND activity_year = '2020' LIMIT 10"
+    ]
+   },
+   "gold_held": 0.004544805287556323,
+   "naive_held": 4.544805287556323e-06
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For lender LEI 7H6GLXDRUGQFU57RNE97 in activity year 2021, what was the total loan amount (in dollars) across all mortgage applications?",
+   "gold": "SELECT \n    SUM(TRY_CAST(f.loan_amount AS DOUBLE)) AS total_loan_amount\nFROM fact_hmda_applications f\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '7H6GLXDRUGQFU57RNE97' AND f.activity_year = '2021'",
+   "gold_base": 27027240000.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

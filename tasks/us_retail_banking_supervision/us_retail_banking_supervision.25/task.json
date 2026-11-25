@@ -1,0 +1,110 @@
+{
+ "task_id": "us_retail_banking_supervision.25",
+ "title": "Reconcile macro stress quarters with the bank census",
+ "type": "analyze",
+ "persona_context": "You are the macro-prudential analyst preparing a reproducible oversight pack for a retail-banking stress-monitoring panel.",
+ "question": "The oversight team is refreshing its stress-monitoring pack for 1985–2025 and wants a quarterly view that can be reconciled to the bank census available from 2018 onward. Produce the quarterly macro series, join available quarters to the corresponding FDIC reporting date, flag quarters that cannot be linked, identify the peak average delinquency quarter, and include a note on the resulting bank-linked coverage.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/macro_quarter_reconciliation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "quarterly_linkage": {
+     "type": "list",
+     "desc": "Rows ordered by synchronized calendar quarter within the requested 1985–2025 window. Each row contains the quarter label, one quarter mean for each of the six macro series (monthly series are averaged within quarter), the mean of the three delinquency-rate series, the raw macro row count, and the matching FDIC report date, bank count, and deposit-to-asset ratio when an FDIC quarter exists; unmatched FDIC values are null. Each item carries the keys fdic_bank_count, fdic_deposit_asset_ratio_pct, fdic_report_date, macro_delinquency_mean, macro_means, macro_observation_rows, quarter.",
+     "unit": "quarters and linked measures",
+     "rounding": "dates ISO; counts integer; numeric values six decimals",
+     "item_fields": {
+      "fdic_bank_count": {
+       "type": "string",
+       "desc": "Fdic bank count of the item."
+      },
+      "fdic_deposit_asset_ratio_pct": {
+       "type": "string",
+       "desc": "Fdic deposit asset ratio percent of the item."
+      },
+      "fdic_report_date": {
+       "type": "string",
+       "desc": "Fdic report date of the item."
+      },
+      "macro_delinquency_mean": {
+       "type": "number",
+       "desc": "Macro delinquency mean of the item."
+      },
+      "macro_means": {
+       "type": "list",
+       "desc": "Macro means of the item."
+      },
+      "macro_observation_rows": {
+       "type": "number",
+       "desc": "Macro observation rows of the item."
+      },
+      "quarter": {
+       "type": "string",
+       "desc": "Quarter of the item."
+      }
+     }
+    },
+    "macro_raw_observations": {
+     "type": "number",
+     "desc": "Nonmissing macro rows in the requested date window before quarter aggregation.",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "macro_raw_date_union_count": {
+     "type": "number",
+     "desc": "Distinct observed macro dates in the requested date window before quarter aggregation.",
+     "unit": "dates",
+     "rounding": "integer"
+    },
+    "synchronized_quarter_count": {
+     "type": "number",
+     "desc": "Calendar quarters represented in the comparable macro panel for the requested window.",
+     "unit": "quarters",
+     "rounding": "integer"
+    },
+    "fdic_linked_quarter_count": {
+     "type": "number",
+     "desc": "Synchronized macro quarters that match an FDIC reporting snapshot by calendar quarter.",
+     "unit": "quarters",
+     "rounding": "integer"
+    },
+    "fdic_unlinked_quarter_count": {
+     "type": "number",
+     "desc": "Synchronized macro quarters without an FDIC reporting snapshot in the available bank-census period.",
+     "unit": "quarters",
+     "rounding": "integer"
+    },
+    "peak_delinquency_quarter": {
+     "type": "string",
+     "desc": "Quarter with the highest average of the three delinquency-rate macro series after quarter harmonization.",
+     "unit": "quarter",
+     "rounding": "none"
+    },
+    "peak_delinquency_mean": {
+     "type": "number",
+     "desc": "Highest quarter-level mean across the three delinquency-rate macro series.",
+     "unit": "percent",
+     "rounding": "six decimals"
+    },
+    "linked_bank_count_change": {
+     "type": "number",
+     "desc": "Difference between the FDIC bank count in the last linked quarter and the first linked quarter.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "mean_linked_deposit_asset_ratio_pct": {
+     "type": "number",
+     "desc": "Arithmetic mean of linked quarter-level FDIC deposits divided by assets, expressed as a percent after numeric casting.",
+     "unit": "percent",
+     "rounding": "six decimals"
+    }
+   }
+  }
+ }
+}

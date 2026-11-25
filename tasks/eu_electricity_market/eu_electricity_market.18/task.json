@@ -1,0 +1,75 @@
+{
+ "task_id": "eu_electricity_market.18",
+ "title": "DE-LU exposure allocation",
+ "type": "prepare",
+ "persona_context": "You are a treasury data analyst preparing an auditable hourly exposure extract for the shared Germany–Luxembourg electricity market zone.",
+ "question": "Treasury needs an auditable 2024 Germany–Luxembourg exposure extract from the shared market-zone prices. Prepare the hourly country allocations and report whether they reconcile to the market-zone figures.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/18/checksum.json",
+   "files": [
+    "submission/18/de_lu_exposure_2024.parquet"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "artifact_path": {
+     "type": "string",
+     "desc": "Location of the hourly country-allocation extract for the 2024 market year."
+    },
+    "reconciliation_ok": {
+     "type": "boolean",
+     "desc": "Whether the hourly country allocations reconcile to their source market-zone prices."
+    },
+    "allocation_balance_delta": {
+     "type": "number",
+     "desc": "Difference between the annual source-zone total and the annual country-allocation total, in EUR/MWh-hours.",
+     "unit": "EUR/MWh-hours",
+     "rounding": "2 decimals"
+    }
+   },
+   "artifact_schema": [
+    {
+     "name": "hour_utc",
+     "type": "string",
+     "description": "UTC timestamp identifying the market hour."
+    },
+    {
+     "name": "country",
+     "type": "string",
+     "description": "Country receiving the hourly market allocation."
+    },
+    {
+     "name": "share_pct",
+     "type": "number",
+     "description": "The share of market exposure attributable to the country."
+    },
+    {
+     "name": "source_price_eur_mwh",
+     "type": "number",
+     "description": "Source market-zone price for the hour."
+    },
+    {
+     "name": "allocated_price_eur_mwh",
+     "type": "number",
+     "description": "Country allocation of the source price for the hour."
+    }
+   ]
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 34,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 39,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 39
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

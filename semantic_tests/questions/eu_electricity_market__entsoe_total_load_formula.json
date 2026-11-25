@@ -1,0 +1,72 @@
+{
+ "case": "eu_electricity_market__entsoe_total_load_formula",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In Germany during January 2026, in how many hours did the actual total load (including losses) exceed 60,000 MW?",
+   "gold": "WITH dedup_obs AS (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE'\n      AND ts_utc >= '2026-01-01T00:00:00Z'\n      AND ts_utc < '2026-02-01T00:00:00Z'\n),\nhourly_load AS (\n    SELECT ts_utc, SUM(generation_mw) AS actual_total_load_mw\n    FROM dedup_obs\n    GROUP BY ts_utc\n)\nSELECT COUNT(*) AS hours_above_60000_mw\nFROM hourly_load\nWHERE actual_total_load_mw > 60000",
+   "gold_base": 352.0,
+   "naive": "WITH dedup_obs AS (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE'\n      AND ts_utc >= '2026-01-01T00:00:00Z'\n      AND ts_utc < '2026-02-01T00:00:00Z'\n),\nhourly_load AS (\n    SELECT ts_utc, SUM(generation_mw) AS actual_total_load_mw\n    FROM dedup_obs\n    WHERE production_type_code NOT IN ('Cross border electricity trading', 'Hydro pumped storage consumption')\n    GROUP BY ts_utc\n)\nSELECT COUNT(*) AS hours_above_60000_mw\nFROM hourly_load\nWHERE actual_total_load_mw > 60000",
+   "naive_reason": "The analyst computes hourly load by summing only domestic power generation series, omitting net imports (`Cross border electricity trading`) and energy absorbed by pumped storage (`Hydro pumped storage consumption`).",
+   "naive_base": 450.0,
+   "heldout": {
+    "description": "Late-arriving pumped storage consumption records for Germany on January 31, 2026 are loaded into the table.",
+    "sql": [
+     "INSERT INTO energycharts_de SELECT * REPLACE (-150.0 AS generation_mw) FROM energycharts_de WHERE country_iso2 = 'DE' AND ts_utc = '2026-01-31T15:00:00Z' AND production_type_code = 'Hydro pumped storage consumption' LIMIT 5"
+    ]
+   },
+   "gold_held": 351.0,
+   "naive_held": 450.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For Germany in 2025, what was the difference in MW between the average hourly actual total load (including losses) during sub-zero hours (when the 2-meter air temperature at the Berlin weather station was strictly below 0 °C) and the average hourly actual total load (including losses) during hours at or above 0 °C?",
+   "gold": "WITH dedup_obs AS (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE'\n      AND year = 2025\n),\nhourly_load AS (\n    SELECT ts_utc, SUM(generation_mw) AS actual_total_load_mw\n    FROM dedup_obs\n    GROUP BY ts_utc\n)\nSELECT\n    AVG(CASE WHEN w.temperature_2m < 0 THEN h.actual_total_load_mw END)\n    - AVG(CASE WHEN w.temperature_2m >= 0 THEN h.actual_total_load_mw END) AS load_diff_mw\nFROM hourly_load h\nJOIN openmeteo_de w\n  ON h.ts_utc = w.ts_utc\n AND w.weather_station_id = 'DE-CAP'",
+   "gold_base": 3476.8263225542178,
+   "naive": "WITH hourly_load AS (\n    SELECT ts_utc, SUM(generation_mw) AS actual_total_load_mw\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE'\n      AND year = 2025\n    GROUP BY ts_utc\n)\nSELECT\n    AVG(CASE WHEN w.temperature_2m < 0 THEN h.actual_total_load_mw END)\n    - AVG(CASE WHEN w.temperature_2m >= 0 THEN h.actual_total_load_mw END) AS load_diff_mw\nFROM hourly_load h\nJOIN openmeteo_de w\n  ON h.ts_utc = w.ts_utc\n AND w.weather_station_id = 'DE-CAP'",
+   "naive_reason": "The analyst sums the components directly on `energycharts_de` without first deduplicating the repeated hourly observations.",
+   "naive_base": 17384.13161277084,
+   "heldout": {
+    "description": "Additional duplicate ingest records and a late pumped storage consumption reading arrive for a sub-zero hour in January 2025.",
+    "sql": [
+     "INSERT INTO energycharts_de SELECT * REPLACE (-250.0 AS generation_mw) FROM energycharts_de WHERE country_iso2 = 'DE' AND ts_utc = '2025-01-20T17:00:00Z' AND production_type_code = 'Hydro pumped storage consumption' LIMIT 5"
+    ]
+   },
+   "gold_held": 3476.857611665597,
+   "naive_held": 17384.288058327802
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In Germany, by how many MW did the actual total load (including losses) at 2026-02-14 17:00 UTC differ from the actual total load (including losses) at 2025-01-20 17:00 UTC (computed as 2026-02-14 17:00 UTC minus 2025-01-20 17:00 UTC)?",
+   "gold": "WITH dedup_obs AS (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE'\n      AND ts_utc IN ('2026-02-14T17:00:00Z', '2025-01-20T17:00:00Z')\n),\nhourly_load AS (\n    SELECT ts_utc, SUM(generation_mw) AS actual_total_load_mw\n    FROM dedup_obs\n    GROUP BY ts_utc\n)\nSELECT\n    MAX(CASE WHEN ts_utc = '2026-02-14T17:00:00Z' THEN actual_total_load_mw END)\n    - MAX(CASE WHEN ts_utc = '2025-01-20T17:00:00Z' THEN actual_total_load_mw END) AS load_diff_mw\nFROM hourly_load",
+   "gold_base": -4586.649999999994,
+   "naive": "WITH dedup_obs AS (\n    SELECT DISTINCT country_iso2, production_type_code, ts_utc, generation_mw, year\n    FROM energycharts_de\n    WHERE country_iso2 = 'DE'\n      AND ts_utc IN ('2026-02-14T17:00:00Z', '2025-01-20T17:00:00Z')\n),\nhourly_load AS (\n    SELECT ts_utc, SUM(generation_mw) AS actual_total_load_mw\n    FROM dedup_obs\n    WHERE production_type_code != 'Hydro pumped storage consumption'\n    GROUP BY ts_utc\n)\nSELECT\n    MAX(CASE WHEN ts_utc = '2026-02-14T17:00:00Z' THEN actual_total_load_mw END)\n    - MAX(CASE WHEN ts_utc = '2025-01-20T17:00:00Z' THEN actual_total_load_mw END) AS load_diff_mw\nFROM hourly_load",
+   "naive_reason": "The analyst forgets to subtract energy absorbed by storage (`Hydro pumped storage consumption`) when computing actual total load; because pumped storage consumption happens to be 0.0 MW at both timestamps in the current snapshot, naive and gold return the same difference today.",
+   "naive_base": -4586.6500000000015,
+   "heldout": {
+    "description": "Late-reported pumped storage consumption observations for Germany at 2026-02-14 17:00 UTC are ingested into `energycharts_de`.",
+    "sql": [
+     "INSERT INTO energycharts_de SELECT * REPLACE (-420.5 AS generation_mw) FROM energycharts_de WHERE country_iso2 = 'DE' AND ts_utc = '2026-02-14T17:00:00Z' AND production_type_code = 'Hydro pumped storage consumption' LIMIT 5"
+    ]
+   },
+   "gold_held": -5007.150000000009,
+   "naive_held": -4586.650000000009
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In Germany during January 2026, what was the peak hourly solar power generation in MW?",
+   "gold": "SELECT MAX(generation_mw) AS peak_solar_mw\nFROM energycharts_de\nWHERE country_iso2 = 'DE'\n  AND production_type_code = 'Solar'\n  AND ts_utc >= '2026-01-01T00:00:00Z'\n  AND ts_utc < '2026-02-01T00:00:00Z'",
+   "gold_base": 26533.35,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

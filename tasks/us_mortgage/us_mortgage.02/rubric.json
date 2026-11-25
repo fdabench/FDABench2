@@ -1,0 +1,81 @@
+{
+ "task_id": "us_mortgage.02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports the five-year application population, raw community-profile rows, duplicate profile rows, matched rows, matched applications, unmatched applications, and the resulting coverage percentage as one reconciled review.",
+   "fails_when": "Fails when any of the raw-profile, duplicate-profile, matched, unmatched, or coverage measures is omitted."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The denominator comes from fact_hmda_applications restricted to activity years 2020 through 2024, while fact_applications and origination_applications are treated as replicated layers rather than additional population rows.",
+   "fails_when": "Fails when the three application relations are unioned or when the year restriction differs between denominator and match counts."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow counts geography_communities rows, reduces census_tract_id to one value per tract, and then joins the deduplicated set to dim_geography.census_tract through geography_id.",
+   "fails_when": "Fails when repeated community rows are joined directly or the prefixed census_tract_id column is used as the geography match."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Matched rows and matched applications are shown separately so a many-to-many join cannot be mistaken for entity coverage.",
+   "fails_when": "Fails when the response presents only joined row count as application coverage."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The coverage percentage uses represented application entities over the complete HMDA denominator, not community-profile rows or the raw duplicate join.",
+   "fails_when": "Fails when the percentage denominator is a profile-row count, a duplicated association count, or a unioned application count."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reconciliation shows matched applications plus unmatched applications conserving the selected application population.",
+   "fails_when": "Fails when the two outcome populations do not add back to the stated application population."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis includes an independent existence or semi-join check for the tract match rather than trusting only the grouped join output.",
+   "fails_when": "Fails when no second path checks that each matched application has an eligible dim_geography tract."
+  }
+ ]
+}

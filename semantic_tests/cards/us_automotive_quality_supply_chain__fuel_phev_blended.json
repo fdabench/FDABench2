@@ -1,0 +1,194 @@
+{
+ "card_id": "us_automotive_quality_supply_chain__fuel_phev_blended",
+ "space": "us_automotive_quality_supply_chain",
+ "key_cols": [
+  "model_year"
+ ],
+ "metric": {
+  "name": "Blended PHEV vehicles by model year",
+  "description": "For one model year, the number of distinct vehicles in the fuel economy fact table flagged as blended plug-in hybrid electric vehicles (PHEVs), i.e. vehicles whose phev_blended indicator is 'true' (gasoline and electricity operate together in charge-depleting mode). Years with no blended PHEVs are reported as 0.",
+  "unit": "vehicles (count, returned as DOUBLE)",
+  "grain": [
+   {
+    "column": "model_year",
+    "meaning": "The vehicle's model year exactly as recorded in fact_fuel_economy_vehicle.model_year, trimmed of surrounding whitespace. The output has one row per distinct such value, sorted ascending, and includes every model year present in the table even if its blended-PHEV count is zero."
+   }
+  ],
+  "tables": [
+   "fact_fuel_economy_vehicle"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "A vehicle is counted as a blended PHEV only when phev_blended, after trimming surrounding whitespace and lowercasing, equals the literal string 'true'. Values such as 'TRUE' or ' true ' are normalized to 'true' and accepted; values like '1', 'yes' or 'Y' are not. The fuel_type text (e.g. 'Electricity') is explicitly NOT used to identify blended PHEVs.",
+   "misreading": "An analyst would plausibly identify PHEVs via fuel_type mentioning electricity, or accept any truthy-looking value as blended, or compare the flag case-sensitively and miss rows stored as 'TRUE'.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Rows with phev_blended NULL are kept and treated as not blended: NULL is coalesced to the empty string '', which never equals 'true'. Such rows still contribute their model_year to the list of output years.",
+   "misreading": "An analyst would drop rows where phev_blended is NULL, which could remove model years that have no blended vehicles at all, or treat NULL as an error and exclude those years from the report.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The year list is built from every distinct model_year appearing anywhere in fact_fuel_economy_vehicle (blended or not) and is LEFT JOINed to the blended vehicles, so every observed model year appears in the output, including years whose blended-PHEV count is zero.",
+   "misreading": "An analyst would inner-join the years to the blended vehicles and silently drop model years with a zero count from the report.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The value is the COUNT of the matched blended-side fuel_vehicle_id, not COUNT(*): years with no blended vehicles contribute NULL matches and therefore count 0, and a blended row whose fuel_vehicle_id is NULL is not counted either. The count is cast to DOUBLE.",
+   "misreading": "An analyst would use COUNT(*) and report 1 for zero-count years (from the LEFT JOIN null row), or count all vehicle rows per year instead of only blended ones, or return an integer instead of a double.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Before counting, rows are deduplicated on the triple (fuel_vehicle_id, model_year, normalized phev_blended_flag), with fuel_vehicle_id and model_year trimmed. Repeated identical records for the same vehicle, year and flag count once, so per model year the value equals the number of distinct non-NULL trimmed fuel_vehicle_id values whose flag is 'true'. The same vehicle appearing in several model years counts once in each of those years.",
+   "misreading": "An analyst would count raw table rows and inflate the metric when the source contains duplicate records for the same vehicle and year, or deduplicate on vehicle alone and lose the vehicle's appearances in other model years.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The time grain is the vehicle's model year taken directly from fact_fuel_economy_vehicle.model_year (as a distinct, whitespace-trimmed value), not a calendar year, registration year, reporting date or any other date column.",
+   "misreading": "An analyst would group by a different date column (e.g. record or sale date) or aggregate all years into a single total number of blended PHEVs.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "LEFT JOIN blended AS b ON b.model_year = y.model_year",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "COUNT(b.fuel_vehicle_id)",
+   "ops": [
+    "count_col_to_star"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m02",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "phev_blended_flag = 'true'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m03",
+    "m05"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "COALESCE(phev_blended, '')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "fact_fuel_economy_vehicle.model_year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

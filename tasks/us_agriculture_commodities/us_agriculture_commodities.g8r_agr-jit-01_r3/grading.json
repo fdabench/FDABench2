@@ -1,0 +1,34 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "state",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "field": "week",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "field": "commodity",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "field": "measure",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

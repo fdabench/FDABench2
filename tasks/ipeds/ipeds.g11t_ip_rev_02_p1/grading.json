@@ -1,0 +1,122 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "nonresident_on_campus_budget_usd",
+   "expected": 58303,
+   "critical": false,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "nonresident_tuition_fees_usd",
+   "expected": 40603,
+   "critical": true,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "resident_on_campus_budget_usd",
+   "expected": 28905,
+   "critical": false,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "resident_tuition_fees_usd",
+   "expected": 11205,
+   "critical": true,
+   "atol": 1,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.g11t_ip_rev_02_p1.other_reference_year.nonresident_on_campus_budget_usd",
+   "kind": "naive",
+   "tag": "reference_year",
+   "detect": {
+    "field": "nonresident_on_campus_budget_usd",
+    "value": 60505,
+    "atol": 1
+   }
+  },
+  {
+   "trap_id": "ipeds.g11t_ip_rev_02_p1.other_reference_year.nonresident_tuition_fees_usd",
+   "kind": "naive",
+   "tag": "reference_year",
+   "detect": {
+    "field": "nonresident_tuition_fees_usd",
+    "value": 42103,
+    "atol": 1
+   }
+  },
+  {
+   "trap_id": "ipeds.g11t_ip_rev_02_p1.other_reference_year.resident_on_campus_budget_usd",
+   "kind": "naive",
+   "tag": "reference_year",
+   "detect": {
+    "field": "resident_on_campus_budget_usd",
+    "value": 30005,
+    "atol": 1
+   }
+  },
+  {
+   "trap_id": "ipeds.g11t_ip_rev_02_p1.other_reference_year.resident_tuition_fees_usd",
+   "kind": "naive",
+   "tag": "reference_year",
+   "detect": {
+    "field": "resident_tuition_fees_usd",
+    "value": 11603,
+    "atol": 1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "nonresident_on_campus_budget_usd": 58303,
+   "nonresident_tuition_fees_usd": 40603,
+   "resident_on_campus_budget_usd": 28905,
+   "resident_tuition_fees_usd": 11205
+  },
+  "fingerprints": {
+   "nonresident_on_campus_budget_usd": {
+    "context": "Published attendance budget under the other reference year",
+    "correct": 58303,
+    "field": "nonresident_on_campus_budget_usd",
+    "naive": 60505,
+    "tol": 1
+   },
+   "nonresident_tuition_fees_usd": {
+    "context": "Published attendance budget under the other reference year",
+    "correct": 40603,
+    "field": "nonresident_tuition_fees_usd",
+    "naive": 42103,
+    "tol": 1
+   },
+   "resident_on_campus_budget_usd": {
+    "context": "Published attendance budget under the other reference year",
+    "correct": 28905,
+    "field": "resident_on_campus_budget_usd",
+    "naive": 30005,
+    "tol": 1
+   },
+   "resident_tuition_fees_usd": {
+    "context": "Published attendance budget under the other reference year",
+    "correct": 11205,
+    "field": "resident_tuition_fees_usd",
+    "naive": 11603,
+    "tol": 1
+   }
+  },
+  "cross_check": "Runtime gold reads release and variable metadata, selects the applicable academic year by request date, and computes both complete cost alternatives from the same institution row.",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.06",
+ "title": "Clean historical helpfulness",
+ "type": "quality",
+ "persona_context": "You are a data-quality analyst preparing the historical Steam review corpus for an editorial ranking.",
+ "question": "Before the historical review export is used in an editorial ranking, check the funny-reaction totals against the documented reporting basis. Return the reconciled total, the number of excluded records, and a structured quality finding for the source-quality issue.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/historical_funny_quality_findings.json",
+   "files": [
+    "submission/historical_funny_quality_findings.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "clean_funny_total": {
+     "type": "number",
+     "desc": "Funny-vote total for the historical review corpus after the source-quality reconciliation.",
+     "unit": "votes",
+     "rounding": "integer"
+    },
+    "excluded_rows": {
+     "type": "number",
+     "desc": "Number of records excluded by that source-quality reconciliation.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "findings": {
+     "type": "list",
+     "desc": "A structured finding that explains where the source-quality issue occurs, how many rows it affects, the before-and-after totals, the excess votes, supporting evidence, and the treatment used. Each item carries the keys defect_kind, location, magnitude, evidence, naive_total, clean_total, excess_votes, expected_treatment.",
+     "unit": "findings",
+     "rounding": "exact",
+     "item_fields": {
+      "defect_kind": {
+       "type": "string",
+       "desc": "Defect kind of the item."
+      },
+      "location": {
+       "type": "string",
+       "desc": "Location of the item."
+      },
+      "magnitude": {
+       "type": "number",
+       "desc": "Magnitude of the item."
+      },
+      "evidence": {
+       "type": "string",
+       "desc": "Evidence of the item."
+      },
+      "naive_total": {
+       "type": "number",
+       "desc": "Naive total of the item."
+      },
+      "clean_total": {
+       "type": "number",
+       "desc": "Clean total of the item."
+      },
+      "excess_votes": {
+       "type": "number",
+       "desc": "Excess votes of the item."
+      },
+      "expected_treatment": {
+       "type": "string",
+       "desc": "Expected treatment of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

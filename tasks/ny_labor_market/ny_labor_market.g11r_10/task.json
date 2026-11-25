@@ -1,0 +1,44 @@
+{
+ "task_id": "ny_labor_market.g11r_10",
+ "title": "Summarize Empire State supply availability",
+ "type": "analyze",
+ "question": "For the Empire State regional outlook, please quality-check the future supply-availability indicator from January 2018 through December 2025. Report the average of published readings, the months with and without readings, and the diagnostic average across the full period.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "published_mean": {
+     "type": "number",
+     "desc": "Average index points across published readings.",
+     "unit": "index points",
+     "rounding": "three decimals"
+    },
+    "published_months": {
+     "type": "number",
+     "desc": "Months represented by a published reading.",
+     "unit": "months",
+     "rounding": "integer"
+    },
+    "unavailable_months": {
+     "type": "number",
+     "desc": "Months without a published reading.",
+     "unit": "months",
+     "rounding": "integer"
+    },
+    "diagnostic_mean": {
+     "type": "number",
+     "desc": "Diagnostic average for the full period.",
+     "unit": "index points",
+     "rounding": "three decimals"
+    }
+   }
+  },
+  "reorg_class": "R2",
+  "reorg_event": "NYL-R2-10",
+  "reorg_role": "target"
+ }
+}

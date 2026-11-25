@@ -1,0 +1,72 @@
+{
+ "case": "us_mortgage__refinance_cashout_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "By how many originated loans did total refinance volume decrease from activity year 2021 to activity year 2022?",
+   "gold": "SELECT \n    COUNT(*) FILTER (WHERE lf.loan_purpose IN ('31', '32') AND f.activity_year = '2021') -\n    COUNT(*) FILTER (WHERE lf.loan_purpose IN ('31', '32') AND f.activity_year = '2022') AS refinance_volume_decrease\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nWHERE f.action_taken = '1'",
+   "gold_base": 153185.0,
+   "naive": "SELECT \n    COUNT(*) FILTER (WHERE lf.loan_purpose = '31' AND f.activity_year = '2021') -\n    COUNT(*) FILTER (WHERE lf.loan_purpose = '31' AND f.activity_year = '2022') AS refinance_volume_decrease\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nWHERE f.action_taken = '1'",
+   "naive_reason": "The analyst filters only on loan_purpose = '31' (standard refinancing) and overlooks loan_purpose = '32' (cash-out refinancing), which must be counted together with code 31 when computing refinance volume.",
+   "naive_base": 110858.0,
+   "heldout": {
+    "description": "Late HMDA filings add 50 originated cash-out refinance loans for activity year 2022.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE ('heldout_adhoc1_' || row_number() OVER () AS application_id) FROM fact_hmda_applications WHERE activity_year = '2022' AND action_taken = '1' AND loan_feature_id = '13' LIMIT 50"
+    ]
+   },
+   "gold_held": 153135.0,
+   "naive_held": 110858.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In activity year 2022, how many lenders achieved a refinance volume of at least 1,000 originated loans?",
+   "gold": "WITH lender_refi AS (\n    SELECT \n        f.lender_id,\n        COUNT(*) AS refi_volume\n    FROM fact_hmda_applications f\n    JOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\n    WHERE f.action_taken = '1'\n      AND f.activity_year = '2022'\n      AND lf.loan_purpose IN ('31', '32')\n    GROUP BY f.lender_id\n)\nSELECT COUNT(*) AS lender_count\nFROM lender_refi\nWHERE refi_volume >= 1000",
+   "gold_base": 18.0,
+   "naive": "WITH lender_refi AS (\n    SELECT \n        f.lender_id,\n        COUNT(*) AS refi_volume\n    FROM fact_hmda_applications f\n    JOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\n    WHERE f.action_taken = '1'\n      AND f.activity_year = '2022'\n      AND lf.loan_purpose = '31'\n    GROUP BY f.lender_id\n)\nSELECT COUNT(*) AS lender_count\nFROM lender_refi\nWHERE refi_volume >= 1000",
+   "naive_reason": "The analyst counts only loan_purpose = '31' toward each lender's refinance volume, omitting cash-out refinancing (loan_purpose = '32') and undercounting lenders that cross the 1,000-loan threshold when both refinance codes are combined.",
+   "naive_base": 10.0,
+   "heldout": {
+    "description": "Supplemental 2022 HMDA submissions add 25 originated cash-out refinance loans for an existing lender.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE ('heldout_adhoc2_' || row_number() OVER () AS application_id) FROM fact_hmda_applications WHERE activity_year = '2022' AND action_taken = '1' AND loan_feature_id = '13' LIMIT 25"
+    ]
+   },
+   "gold_held": 18.0,
+   "naive_held": 10.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For the lender with LEI 549300CLRXFVF83ZL806 in activity year 2024, what percentage of its total originated loans (from 0 to 100) was accounted for by refinance volume?",
+   "gold": "SELECT \n    COUNT(*) FILTER (WHERE lf.loan_purpose IN ('31', '32')) * 100.0 / COUNT(*) AS refinance_share_pct\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE f.action_taken = '1'\n  AND f.activity_year = '2024'\n  AND l.lei = '549300CLRXFVF83ZL806'",
+   "gold_base": 18.027011156782148,
+   "naive": "SELECT \n    COUNT(*) FILTER (WHERE lf.loan_purpose = '31') * 100.0 / COUNT(*) AS refinance_share_pct\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE f.action_taken = '1'\n  AND f.activity_year = '2024'\n  AND l.lei = '549300CLRXFVF83ZL806'",
+   "naive_reason": "The analyst only includes loan_purpose = '31' in the numerator for refinance volume and ignores loan_purpose = '32' (cash-out refinancing); in the current 2024 data for LEI 549300CLRXFVF83ZL806 there happen to be zero originated loans with loan_purpose = '32'.",
+   "naive_base": 18.027011156782148,
+   "heldout": {
+    "description": "Late 2024 HMDA filings for lender LEI 549300CLRXFVF83ZL806 (lender_id 173) record 40 originated cash-out refinance loans.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE ('heldout_latent_' || row_number() OVER () AS application_id, '13' AS loan_feature_id) FROM fact_hmda_applications WHERE lender_id = '173' AND activity_year = '2024' AND action_taken = '1' AND loan_feature_id = '8' LIMIT 40"
+    ]
+   },
+   "gold_held": 19.908204245553645,
+   "naive_held": 17.613310384394723
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "By how many originated loans did total home purchase loan volume decrease from activity year 2021 to activity year 2022?",
+   "gold": "SELECT \n    COUNT(*) FILTER (WHERE lf.loan_purpose = '1' AND f.activity_year = '2021') -\n    COUNT(*) FILTER (WHERE lf.loan_purpose = '1' AND f.activity_year = '2022') AS home_purchase_volume_decrease\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nWHERE f.action_taken = '1'",
+   "gold_base": 30209.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

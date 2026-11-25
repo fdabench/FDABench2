@@ -1,0 +1,70 @@
+{
+ "task_id": "uk_gcloud_saas.10",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The notice census marks an award undisclosed only when every fact_procurement_award observation for that notice_id has a null award_value_gbp, preserving the 2018-Q3 through 2026-Q2 notice grain.",
+   "fails_when": "Fails when one missing collection slice overrides another observation for the same notice that carries a published amount."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The range report unions undisclosed notice_ids carrying value_low_gbp or value_high_gbp evidence, while with_both_bounds records notice_ids carrying both columns.",
+   "fails_when": "Fails when lower and upper counts are added without removing notices that carry both bounds."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The requested history is reduced to one classification per notice_id before notice_count and undisclosed_share_pct are calculated.",
+   "fails_when": "Fails when repeated collection slices enter the denominator as separate notices."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The range census is run after the all-observations null test and retains non-null value_low_gbp and value_high_gbp from any slice of an undisclosed notice.",
+   "fails_when": "Fails when range columns are discarded before the notice-level missing-value classification."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "A numeric award_value_gbp of zero is a disclosed value and remains separate from a null amount in the publication note.",
+   "fails_when": "Fails when null award values are coalesced to zero or zero is used as the missing marker."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The undisclosed share uses unique notice_ids from the full 2018-Q3 through 2026-Q2 extract as its denominator, and bound_coverage_pct uses undisclosed notices as its denominator.",
+   "fails_when": "Fails when either percentage uses raw collection rows, disclosed notices, or all award rows after filtering."
+  }
+ ]
+}

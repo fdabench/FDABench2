@@ -1,0 +1,42 @@
+{
+ "task_id": "nyc_urban_mobility.g11u_nyc_rev_01_p2",
+ "title": "Lyft February payroll baseline",
+ "type": "semantic",
+ "question": "Payroll is preparing the February 2024 plan for Lyft, using the previous month's solo rides in standard vehicles that began and ended in NYC as the workload. Please size the January workload in rides and passenger minutes, then price the time-based part of minimum driver pay for the plan, both overall and per ride.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "trip_count": {
+     "type": "number",
+     "desc": "Qualifying solo standard-vehicle rides in the month.",
+     "unit": "rides",
+     "rounding": "integer",
+     "critical": true
+    },
+    "passenger_minutes": {
+     "type": "number",
+     "desc": "Total passenger time across those rides, in minutes.",
+     "unit": "minutes",
+     "rounding": "2 decimal places"
+    },
+    "time_allowance_usd": {
+     "type": "number",
+     "desc": "Time-based pay allowance for the month, in dollars.",
+     "unit": "USD",
+     "rounding": "2 decimal places"
+    },
+    "mean_time_allowance_usd": {
+     "type": "number",
+     "desc": "Average time-based allowance per ride, in dollars.",
+     "unit": "USD",
+     "rounding": "2 decimal places"
+    }
+   }
+  }
+ }
+}

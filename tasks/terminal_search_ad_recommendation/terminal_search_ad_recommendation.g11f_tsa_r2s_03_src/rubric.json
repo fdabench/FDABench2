@@ -1,0 +1,82 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_src",
+ "items": [
+  {
+   "id": "result_1",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Documentary-only titles needing manual matching. The value agrees with the delivered data within the declared tolerance.",
+   "fails_when": "The requested result is absent or differs from the data-derived result beyond its tolerance."
+  },
+  {
+   "id": "result_2",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Titles in the manual-matching queue released in the requested year. The value agrees with the delivered data within the declared tolerance.",
+   "fails_when": "The requested result is absent or differs from the data-derived result beyond its tolerance."
+  },
+  {
+   "id": "result_3",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Titles needing manual matching, in alphabetical order. The value agrees with the delivered data within the declared tolerance.",
+   "fails_when": "The requested result is absent or differs from the data-derived result beyond its tolerance."
+  },
+  {
+   "id": "result_4",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Fraction of the documentary-only catalog ready for direct lookup. The value agrees with the delivered data within the declared tolerance.",
+   "fails_when": "The requested result is absent or differs from the data-derived result beyond its tolerance."
+  },
+  {
+   "id": "process_semantics",
+   "type": "process",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Assess TMDB readiness from the destination identifier on each movie's link row.",
+   "fails_when": "The presence of a link row or an IMDb identifier is mistaken for a usable TMDB identifier."
+  },
+  {
+   "id": "process_scope",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Match movie metadata to link rows by movie identity and select the sole Documentary genre.",
+   "fails_when": "Ratings or tags multiply the catalog, multi-genre titles enter the cohort, or title years are misread."
+  },
+  {
+   "id": "foundation_data",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Base this analysis on the shipped observations and the source definitions relevant to the requested business measure.",
+   "fails_when": "The answer is asserted without reading the delivered data, or uses invented records or unsupported assumptions."
+  }
+ ]
+}

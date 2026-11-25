@@ -1,0 +1,42 @@
+{
+ "task_id": "us_mortgage.g11t_mtg_rev_02_k",
+ "title": "Archived treasury quote reconciliation",
+ "type": "analyze",
+ "persona_context": "You support mortgage warehouse funding and treasury reporting.",
+ "question": "For the October 23, 2024 audit, review the mortgage warehouse quote archived from the September 10, 2024 treasury meeting. The quote covers a $12,000,000 draw for 30 days, a 125 basis points spread, a 360-day convention, and an $80,000 interest budget. Report the benchmark and all-in annual rates, the interest amount for the draw, and the remaining interest budget for reconciliation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "benchmark_pct": {
+     "type": "number",
+     "desc": "Annual benchmark supporting the warehouse quote, expressed as a percentage.",
+     "unit": "percent",
+     "critical": true
+    },
+    "all_in_pct": {
+     "type": "number",
+     "desc": "Annual funding rate payable on the draw, expressed as a percentage.",
+     "unit": "percent",
+     "critical": false
+    },
+    "interest_usd": {
+     "type": "number",
+     "desc": "Interest to allow for the draw, rounded to the nearest cent.",
+     "unit": "USD",
+     "critical": true
+    },
+    "budget_remaining_usd": {
+     "type": "number",
+     "desc": "Interest budget left after funding the draw, rounded to the nearest cent.",
+     "unit": "USD",
+     "critical": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "case_id": "us_agriculture_commodities__nass_harvested_acres",
+ "space": "us_agriculture_commodities",
+ "def_id": "us_agriculture_commodities.doc.nass_harvested_acres",
+ "rule": "Corn production (bushels) is computed per state as grain yield per acre times acres harvested (to be harvested) for grain, never times acres planted, and then summed.",
+ "quote": "Crop production forecasts have two components--acres to be harvested and expected yield per acre.",
+ "doc_path": "output/documents/regulation/usda_methodology_docs/raw/nass_pub1554_understanding.pdf",
+ "db": "${DATA_ROOT}/us_agriculture_commodities/output/duckdb/us_agriculture_commodities.duckdb",
+ "tables": [
+  "fact_nass_annual_production"
+ ],
+ "key_cols": [
+  "year",
+  "reference_period",
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The table carries both planted and harvested acreage for the same state/year/release; NASS defines production as yield x acres harvested, and an analyst who picks the more prominent planted-acres statistic silently inflates production by ~8%."
+ },
+ "definition": "NASS production forecasts multiply expected yield by acres to be harvested, not all acres planted."
+}

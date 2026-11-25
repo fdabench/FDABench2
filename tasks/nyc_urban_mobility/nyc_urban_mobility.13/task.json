@@ -1,0 +1,48 @@
+{
+ "task_id": "nyc_urban_mobility.13",
+ "title": "Assemble the all-FHV denominator",
+ "type": "prepare",
+ "question": "The mayor’s mobility dashboard needs a complete 2025 trip base. Prepare a trip-level artifact that preserves each trip’s service identity, timing, and pickup and drop-off context.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/all_fhv_2025.parquet"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "schema": {
+     "type": "list",
+     "desc": "Schema declaration for the combined trip-level artifact."
+    },
+    "row_count": {
+     "type": "number",
+     "desc": "Number of trip records represented in the combined 2025 artifact across both published for-hire services.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "class_values": {
+     "type": "list",
+     "desc": "Business service classes represented in the artifact.",
+     "unit": "labels"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 28,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

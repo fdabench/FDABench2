@@ -1,0 +1,117 @@
+{
+ "det": [
+  {
+   "field": "handling",
+   "check": "field_equals",
+   "expected": "Present national results separately",
+   "critical": false
+  },
+  {
+   "field": "national_last_week",
+   "check": "field_equals",
+   "expected": "2026-W14",
+   "critical": false
+  },
+  {
+   "field": "state_last_week",
+   "check": "field_equals",
+   "expected": "2023-W43",
+   "critical": false
+  },
+  {
+   "field": "state_observed_weeks",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "state_pi_lower",
+   "check": "numeric_tolerance",
+   "expected": 9387,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "state_pi_upper",
+   "check": "numeric_tolerance",
+   "expected": 9747,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.05.trap.state_last_week",
+   "kind": "naive",
+   "tag": "cross_source_reconciliation",
+   "description": "Using the national endpoint for state coverage",
+   "detect": {
+    "field": "state_last_week",
+    "value": "2026-W14",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.05.trap.state_pi_lower",
+   "kind": "naive",
+   "tag": "cross_source_reconciliation",
+   "description": "Treating suppressed state P&I cells as zero",
+   "detect": {
+    "field": "state_pi_lower",
+    "value": 9342,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.05.trap.state_pi_upper",
+   "kind": "naive",
+   "tag": "cross_source_reconciliation",
+   "description": "Adding age components to the All Ages P&I totals",
+   "detect": {
+    "field": "state_pi_upper",
+    "value": 20268,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "handling": "Present national results separately",
+   "national_last_week": "2026-W14",
+   "state_last_week": "2023-W43",
+   "state_observed_weeks": 4,
+   "state_pi_lower": 9387,
+   "state_pi_upper": 9747
+  },
+  "fingerprints": {
+   "state_last_week": {
+    "context": "Using the national endpoint for state coverage",
+    "correct": "2023-W43",
+    "naive": "2026-W14",
+    "tol": 0
+   },
+   "state_pi_lower": {
+    "context": "Treating suppressed state P&I cells as zero",
+    "correct": 9387,
+    "naive": 9342,
+    "tol": 0
+   },
+   "state_pi_upper": {
+    "context": "Adding age components to the All Ages P&I totals",
+    "correct": 9747,
+    "naive": 20268,
+    "tol": 0
+   }
+  },
+  "cross_check": "Runtime read-only source calculation; independent scoped validation is recorded in the A9f acceptance report.",
+  "program": "reference/gold.py"
+ }
+}

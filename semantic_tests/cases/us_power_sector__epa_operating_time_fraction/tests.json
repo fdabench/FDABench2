@@ -1,0 +1,182 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('OK', 55146, 'CTGEN1', 1.0, 244.0, 1.098, 'Measured', 49.4, 'Measured', 108.8, 'Measured', 1830.6, '2022', 55146, '2023-06-24 19:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('OK', 55146, 'CTGEN1', 1.0, 244.0, 1.098, 'Measured', 49.4, 'Measured', 108.8, 'Measured', 1830.6, '2024', 55146, '2023-06-24 19:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2023', 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2023, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('AK', 55146, 'CTGEN1', 1.0, 244.0, 1.098, 'Measured', 49.4, 'Measured', 108.8, 'Measured', 1830.6, 2023, 55146, '2023-06-24 19:00:00', NULL)"
+  ],
+  "expected_diff": {
+   "2023|AK": [
+    6044.440000000001,
+    6045.4400000000005
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('OK', 55146, 'CTGEN1', 0.91, 244.0, 1.098, 'Measured', 49.4, 'Measured', 108.8, 'Measured', 1830.6, 2023, 55146, '2023-06-24 19:00:00', NULL)"
+  ],
+  "expected_diff": {
+   "2023|OK": [
+    284665.80000000115,
+    284666.7099999999
+   ]
+  }
+ },
+ {
+  "tid": "t06",
+  "kind": "shift",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('PR', 55146, 'CTGEN1', 1.0, 244.0, 1.098, 'Measured', 49.4, 'Measured', 108.8, 'Measured', 1830.6, 2023, 55146, '2023-06-24 19:00:00', NULL)"
+  ],
+  "expected_diff": {
+   "2023|PR": [
+    13501.279999999997,
+    13502.279999999999
+   ]
+  }
+ },
+ {
+  "tid": "t07",
+  "kind": "shift",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('OK', 55146, 'CTGEN1', 0.76, 244.0, 1.098, 'Measured', 49.4, 'Measured', 108.8, 'Measured', 1830.6, 2023, 55146, '2023-06-24 19:00:00', NULL)"
+  ],
+  "expected_diff": {
+   "2023|OK": [
+    284665.80000000115,
+    284666.5600000002
+   ]
+  }
+ },
+ {
+  "tid": "t08",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, 1479.0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t09",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, 0.0, NULL, NULL, NULL, NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t10",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, 'Measured', NULL, NULL, NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t11",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, -115.4, NULL, NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t12",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, NULL, 'Measured', NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t13",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, NULL, NULL, 0.0, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t14",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, NULL, NULL, NULL, 'Measured', NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t15",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0.0, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ }
+]

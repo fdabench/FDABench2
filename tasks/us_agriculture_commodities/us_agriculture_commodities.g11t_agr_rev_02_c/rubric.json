@@ -1,0 +1,96 @@
+{
+ "task_id": "us_agriculture_commodities.g11t_agr_rev_02_c",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The note identifies the refinery or import plan and the delivery context requested by the business.",
+   "fails_when": "The answer uses a different fuel plan or delivery context.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The regulatory explanation cites the operative annual standards provision and explains which annual schedule governs the committee's fuel plan.",
+   "fails_when": "The calculation substitutes the other annual rate schedule for the requested context.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The category coverage estimates and overall renewable fuel percentage agree with the applicable annual standards.",
+   "fails_when": "Any category coverage estimate or the overall percentage is incorrect.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The working applies each category's percentage to the obligated gasoline and diesel volume in consistent units.",
+   "fails_when": "The working applies percentages to a different volume or confuses percentages with fractions.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The source note identifies the governing regulation and makes the annual standards table traceable.",
+   "fails_when": "The cited source cannot be located or does not support the standards used.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer keeps the statutory category obligations identifiable in RINs.",
+   "fails_when": "A category is omitted, obligations are combined into an unsupported total, or physical fuel gallons are reported as RIN coverage.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The calculation note shows the percentages used for the category estimates.",
+   "fails_when": "The percentages cannot be recovered from the working or disagree with the estimates.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The structured answer and the business explanation report consistent quantities and units.",
+   "fails_when": "The explanation contradicts the structured answer or mislabels the units.",
+   "scoring": "binary"
+  }
+ ]
+}

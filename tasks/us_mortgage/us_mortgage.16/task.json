@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.16",
+ "title": "Prepare the 2024 lending segment",
+ "type": "semantic",
+ "persona_context": "You support Mortgage Analytics in preparing the annual lending-segment handoff.",
+ "question": "Mortgage Analytics needs the 2024 annual lending segment for review. Define the closed-end consumer population secured by a principal residence, one-unit property and first lien, and deliver the segment contract with its tabular export for the handoff.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/principal_first_lien_segment.json",
+    "submission/principal_first_lien_segment.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "segment_count": {
+     "type": "number",
+     "desc": "Applications in the requested lending segment.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "occupancy_scope": {
+     "type": "string",
+     "desc": "Occupancy category used in the segment.",
+     "unit": "category",
+     "rounding": "none"
+    },
+    "unit_scope": {
+     "type": "string",
+     "desc": "Property-size category used in the segment.",
+     "unit": "category",
+     "rounding": "none"
+    },
+    "lien_scope": {
+     "type": "string",
+     "desc": "Lien-position category used in the segment.",
+     "unit": "category",
+     "rounding": "none"
+    },
+    "consumer_scope": {
+     "type": "string",
+     "desc": "Borrowing-purpose category used in the segment.",
+     "unit": "category",
+     "rounding": "none"
+    },
+    "open_end_scope": {
+     "type": "string",
+     "desc": "Credit-product category used in the segment.",
+     "unit": "category",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 42,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 22,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 22
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

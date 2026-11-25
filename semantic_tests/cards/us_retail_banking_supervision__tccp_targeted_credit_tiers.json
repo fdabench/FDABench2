@@ -1,0 +1,149 @@
+{
+ "card_id": "us_retail_banking_supervision__tccp_targeted_credit_tiers",
+ "space": "us_retail_banking_supervision",
+ "key_cols": [
+  "credit_tier",
+  "issued_by_top25"
+ ],
+ "metric": {
+  "name": "Surveyed card products targeting each credit tier",
+  "description": "For each credit tier and each Top 25 issuer status, the number of surveyed credit card products whose Targeted Credit Tiers cell lists that tier. A product listing several tiers is counted once under each of them, so tier counts can sum to more than the number of products. Rows are sorted by credit_tier, then issued_by_top25; the order carries no meaning. Combinations with no qualifying products are absent, not zero-filled.",
+  "unit": "count of surveyed card products (returned as DOUBLE)",
+  "grain": [
+   {
+    "column": "credit_tier",
+    "meaning": "One tier label taken from the Targeted Credit Tiers cell. The cell is split on the literal ';', each piece has leading and trailing spaces removed, and empty pieces are discarded. Comparison is exact and case-sensitive."
+   },
+   {
+    "column": "issued_by_top25",
+    "meaning": "The Issued by Top 25 Institution value of the product, with leading and trailing spaces removed. NULL is kept as its own group. Output has one row per distinct (credit_tier, issued_by_top25) pair that has at least one product."
+   }
+  ],
+  "tables": [
+   "fact_cc_terms_survey"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The unit of count is the surveyed card product, which is one row of fact_cc_terms_survey. The value is the number of distinct source rows, not distinct Product Name or Institution Name values. Two rows with identical content are two products. Row identifiers are generated per row only to tell rows apart and carry no business meaning.",
+   "misreading": "Counting distinct Product Name values, which merges separate surveyed products that share a name, or summing tier mentions, which counts one product several times for each listed tier.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A product is counted at most once per tier. If the same tier appears twice in one cell, or the same product appears through several split pieces, it contributes one count for that tier. Duplicates are removed on the combination of product, Top 25 status and tier before counting.",
+   "misreading": "Counting every occurrence of a tier label in the cell, so a product that repeats a tier is counted twice for that tier.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Targeted Credit Tiers is a multiple-selection field separated by semicolons. The cell is split on ';' and a product belongs to every tier listed. Tiers are never compared as the whole cell text, so a cell reading 'Prime; Subprime' contributes one count to Prime and one to Subprime and never creates a 'Prime; Subprime' tier.",
+   "misreading": "Grouping by the whole Targeted Credit Tiers text, which creates combined labels for multi-tier products and splits counts of the same tier across many labels.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Pieces that are empty after removing leading and trailing spaces are discarded. This covers an empty cell, doubled semicolons and a trailing semicolon. Blank pieces never form a tier, so no blank or 'unspecified' tier row is produced.",
+   "misreading": "Keeping a blank piece as an '(empty)' or 'Unspecified' tier, which adds a tier that no product actually targets.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "A missing Targeted Credit Tiers value is treated as an empty cell. A product with no tier information therefore contributes to no tier count and to no total built from the tier rows. It is not reported as a separate 'no tier' category and is not zero-filled.",
+   "misreading": "Treating a missing cell as an 'Unknown' or 'None' tier, or reading it as evidence that the product targets no tier and counting it in a denominator.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "issued_by_top25 is a second grouping key taken from the trimmed Issued by Top 25 Institution column. Products are split by that value, and a NULL value forms its own group. The NULL group is not merged into any other value. Groups with no products do not appear.",
+   "misreading": "Dropping rows where the Top 25 flag is NULL, or assuming NULL means 'not Top 25' and folding it into the other group.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "COUNT(DISTINCT survey_row_id)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRIM(t.tier) <> ''",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "COALESCE(\"Targeted Credit Tiers\", '')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_cc_terms_survey.Targeted Credit Tiers",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 1,
+  "tests_run": 1
+ }
+}

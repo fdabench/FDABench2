@@ -1,0 +1,71 @@
+{
+ "task_id": "ofac_sanctions.g11w_21",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "The population review reports the SDN parent entity total independently of the child-detail record volume.",
+   "fails_when": "The parent total is missing or equals a count of multiplied child combinations.",
+   "evidence": [
+    "answer",
+    "final_report",
+    "commands"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "text": "The joined detail volume agrees with the address, alias, and identity-document combination count for the reviewed population.",
+   "fails_when": "The joined volume is missing or reports a sum of independent table counts instead of joined combinations.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "text": "The multiplication scale divides joined detail records by the parent entity population and identifies both quantities.",
+   "fails_when": "The scale is absent, reverses the ratio, or uses a child-table record count as the population denominator.",
+   "evidence": [
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "text": "The source-coverage explanation identifies which parent entities survive the joins and which child sources were used.",
+   "fails_when": "The explanation omits the child sources or assumes an inner join retains parents lacking a child record.",
+   "evidence": [
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": true,
+   "text": "The review explains that addresses, aliases, and identity documents each have multiple possible records per entity.",
+   "fails_when": "The explanation is absent or treats every child record as a separate sanctioned entity.",
+   "evidence": [
+    "final_report"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "text": "The January review separates its reporting period from the date of the available database snapshot.",
+   "fails_when": "The report describes the available snapshot as a historical January extract without evidence of a January-specific source.",
+   "evidence": [
+    "final_report",
+    "commands"
+   ]
+  }
+ ]
+}

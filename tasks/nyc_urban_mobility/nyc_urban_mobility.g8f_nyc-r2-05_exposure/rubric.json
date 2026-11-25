@@ -1,0 +1,71 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r2-05_exposure",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The submitted four-row table places the HVFHS shared-match indicator first, the request indicator second, and assigns the (N,N), (Y,N), (N,Y), and (Y,Y) cells to neither, match-only, request-only, and both.",
+   "fails_when": "Fails when the submitted table swaps the two indicator columns, omits a cell, or gives a cell the wrong status label."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported match rate is described as delivered shared-match rows divided by all January HVFHS trip rows, with the request indicator excluded from both population definitions.",
+   "fails_when": "Fails when the rate uses requested rows as its numerator or uses only requested rides as its denominator."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer separately reports the January HVFHS total, delivered-match total, match-only total, and request-only total, and its narrative reconciles those margins to the four submitted flag cells.",
+   "fails_when": "Fails when the narrative merges match-only with request-only activity or its totals cannot be obtained from the four cells."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The command sequence or report states that the January 2024 HVFHS partition is selected before the two indicators are cross-tabulated.",
+   "fails_when": "Fails when the calculation includes another month or filters away one indicator value before cross-tabulating."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The independence conclusion uses a two-by-two test on the observed January cell counts and reports that the observed margins do not support independence between the two operational flags.",
+   "fails_when": "Fails when the conclusion relies on labels alone, treats the flags as one category, or reports independence despite the observed association."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report defines a shared match as delivered service and a shared request as rider demand, preserving different meanings for the match-only and request-only trip-row cells.",
+   "fails_when": "Fails when the report calls a request a delivered match or says the two indicators are interchangeable."
+  }
+ ]
+}

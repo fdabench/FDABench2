@@ -1,0 +1,6 @@
+{
+ "description": "The AllItems file is loaded a second time for 2024-2025, producing exact duplicate rows for the SA and NSA job-openings level series.",
+ "sql": [
+  "INSERT INTO fact_jolts_state_monthly_ny SELECT * FROM fact_jolts_state_monthly_ny WHERE trim(series_id) IN ('JTS000000360000000JOL', 'JTU000000360000000JOL') AND year IN (2024, 2025) AND src_file = 'jt.data.1.AllItems'"
+ ]
+}

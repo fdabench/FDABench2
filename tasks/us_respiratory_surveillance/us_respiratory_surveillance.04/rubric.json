@@ -1,0 +1,69 @@
+{
+ "task_id": "us_respiratory_surveillance.04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The population summary reports participating jurisdictions from dim_state.in_rsv_net separately from jurisdictions that actually have RSV-NET hospitalization facts.",
+   "fails_when": "Fails when the participation roster is presented as the fact-bearing population."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The Wyoming classification is based on both its directory participation indicator and the presence or absence of RSV-NET hospitalization rows.",
+   "fails_when": "Fails when one source is used alone or an absent fact population is reported as a measured zero rate."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The fact population is restricted to pathogen_code RSV and surveillance_network RSV-NET before distinct state_code values are counted.",
+   "fails_when": "Fails when all hospitalization pathogens or networks are counted as RSV-NET evidence."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The coverage decision combines the state directory indicator with a separate fact-row presence test for the same jurisdiction.",
+   "fails_when": "Fails when a directory flag alone is used to infer an observed RSV series."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report distinguishes an entity listed as a participant from an entity contributing observations at the state grain.",
+   "fails_when": "Fails when the two entity concepts are given one shared denominator."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The Wyoming rationale distinguishes an absent RSV-NET observation from a measured zero hospitalization rate.",
+   "fails_when": "Fails when missing Wyoming observations are interpreted as a measured zero hospitalization rate."
+  }
+ ]
+}

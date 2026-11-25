@@ -1,0 +1,70 @@
+{
+ "task_id": "ny_labor_market.15",
+ "items": [
+  {
+   "id": "selection",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Selects the seasonally adjusted January 2024 layoffs-and-discharges level.",
+   "fails_when": "Fail if the selected level is missing or is not 96 thousand separations."
+  },
+  {
+   "id": "variant",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Identifies published variant S as the seasonal convention used for the adjusted headline.",
+   "fails_when": "Fail if variant S is not identified as the adjusted series."
+  },
+  {
+   "id": "comparison",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the paired January 2024 unadjusted level.",
+   "fails_when": "Fail if the paired unadjusted level is missing or differs from the published paired value."
+  },
+  {
+   "id": "pairing",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Matches the two January 2024 rows on New York, layoffs and discharges, and the same period before selecting the seasonal variant.",
+   "fails_when": "Fail if the report provides no evidence that the adjusted and unadjusted values are a matched series pair."
+  },
+  {
+   "id": "definition",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Explains that the adjusted series is used for the executive headline while the unadjusted series is context only.",
+   "fails_when": "Fail if the report treats the two variants as additive or leaves their business roles unexplained."
+  },
+  {
+   "id": "units",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Labels both levels in thousands of separations and keeps the seasonal codes attached to the values.",
+   "fails_when": "Fail if units or the S/U labels are absent."
+  }
+ ]
+}

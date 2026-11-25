@@ -1,0 +1,38 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "mean_affordable_miles",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "minimum_affordable_miles",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "maximum_affordable_miles",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "qualifying_share_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all"
+}

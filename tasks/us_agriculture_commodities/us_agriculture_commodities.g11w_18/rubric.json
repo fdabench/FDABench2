@@ -1,0 +1,85 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_18",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The selected wheat balance-sheet line has the greatest variation across the requested releases.",
+   "fails_when": "The line is missing or another line has a larger observed range."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The reported low value agrees with the selected line’s release history.",
+   "fails_when": "The low value is missing or disagrees with the selected line’s observed minimum."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The reported high value agrees with the selected line’s release history.",
+   "fails_when": "The high value is missing or disagrees with the selected line’s observed maximum."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The reported range accurately describes the selected line’s observed variation.",
+   "fails_when": "The range is missing or inconsistent with the selected line’s low and high values."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Each reported endpoint date matches the corresponding observation.",
+   "fails_when": "An endpoint date is missing or does not identify the release associated with that value."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The analysis addresses US wheat for marketing year 2025.",
+   "fails_when": "The supporting analysis uses a different commodity, country, or marketing year."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The supporting comparison covers the six requested releases.",
+   "fails_when": "The comparison omits a requested release or includes records outside the requested history."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The selected line’s results are presented in source reporting units with the requested precision.",
+   "fails_when": "Units are misleading or the numerical precision does not meet the answer contract."
+  }
+ ]
+}

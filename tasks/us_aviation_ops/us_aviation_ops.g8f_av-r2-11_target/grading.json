@@ -1,0 +1,97 @@
+{
+ "det": [
+  {
+   "field": "weather_years",
+   "check": "list_exact",
+   "expected": [
+    2024
+   ],
+   "critical": true
+  },
+  {
+   "field": "flight_years",
+   "check": "list_exact",
+   "expected": [
+    2023,
+    2024,
+    2025
+   ],
+   "critical": true
+  },
+  {
+   "field": "uncovered_flight_years",
+   "check": "list_exact",
+   "expected": [
+    2023,
+    2025
+   ],
+   "critical": true
+  },
+  {
+   "field": "weather_row_count",
+   "check": "numeric_tolerance",
+   "expected": 325783,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "distinct_station_hour_count",
+   "check": "numeric_tolerance",
+   "expected": 210494,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "year_coverage_fraction",
+   "check": "numeric_tolerance",
+   "expected": 0.3333333333,
+   "atol": 1e-10,
+   "critical": true
+  },
+  {
+   "field": "verdict",
+   "check": "field_equals",
+   "expected": "weather_limited",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g8f_av-r2-11_target.naive",
+   "ku_id": "us_aviation_ops.weather_temporal_coverage",
+   "kind": "naive",
+   "tag": "temporal_coverage",
+   "detect": {
+    "field": "year_coverage_fraction",
+    "value": 1.0,
+    "atol": 1e-10
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "distinct_station_hour_count": 210494,
+   "flight_years": [
+    2023,
+    2024,
+    2025
+   ],
+   "uncovered_flight_years": [
+    2023,
+    2025
+   ],
+   "verdict": "weather_limited",
+   "weather_row_count": 325783,
+   "weather_years": [
+    2024
+   ],
+   "year_coverage_fraction": 0.3333333333
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

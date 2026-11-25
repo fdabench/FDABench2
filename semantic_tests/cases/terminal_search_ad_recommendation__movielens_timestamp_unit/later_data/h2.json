@@ -1,0 +1,6 @@
+{
+ "description": "User 610 copies 15 existing tag annotations (tag rows have no rating) onto their own profile; they carry timestamps but are not rating events.",
+ "sql": [
+  "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('610' AS userId) FROM content_interaction_movielens_small WHERE tag IS NOT NULL AND rating IS NULL AND timestamp IS NOT NULL AND userId <> '610' ORDER BY userId, movieId, timestamp LIMIT 15"
+ ]
+}

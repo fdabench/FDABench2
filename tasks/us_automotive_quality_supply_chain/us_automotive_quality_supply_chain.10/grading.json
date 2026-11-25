@@ -1,0 +1,132 @@
+{
+ "det": [
+  {
+   "check": "exec_suite",
+   "entry": "submission/views_repaired.sql",
+   "kind": "sql_views",
+   "suite": "reference/fix_suite.json",
+   "min_pass": 1.0,
+   "critical": true
+  },
+  {
+   "field": "patched",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "distinct_campaigns",
+   "check": "numeric_tolerance",
+   "expected": 2791,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "campaign_coverage_gap_rows",
+   "check": "numeric_tolerance",
+   "expected": 28535,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "campaign_record_adjustment",
+   "check": "numeric_tolerance",
+   "expected": 122693,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.investigation_source_glob",
+   "ku_id": "us_automotive_quality_supply_chain.investigations_fact_is_denormalized",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "patched",
+    "value": false,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.investigation_row_count",
+   "ku_id": "us_automotive_quality_supply_chain.investigations_fact_is_denormalized",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "distinct_campaigns",
+    "value": 777700,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.campaign_link_dedup",
+   "ku_id": "us_automotive_quality_supply_chain.doc_investigation_recall_link_dedup",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "distinct_campaigns",
+    "value": 125484,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "campaign_coverage_gap_rows": 28535,
+   "campaign_record_adjustment": 122693,
+   "distinct_campaigns": 2791,
+   "patched": true
+  },
+  "cross_check": "agree:source-file filtered mounted table and CSV-backed investigation population",
+  "fingerprints": {
+   "campaign_coverage_gap_rows": {
+    "context": "blank campaign rows",
+    "correct": 28535,
+    "naive": 0,
+    "tol": 0
+   },
+   "campaign_record_adjustment": {
+    "context": "duplicate campaign rows",
+    "correct": 122693,
+    "naive": 0,
+    "tol": 0
+   },
+   "campaign_link_rows": {
+    "context": "campaign link rows",
+    "correct": 125484,
+    "naive": null,
+    "tol": 0
+   },
+   "distinct_campaign_ids": {
+    "context": "campaigns",
+    "correct": 2791,
+    "naive": 125484,
+    "tol": 0
+   },
+   "investigation_source_ids": {
+    "context": "investigation IDs",
+    "correct": 154019,
+    "naive": null,
+    "tol": 0
+   },
+   "investigation_union_rows": {
+    "context": "investigation rows",
+    "correct": 154019,
+    "naive": 777700,
+    "tol": 0
+   },
+   "unrelated_rows_removed": {
+    "context": "rows removed",
+    "correct": 623681,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

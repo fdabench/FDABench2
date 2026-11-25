@@ -1,0 +1,65 @@
+{
+ "task_id": "us_mortgage.g11w_29",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the latest servicing extract period.",
+   "fails_when": "The latest period is omitted or taken from older records."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports row volume for that latest extract.",
+   "fails_when": "Row volume is omitted or computed from another extract."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the distinct loan count represented in the latest extract.",
+   "fails_when": "Loan count is omitted or counts duplicate loan rows."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the distinct deal count represented in the latest extract.",
+   "fails_when": "Deal count is omitted or counts repeated deal rows."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "States how the latest period was selected and how counts were aggregated.",
+   "fails_when": "Period selection or aggregation is unsupported."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the number of reporting periods represented by the latest slice.",
+   "fails_when": "Period count is omitted or refers to the full historical extract."
+  }
+ ]
+}

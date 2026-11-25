@@ -1,0 +1,6 @@
+{
+ "description": "10 new Counter-Strike 2 reviewers (cloned from real CS2 authors, new steam ids / recommendation ids) who kept playing heavily after reviewing: lifetime playtime_forever is far above playtime_at_review. Moves the naive lifetime average but not the at-review metric beyond the clones' at-review values.",
+ "sql": [
+  "INSERT INTO dim_review_author_public SELECT * EXCLUDE (rn) REPLACE (CAST((SELECT MAX(CAST(author_steamid AS BIGINT)) FROM dim_review_author_public) + rn AS VARCHAR) AS author_steamid, CAST((SELECT MAX(CAST(first_seen_recommendationid AS BIGINT)) FROM dim_review_author_public) + rn AS VARCHAR) AS first_seen_recommendationid, '1693781' AS playtime_forever) FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY author_steamid) AS rn FROM dim_review_author_public WHERE source_appid_first_seen = '730' ORDER BY author_steamid LIMIT 10)"
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "case_id": "us_power_sector__eia923_fuel_mmbtu_units",
+ "space": "us_power_sector",
+ "def_id": "us_power_sector.doc.eia923_fuel_mmbtu_units",
+ "rule": "Total fuel consumption from EIA-923 is measured in MMBtu (quantity times average heat content), never by adding physical quantities reported in tons, barrels, Mcf, or MWh.",
+ "quote": "fuel quantities multiplied by their average heat content.",
+ "doc_path": "output/documents/regulation/eia_form_instructions/raw/eia923_instructions_2024.pdf",
+ "db": "${DATA_ROOT}/us_power_sector/output/duckdb/us_power_sector.duckdb",
+ "tables": [
+  "fact_eia923_fuel_consumption"
+ ],
+ "key_cols": [
+  "year",
+  "plant_state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Total fuel use across fuels is only additive in a common energy unit; the table exposes a single physical-quantity column with mixed units next to the MMBtu column, so an analyst can easily sum the wrong one and understate Texas 2023 fuel use by ~39%."
+ },
+ "definition": "EIA-923 fuel quantities must be converted to MMBtu using quantity multiplied by average heat content, rather than summing heterogeneous physical-unit quantities."
+}

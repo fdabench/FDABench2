@@ -1,0 +1,51 @@
+{
+ "task_id": "ofac_sanctions.g8r_ofc-jit-01_h8",
+ "answer": {
+  "release_month": "2025-08",
+  "distinct_sdn_entities": 18898,
+  "program_coverage_pct": 100.0,
+  "nonlatin_alias_entities": 1053,
+  "finite_identifier_pct": 25.6136,
+  "null_identifier_rows": 46349,
+  "infinite_identifier_rows": 173
+ },
+ "cross_check": "parent, designation, alias, and identifier tables reconciled at their documented grains",
+ "fingerprints": {
+  "child_join_entity_count": {
+   "correct": 18898,
+   "naive": 155723,
+   "tol": 0,
+   "context": "entity grain"
+  },
+  "program_coverage": {
+   "correct": 100.0,
+   "naive": 118.0654,
+   "tol": 0.0001,
+   "context": "many-to-many bridge"
+  },
+  "alias_entity_coverage": {
+   "correct": 1053,
+   "naive": 1346,
+   "tol": 0,
+   "context": "source-script aliases"
+  },
+  "finite_identifier_values": {
+   "correct": 16019,
+   "naive": 16192,
+   "tol": 0,
+   "context": "typed document values"
+  },
+  "null_identifier_rows": {
+   "correct": 46349,
+   "naive": 0,
+   "tol": 0,
+   "context": "missing documents"
+  },
+  "infinite_identifier_rows": {
+   "correct": 173,
+   "naive": 0,
+   "tol": 0,
+   "context": "infinite documents"
+  }
+ }
+}

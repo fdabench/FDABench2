@@ -1,0 +1,82 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-04_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The migration handoff lists the week-53 snapshot as two source-native product groups, retaining both the COVID jurisdiction feed and the FluVaxView feed with their stored multiplicities.",
+   "fails_when": "Fails when either source is omitted, the pathogen labels are collapsed into one product, or duplicate stored rows are removed before the inventory is reported."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The COVID key total is derived from the full jurisdiction observation identity, including its reporting period, age, dose, demographic, season, and source dimensions.",
+   "fails_when": "Fails when the key is shortened so that observations from different dimensions collide, or when non-COVID or non-jurisdiction records enter the total."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reconciliation distinguishes an exact repeated COVID observation from a same-key observation whose coverage, interval, or sample-size tuple changes.",
+   "fails_when": "Fails when repetition alone is treated as evidence of disagreement, or when a changed measurement tuple is hidden by deduplication."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The audit compares the week-53 combined COVID slice with the standalone COVID extract as multisets of complete stored rows after applying the same source and pathogen scope.",
+   "fails_when": "Fails when rows from another reporting week are admitted, only partial columns are compared, or set semantics erase repeated-row differences."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The measurement comparison uses a null-safe equality rule for coverage, confidence-interval width, and unweighted sample size.",
+   "fails_when": "Fails when two missing components are reported as a disagreement, or when interval and sample-size components are ignored."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The disposition keeps the vaccine products separate and bases the need for further reconciliation on measurement disagreements across the entire week-53 snapshot, including the influenza stream.",
+   "fails_when": "The handoff approves pooled coverage or treats the absence of COVID conflicts as proof that every product is ready for release."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The note records why the COVID jurisdiction stream and the FluVaxView stream retain separate coverage meaning even though they share a reporting-week snapshot.",
+   "fails_when": "Fails when source meaning is inferred only from matching row shapes, or when the two products are described as interchangeable measurements."
+  }
+ ]
+}

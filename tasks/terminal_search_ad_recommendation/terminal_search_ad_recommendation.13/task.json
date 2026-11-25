@@ -1,0 +1,104 @@
+{
+ "task_id": "terminal_search_ad_recommendation.13",
+ "title": "Allocate a purchase-intent audience pilot",
+ "type": "semantic",
+ "persona_context": "You advise Audience Strategy on allocating a pilot across the delivered IAB audience categories.",
+ "question": "Audience Strategy is allocating a 10,000-placement purchase-intent pilot across the Tier 2 branches of the delivered Audience Taxonomy 1.1. Give each audience category equal weight when distributing placements across branches. Round each proportional quota down, then assign remaining placements by largest fractional remainder, breaking ties alphabetically. Prepare a whole-placement allocation and identify the branch receiving the largest allocation, with its share of the pilot. Include a short planning note explaining the coverage basis.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/audience_tier1_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "branch_allocations": {
+     "type": "list",
+     "desc": "Alphabetically ordered business allocations, with each branch's whole-number placement total. Each item carries the keys branch, placements.",
+     "unit": "placements",
+     "rounding": "integer",
+     "item_fields": {
+      "branch": {
+       "type": "string",
+       "desc": "Branch of the item."
+      },
+      "placements": {
+       "type": "number",
+       "desc": "Placements of the item."
+      }
+     }
+    },
+    "largest_branch": {
+     "type": "string",
+     "desc": "Name of the branch receiving the most placements.",
+     "unit": "text",
+     "rounding": "none",
+     "allowed_values": [
+      "Apps",
+      "Arts and Entertainment",
+      "Automotive Ownership",
+      "Automotive Products",
+      "Automotive Services",
+      "Beauty Services",
+      "Business and Industrial",
+      "Clothing and Accessories",
+      "Collectables and Antiques",
+      "Consumer Electronics",
+      "Consumer Packaged Goods",
+      "Education and Careers",
+      "Family and Parenting",
+      "Finance and Insurance",
+      "Food and Beverage Services",
+      "Furniture",
+      "Gifts and Holiday Items",
+      "Hardware Supplies",
+      "Health and Medical Services",
+      "Hobbies and Interests",
+      "Home and Garden Services",
+      "Legal Services",
+      "Life Events",
+      "Logistics and Delivery",
+      "Non-Profits",
+      "Office Equipment and Supplies",
+      "Pet Services",
+      "Pharmaceuticals, Conditions, and Symptoms",
+      "Real Estate",
+      "Recreation and Fitness Activities",
+      "Software",
+      "Sporting Goods",
+      "Travel and Tourism",
+      "Web Services"
+     ]
+    },
+    "largest_allocation": {
+     "type": "number",
+     "desc": "Placements assigned to the largest recipient.",
+     "unit": "placements",
+     "rounding": "integer"
+    },
+    "largest_share": {
+     "type": "number",
+     "desc": "The largest recipient’s fraction of the allocated pilot, expressed as a decimal.",
+     "unit": "fraction",
+     "rounding": "5 decimal places"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

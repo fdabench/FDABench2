@@ -1,0 +1,19 @@
+{
+ "description": "Mixed revision for 2023 Texas: 5 standby (SB) generators added to the operable tab and 15 more retired (RE) units added to the retired tab, all cloned from existing Texas rows of the same status with generator IDs not previously used at that plant.",
+ "sql": [
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10184' AND \"Generator ID\" = 'EG1' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10184' AND \"Generator ID\" = 'EG2' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '50118' AND \"Generator ID\" = 'GEN4' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '50118' AND \"Generator ID\" = 'GEN5' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '8063' AND \"Generator ID\" = '1' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '7902' AND \"Generator ID\" = '1' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '7678' AND \"Generator ID\" = '1' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '7678' AND \"Generator ID\" = '2' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '6648' AND \"Generator ID\" = '4' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '61848' AND \"Generator ID\" = 'WT1' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '6181' AND \"Generator ID\" = '1' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '6181' AND \"Generator ID\" = '2' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '6147' AND \"Generator ID\" = '1' ",
+  "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('GT1' AS \"Generator ID\") FROM dim_generator_yearly_retired_and_canceled WHERE report_year = 2023 AND \"Plant Code\" = '6147' AND \"Generator ID\" = '2' "
+ ]
+}

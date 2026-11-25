@@ -1,0 +1,86 @@
+{
+ "task_id": "ofac_sanctions.g8r_ofc-jit-01_r6",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "The monthly population agrees with the distinct current SDN entity count.",
+   "fails_when": "The submitted entity population differs from the runtime reference.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "text": "Program and non-Latin alias coverage agree with the entity-level percentages.",
+   "fails_when": "Either coverage differs beyond the contract tolerance or is reported as a fraction rather than percent.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "text": "Identity-document quality separates finite usable, null and infinite unusable rows correctly.",
+   "fails_when": "Any of the three counts is missing or differs from the reference partition.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "text": "The entity denominator is established without multiplying it by aliases, addresses or documents.",
+   "fails_when": "Commands count child-join rows as the entity population.",
+   "evidence": [
+    "commands"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "text": "Program and script numerators count each qualifying entity once.",
+   "fails_when": "Commands use program-designation rows or alias rows as entity coverage numerators.",
+   "evidence": [
+    "commands"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "text": "Identity-document classification tests missingness and finiteness of the stored values.",
+   "fails_when": "Commands classify nonnull infinite values as usable or collapse missing and infinite values into one bucket.",
+   "evidence": [
+    "commands"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "text": "The report identifies the requested November 2026 release month.",
+   "fails_when": "The release month is absent or names a different reporting month.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "text": "The interpretation explains what the screening coverage and identity-document quality mean for the monthly control.",
+   "fails_when": "The interpretation is empty, contradicts the measures or claims coverage percentages prove identity-document completeness.",
+   "evidence": [
+    "answer",
+    "final_report"
+   ]
+  }
+ ]
+}

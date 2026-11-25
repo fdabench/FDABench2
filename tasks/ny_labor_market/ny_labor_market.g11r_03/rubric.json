@@ -1,0 +1,94 @@
+{
+ "task_id": "ny_labor_market.g11r_03",
+ "scoring": "binary",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The quarter-opening employment figure matches the first monthly observation in the requested NYS release row.",
+   "fails_when": "The headline uses a monthly average, a later observation, or an amount from another release."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported reference month corresponds to the opening observation of the requested quarter.",
+   "fails_when": "The reference month points to another observation or is absent."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported lower and upper employment levels match the minimum and maximum monthly observations in that row.",
+   "fails_when": "Either endpoint is wrong, reversed, or derived from observations outside the requested quarter."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The analysis isolates the State area type, New York State, total industry, total private and government coverage, and the requested period.",
+   "fails_when": "The evidence omits a scope restriction or combines records from different scopes."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The analysis uses the NYS monthly observations and supports their timing with QCEW documentation.",
+   "fails_when": "It substitutes federal observations or offers no documentary support for the employment timing."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The note explains that monthly covered employment refers to the pay period containing the twelfth day of the reference month.",
+   "fails_when": "The note uses a month-end stock, a full-month count, or does not explain the pay-period coverage."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The note distinguishes the requested opening observation from an average across the quarter.",
+   "fails_when": "The note describes the headline as a quarterly average or does not distinguish those interpretations."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Employment amounts are presented as whole workers with a consistent scale.",
+   "fails_when": "The response changes the scale of any employment amount or presents rates as worker counts."
+  }
+ ]
+}

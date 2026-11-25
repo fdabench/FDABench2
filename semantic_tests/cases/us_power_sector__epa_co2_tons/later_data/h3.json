@@ -1,0 +1,6 @@
+{
+ "description": "A TX 2022 unit adds 20 non-operating hours with no CO2 reported (NULL co2_mass_tons); totals must not change.",
+ "sql": [
+  "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE ('3' AS emissions_unit_id_epa) FROM fact_cems_hourly_emissions WHERE plant_id_epa = 6180 AND emissions_unit_id_epa = '2' AND year = 2022 AND co2_mass_tons IS NULL ORDER BY operating_datetime_utc LIMIT 20"
+ ]
+}

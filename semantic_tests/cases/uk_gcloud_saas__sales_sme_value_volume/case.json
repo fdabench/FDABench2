@@ -1,0 +1,20 @@
+{
+ "case_id": "uk_gcloud_saas__sales_sme_value_volume",
+ "space": "uk_gcloud_saas",
+ "def_id": "uk_gcloud_saas.doc.sales_sme_value_volume",
+ "rule": "The SME share of G-Cloud sales is the SME suppliers' (status at time of award) evidenced spend divided by total evidenced spend, not the share of spend lines.",
+ "quote": "45% of total sales by value (71% by volume) have been awarded to small and medium-sized enterprises (SMEs).",
+ "doc_path": "output/documents/spending/gcloud_sales_pre2019/notes/gcloud_sales_landing_2018.html",
+ "db": "${DATA_ROOT}/uk_gcloud_saas/output/duckdb/uk_gcloud_saas.duckdb",
+ "tables": [
+  "fact_gcloud_sales_pre2019"
+ ],
+ "key_cols": [
+  "sales_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The published SME share of G-Cloud sales is a value share (SME evidenced spend over total evidenced spend); an analyst who counts SME spend lines gets the volume share (~0.64 vs ~0.45), a materially different number from the same table."
+ },
+ "definition": "The SME share of G-Cloud sales is a value share, while volume is a separate row-count denominator."
+}

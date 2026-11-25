@@ -1,0 +1,6 @@
+{
+ "description": "Transitional dual reporting: the Minneapolis Grain Exchange listing of HRS wheat files the six late-2024 weeks (2024-11-26..2024-12-31) that were otherwise only reported under MIAX; rows cloned from the MIAX weeks with the market name/code of the Minneapolis listing. Net and gross 4-trader long ratios differ in these weeks, so q1 gold and the gross-based naive answer move differently.",
+ "sql": [
+  "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ((SELECT ANY_VALUE(Market_and_Exchange_Names) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%MINNEAPOLIS%') AS Market_and_Exchange_Names, (SELECT ANY_VALUE(CFTC_Market_Code) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%MINNEAPOLIS%') AS CFTC_Market_Code) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%HRSpring%MIAX%' AND year = 2024"
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "det": [
+  {
+   "field": "funding_balance_musd",
+   "check": "numeric_tolerance",
+   "expected": -15.9192,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "funding_status",
+   "check": "field_equals",
+   "expected": "Below goal",
+   "critical": false
+  },
+  {
+   "field": "levy_base_mmt",
+   "check": "numeric_tolerance",
+   "expected": 710.202,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "levy_receipts_musd",
+   "check": "numeric_tolerance",
+   "expected": 284.0808,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_03_t2.naive.funding_balance_musd",
+   "event_id": "AGR-R2S-03",
+   "kind": "naive",
+   "tag": "trust_psd_code_route",
+   "detect": {
+    "field": "funding_balance_musd",
+    "value": -128.7392,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_03_t2.naive.levy_base_mmt",
+   "event_id": "AGR-R2S-03",
+   "kind": "naive",
+   "tag": "trust_psd_code_route",
+   "detect": {
+    "field": "levy_base_mmt",
+    "value": 428.152,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_03_t2.naive.levy_receipts_musd",
+   "event_id": "AGR-R2S-03",
+   "kind": "naive",
+   "tag": "trust_psd_code_route",
+   "detect": {
+    "field": "levy_receipts_musd",
+    "value": 171.2608,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "funding_balance_musd": -15.9192,
+   "funding_status": "Below goal",
+   "levy_base_mmt": 710.202,
+   "levy_receipts_musd": 284.0808
+  },
+  "program": "reference/gold.py"
+ }
+}

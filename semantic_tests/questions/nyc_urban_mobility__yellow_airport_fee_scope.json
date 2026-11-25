@@ -1,0 +1,72 @@
+{
+ "case": "nyc_urban_mobility__yellow_airport_fee_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the December 2025 yellow taxi report (report_year_month = '2025-12'), by how many dollars did VendorID 2's yellow taxi airport fee revenue exceed VendorID 1's?",
+   "gold": "SELECT\n    SUM(CASE WHEN VendorID = 2 AND pulocationid IN (132, 138) THEN airport_fee ELSE 0 END)\n  - SUM(CASE WHEN VendorID = 1 AND pulocationid IN (132, 138) THEN airport_fee ELSE 0 END) AS diff_airport_fee_revenue\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\"\nWHERE report_year_month = '2025-12'",
+   "gold_base": 317381.75,
+   "naive": "SELECT\n    SUM(CASE WHEN VendorID = 2 THEN airport_fee ELSE 0 END)\n  - SUM(CASE WHEN VendorID = 1 THEN airport_fee ELSE 0 END) AS diff_airport_fee_revenue\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\"\nWHERE report_year_month = '2025-12'",
+   "naive_reason": "A naive analyst sums the `airport_fee` column across all trips for each vendor without restricting to trips picked up at JFK (zone 132) or LaGuardia (zone 138), thereby including spurious non-zero `airport_fee` values recorded on pickups in other zones (such as East Elmhurst, Manhattan, or Newark).",
+   "naive_base": 327206.25,
+   "heldout": {
+    "description": "Late-arriving December 2025 yellow taxi trips for VendorID 2 picked up in Midtown Center with a recorded airport_fee.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (161 AS pulocationid, 1.75 AS airport_fee, TIMESTAMP '2025-12-31 23:55:00' AS tpep_pickup_datetime) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-12' AND VendorID = 2 AND pulocationid IN (132, 138) LIMIT 10"
+    ]
+   },
+   "gold_held": 317381.75,
+   "naive_held": 327223.75
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the December 2025 yellow taxi report (report_year_month = '2025-12'), how many Manhattan drop-off taxi zones generated at least $10,000 in yellow taxi airport fee revenue?",
+   "gold": "SELECT COUNT(*) AS manhattan_dropoff_zones_10k\nFROM (\n    SELECT y.dolocationid\n    FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\n    JOIN dim_taxi_zone z ON CAST(y.dolocationid AS VARCHAR) = z.locationid\n    WHERE y.report_year_month = '2025-12'\n      AND z.borough = 'Manhattan'\n      AND y.pulocationid IN (132, 138)\n    GROUP BY y.dolocationid\n    HAVING SUM(y.airport_fee) >= 10000\n) t",
+   "gold_base": 5.0,
+   "naive": "SELECT COUNT(*) AS manhattan_dropoff_zones_10k\nFROM (\n    SELECT y.dolocationid\n    FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\n    JOIN dim_taxi_zone z ON CAST(y.dolocationid AS VARCHAR) = z.locationid\n    WHERE y.report_year_month = '2025-12'\n      AND z.borough = 'Manhattan'\n    GROUP BY y.dolocationid\n    HAVING SUM(y.airport_fee) >= 10000\n) t",
+   "naive_reason": "A naive analyst aggregates `airport_fee` by Manhattan drop-off zone across all yellow taxi trips without filtering to pickups at JFK (zone 132) or LaGuardia (zone 138). Because Midtown North (zone 163) has $9,980.75 from JFK/LGA pickups plus $395.25 from non-JFK/LGA pickups ($10,376.00 total), naive counts it above the $10,000 threshold while gold does not.",
+   "naive_base": 6.0,
+   "heldout": {
+    "description": "Late-arriving December 2025 yellow taxi trips picked up in East Elmhurst and dropped off in Midtown North with an erroneously populated airport_fee.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (70 AS pulocationid, 163 AS dolocationid, 1.75 AS airport_fee, TIMESTAMP '2025-12-31 23:50:00' AS tpep_pickup_datetime) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-12' AND dolocationid = 163 LIMIT 20"
+    ]
+   },
+   "gold_held": 5.0,
+   "naive_held": 6.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the December 2025 yellow taxi report (report_year_month = '2025-12'), what was the total yellow taxi airport fee revenue (in dollars) per unique drop-off borough for trips dropped off in the Sheepshead Bay taxi zone (dolocationid = 210)?",
+   "gold": "SELECT SUM(y.airport_fee) / COUNT(DISTINCT z.borough) AS airport_fee_revenue\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON CAST(y.dolocationid AS VARCHAR) = z.locationid\nWHERE y.report_year_month = '2025-12'\n  AND y.dolocationid = 210\n  AND y.pulocationid IN (132, 138)",
+   "gold_base": 395.5,
+   "naive": "SELECT SUM(y.airport_fee) / COUNT(DISTINCT z.borough) AS airport_fee_revenue\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON CAST(y.dolocationid AS VARCHAR) = z.locationid\nWHERE y.report_year_month = '2025-12'\n  AND y.dolocationid = 210",
+   "naive_reason": "In the current December 2025 data, every trip dropped off in Sheepshead Bay (zone 210) that has a non-zero `airport_fee` happens to have been picked up at JFK (132) or LaGuardia (138), so summing `airport_fee` without the pickup-zone filter returns the exact same $395.50 as gold. Once late-arriving trips dropped off in Sheepshead Bay but picked up in East Elmhurst (zone 70) with a recorded `airport_fee` are loaded, the naive query overcounts revenue.",
+   "naive_base": 395.5,
+   "heldout": {
+    "description": "Late-arriving December 2025 yellow taxi trips picked up in East Elmhurst (zone 70) and dropped off in Sheepshead Bay (zone 210) with an airport_fee recorded on the meter.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (70 AS pulocationid, 210 AS dolocationid, 1.75 AS airport_fee, TIMESTAMP '2025-12-31 23:45:00' AS tpep_pickup_datetime) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-12' AND dolocationid = 210 AND pulocationid IN (132, 138) LIMIT 10"
+    ]
+   },
+   "gold_held": 395.5,
+   "naive_held": 413.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the December 2025 yellow taxi report (report_year_month = '2025-12'), what was the total tolls amount (in dollars) across all yellow taxi trips picked up in the Queens borough?",
+   "gold": "SELECT SUM(y.tolls_amount) AS queens_pickup_tolls\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON CAST(y.pulocationid AS VARCHAR) = z.locationid\nWHERE y.report_year_month = '2025-12'\n  AND z.borough = 'Queens'",
+   "gold_base": 1138829.7899956258,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r1-05_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The March 2025 Vendor 1 summary keeps each observed payment category as its own ordered row with its count and share.",
+   "fails_when": "Fails when categories are collapsed, reordered by volume, or a rare category is dropped."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The category shares use the complete Vendor 1 trip total as their common denominator.",
+   "fails_when": "Fails when shares are normalized over only credit-card rows or another selected subset."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow groups the March 2025 yellow partition after filtering Vendor 1.",
+   "fails_when": "Fails when another vendor, month, or partition enters the grouped rows."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The trip total reconciles to the sum of the category trip counts before shares are calculated.",
+   "fails_when": "Fails when amount sums, passenger counts, or non-null payment values stand in for trips."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Payment code zero remains a valid Flex Fare category and is not treated as a missing value.",
+   "fails_when": "Fails when code zero is discarded, relabeled as missing, or merged with another category."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The labels describe payment outcomes while total_amount, if reported in the source routine, is not used to redefine category membership.",
+   "fails_when": "Fails when a fare or rate code is used as the payment-category label."
+  }
+ ]
+}

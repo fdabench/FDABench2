@@ -1,0 +1,101 @@
+{
+ "task_id": "us_aviation_ops.g11t_av_rev_02_p1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "The contact volume for U.S. airlines matches the measure applicable to the requested planning context.",
+   "fails_when": "The U.S. airlines volume uses the alternative reporting definition or a different sample.",
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "text": "The analyst hours for U.S. airlines follow the request's per-contact budget.",
+   "fails_when": "The U.S. airlines workload uses an unsupported handling time or an incorrect conversion to hours.",
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "text": "The contact volume for foreign airlines matches the measure applicable to the requested planning context.",
+   "fails_when": "The foreign airlines volume uses the alternative reporting definition or a different sample.",
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "text": "The analyst hours for foreign airlines follow the request's per-contact budget.",
+   "fails_when": "The foreign airlines workload uses an unsupported handling time or an incorrect conversion to hours.",
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "text": "The calculation uses the standing sample's consumer-summary rows and the designated comparison column.",
+   "fails_when": "It substitutes a live intake total, the prior-year comparison, or an unrelated desk.",
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "text": "The response identifies the intake categories contributing to its planning totals.",
+   "fails_when": "The categories are absent or inconsistent with the reported volumes.",
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "text": "The baseline reflects the reporting coverage applicable when the meeting occurred.",
+   "fails_when": "The baseline imports a subsequent expansion of the reporting measure.",
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "text": "The figures are interpreted as a replay of the standing sample for workload planning.",
+   "fails_when": "They are represented as observed contact volumes for the meeting month or as a new historical release.",
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ]
+  }
+ ]
+}

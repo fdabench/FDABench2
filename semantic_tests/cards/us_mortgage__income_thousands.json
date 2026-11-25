@@ -1,0 +1,172 @@
+{
+ "card_id": "us_mortgage__income_thousands",
+ "space": "us_mortgage",
+ "key_cols": [
+  "activity_year"
+ ],
+ "metric": {
+  "name": "Total gross annual applicant income (USD)",
+  "description": "For one activity year, `value` is the total gross annual income, in whole US dollars, of the applicants on all HMDA applications of that year that reported a usable, strictly positive income. Each qualifying application's reported income is converted from thousands of dollars to dollars, and all are summed. The metric reads only the table `fact_hmda_applications` (no joins) and outputs one row per `activity_year`; the metric value is the column `value`.",
+  "unit": "US dollars (whole dollars)",
+  "grain": [
+   {
+    "column": "activity_year",
+    "meaning": "Taken directly from the `activity_year` column of `fact_hmda_applications`; every application of that year is aggregated into a single output row, ordered by `activity_year` ascending."
+   }
+  ],
+  "tables": [
+   "fact_hmda_applications"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "`income` in `fact_hmda_applications` is a text field that can contain non-numeric entries such as 'NA'. It is converted to a floating-point number with a tolerant cast (TRY_CAST to DOUBLE): any value that is not a valid number becomes NULL instead of raising an error.",
+   "misreading": "An analyst would assume `income` is already a numeric column, or use a strict cast that aborts the query on values like 'NA', or filter out only the exact string 'NA' and let other malformed values slip through.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Applications with no usable income — where `income` is missing in the source or became NULL after the conversion — are dropped entirely and contribute nothing to the total. The metric covers only applications that reported an income.",
+   "misreading": "An analyst would think the total covers every application of the year and, for example, divide it by the total application count to get an average income (understating it), or would count 'NA'-income applicants as zero-income applicants.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only strictly positive reported incomes are kept: applications with income equal to 0 or with negative income are excluded before aggregation.",
+   "misreading": "An analyst would keep zero and negative reported incomes, letting negative entries drag the yearly total down and counting zero-income applicants as covered by the metric.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Per the HMDA LAR filing guide, the `income` field is gross annual income reported in thousands of dollars. Each kept application's income is multiplied by 1000 (floating-point multiplication) to express it in whole dollars before it is summed.",
+   "misreading": "An analyst would treat `income` as already being in dollars and sum it as-is, understating the yearly total by a factor of 1000 (or, conversely, would multiply a figure already in dollars by 1000 and overstate it).",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "For each `activity_year`, the metric is the SUM of the per-application incomes in dollars — a total across all qualifying applications of that year, not an average, median, or count of applications.",
+   "misreading": "An analyst would report the average (or median) applicant income per year, or a count of income-reporting applications, instead of the summed total; or would collapse all years into one overall figure instead of one row per activity year.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(income_dollars)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT income_thousands IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m09"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "income_thousands > 0",
+   "ops": [
+    "drop_conjunct",
+    "flip_bound"
+   ],
+   "mids": [
+    "m06",
+    "m10"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "TRY_CAST(income AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "income_thousands * 1000.0",
+   "ops": [
+    "drop_unit_constant"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 9,
+  "tests_run": 9
+ }
+}

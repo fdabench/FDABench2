@@ -1,0 +1,148 @@
+{
+ "det": [
+  {
+   "field": "distinct_investigations",
+   "check": "numeric_tolerance",
+   "expected": 325,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "identifierless_row_share",
+   "check": "numeric_tolerance",
+   "expected": 0.4938,
+   "critical": true,
+   "atol": 5e-05
+  },
+  {
+   "field": "identifierless_rows",
+   "check": "numeric_tolerance",
+   "expected": 14098,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "row_count",
+   "check": "numeric_tolerance",
+   "expected": 28548,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "source_investigation_rows",
+   "check": "numeric_tolerance",
+   "expected": 28548,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.investigation_rows_as_entities",
+   "ku_id": "us_automotive_quality_supply_chain.investigations_fact_is_denormalized",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "distinct_investigations",
+    "value": 326,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.keyed_rows_only_denominator",
+   "ku_id": "us_automotive_quality_supply_chain.investigations_fact_is_denormalized",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "identifierless_row_share",
+    "value": 1.4938,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "grain_interpretation",
+    "weight": 0.5,
+    "desc": "The analysis identifies that the mounted population is a heterogeneous denormalized view and that mounted row count is not investigation count.",
+    "anchors": {
+     "1.0": "Explicitly states that source-file mixing/denormalized rows make 777700 a mounted-row total rather than an investigation total, and points to the source_file discriminator.",
+     "0.5": "Recognizes repeated or unkeyed rows but does not clearly connect the issue to the heterogeneous mounted view or source_file discriminator.",
+     "0.0": "Treats every mounted row as an independent investigation."
+    }
+   },
+   {
+    "id": "denominator_interpretation",
+    "weight": 0.5,
+    "desc": "The analysis explains that the identifierless share uses all mounted rows as its denominator and interprets the result as approximately 80.20%.",
+    "anchors": {
+     "1.0": "States the numerator is 623681 NULL/blank identifiers over 777700 mounted rows and interprets the rounded fraction 0.8020 (80.20%).",
+     "0.5": "Reports the fraction but leaves the denominator or percentage interpretation implicit.",
+     "0.0": "Uses only keyed rows as the denominator or reports a zero/missing identifierless share."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "row_count": 28548,
+   "distinct_investigations": 325,
+   "identifierless_rows": 14098,
+   "identifierless_row_share": 0.4938,
+   "source_investigation_rows": 28548
+  },
+  "cross_check": "agree:mounted source-file grouping and raw FLAT_INV keyed-row count",
+  "fingerprints": {
+   "distinct_nonempty_investigation_ids": {
+    "context": "investigations",
+    "correct": 154019,
+    "naive": null,
+    "tol": 0
+   },
+   "keyed_population": {
+    "context": "investigations",
+    "correct": 154019,
+    "naive": null,
+    "tol": 0
+   },
+   "duplicate_nonempty_ids": {
+    "context": "IDs",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   },
+   "identifierless_rows": {
+    "context": "rows",
+    "correct": 623681,
+    "naive": 0,
+    "tol": 0
+   },
+   "identifierless_share": {
+    "context": "share",
+    "correct": 0.8019557670052719,
+    "naive": 0.0,
+    "tol": 1e-09
+   },
+   "identifierless_share_rounded": {
+    "context": "share",
+    "correct": 0.802,
+    "naive": 0.0,
+    "tol": 5e-05
+   },
+   "mounted_rows": {
+    "context": "row_count",
+    "correct": 777700,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Ten hours of 2024 generation misreported under the Nuclear code on 2024-08-10 (five copies each), cloned from Wind onshore rows. Nuclear is not a renewable type, so the renewable numerator and load are unchanged while total generation grows.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * REPLACE ('Nuclear' AS production_type_code) FROM energycharts_de WHERE year = 2024 AND production_type_code = 'Wind onshore' AND ts_utc LIKE '2024-08-10T0%'"
+ ]
+}

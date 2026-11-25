@@ -1,0 +1,42 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "id": "outreach_households",
+   "field": "outreach_households",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "outreach_principal_usd",
+   "field": "outreach_principal_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "mailing_batches",
+   "field": "mailing_batches",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "mailing_budget_usd",
+   "field": "mailing_budget_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all"
+}

@@ -1,0 +1,6 @@
+{
+ "description": "New tag applications in 2015: 25 existing 2015 tag rows re-applied by user 610 one day later (tag rows have NULL rating). The ratings-file average is unchanged; naive zero-coercion drops.",
+ "sql": [
+  "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('610' AS userId, CAST(CAST(\"timestamp\" AS BIGINT) + 86400 AS VARCHAR) AS \"timestamp\") FROM content_interaction_movielens_small WHERE tag IS NOT NULL AND rating IS NULL AND year(make_timestamp(CAST(\"timestamp\" AS BIGINT) * 1000000)) = 2015 AND CAST(\"timestamp\" AS BIGINT) < 1451520000 ORDER BY userId, movieId, \"timestamp\", tag LIMIT 25"
+ ]
+}

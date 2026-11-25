@@ -1,0 +1,20 @@
+{
+ "case_id": "us_automotive_quality_supply_chain__fuel_ghg_missing",
+ "space": "us_automotive_quality_supply_chain",
+ "def_id": "us_automotive_quality_supply_chain.doc.fuel_ghg_missing",
+ "rule": "An EPA greenhouse-gas score of -1 means the score is not available, so those vehicles are excluded from GHG score averages instead of counted as -1.",
+ "quote": "ghgScore - EPA GHG score (-1 = Not available)",
+ "doc_path": "output/documents/fueleconomy_download/fuel_web_services.visible_text.txt",
+ "db": "${DATA_ROOT}/us_automotive_quality_supply_chain/output/duckdb/us_automotive_quality_supply_chain.duckdb",
+ "tables": [
+  "fact_fuel_economy_vehicle"
+ ],
+ "key_cols": [
+  "make"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "73% of fuel-economy rows carry the -1 'not available' sentinel; any average, ranking or count of GHG scores over a numeric cast silently treats it as a real (very poor) score, which an analyst easily does."
+ },
+ "definition": "EPA GHG score -1 means not available and must be treated as missing rather than a numeric score."
+}

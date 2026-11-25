@@ -1,0 +1,70 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.19",
+ "title": "Reconcile the blended plug-in cohort",
+ "type": "analyze",
+ "persona_context": "You are a transportation-planning analyst validating a fuel-economy cohort used in the monthly vehicle shortlist.",
+ "question": "The monthly EPA fuel-economy shortlist review needs the source-defined blended plug-in cohort reconciled with the fuel-screening shortlist. Compare their sizes and measurement availability, and report the differences in average electric range and greenhouse-gas score.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "cohort_count_delta": {
+     "type": "number",
+     "desc": "Source-defined blended cohort size minus comparison-shortlist size.",
+     "unit": "vehicles",
+     "rounding": "integer"
+    },
+    "range_mean_delta": {
+     "type": "number",
+     "desc": "Average available electric range for the blended cohort minus the comparison-shortlist average.",
+     "unit": "miles",
+     "rounding": "3 decimals"
+    },
+    "ghg_mean_delta": {
+     "type": "number",
+     "desc": "Average available greenhouse-gas score for the blended cohort minus the comparison-shortlist average.",
+     "unit": "score",
+     "rounding": "3 decimals"
+    },
+    "blended_cohort_rows": {
+     "type": "number",
+     "desc": "Vehicle records in the source-defined blended plug-in cohort.",
+     "unit": "vehicles",
+     "rounding": "integer"
+    },
+    "text_screen_rows": {
+     "type": "number",
+     "desc": "Vehicle records in the comparison fuel-screening shortlist.",
+     "unit": "vehicles",
+     "rounding": "integer"
+    },
+    "available_ghg_rows": {
+     "type": "number",
+     "desc": "Blended-cohort records with an available published greenhouse-gas score.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 32,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 29,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 29
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

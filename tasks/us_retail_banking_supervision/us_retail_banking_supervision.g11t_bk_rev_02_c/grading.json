@@ -1,0 +1,117 @@
+{
+ "det": [
+  {
+   "field": "screened_institutions",
+   "check": "numeric_tolerance",
+   "expected": 4412,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "field": "screened_assets_usd",
+   "check": "numeric_tolerance",
+   "expected": 3800916256000,
+   "critical": false,
+   "atol": 1
+  },
+  {
+   "field": "screened_deposits_usd",
+   "check": "numeric_tolerance",
+   "expected": 3156293690000,
+   "critical": true,
+   "atol": 1
+  },
+  {
+   "field": "governing_notice",
+   "check": "field_equals",
+   "expected": "documents/regulation/cfpb_rules_fr/2024-30653.pdf",
+   "critical": false
+  },
+  {
+   "field": "rule_effective_on",
+   "check": "field_equals",
+   "expected": "2025-01-01",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_c.other_rule.screened_institutions",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "screened_institutions",
+    "value": 4410,
+    "atol": 0.1
+   },
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_c.other_rule.screened_assets_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "screened_assets_usd",
+    "value": 3776757000000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_c.other_rule.screened_deposits_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "screened_deposits_usd",
+    "value": 3135681333000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_c.other_rule.governing_notice",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "governing_notice",
+    "value": "documents/regulation/cfpb_rules_fr/2023-28076.pdf",
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_c.other_rule.rule_effective_on",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "rule_effective_on",
+    "value": "2024-01-01",
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "governing_notice": "documents/regulation/cfpb_rules_fr/2024-30653.pdf",
+   "rule_effective_on": "2025-01-01",
+   "screened_assets_usd": 3800916256000,
+   "screened_deposits_usd": 3156293690000,
+   "screened_institutions": 4412
+  }
+ }
+}

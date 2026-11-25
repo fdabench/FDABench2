@@ -1,0 +1,90 @@
+{
+ "det": [
+  {
+   "field": "latest_issue",
+   "check": "field_equals",
+   "expected": "202538",
+   "critical": true
+  },
+  {
+   "field": "rows_latest_issue",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "age_labels",
+   "check": "list_exact",
+   "expected": [
+    "total"
+   ],
+   "critical": false
+  },
+  {
+   "field": "all_issue_rows",
+   "check": "numeric_tolerance",
+   "expected": 81,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "issue_count",
+   "check": "numeric_tolerance",
+   "expected": 81,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "age_label_count",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-01_near.naive",
+   "ku_id": "us_respiratory_surveillance.ili_revision_snapshots",
+   "kind": "naive",
+   "tag": "wrong_scope_or_denominator",
+   "detect": {
+    "field": "latest_issue",
+    "value": "202538"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "age_label_count": 1,
+   "age_labels": [
+    "total"
+   ],
+   "all_issue_rows": 81,
+   "issue_count": 81,
+   "latest_issue": "202538",
+   "rows_latest_issue": 1
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "fingerprints": {
+   "all_issue_rows": {
+    "context": "publication rows",
+    "correct": 81,
+    "naive": 1,
+    "tol": 0
+   },
+   "issue_count": {
+    "context": "issues",
+    "correct": 81,
+    "naive": 1,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "task_id": "ny_labor_market.03",
+ "title": "Reconcile compensation with the taxable base",
+ "type": "quality",
+ "persona_context": "You are a New York labor-market analytics lead preparing a recurring, auditable production brief.",
+ "question": "The controller is finalizing the first-quarter 2024 compensation page and needs the New York QCEW headline resolved before publication. Determine whether the statewide total-industry, total-covered record uses total wages or the UI-taxable amount, report the headline dollars, and calculate the taxable share of that headline. Add a scope label that prevents downstream reports from reversing the relationship.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "taxable_share_pct": {
+     "type": "number",
+     "desc": "UI-taxable wages divided by total compensation, expressed as a percentage.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    },
+    "wage_scope": {
+     "type": "string",
+     "desc": "Relationship between the compensation total and the taxable amount.",
+     "allowed_values": [
+      "Broader compensation measure",
+      "Taxable measure only",
+      "Combined measures"
+     ]
+    },
+    "total_wages": {
+     "type": "number",
+     "desc": "Total quarterly QCEW compensation for the selected New York State record.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "taxable_wages": {
+     "type": "number",
+     "desc": "UI-taxable quarterly wages for the same selected record.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,150 @@
+{
+ "det": [
+  {
+   "id": "records_total",
+   "check": "numeric_tolerance",
+   "field": "records_total",
+   "expected": 62541,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "values_usable",
+   "check": "numeric_tolerance",
+   "field": "values_usable",
+   "expected": 16019,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "values_missing",
+   "check": "numeric_tolerance",
+   "field": "values_missing",
+   "expected": 46349,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "values_unusable",
+   "check": "numeric_tolerance",
+   "field": "values_unusable",
+   "expected": 173,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "exact_matching_suitable",
+   "check": "field_equals",
+   "field": "exact_matching_suitable",
+   "expected": false,
+   "critical": true
+  },
+  {
+   "id": "findings",
+   "check": "findings_match",
+   "field": "findings",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "defect_kind",
+    "location"
+   ],
+   "magnitude_field": "magnitude",
+   "magnitude_rtol": 0,
+   "min_recall": 1.0,
+   "min_precision": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.trap.id_document_entity_grain",
+   "ku_id": "ofac_sanctions.sdn_detail_row_grain",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "records_total",
+    "value": 18073,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.trap.id_document_nonnull_as_finite",
+   "ku_id": "ofac_sanctions.id_document_coercion",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "values_usable",
+    "value": 16192,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.trap.id_document_numeric_field_trusted",
+   "ku_id": "ofac_sanctions.id_document_coercion",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "exact_matching_suitable",
+    "value": true,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "records_total": 62541,
+   "values_usable": 16019,
+   "values_missing": 46349,
+   "values_unusable": 173,
+   "exact_matching_suitable": false,
+   "findings": [
+    {
+     "finding_id": "id_document_null_values",
+     "severity": "high",
+     "defect_kind": "null_doc_value",
+     "location": "fact_sdn_id_document.doc_value",
+     "magnitude_value": 46349,
+     "magnitude": 46349,
+     "check": "count_null_doc_value",
+     "treatment": "preserve_raw_identifier_text_and_flag_missing"
+    },
+    {
+     "finding_id": "id_document_infinite_values",
+     "severity": "high",
+     "defect_kind": "infinite_doc_value",
+     "location": "fact_sdn_id_document.doc_value",
+     "magnitude_value": 173,
+     "magnitude": 173,
+     "check": "count_infinite_doc_value",
+     "treatment": "exclude_nonfinite_values_from_exact_matching"
+    },
+    {
+     "finding_id": "id_document_precision_risk",
+     "severity": "high",
+     "defect_kind": "floating_point_precision_risk",
+     "location": "fact_sdn_id_document.doc_value",
+     "magnitude_value": 154,
+     "magnitude": 154,
+     "check": "count_finite_values_above_2^53",
+     "treatment": "use_lossless_raw_source_for_identifier_matching"
+    },
+    {
+     "finding_id": "id_document_non_integral_values",
+     "severity": "high",
+     "defect_kind": "non_integral_numeric_identifiers",
+     "location": "fact_sdn_id_document.doc_value",
+     "magnitude_value": 13,
+     "magnitude": 13,
+     "check": "count_finite_non_integral_values",
+     "treatment": "use_lossless_raw_source_for_identifier_matching"
+    }
+   ]
+  },
+  "cross_check": "agree:conditional sentinel partition and DOUBLE schema inspection",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11q_tsa_rev_01_n1",
+ "title": "June release QA staffing estimate",
+ "type": "report",
+ "persona_context": "You support taxonomy QA staffing and release planning.",
+ "question": "QA Operations needs a staffing estimate for validating the Attractions picker in the current release. Calculate the cases across four supported locales and three device types, then give the review batches, reviewer hours and spare capacity for the staffing brief. Plan on seven minutes per case and review batches of 30 cases.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "test_cases": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "Total picker validation cases for the requested release and coverage plan.",
+     "critical": true
+    },
+    "review_batches": {
+     "type": "number",
+     "unit": "batches",
+     "rounding": "integer",
+     "desc": "Review batches required under the stated capacity."
+    },
+    "reviewer_hours": {
+     "type": "number",
+     "unit": "hours",
+     "rounding": "2 decimal places",
+     "desc": "Reviewer time for the planned cases."
+    },
+    "unused_batch_capacity": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "Unallocated case capacity across the planned batches."
+    }
+   }
+  }
+ }
+}

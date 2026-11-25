@@ -1,0 +1,100 @@
+{
+ "det": [
+  {
+   "field": "term_rule",
+   "check": "field_equals",
+   "expected": "Month-end term basis",
+   "critical": true
+  },
+  {
+   "field": "validity_field",
+   "check": "field_equals",
+   "expected": "Expiration-based status",
+   "critical": true
+  },
+  {
+   "field": "current_valid_share",
+   "check": "numeric_tolerance",
+   "expected": 0.974592,
+   "atol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "expired_share",
+   "check": "numeric_tolerance",
+   "expected": 0.025408,
+   "atol": 1e-06,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.14.current_valid_share",
+   "kind": "naive",
+   "tag": "task_specific",
+   "description": "Recorded expiration versus rolling registration-date window",
+   "detect": {
+    "field": "current_valid_share",
+    "value": 0.558356,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.14.expired_share",
+   "kind": "naive",
+   "tag": "task_specific",
+   "description": "Not-current complement, including undated rows",
+   "detect": {
+    "field": "expired_share",
+    "value": 0.441644,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.14.issue_day_term",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "term_rule",
+    "value": "Issue-date term basis"
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.14.registration_age",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "validity_field",
+    "value": "Registration-date status"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "current_valid_share": 0.974592,
+   "expired_share": 0.025408,
+   "term_rule": "Month-end term basis",
+   "validity_field": "Expiration-based status"
+  },
+  "cross_check": "agree:FAA §47.40 authority and expiration-date cohort calculation",
+  "fingerprints": {
+   "current_valid_share": {
+    "context": "Recorded expiration versus rolling registration-date window",
+    "correct": 0.974592,
+    "naive": 0.558356,
+    "tol": 0
+   },
+   "expired_share": {
+    "context": "Not-current complement, including undated rows",
+    "correct": 0.025408,
+    "naive": 0.441644,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

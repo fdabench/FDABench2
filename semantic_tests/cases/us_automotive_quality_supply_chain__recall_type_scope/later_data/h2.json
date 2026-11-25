@@ -1,0 +1,6 @@
+{
+ "description": "15 additional 2023 vehicle-campaign (23V) rows cloned from existing vehicle recalls (new affected make/model lines); in scope, both certified and naive counts rise.",
+ "sql": [
+  "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_h2' || substr(recall_row_id, 7) AS recall_row_id) FROM fact_recall_campaign WHERE recall_type = '23V' ORDER BY recall_row_id LIMIT 15"
+ ]
+}

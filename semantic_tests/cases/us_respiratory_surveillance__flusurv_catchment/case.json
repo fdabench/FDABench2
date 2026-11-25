@@ -1,0 +1,21 @@
+{
+ "case_id": "us_respiratory_surveillance__flusurv_catchment",
+ "space": "us_respiratory_surveillance",
+ "def_id": "us_respiratory_surveillance.doc.flusurv_catchment",
+ "rule": "FluSurv-NET coverage is the limited catchment of states that actually report FluSurv-NET hospitalization data (about 10% of the US population), not every state in the state dimension.",
+ "quote": "FluSurv-NET covers more than 34 million people and includes an estimated 10% of the U.S. population.",
+ "doc_path": "output/documents/methodology/respiratory_data_methodology/raw/flusurv_net_methods.html",
+ "db": "${DATA_ROOT}/us_respiratory_surveillance/output/duckdb/us_respiratory_surveillance.duckdb",
+ "tables": [
+  "fact_hospitalization_weekly",
+  "dim_state"
+ ],
+ "key_cols": [
+  "mmwr_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Coverage of a surveillance network determines the population frame of its rates; an analyst who assumes FluSurv-NET is nationwide counts absent states as covered and overstates coverage (52 vs 15 states), which changes any share, denominator or comparison built on it."
+ },
+ "definition": "FluSurv-NET rates describe a limited catchment covering about 10% of the US population, not all states nationwide."
+}

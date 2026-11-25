@@ -1,0 +1,109 @@
+{
+ "det": [
+  {
+   "field": "all_user_reach_pct",
+   "check": "numeric_tolerance",
+   "expected": 0.1871,
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "field": "other_user_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 99.8129,
+   "atol": 0.005,
+   "critical": false
+  },
+  {
+   "field": "other_users_per_owner",
+   "check": "numeric_tolerance",
+   "expected": 533.3507,
+   "atol": 0.005,
+   "critical": false
+  },
+  {
+   "field": "reach_decision",
+   "check": "field_equals",
+   "expected": "At or below target",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_02_src.all_user_reach_pct",
+   "kind": "naive",
+   "tag": "vr_audience_denominator",
+   "detect": {
+    "field": "all_user_reach_pct",
+    "value": 11.77,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_02_src.other_user_share_pct",
+   "kind": "naive",
+   "tag": "vr_audience_denominator",
+   "detect": {
+    "field": "other_user_share_pct",
+    "value": 88.23,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_02_src.other_users_per_owner",
+   "kind": "naive",
+   "tag": "vr_audience_denominator",
+   "detect": {
+    "field": "other_users_per_owner",
+    "value": 7.4962,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_02_src.reach_decision",
+   "kind": "naive",
+   "tag": "vr_audience_denominator",
+   "detect": {
+    "field": "reach_decision",
+    "value": "Above target",
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "all_user_reach_pct": 0.1871,
+   "other_user_share_pct": 99.8129,
+   "other_users_per_owner": 533.3507,
+   "reach_decision": "At or below target"
+  },
+  "fingerprints": {
+   "all_user_reach_pct": {
+    "context": "Headset model percentages describe VR users; applying them directly to all Steam users overstates reach.",
+    "correct": 0.1871,
+    "naive": 11.77,
+    "tol": 0.005
+   },
+   "other_user_share_pct": {
+    "context": "Headset model percentages describe VR users; applying them directly to all Steam users overstates reach.",
+    "correct": 99.8129,
+    "naive": 88.23,
+    "tol": 0.005
+   },
+   "other_users_per_owner": {
+    "context": "Headset model percentages describe VR users; applying them directly to all Steam users overstates reach.",
+    "correct": 533.3507,
+    "naive": 7.4962,
+    "tol": 0.005
+   },
+   "reach_decision": {
+    "context": "Headset model percentages describe VR users; applying them directly to all Steam users overstates reach.",
+    "correct": "At or below target",
+    "naive": "Above target",
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

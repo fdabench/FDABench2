@@ -1,0 +1,85 @@
+{
+ "det": [
+  {
+   "field": "exempt_institutions",
+   "check": "numeric_tolerance",
+   "expected": 315,
+   "atol": 0.1,
+   "critical": true
+  },
+  {
+   "field": "exempt_assets_usd",
+   "check": "numeric_tolerance",
+   "expected": 11372274000,
+   "atol": 1,
+   "critical": false
+  },
+  {
+   "field": "exempt_deposits_usd",
+   "check": "numeric_tolerance",
+   "expected": 8612952000,
+   "atol": 1,
+   "critical": true
+  },
+  {
+   "field": "rule_effective_on",
+   "check": "json_equals",
+   "expected": "2025-01-01",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11s_bk_r2_13_c.other_rule.exempt_institutions",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "exempt_institutions",
+    "value": 220,
+    "atol": 0.1
+   },
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11s_bk_r2_13_c.other_rule.exempt_assets_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "exempt_assets_usd",
+    "value": 6339916000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11s_bk_r2_13_c.other_rule.exempt_deposits_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "exempt_deposits_usd",
+    "value": 4440899000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "exempt_institutions": 315,
+   "exempt_assets_usd": 11372274000,
+   "exempt_deposits_usd": 8612952000,
+   "rule_effective_on": "2025-01-01"
+  },
+  "program": "reference/gold.py"
+ }
+}

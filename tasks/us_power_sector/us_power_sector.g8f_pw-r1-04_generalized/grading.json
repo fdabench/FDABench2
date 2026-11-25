@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "field": "source_row_count",
+   "check": "numeric_tolerance",
+   "expected": 49,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "identity_year_count",
+   "check": "numeric_tolerance",
+   "expected": 24,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "records_requiring_review",
+   "check": "numeric_tolerance",
+   "expected": 9,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "raw_capacity_mw",
+   "check": "numeric_tolerance",
+   "expected": 7804.0,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "capacity_mw",
+   "check": "numeric_tolerance",
+   "expected": 4617.0,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "capacity_difference_mw",
+   "check": "numeric_tolerance",
+   "expected": 3187.0,
+   "atol": 0.001,
+   "critical": false
+  },
+  {
+   "field": "release_verdict",
+   "check": "field_equals",
+   "expected": "Needs review",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g8f_pw-r1-04_generalized.trap.raw_sum_duplicates",
+   "ku_id": "us_power_sector.ferc1_all_plants_duplicate_keys",
+   "kind": "naive",
+   "tag": "raw_sum",
+   "detect": {
+    "field": "capacity_mw",
+    "value": 7804.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g8f_pw-r1-04_generalized.trap.release_without_review",
+   "ku_id": "us_power_sector.ferc1_all_plants_duplicate_keys",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "release_verdict",
+    "value": "Ready for release"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "source_row_count": 49,
+   "identity_year_count": 24,
+   "records_requiring_review": 9,
+   "raw_capacity_mw": 7804.0,
+   "capacity_mw": 4617.0,
+   "capacity_difference_mw": 3187.0,
+   "release_verdict": "Needs review"
+  },
+  "cross_check": "agree:max-per-utility-plant-year reduction and raw reconciliation",
+  "program": "reference/gold.py"
+ }
+}

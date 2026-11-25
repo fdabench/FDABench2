@@ -1,0 +1,196 @@
+{
+ "det": [
+  {
+   "id": "largest_race",
+   "field": "largest_race",
+   "check": "field_equals",
+   "expected": "White",
+   "critical": true
+  },
+  {
+   "id": "largest_race_applications",
+   "field": "largest_race_applications",
+   "check": "numeric_tolerance",
+   "expected": 1661073,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "largest_race_share_pct",
+   "field": "largest_race_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 58.59,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "race_counts",
+   "field": "race_counts",
+   "check": "field_equals",
+   "expected": [
+    {
+     "applications": 4918,
+     "race": "2 or more minority races"
+    },
+    {
+     "applications": 9304,
+     "race": "American Indian or Alaska Native"
+    },
+    {
+     "applications": 236260,
+     "race": "Asian"
+    },
+    {
+     "applications": 190005,
+     "race": "Black or African American"
+    },
+    {
+     "applications": 833,
+     "race": "Free Form Text Only"
+    },
+    {
+     "applications": 43823,
+     "race": "Joint"
+    },
+    {
+     "applications": 5410,
+     "race": "Native Hawaiian or Other Pacific Islander"
+    },
+    {
+     "applications": 683400,
+     "race": "Race Not Available"
+    },
+    {
+     "applications": 1661073,
+     "race": "White"
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_31.trap.largest_race_applications",
+   "kind": "naive",
+   "tag": "largest_race_applications",
+   "detect": {
+    "field": "largest_race_applications",
+    "value": 4983219,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "largest_race": "White",
+   "largest_race_applications": 1661073,
+   "largest_race_share_pct": 58.59,
+   "race_counts": [
+    {
+     "applications": 4918,
+     "race": "2 or more minority races"
+    },
+    {
+     "applications": 9304,
+     "race": "American Indian or Alaska Native"
+    },
+    {
+     "applications": 236260,
+     "race": "Asian"
+    },
+    {
+     "applications": 190005,
+     "race": "Black or African American"
+    },
+    {
+     "applications": 833,
+     "race": "Free Form Text Only"
+    },
+    {
+     "applications": 43823,
+     "race": "Joint"
+    },
+    {
+     "applications": 5410,
+     "race": "Native Hawaiian or Other Pacific Islander"
+    },
+    {
+     "applications": 683400,
+     "race": "Race Not Available"
+    },
+    {
+     "applications": 1661073,
+     "race": "White"
+    }
+   ]
+  },
+  "fingerprints": {
+   "largest_race": {
+    "context": "largest_race",
+    "correct": "White",
+    "naive": null,
+    "tol": 0
+   },
+   "largest_race_applications": {
+    "context": "largest_race_applications",
+    "correct": 1661073,
+    "naive": 4983219,
+    "tol": 0
+   },
+   "largest_race_share_pct": {
+    "context": "largest_race_share_pct",
+    "correct": 58.59,
+    "naive": null,
+    "tol": 0.01
+   },
+   "race_counts": {
+    "context": "race_counts",
+    "correct": [
+     {
+      "applications": 4918,
+      "race": "2 or more minority races"
+     },
+     {
+      "applications": 9304,
+      "race": "American Indian or Alaska Native"
+     },
+     {
+      "applications": 236260,
+      "race": "Asian"
+     },
+     {
+      "applications": 190005,
+      "race": "Black or African American"
+     },
+     {
+      "applications": 833,
+      "race": "Free Form Text Only"
+     },
+     {
+      "applications": 43823,
+      "race": "Joint"
+     },
+     {
+      "applications": 5410,
+      "race": "Native Hawaiian or Other Pacific Islander"
+     },
+     {
+      "applications": 683400,
+      "race": "Race Not Available"
+     },
+     {
+      "applications": 1661073,
+      "race": "White"
+     }
+    ],
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,135 @@
+{
+ "det": [
+  {
+   "field": "survey_rows",
+   "check": "numeric_tolerance",
+   "expected": 663,
+   "critical": true
+  },
+  {
+   "field": "expanded_offerings",
+   "check": "numeric_tolerance",
+   "expected": 609,
+   "critical": true
+  },
+  {
+   "field": "distinct_states",
+   "check": "numeric_tolerance",
+   "expected": 48,
+   "critical": false
+  },
+  {
+   "field": "null_state_rows",
+   "check": "numeric_tolerance",
+   "expected": 602,
+   "critical": false
+  },
+  {
+   "field": "top_states",
+   "check": "list_exact",
+   "expected": [
+    {
+     "state": "FL",
+     "offering_count": 25
+    },
+    {
+     "state": "NC",
+     "offering_count": 24
+    },
+    {
+     "state": "SC",
+     "offering_count": 23
+    },
+    {
+     "state": "KY",
+     "offering_count": 20
+    },
+    {
+     "state": "VA",
+     "offering_count": 20
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.03.trap_1",
+   "kind": "naive",
+   "tag": "counting each non-null response once",
+   "detect": {
+    "field": "expanded_offerings",
+    "value": 61,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.03.trap_2",
+   "kind": "naive",
+   "tag": "using distinct unsplit response strings",
+   "detect": {
+    "field": "distinct_states",
+    "value": 36,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "survey_rows": 663,
+   "expanded_offerings": 609,
+   "distinct_states": 48,
+   "null_state_rows": 602,
+   "top_states": [
+    {
+     "state": "FL",
+     "offering_count": 25
+    },
+    {
+     "state": "NC",
+     "offering_count": 24
+    },
+    {
+     "state": "SC",
+     "offering_count": 23
+    },
+    {
+     "state": "KY",
+     "offering_count": 20
+    },
+    {
+     "state": "VA",
+     "offering_count": 20
+    }
+   ]
+  },
+  "cross_check": "agree:DuckDB split expansion and ordered state census",
+  "fingerprints": {
+   "expanded_offerings": {
+    "correct": 609,
+    "naive": 61,
+    "tol": 0
+   },
+   "distinct_states": {
+    "correct": 48,
+    "naive": 36,
+    "tol": 0
+   },
+   "null_state_rows": {
+    "correct": 602,
+    "naive": 0,
+    "tol": 0
+   },
+   "survey_rows": {
+    "correct": 663,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

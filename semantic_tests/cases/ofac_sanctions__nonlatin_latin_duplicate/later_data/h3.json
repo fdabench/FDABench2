@@ -1,0 +1,6 @@
+{
+ "description": "Eight SDNs that already have a Cyrillic alias (and no Arabic one) also receive an Arabic representation cloned from an existing Arabic alias row; the overall non-Latin entity count is unchanged.",
+ "sql": [
+  "INSERT INTO fact_sdn_alias SELECT a.* REPLACE (t.new_entity AS entity_uid) FROM fact_sdn_alias a JOIN (SELECT entity_uid AS new_entity FROM fact_sdn_alias GROUP BY entity_uid HAVING bool_or(alias_script = 'Cyrillic') AND NOT bool_or(alias_script = 'Arabic') ORDER BY entity_uid LIMIT 8) t ON TRUE WHERE a.alias_uid = (SELECT min(alias_uid) FROM fact_sdn_alias WHERE alias_script = 'Arabic')"
+ ]
+}

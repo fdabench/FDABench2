@@ -1,0 +1,39 @@
+{
+ "task_id": "ipeds.g11u_ip_rev_01_p2_p2",
+ "title": "Great Lakes and Plains peer allocation",
+ "type": "analyze",
+ "persona_context": "You support institutional research and university planning.",
+ "question": "The university planning office needs a December 2024 allocation note for outreach across the Great Lakes and Plains. Use the classification information available for that meeting to count the two research-peer groups in the combined territory, then break the first group into public and private nonprofit institutions. Provide the four counts and a concise explanation for the finance partner.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "r1_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "Count of institutions in the first research-peer group across the two requested regions."
+    },
+    "r2_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "Count of institutions in the second research-peer group across the two requested regions."
+    },
+    "public_r1": {
+     "type": "number",
+     "desc": "Count of public institutions within the first research-peer group."
+    },
+    "private_nonprofit_r1": {
+     "type": "number",
+     "desc": "Count of private nonprofit institutions within the first research-peer group."
+    }
+   }
+  }
+ }
+}

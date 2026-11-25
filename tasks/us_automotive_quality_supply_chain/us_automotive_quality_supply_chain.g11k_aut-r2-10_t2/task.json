@@ -1,0 +1,53 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11k_aut-r2-10_t2",
+ "title": "2022 recall outreach coverage",
+ "type": "query",
+ "persona_context": "You support Field Service Planning.",
+ "question": "Field Service Planning is allocating 2022 recall outreach. Please summarize the scale and quality of the available coverage, including total records, match results, represented makes, and the overall match rate.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "source_rows": {
+     "type": "number",
+     "desc": "Rows in the requested recall population.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "matched_rows": {
+     "type": "number",
+     "desc": "Rows receiving a match in the naming reference.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "unmatched_rows": {
+     "type": "number",
+     "desc": "Rows retained without a naming-reference match.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "observed_makes": {
+     "type": "number",
+     "desc": "Distinct source makes represented in the population.",
+     "unit": "makes",
+     "rounding": "integer",
+     "critical": false
+    },
+    "matched_share_pct": {
+     "type": "number",
+     "desc": "Percentage of source rows receiving a naming-reference match.",
+     "unit": "percent",
+     "rounding": "3 decimals",
+     "critical": false
+    }
+   }
+  }
+ }
+}

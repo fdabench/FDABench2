@@ -1,0 +1,67 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11w_05",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst report domain_category_highlights reproduces every 2024 Iowa soybean annual planting-size category with its published percentage and domain.",
+   "fails_when": "A category is missing, duplicated, relabeled, or paired with a percentage from another category.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "highest_percentage_by_domain contains the maximum of the category percentages within each represented domain.",
+   "fails_when": "A reported maximum is not the within-domain maximum or a represented domain is omitted.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "source_row_count counts the observations underlying the Iowa soybean category list, and domain_count counts its distinct domains.",
+   "fails_when": "Either count is absent or disagrees with the source rows or distinct domain labels.",
+   "id": "r3"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The acreage-profile query selects Iowa SOYBEANS in 2024 with AREA PLANTED, PCT BY SIZE GROUP, and reference period YEAR.",
+   "fails_when": "The trace uses Minnesota corn, acreage totals, forecasts, another year, or lacks evidence of these slice restrictions.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Category extraction retains domaincat_desc when reading the soybean planting profile rather than reducing each domain to one observation.",
+   "fails_when": "The trace applies a domain_collapse operation such as a maximum or first row before constructing the category list, or provides no category extraction evidence.",
+   "id": "r5"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The category percentages describe shares of soybean planted area and are presented separately from the counts of source observations and domains.",
+   "fails_when": "Shares are described as acres or bushels, or the source and domain counts are represented as percentage shares.",
+   "id": "r6"
+  }
+ ]
+}

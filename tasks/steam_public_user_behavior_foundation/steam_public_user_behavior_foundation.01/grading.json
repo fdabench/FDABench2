@@ -1,0 +1,70 @@
+{
+ "det": [
+  {
+   "field": "retained_reviews",
+   "check": "numeric_tolerance",
+   "expected": 15999,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "review_key_anomaly_count",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "retained_reviews",
+   "check": "numeric_tolerance",
+   "expected": 15999,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_1"
+  },
+  {
+   "field": "review_key_anomaly_count",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_2"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.appid_review_join",
+   "ku_id": "steam_public_user_behavior_foundation.review_signal_join_key",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "retained_reviews",
+    "value": 12798401,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.appid_duplicate_review_keys",
+   "ku_id": "steam_public_user_behavior_foundation.review_signal_join_key",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "review_key_anomaly_count",
+    "value": 15999,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "retained_reviews": 15999,
+   "review_key_anomaly_count": 0
+  },
+  "cross_check": "agree:recommendationid join and independent anti-join/key-uniqueness checks",
+  "program": "reference/gold.py"
+ }
+}

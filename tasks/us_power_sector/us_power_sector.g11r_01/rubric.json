@@ -1,0 +1,84 @@
+{
+ "task_id": "us_power_sector.g11r_01",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Marker discovery examines the VARCHAR contents of the EIA-923 generation measures before TRY_CAST can turn rejected strings into NULL.",
+   "fails_when": "A query casts first and then searches only the resulting numbers or NULLs for the original marker."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "An affected generation record contributes once to exception_rows even when both its generation and fuel measures contain the discovered marker.",
+   "fails_when": "The affected-row population adds the per-column exception counts instead of taking their row-level union."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The cell-occurrence tally includes fuel_mmbtu_per_unit and fuel_consumed_for_electricity_units alongside net generation and the other audited fuel measures.",
+   "fails_when": "The occurrence tally scans net_generation_mwh alone or omits either of these less obvious numeric measures."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The marker in exception_token is a raw rejected string retrieved from the feed, preserving its spelling instead of naming a numeric replacement or generic missing-value category.",
+   "fails_when": "The submission reports zero, NULL, or a prose missing-data label in place of the discovered source token."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Generation records remain at the published prime-mover and energy-source row grain while prevalence is measured, without collapsing them to unique plant-months.",
+   "fails_when": "The denominator counts unique plants or plant-months rather than rows of fact_eia923_generation."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The percentage compares marked generation records with the entire archived generation population, retaining the marked records in its denominator.",
+   "fails_when": "The prevalence denominator contains only records whose numeric measures parsed successfully."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A per-measure exception tally or equivalent unpivot reconciliation accounts for the gap between marked cells and marked generation records.",
+   "fails_when": "The same aggregate is reused for cell occurrences and affected records without examining multiple measures on each record."
+  }
+ ]
+}

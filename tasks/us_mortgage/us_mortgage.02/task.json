@@ -1,0 +1,58 @@
+{
+ "task_id": "us_mortgage.02",
+ "title": "Profile tract community coverage",
+ "type": "analyze",
+ "persona_context": "You are a community-lending analyst auditing how completely the HMDA application population is covered by tract-level community profiles.",
+ "question": "Before the five-year community-lending dashboard goes to management, I need an auditable coverage review. Use the HMDA application population for 2020–2024, reconcile it to community profiles, and report matched and unmatched applications with the coverage percentage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "matched_rows": {
+     "type": "number",
+     "desc": "Application rows represented by the community-profile reconciliation.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "matched_applications": {
+     "type": "number",
+     "desc": "Distinct application records represented by a matched profile.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "unmatched_applications": {
+     "type": "number",
+     "desc": "Application records without a matched profile.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "coverage_rate_pct": {
+     "type": "number",
+     "desc": "Matched application coverage for the selected population.",
+     "unit": "percent",
+     "rounding": "three decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

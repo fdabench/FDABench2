@@ -1,0 +1,46 @@
+{
+ "task_id": "us_aviation_ops.g11s_av_rev_01_c",
+ "title": "Reporting obligations for the national operations brief",
+ "type": "audit",
+ "persona_context": "Aviation operations analyst supporting compliance and station planning.",
+ "question": "The compliance director needs a national operations brief for March 18, 2024. For the opening month of the year, how many flights were scheduled by airlines required to report to DOT, how many were cancelled, what percentage was that, and how much departure delay accumulated? Explain any change in who belongs in that group since last year's brief, citing DOT's reporting guidance.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "scheduled_flights": {
+     "type": "number",
+     "desc": "Flights on the schedule for the requested group and brief.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "cancelled_flights": {
+     "type": "number",
+     "desc": "Scheduled flights cancelled in the requested group.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "cancellation_pct": {
+     "type": "number",
+     "desc": "Percentage of the requested schedule that was cancelled.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "departure_delay_minutes": {
+     "type": "number",
+     "desc": "Total departure delay accumulated by flights in the requested group.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": false
+    }
+   }
+  }
+ }
+}

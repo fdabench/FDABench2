@@ -1,0 +1,50 @@
+{
+ "task_id": "ipeds.g11f_ip_r2s_02_t2",
+ "title": "Black student completion leader",
+ "type": "analyze",
+ "question": "Our equity team wants to recognize the institution with the most Black bachelor’s completers by 150% time among cohorts recording at least 1,000 bachelor’s completions by 200% time in the 2024 IPEDS GR200 release. Return its institution identifier, its Black completer count and share at the earlier milestone, and its final completer total. Resolve a tie with the lowest institution identifier.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "institution_id": {
+     "type": "string",
+     "desc": "IPEDS identifier of the leading institution.",
+     "critical": false
+    },
+    "black_completers": {
+     "type": "number",
+     "desc": "Black bachelor’s completers at the earlier milestone for that cohort.",
+     "critical": true
+    },
+    "black_percentage": {
+     "type": "number",
+     "desc": "Black students as a percentage of that cohort’s earlier bachelor’s completers.",
+     "critical": true
+    },
+    "final_completers": {
+     "type": "number",
+     "desc": "Bachelor’s completers at the final milestone for the selected cohort.",
+     "critical": false
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  },
+  "efficiency": {
+   "max_tool_calls": 8
+  },
+  "capped": {
+   "max_tool_calls": 10
+  }
+ }
+}

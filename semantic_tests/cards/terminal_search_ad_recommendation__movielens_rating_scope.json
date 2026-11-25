@@ -1,0 +1,219 @@
+{
+ "card_id": "terminal_search_ad_recommendation__movielens_rating_scope",
+ "space": "terminal_search_ad_recommendation",
+ "key_cols": [
+  "rating_year"
+ ],
+ "metric": {
+  "name": "Average movie rating by rating year (MovieLens small)",
+  "description": "One value is the arithmetic mean, in stars on the 0.5-5.0 half-star scale, of the ratings users recorded for movies during a given calendar year of the rating event (UTC); the row labeled 'ALL' is the same mean taken over every recorded rating regardless of year. Only genuine rating records - those with a usable rating value and a usable event timestamp - enter the average.",
+  "unit": "stars (MovieLens 0.5-5.0 half-star scale)",
+  "grain": [
+   {
+    "column": "rating_year",
+    "meaning": "Group label kept as text. For per-year rows it is the UTC calendar year in which the rating was recorded: the record's epoch-seconds timestamp is multiplied by 1,000,000 (to microseconds), interpreted as a timestamp, and its four-digit year is extracted and written as text (e.g. '1996'). One extra row carries the literal label 'ALL' for the overall average across all years."
+   }
+  ],
+  "tables": [
+   "content_interaction_movielens_small"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Record scope, rating side. The only table read is content_interaction_movielens_small, the delivered union of the MovieLens small movies, links, ratings and tags files; there is no source-file indicator, so a record is recognized as a rating purely by its rating field. rating is leniently converted to a double-precision number: values that cannot be converted (text, empty strings) become NULL instead of raising an error, and every record whose converted rating is NULL - i.e. all tag, link and movie-metadata rows - is excluded. A NULL rating is never read as 0 stars.",
+   "misreading": "An analyst who assumes the table holds only rating rows, or who fills missing ratings with 0 before averaging, would pull tag/link/movie rows into the mean as 0-star ratings and understate every value; or they would convert rating with a strict cast and have the query fail on the first dirty value instead of silently dropping that row.",
+   "sites": [
+    "s1",
+    "s3",
+    "s7"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Record scope, timestamp side. A rating counts only if its timestamp field converts to a whole number of epoch seconds. Records with a missing or malformed timestamp are dropped entirely, even when the rating itself is valid: they contribute to no year row and not even to the 'ALL' row.",
+   "misreading": "An analyst would keep valid ratings whose timestamp is missing or corrupt - for example assigning them to an 'unknown' year, letting them into the overall average, or repairing the timestamp - instead of excluding the whole record.",
+   "sites": [
+    "s2",
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Aggregation. The value is the arithmetic mean of the converted rating over all qualifying records in the group, in stars, reported at full precision with no rounding. It is not a sum of stars, not a count of ratings, not a median. The mean pools all users and all movies together - userId and movieId are read but define no groups, so it is not a mean of per-user or per-movie means. A year with no qualifying ratings yields no row at all rather than a row with 0 or NULL.",
+   "misreading": "An analyst might report total stars given, the volume of ratings, a median, or a value rounded to whole stars; might average per-user averages instead of pooling all ratings; and might emit 0 or NULL rows for years without ratings instead of omitting them.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Grain derivation. rating_year is the UTC calendar year of the rating event, taken from the rating's own timestamp, not from the movie's release year. The epoch-seconds value is multiplied by 1,000,000 to microseconds, interpreted as a timestamp, its four-digit year is extracted, and the result is kept as text (e.g. '1996'). No timezone shift is applied.",
+   "misreading": "An analyst might pass epoch seconds to a routine expecting milliseconds or microseconds without the 1,000,000 factor (dating all ratings to 1970), apply a local timezone when extracting the year (shifting late-December ratings into the neighbouring year), bucket by the movie's release year instead of the rating date, or emit the year as a number, which changes the labels and the sort.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Overall row and output shape. Next to one row per distinct rating_year, the output contains exactly one additional row whose rating_year is the literal text 'ALL' and whose value is the mean over every qualifying rating regardless of year. The combined result is sorted by rating_year in ascending text order; since digits sort before 'A', the four-digit years come first and 'ALL' comes last.",
+   "misreading": "An analyst expecting a pure per-year breakdown would drop the 'ALL' row or mistake it for a calendar year and filter it out, and would assume a numeric sort with the total on top rather than a text sort that leaves 'ALL' at the end.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT rating_stars IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m14"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT epoch_s IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m15"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRY_CAST(rating AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "TRY_CAST(\"timestamp\" AS BIGINT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "AVG(rating_stars)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "epoch_s * 1000000",
+   "ops": [
+    "drop_unit_constant"
+   ],
+   "mids": [
+    "m16"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "content_interaction_movielens_small.rating",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 7,
+  "tests_run": 7
+ }
+}

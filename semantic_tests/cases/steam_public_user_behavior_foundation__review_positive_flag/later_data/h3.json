@@ -1,0 +1,6 @@
+{
+ "description": "Twelve additional Counter-Strike 2 (730) reviews captured on a later page, cloned unchanged from existing 730 reviews with new ids.",
+ "sql": [
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(recommendationid AS BIGINT) + 3 AS VARCHAR) AS recommendationid) FROM fact_steam_review r WHERE NOT EXISTS (SELECT 1 FROM fact_steam_review x WHERE CAST(x.recommendationid AS BIGINT) BETWEEN CAST(r.recommendationid AS BIGINT) + 1 AND CAST(r.recommendationid AS BIGINT) + 3) AND steam_appid = '730' ORDER BY recommendationid LIMIT 12"
+ ]
+}

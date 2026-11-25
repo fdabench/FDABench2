@@ -1,0 +1,72 @@
+{
+ "case": "us_automotive_quality_supply_chain__fuel_ghg_missing",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "By how many points does the average EPA greenhouse-gas score of Front-Wheel Drive vehicles exceed that of Rear-Wheel Drive vehicles across all fuel economy records?",
+   "gold": "SELECT\n  AVG(CASE WHEN drive = 'Front-Wheel Drive' THEN CAST(greenhouse_gas_score AS DOUBLE) END)\n  - AVG(CASE WHEN drive = 'Rear-Wheel Drive' THEN CAST(greenhouse_gas_score AS DOUBLE) END) AS ghg_score_diff\nFROM fact_fuel_economy_vehicle\nWHERE CAST(greenhouse_gas_score AS INT) != -1",
+   "gold_base": 2.5276847116910597,
+   "naive": "SELECT\n  AVG(CASE WHEN drive = 'Front-Wheel Drive' THEN CAST(greenhouse_gas_score AS DOUBLE) END)\n  - AVG(CASE WHEN drive = 'Rear-Wheel Drive' THEN CAST(greenhouse_gas_score AS DOUBLE) END) AS ghg_score_diff\nFROM fact_fuel_economy_vehicle",
+   "naive_reason": "The analyst computes the average directly over all records in each drive category without knowing that a greenhouse_gas_score of -1 represents \"Not available\" and must be excluded from GHG score averages.",
+   "naive_base": 0.7516510382490527,
+   "heldout": {
+    "description": "Additional Front-Wheel Drive vehicle configurations arrive in a subsequent fuel economy catalog load without assigned EPA greenhouse-gas scores (-1).",
+    "sql": [
+     "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE (CAST(27500 + ROW_NUMBER() OVER (ORDER BY fuel_vehicle_id) AS VARCHAR) AS fuel_vehicle_id, '-1' AS greenhouse_gas_score, REPLACE(raw_record_json, fuel_vehicle_id, CAST(27500 + ROW_NUMBER() OVER (ORDER BY fuel_vehicle_id) AS VARCHAR)) AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE drive = 'Front-Wheel Drive' LIMIT 10"
+    ]
+   },
+   "gold_held": 2.5276847116910597,
+   "naive_held": 0.7286116769743973
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many vehicle makes in the fuel economy dataset have an average EPA greenhouse-gas score strictly greater than 5?",
+   "gold": "SELECT COUNT(*) AS make_count\nFROM (\n  SELECT make\n  FROM fact_fuel_economy_vehicle\n  WHERE CAST(greenhouse_gas_score AS INT) != -1\n  GROUP BY make\n  HAVING AVG(CAST(greenhouse_gas_score AS DOUBLE)) > 5\n)",
+   "gold_base": 11.0,
+   "naive": "SELECT COUNT(*) AS make_count\nFROM (\n  SELECT make\n  FROM fact_fuel_economy_vehicle\n  GROUP BY make\n  HAVING AVG(CAST(greenhouse_gas_score AS DOUBLE)) > 5\n)",
+   "naive_reason": "The analyst averages greenhouse_gas_score across all rows per make, including records where greenhouse_gas_score is -1 (\"Not available\"), which drags almost every make's average down below 5.",
+   "naive_base": 1.0,
+   "heldout": {
+    "description": "Additional Tesla vehicle records arrive in a subsequent load without an available EPA greenhouse-gas score (-1).",
+    "sql": [
+     "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE (CAST(27600 + ROW_NUMBER() OVER (ORDER BY fuel_vehicle_id) AS VARCHAR) AS fuel_vehicle_id, '-1' AS greenhouse_gas_score, REPLACE(raw_record_json, fuel_vehicle_id, CAST(27600 + ROW_NUMBER() OVER (ORDER BY fuel_vehicle_id) AS VARCHAR)) AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE make = 'Tesla' LIMIT 3"
+    ]
+   },
+   "gold_held": 11.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What is the difference in average EPA greenhouse-gas score between the 'Small Sport Utility Vehicle 2WD' vehicle class and the 'Small Sport Utility Vehicle 4WD' vehicle class (2WD minus 4WD)?",
+   "gold": "SELECT\n  AVG(CASE WHEN vehicle_class = 'Small Sport Utility Vehicle 2WD' THEN CAST(greenhouse_gas_score AS DOUBLE) END)\n  - AVG(CASE WHEN vehicle_class = 'Small Sport Utility Vehicle 4WD' THEN CAST(greenhouse_gas_score AS DOUBLE) END) AS ghg_score_diff\nFROM fact_fuel_economy_vehicle\nWHERE vehicle_class IN ('Small Sport Utility Vehicle 2WD', 'Small Sport Utility Vehicle 4WD')\n  AND CAST(greenhouse_gas_score AS INT) != -1",
+   "gold_base": 0.5683743444937477,
+   "naive": "SELECT\n  AVG(CASE WHEN vehicle_class = 'Small Sport Utility Vehicle 2WD' THEN CAST(greenhouse_gas_score AS DOUBLE) END)\n  - AVG(CASE WHEN vehicle_class = 'Small Sport Utility Vehicle 4WD' THEN CAST(greenhouse_gas_score AS DOUBLE) END) AS ghg_score_diff\nFROM fact_fuel_economy_vehicle\nWHERE vehicle_class IN ('Small Sport Utility Vehicle 2WD', 'Small Sport Utility Vehicle 4WD')",
+   "naive_reason": "The analyst computes the average GHG score for both vehicle classes without filtering out -1 (\"Not available\"). In the current snapshot, all rows in those two classes happen to be from model years 2013–2014 and have valid positive scores, so both queries return the same result until unrated records arrive.",
+   "naive_base": 0.5683743444937477,
+   "heldout": {
+    "description": "Late-filed Small Sport Utility Vehicle 2WD configurations arrive without an available EPA greenhouse-gas score (-1).",
+    "sql": [
+     "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE (CAST(27700 + ROW_NUMBER() OVER (ORDER BY fuel_vehicle_id) AS VARCHAR) AS fuel_vehicle_id, '-1' AS greenhouse_gas_score, REPLACE(raw_record_json, fuel_vehicle_id, CAST(27700 + ROW_NUMBER() OVER (ORDER BY fuel_vehicle_id) AS VARCHAR)) AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE vehicle_class = 'Small Sport Utility Vehicle 2WD' LIMIT 10"
+    ]
+   },
+   "gold_held": 0.5683743444937477,
+   "naive_held": -0.3232713232713236
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "By how many miles per gallon does the average combined MPG of Front-Wheel Drive vehicles exceed that of Rear-Wheel Drive vehicles across all fuel economy records?",
+   "gold": "SELECT\n  AVG(CASE WHEN drive = 'Front-Wheel Drive' THEN CAST(combined_mpg AS DOUBLE) END)\n  - AVG(CASE WHEN drive = 'Rear-Wheel Drive' THEN CAST(combined_mpg AS DOUBLE) END) AS combined_mpg_diff\nFROM fact_fuel_economy_vehicle",
+   "gold_base": 7.829734034671805,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

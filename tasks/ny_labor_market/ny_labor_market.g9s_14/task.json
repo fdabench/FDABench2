@@ -1,0 +1,54 @@
+{
+ "task_id": "ny_labor_market.g9s_14",
+ "title": "Audit suppressed establishment observations",
+ "type": "audit",
+ "persona_context": "You are auditing establishment coverage before a public workforce dashboard refresh.",
+ "question": "Before we refresh the public workforce dashboard, please audit the Q1 2024 federal QCEW extract: reconcile suppressed, published, and blank-status records and calculate the three establishment means.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "suppressed_rows": {
+     "type": "number",
+     "desc": "Count of source rows marked as suppressed in the federal New York QCEW extract for 2024 Q1.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "published_rows": {
+     "type": "number",
+     "desc": "Count of source rows with a published establishment count in the federal New York QCEW extract for 2024 Q1.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "blank_disclosure_rows": {
+     "type": "number",
+     "desc": "Count of source rows with no recorded disclosure status in the federal New York QCEW extract for 2024 Q1.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "published_mean_establishments": {
+     "type": "number",
+     "desc": "Average establishment count per source row for published observations in the federal New York QCEW extract for 2024 Q1.",
+     "unit": "establishments per source row",
+     "rounding": "4 decimal places"
+    },
+    "complete_extract_mean_establishments": {
+     "type": "number",
+     "desc": "Average establishment count per source row for the complete federal New York QCEW extract for 2024 Q1.",
+     "unit": "establishments per source row",
+     "rounding": "4 decimal places"
+    },
+    "nonblank_only_mean_establishments": {
+     "type": "number",
+     "desc": "Average establishment count per source row for records with a recorded disclosure status in the federal New York QCEW extract for 2024 Q1.",
+     "unit": "establishments per source row",
+     "rounding": "4 decimal places"
+    }
+   }
+  }
+ }
+}

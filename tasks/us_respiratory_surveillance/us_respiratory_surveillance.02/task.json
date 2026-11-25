@@ -1,0 +1,88 @@
+{
+ "task_id": "us_respiratory_surveillance.02",
+ "title": "Reconcile age vocabularies",
+ "type": "analyze",
+ "persona_context": "You are the CDC respiratory-surveillance analytics lead reviewing age dimensions before a cross-product comparison.",
+ "question": "Before comparing the 2024 outpatient and hospitalization age summaries, report the shared label coverage, recommend a defensible comparison basis, and flag reconciliation gaps for the analysis team.",
+ "deliverable": {
+  "kind": "answer_json_plus_analysis",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "shared_label_count": {
+     "type": "number",
+     "desc": "Count of identical age labels appearing in both programs' published vocabularies",
+     "unit": "codes",
+     "rounding": "integer"
+    },
+    "audit_age_dimension_rows": {
+     "type": "number",
+     "desc": "Number of age-category records available for the comparison.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_distinct_age_tokens": {
+     "type": "number",
+     "desc": "Number of distinct age labels in the published dimensions.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_ilinet_rows": {
+     "type": "number",
+     "desc": "Number of outpatient ILI records available for the comparison.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "comparison_basis": {
+     "type": "string",
+     "desc": "Basis recommended for comparing the published age summaries.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_age_dimension_review_count": {
+     "type": "number",
+     "desc": "Number of age-dimension entries requiring review.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_crosswalk_equivalent_rows": {
+     "type": "number",
+     "desc": "Number of published label mappings that identify equivalent labels.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_crosswalk_unmapped_rows": {
+     "type": "number",
+     "desc": "Crosswalk entries without an established equivalent.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_matched_ili_rows": {
+     "type": "number",
+     "desc": "Number of outpatient ILI records matched for the comparison.",
+     "unit": "",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 27,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 17,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 17
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

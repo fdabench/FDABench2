@@ -1,0 +1,21 @@
+{
+ "case_id": "us_power_sector__epa_co2_tons",
+ "space": "us_power_sector",
+ "def_id": "us_power_sector.doc.epa_co2_tons",
+ "rule": "CEMS co2_mass_tons is reported in US short tons (EPA Part 75 'CO2 (tons)'), so CO2 totals are summed and reported as short tons without converting to metric tonnes.",
+ "quote": "CO2 (tons)",
+ "doc_path": "output/documents/methodology/power_sector_data_methodology/raw/epa_part75_plain_english_guide.pdf",
+ "db": "${DATA_ROOT}/us_power_sector/output/duckdb/us_power_sector.duckdb",
+ "tables": [
+  "fact_cems_hourly_emissions"
+ ],
+ "key_cols": [
+  "year",
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The unit of co2_mass_tons is defined only in the EPA Part 75 documentation (US short tons); analysts used to the international metric-tonne convention routinely 'normalize' it by 0.907184, shifting every CO2 total by ~9.3%, so reported figures depend on following the documented unit rule."
+ },
+ "definition": "EPA Part 75 CO2 mass is reported in tons; interpreting the CEMS co2_mass_tons field as metric tons changes the aggregate."
+}

@@ -1,0 +1,278 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "recall_rows",
+   "expected": 221023,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "matched_rows",
+   "expected": 107714,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "row_coverage",
+   "expected": 0.4873,
+   "atol": 5e-05,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unmatched_makes",
+   "expected": 462,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/recall_make_crosswalk.csv",
+   "artifact": "reference/gold_artifact.csv",
+   "format": "csv",
+   "schema": {
+    "recall_row_id": "string",
+    "source_make": "string",
+    "normalized_make": "string",
+    "dimension_id": "number",
+    "match_status": "string"
+   },
+   "row_count": 221023,
+   "canonical_sha256": "a2b1f3776430fff5cee08af66b84682b772620939df05b99fd95d615cdc1896a",
+   "key_cols": [
+    "recall_row_id"
+   ],
+   "keys": [
+    "recall_row_id"
+   ],
+   "round": 6,
+   "critical": true,
+   "cell_probes": [
+    {
+     "key": {
+      "recall_row_id": "recall_0000fd21ecd2a964"
+     },
+     "column": "source_make",
+     "expected": "CHEVROLET"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0000fd21ecd2a964"
+     },
+     "column": "normalized_make",
+     "expected": "chevrolet"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0000fd21ecd2a964"
+     },
+     "column": "dimension_id",
+     "expected": 467
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0000fd21ecd2a964"
+     },
+     "column": "match_status",
+     "expected": "matched"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0001b3b11e5b2703"
+     },
+     "column": "source_make",
+     "expected": "VOLKSWAGEN"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0001b3b11e5b2703"
+     },
+     "column": "normalized_make",
+     "expected": "volkswagen"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0001b3b11e5b2703"
+     },
+     "column": "dimension_id",
+     "expected": 482
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0001b3b11e5b2703"
+     },
+     "column": "match_status",
+     "expected": "matched"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_001641d597868113"
+     },
+     "column": "source_make",
+     "expected": "MERCEDES BENZ"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_001641d597868113"
+     },
+     "column": "normalized_make",
+     "expected": "mercedes benz"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_001641d597868113"
+     },
+     "column": "dimension_id",
+     "expected": null
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_001641d597868113"
+     },
+     "column": "match_status",
+     "expected": "unmatched"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_000040ca9841b4bd"
+     },
+     "column": "source_make",
+     "expected": "KZRV"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_000040ca9841b4bd"
+     },
+     "column": "normalized_make",
+     "expected": "kzrv"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_000040ca9841b4bd"
+     },
+     "column": "dimension_id",
+     "expected": null
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_000040ca9841b4bd"
+     },
+     "column": "match_status",
+     "expected": "unmatched"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0001ee76678eede3"
+     },
+     "column": "source_make",
+     "expected": "MERCEDES-BENZ"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0001ee76678eede3"
+     },
+     "column": "normalized_make",
+     "expected": "mercedes-benz"
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0001ee76678eede3"
+     },
+     "column": "dimension_id",
+     "expected": 449
+    },
+    {
+     "key": {
+      "recall_row_id": "recall_0001ee76678eede3"
+     },
+     "column": "match_status",
+     "expected": "matched"
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE match_status = 'matched'",
+     "expected": 107714
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE match_status = 'unmatched'",
+     "expected": 113309
+    },
+    {
+     "sql": "SELECT count(DISTINCT source_make) FROM artifact",
+     "expected": 477
+    },
+    {
+     "sql": "SELECT count(DISTINCT dimension_id) FROM artifact",
+     "expected": 15
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE match_status = 'matched' AND source_make = 'HONDA'",
+     "expected": 20914
+    }
+   ]
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.coverage_denominator",
+   "ku_id": "us_automotive_quality_supply_chain.dim_make_is_sampled_not_complete",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "recall_rows",
+    "value": 107714,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "recall_rows": 221023,
+   "matched_rows": 107714,
+   "row_coverage": 0.4873,
+   "unmatched_makes": 462
+  },
+  "cross_check": "agree:left_join_vs_exists",
+  "fingerprints": {
+   "left_preserved_rows": {
+    "correct": 221023,
+    "naive": 107714,
+    "tol": 0,
+    "context": "rows"
+   },
+   "matched_rows": {
+    "correct": 107714,
+    "naive": null,
+    "tol": 0,
+    "context": "rows"
+   },
+   "observed_makes": {
+    "correct": 477,
+    "naive": 15,
+    "tol": 0,
+    "context": "makes"
+   },
+   "unmatched_makes": {
+    "correct": 462,
+    "naive": 0,
+    "tol": 0,
+    "context": "makes"
+   },
+   "row_coverage": {
+    "correct": 0.4873,
+    "naive": 1.0,
+    "tol": 0.0001,
+    "context": "fraction"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

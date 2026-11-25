@@ -1,0 +1,96 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r2-02_generalized",
+ "title": "France storage-vocabulary migration check",
+ "type": "report",
+ "persona_context": "You are a storage-data analyst preparing a schema migration note.",
+ "question": "For the France 2025 storage release, prepare a migration note against the preceding 2024 release. Compare the category sets and summarize the storage activity in the later file, including the two measures, their accounting basis, and observation counts.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "vintage_comparison": {
+     "type": "list",
+     "desc": "Give one row for each source vintage with its year and category count. Each item carries the keys category_count, year.",
+     "item_fields": {
+      "category_count": {
+       "type": "number",
+       "desc": "Category count of the item."
+      },
+      "year": {
+       "type": "number",
+       "desc": "Year of the item."
+      }
+     }
+    },
+    "new_types": {
+     "type": "list",
+     "desc": "Production types present in 2025 but absent in 2024, alphabetically."
+    },
+    "signed_mapping": {
+     "type": "list",
+     "desc": "One structured record for each newly introduced category, including its source name, sign, and corresponding storage measure; keep the records in source-name order. Each item carries the keys canonical_field, sign, source_type.",
+     "item_fields": {
+      "canonical_field": {
+       "type": "string",
+       "desc": "Canonical field of the item."
+      },
+      "sign": {
+       "type": "string",
+       "desc": "Sign of the item."
+      },
+      "source_type": {
+       "type": "string",
+       "desc": "Source type of the item."
+      }
+     }
+    },
+    "net_rule": {
+     "type": "string",
+     "desc": "The accounting basis for the storage reconciliation.",
+     "allowed_values": [
+      "Net storage exchange",
+      "Storage output only"
+     ]
+    },
+    "storage_discharge_points": {
+     "type": "integer",
+     "desc": "Number of non-zero observations in the 2025 storage discharge series."
+    },
+    "storage_charge_points": {
+     "type": "integer",
+     "desc": "Number of non-zero observations in the 2025 storage charging series."
+    },
+    "storage_discharge_mwh": {
+     "type": "number",
+     "desc": "Total 2025 storage discharge energy."
+    },
+    "storage_charge_mwh": {
+     "type": "number",
+     "desc": "Total 2025 storage charging energy."
+    },
+    "net_storage_mwh": {
+     "type": "number",
+     "desc": "Net storage energy for 2025."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 50,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "task_id": "nyc_urban_mobility.g11k_nyc-r2-04_t2",
+ "title": "JFK weather-supported revenue base",
+ "type": "analysis",
+ "persona_context": "You support Airport Revenue Planning.",
+ "question": "Airport Revenue Planning is estimating the revenue base for a weather-aware demand service using JFK yellow-taxi pickups in the April 2024 filing. Use pickup zone 132 and JFK station 74486094789’s routine hourly aviation observations, matched to the pickup hour. Report supported rides, trip miles, recorded passenger charges, and average charge per supported ride for the investment review.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "supported_rides": {
+     "type": "integer",
+     "desc": "Airport pickups with routine hourly aviation weather support.",
+     "unit": "rides",
+     "critical": true,
+     "rounding": "0 decimal places"
+    },
+    "supported_miles": {
+     "type": "number",
+     "desc": "Recorded trip miles on the supported pickups.",
+     "unit": "miles",
+     "critical": true,
+     "rounding": "2 decimal places"
+    },
+    "supported_charges_usd": {
+     "type": "number",
+     "desc": "Recorded passenger charges on the supported pickups.",
+     "unit": "USD",
+     "critical": false,
+     "rounding": "2 decimal places"
+    },
+    "charge_per_ride_usd": {
+     "type": "number",
+     "desc": "Average recorded passenger charge per supported pickup.",
+     "unit": "USD per ride",
+     "critical": false,
+     "rounding": "6 decimal places"
+    }
+   }
+  }
+ }
+}

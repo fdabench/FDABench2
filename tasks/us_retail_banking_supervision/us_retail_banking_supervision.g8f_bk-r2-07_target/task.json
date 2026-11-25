@@ -1,0 +1,95 @@
+{
+ "task_id": "us_retail_banking_supervision.g8f_bk-r2-07_target",
+ "title": "Reconcile CMP penalties by state and institution",
+ "type": "audit",
+ "persona_context": "You are a consumer-finance supervision analytics lead preparing an enforcement concentration memo.",
+ "question": "The OCC policy team is preparing a concentration memo for Civil Money Penalty records completed from January 3, 2018 through April 17, 2026. Reconcile the penalty total to the affected states and the five institutions with the largest penalties, flag any charter records that fail the bank directory join, and report the remaining reconciliation share before publication.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "cmp_document_count": {
+     "type": "number",
+     "desc": "Number of CMP records represented in the period in scope.",
+     "unit": "documents"
+    },
+    "cmp_penalty_total_usd": {
+     "type": "number",
+     "desc": "Penalty total for the period in scope, in U.S. dollars and rounded to two decimals.",
+     "unit": "USD",
+     "rounding": "two decimals"
+    },
+    "state_breakdown": {
+     "type": "list",
+     "desc": "Rows by state, each containing state, record count, penalty total, and institution count. Each item carries the keys document_count, institution_count, penalty_total_usd, state.",
+     "unit": "state rows",
+     "rounding": "mixed",
+     "item_fields": {
+      "document_count": {
+       "type": "number",
+       "desc": "Document count of the item."
+      },
+      "institution_count": {
+       "type": "number",
+       "desc": "Institution count of the item."
+      },
+      "penalty_total_usd": {
+       "type": "number",
+       "desc": "Penalty total (usd) of the item."
+      },
+      "state": {
+       "type": "string",
+       "desc": "State of the item."
+      }
+     }
+    },
+    "institution_breakdown": {
+     "type": "list",
+     "desc": "The five institution rows with the greatest penalty totals, each containing institution name, record count, and penalty total. Each item carries the keys document_count, institution_name, penalty_total_usd.",
+     "unit": "institution rows",
+     "rounding": "mixed",
+     "item_fields": {
+      "document_count": {
+       "type": "number",
+       "desc": "Document count of the item."
+      },
+      "institution_name": {
+       "type": "string",
+       "desc": "Institution name of the item."
+      },
+      "penalty_total_usd": {
+       "type": "number",
+       "desc": "Penalty total (usd) of the item."
+      }
+     }
+    },
+    "unmatched_charter_documents": {
+     "type": "number",
+     "desc": "Number of distinct CMP documents whose charter number does not match a bank-directory record.",
+     "unit": "documents"
+    },
+    "reconciliation_share": {
+     "type": "number",
+     "desc": "Residual record-reconciliation share for the period in scope, rounded to six decimals.",
+     "unit": "fraction",
+     "rounding": "six decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

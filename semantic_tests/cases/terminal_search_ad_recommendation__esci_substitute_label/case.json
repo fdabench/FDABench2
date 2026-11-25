@@ -1,0 +1,21 @@
+{
+ "case_id": "terminal_search_ad_recommendation__esci_substitute_label",
+ "space": "terminal_search_ad_recommendation",
+ "def_id": "terminal_search_ad_recommendation.doc.esci_substitute_label",
+ "rule": "For ESCI Task 3 a judgment counts as a substitute only when its esci_label is exactly 'S'; Exact and Complement judgments are relevant but are not substitutes.",
+ "quote": "df_task_3[\"subtitute_label\"] = df_task_3[\"esci_label\"].apply(lambda esci_label: 1 if esci_label == \"S\" else 0 )",
+ "doc_path": "output/documents/search_query/amazon_query_product/esci_github_readme.md",
+ "db": "${DATA_ROOT}/terminal_search_ad_recommendation/output/duckdb/terminal_search_ad_recommendation.duckdb",
+ "tables": [
+  "search_query_amazon_query_product"
+ ],
+ "key_cols": [
+  "product_locale",
+  "split"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The documented Task 3 label maps only esci_label='S' to substitute; an analyst who equates substitutes with any relevant (E/S/C) match over-counts by a factor of ~4.6 and gets different locale rankings."
+ },
+ "definition": "ESCI Task 3 defines a substitute as exactly the S label, not every relevant (E/S/C) result."
+}

@@ -1,0 +1,65 @@
+{
+ "task_id": "us_retail_banking_supervision.g11v_bk_r2_13_p1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The primary requested result is stated accurately.",
+   "fails_when": "The primary result is missing or incorrect."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "All requested numeric totals are accurate.",
+   "fails_when": "A requested total is missing or incorrect."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The response explains the source period and calculation basis.",
+   "fails_when": "The period or calculation basis is absent or contradictory."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Units and scaling are handled correctly.",
+   "fails_when": "Units are missing or incorrectly scaled."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The response identifies the relevant regulatory and filing evidence.",
+   "fails_when": "Evidence grounding is absent or points to irrelevant sources."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The deliverable is complete and internally consistent.",
+   "fails_when": "Required fields are omitted or contradict one another."
+  }
+ ]
+}

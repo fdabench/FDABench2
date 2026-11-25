@@ -1,0 +1,45 @@
+# us_power_sector — 表清单(自动生成自 duckdb,当前真值)
+
+| table | rows | cols |
+|---|--:|--:|
+| bridge_boiler_generator | 50867 | 9 |
+| bridge_eia_camd_basic | 44833 | 7 |
+| bridge_eia_camd_subplant | 43765 | 6 |
+| bridge_eia_ferc1_plant_parts | 13826 | 119 |
+| dim_boiler_yearly | 32037 | 5 |
+| dim_document | 13 | 13 |
+| dim_fuel_type | 43 | 10 |
+| dim_generator_yearly_operable | 171160 | 76 |
+| dim_generator_yearly_proposed | 13383 | 50 |
+| dim_generator_yearly_retired_and_canceled | 34349 | 60 |
+| dim_owner_yearly | 35566 | 16 |
+| dim_plant_yearly | 94343 | 44 |
+| dim_prime_mover | 25 | 6 |
+| dim_state | 50 | 1 |
+| dim_time_hour | 70137 | 7 |
+| dim_time_month | 96 | 8 |
+| dim_time_year | 8 | 5 |
+| dim_unit_camd | 4624 | 14 |
+| dim_utility_ferc1 | 432 | 3 |
+| dim_utility_yearly | 40666 | 13 |
+| eia860_annual_envassoc_boiler_cooling | 20764 | 9 |
+| eia860_annual_envassoc_boiler_mercury | 9881 | 9 |
+| eia860_annual_envassoc_boiler_nox | 12260 | 9 |
+| eia860_annual_envassoc_boiler_particulate_matter | 16385 | 9 |
+| eia860_annual_envassoc_boiler_so2 | 6616 | 9 |
+| eia860_annual_envassoc_boiler_stack_flue | 20712 | 9 |
+| eia860_annual_envassoc_emissions_control_equipment | 39544 | 19 |
+| fact_cems_hourly_emissions | 282648696 | 16 |
+| fact_climate_monthly_state | 4800 | 8 |
+| fact_data_access_rule | 8 | 7 |
+| fact_eia923_boiler_fuel | 839364 | 11 |
+| fact_eia923_fuel_consumption | 1422528 | 24 |
+| fact_eia923_fuel_receipts | 280799 | 35 |
+| fact_eia923_generation | 1422528 | 24 |
+| fact_ferc1_all_plants | 13935 | 81 |
+| fact_ferc1_fuel_by_plant | 5267 | 23 |
+| fact_ferc1_income_statement | 87293 | 14 |
+| fact_ferc1_steam_plant_operations | 7148 | 58 |
+| fact_generator_status_event | 11003 | 7 |
+| fact_ghcn_daily_event_months | 1 | 11 |
+| xw_us_state_fips | 57 | 6 |

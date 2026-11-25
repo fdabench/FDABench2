@@ -1,0 +1,20 @@
+{
+ "case_id": "terminal_search_ad_recommendation__audience_tier1_scope",
+ "space": "terminal_search_ad_recommendation",
+ "def_id": "terminal_search_ad_recommendation.doc.audience_tier1_scope",
+ "rule": "Purchase-intent audience segment counts include only taxonomy rows whose Tier 1 label is 'Purchase Intent*', excluding Demographic and Interest segments.",
+ "quote": "The Audience Taxonomy also provides a mechanism to make segmentation approaches much clearer (categorically) by introducing Tier 1 level labelling that designates whether the segment describes attribution that are demographic, interest-based, or purchase-intent based.",
+ "doc_path": "output/documents/audience_taxonomy/iab_audience_taxonomy/audience-taxonomy.html",
+ "db": "${DATA_ROOT}/terminal_search_ad_recommendation/output/duckdb/terminal_search_ad_recommendation.duckdb",
+ "tables": [
+  "audience_taxonomy_iab_audience_taxonomy"
+ ],
+ "key_cols": [
+  "tier_2"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The audience table mixes demographic, interest and purchase-intent segments; any count of purchase-intent inventory must filter on the Tier 1 label, and an analyst who treats all ad audience segments as purchase-intent overcounts by ~80%."
+ },
+ "definition": "IAB Audience Taxonomy Tier 1 distinguishes purchase-intent segments from demographic and interest segments; purchase-intent counts must use that tier label."
+}

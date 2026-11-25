@@ -1,0 +1,41 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "nonresident_on_campus_budget_usd",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "nonresident_tuition_fees_usd",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "resident_on_campus_budget_usd",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "resident_tuition_fees_usd",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 1,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1
+ }
+}

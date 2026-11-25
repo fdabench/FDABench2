@@ -1,0 +1,67 @@
+{
+ "task_id": "terminal_search_ad_recommendation.b07",
+ "title": "Audit campaign taxonomy menus",
+ "type": "analyze",
+ "persona_context": "You are the audience-data analyst reviewing category-menu coverage for campaign operations.",
+ "question": "Campaign operations is reviewing category coverage for a shopping launch. Summarize audience coverage in the requested purchase-intent branch and content coverage in the requested shopping branch, then give the review conclusion in submission/analysis.md.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "audit_verdict": {
+     "type": "string",
+     "desc": "Business conclusion for the category coverage review.",
+     "allowed_values": [
+      "Coverage approved",
+      "Coverage needs follow-up",
+      "Coverage inconclusive"
+     ]
+    },
+    "audience_branch_total": {
+     "type": "number",
+     "desc": "Total audience categories represented in the requested branch review.",
+     "unit": "nodes",
+     "rounding": "integer"
+    },
+    "content_branch_total": {
+     "type": "number",
+     "desc": "Total content categories represented in the requested branch review.",
+     "unit": "nodes",
+     "rounding": "integer"
+    },
+    "audience_category_count": {
+     "type": "number",
+     "desc": "Number of audience categories represented in the requested branch review.",
+     "unit": "nodes",
+     "rounding": "integer"
+    },
+    "content_category_count": {
+     "type": "number",
+     "desc": "Number of content categories represented in the requested branch review.",
+     "unit": "nodes",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 17,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 17
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

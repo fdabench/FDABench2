@@ -1,0 +1,22 @@
+{
+ "case_id": "steam_public_user_behavior_foundation__review_free_flag",
+ "space": "steam_public_user_behavior_foundation",
+ "def_id": "steam_public_user_behavior_foundation.doc.review_free_flag",
+ "rule": "A review counts as a free-acquisition review only when its received_for_free flag (the reviewer's free-copy checkbox) is true; a non-Steam purchase (steam_purchase = false) does not make a review free.",
+ "quote": "if the user checked a box saying they got the app for free",
+ "doc_path": "output/documents/reference_docs/reviews_api_doc.html",
+ "doc_url": "https://partner.steamgames.com/doc/store/getreviews",
+ "db": "${DATA_ROOT}/steam_public_user_behavior_foundation/output/duckdb/steam_public_user_behavior_foundation.duckdb",
+ "tables": [
+  "fact_steam_review"
+ ],
+ "key_cols": [
+  "steam_appid",
+  "review_created_month"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Steam's API defines received_for_free as an explicit reviewer checkbox, separate from steam_purchase; many non-Steam purchases (retail or reseller keys) are paid, so an analyst who treats non-purchase as free overstates free-copy reviews (1993 vs 616 overall), which distorts free-copy bias and review-quality analyses."
+ },
+ "definition": "received_for_free means the reviewer checked Steam's free-acquisition checkbox, not that the review was simply non-purchased."
+}

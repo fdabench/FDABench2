@@ -1,0 +1,77 @@
+{
+ "case": "ofac_sanctions__sdn_blocking_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the 2026-04-30 snapshot, by how many subjects does the SDN blocking population designated under the RUSSIA-EO14024 program exceed the SDN blocking population designated under the UKRAINE-EO13662 program?",
+   "gold": "SELECT\n    (SELECT COUNT(DISTINCT e.entity_uid)\n     FROM fact_sdn_entity e\n     JOIN fact_sdn_program_designation p USING (entity_uid)\n     WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'RUSSIA-EO14024')\n    -\n    (SELECT COUNT(DISTINCT e.entity_uid)\n     FROM fact_sdn_entity e\n     JOIN fact_sdn_program_designation p USING (entity_uid)\n     WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'UKRAINE-EO13662')",
+   "gold_base": 5859.0,
+   "naive": "SELECT\n    (SELECT COUNT(DISTINCT entity_uid) FROM (\n        SELECT e.entity_uid\n        FROM fact_sdn_entity e\n        JOIN fact_sdn_program_designation p USING (entity_uid)\n        WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'RUSSIA-EO14024'\n        UNION ALL\n        SELECT e.entity_uid\n        FROM fact_consolidated_entity e\n        JOIN fact_consolidated_program_designation p USING (entity_uid)\n        WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'RUSSIA-EO14024'\n    ))\n    -\n    (SELECT COUNT(DISTINCT entity_uid) FROM (\n        SELECT e.entity_uid\n        FROM fact_sdn_entity e\n        JOIN fact_sdn_program_designation p USING (entity_uid)\n        WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'UKRAINE-EO13662'\n        UNION ALL\n        SELECT e.entity_uid\n        FROM fact_consolidated_entity e\n        JOIN fact_consolidated_program_designation p USING (entity_uid)\n        WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'UKRAINE-EO13662'\n    ))",
+   "naive_reason": "An analyst who does not know that the SDN blocking population excludes OFAC's non-SDN consolidated lists will combine `fact_sdn_entity` and `fact_consolidated_entity` when counting sanctioned subjects under RUSSIA-EO14024 and UKRAINE-EO13662.",
+   "naive_base": 5668.0,
+   "heldout": {
+    "description": "Additional non-SDN consolidated list subjects designated under UKRAINE-EO13662 arrive in the 2026-04-30 snapshot.",
+    "sql": [
+     "INSERT INTO fact_consolidated_entity SELECT * REPLACE ('20004' AS entity_uid, 'NEW SECTORAL ENTITY 20004' AS primary_name) FROM fact_consolidated_entity WHERE entity_uid = '17013' LIMIT 1",
+     "INSERT INTO fact_consolidated_program_designation SELECT * REPLACE ('20004' AS entity_uid, 'UKRAINE-EO13662' AS program_code) FROM fact_consolidated_program_designation WHERE entity_uid = '17013' LIMIT 1"
+    ]
+   },
+   "gold_held": 5859.0,
+   "naive_held": 5667.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the 2026-04-30 snapshot, what percentage of the total SDN blocking population has a listed address in the city of Moscow?",
+   "gold": "SELECT\n    COUNT(DISTINCT CASE WHEN a.city = 'Moscow' THEN e.entity_uid END) * 100.0\n    / COUNT(DISTINCT e.entity_uid)\nFROM fact_sdn_entity e\nLEFT JOIN fact_sdn_address a USING (entity_uid)\nWHERE e.snapshot_date = DATE '2026-04-30'",
+   "gold_base": 9.90581013863901,
+   "naive": "SELECT\n    COUNT(DISTINCT CASE WHEN city = 'Moscow' THEN entity_uid END) * 100.0\n    / COUNT(DISTINCT entity_uid)\nFROM (\n    SELECT e.entity_uid, a.city\n    FROM fact_sdn_entity e\n    LEFT JOIN fact_sdn_address a USING (entity_uid)\n    WHERE e.snapshot_date = DATE '2026-04-30'\n    UNION ALL\n    SELECT e.entity_uid, a.city\n    FROM fact_consolidated_entity e\n    LEFT JOIN fact_consolidated_address a USING (entity_uid)\n    WHERE e.snapshot_date = DATE '2026-04-30'\n)",
+   "naive_reason": "An analyst unaware of the rule will pool OFAC's SDN list (`fact_sdn_entity`) and non-SDN consolidated lists (`fact_consolidated_entity`) into the blocking population denominator and numerator.",
+   "naive_base": 10.222314564720548,
+   "heldout": {
+    "description": "Additional non-SDN consolidated list subjects located in Moscow are added to the 2026-04-30 snapshot.",
+    "sql": [
+     "INSERT INTO fact_consolidated_entity SELECT * REPLACE ('20011' AS entity_uid, 'MOSCOW NON-SDN CORP 20011' AS primary_name) FROM fact_consolidated_entity WHERE entity_uid = '17013' LIMIT 1",
+     "INSERT INTO fact_consolidated_address SELECT * REPLACE ('20011' AS entity_uid, '20011' AS address_uid) FROM fact_consolidated_address WHERE entity_uid = '17013' AND city = 'Moscow' LIMIT 1"
+    ]
+   },
+   "gold_held": 9.90581013863901,
+   "naive_held": 10.226977613878356
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the 2026-04-30 snapshot, within the SDN blocking population designated under the RUSSIA-EO14024 program, by how many subjects does the count of individuals (`entity_type = 'individual'`) exceed the count of vessels (`entity_type = 'vessel'`)?",
+   "gold": "SELECT\n    COUNT(DISTINCT CASE WHEN e.entity_type = 'individual' THEN e.entity_uid END)\n    - COUNT(DISTINCT CASE WHEN e.entity_type = 'vessel' THEN e.entity_uid END)\nFROM fact_sdn_entity e\nJOIN fact_sdn_program_designation p USING (entity_uid)\nWHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'RUSSIA-EO14024'",
+   "gold_base": 1253.0,
+   "naive": "SELECT\n    COUNT(DISTINCT CASE WHEN entity_type = 'individual' THEN entity_uid END)\n    - COUNT(DISTINCT CASE WHEN entity_type = 'vessel' THEN entity_uid END)\nFROM (\n    SELECT e.entity_uid, e.entity_type\n    FROM fact_sdn_entity e\n    JOIN fact_sdn_program_designation p USING (entity_uid)\n    WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'RUSSIA-EO14024'\n    UNION ALL\n    SELECT e.entity_uid, e.entity_type\n    FROM fact_consolidated_entity e\n    JOIN fact_consolidated_program_designation p USING (entity_uid)\n    WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'RUSSIA-EO14024'\n)",
+   "naive_reason": "An analyst who does not know that non-SDN consolidated list records are excluded from the SDN blocking population will union `fact_sdn_entity` and `fact_consolidated_entity` for the RUSSIA-EO14024 program; currently all 93 RUSSIA-EO14024 records in `fact_consolidated_entity` have `entity_type = 'entity'`, so both queries return 1253 today, but they diverge once non-SDN individual designations under RUSSIA-EO14024 arrive.",
+   "naive_base": 1253.0,
+   "heldout": {
+    "description": "Non-SDN menu-based sanctions designations of individuals under the RUSSIA-EO14024 program arrive in `fact_consolidated_entity` and `fact_consolidated_program_designation` for the 2026-04-30 snapshot.",
+    "sql": [
+     "INSERT INTO fact_consolidated_entity SELECT * REPLACE ('20012' AS entity_uid, 'IVANOV, Ivan 20012' AS primary_name) FROM fact_consolidated_entity WHERE entity_uid = '50476' LIMIT 1",
+     "INSERT INTO fact_consolidated_program_designation SELECT * REPLACE ('20012' AS entity_uid) FROM fact_consolidated_program_designation WHERE entity_uid = '31693' LIMIT 1",
+     "INSERT INTO fact_consolidated_entity SELECT * REPLACE ('20013' AS entity_uid, 'PETROV, Petr 20013' AS primary_name) FROM fact_consolidated_entity WHERE entity_uid = '50476' LIMIT 1",
+     "INSERT INTO fact_consolidated_program_designation SELECT * REPLACE ('20013' AS entity_uid) FROM fact_consolidated_program_designation WHERE entity_uid = '31693' LIMIT 1"
+    ]
+   },
+   "gold_held": 1253.0,
+   "naive_held": 1255.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the 2026-04-30 snapshot, how many distinct sanctioned subjects across both OFAC's SDN list and OFAC's non-SDN consolidated lists are designated under the UKRAINE-EO13662 program?",
+   "gold": "SELECT COUNT(DISTINCT entity_uid)\nFROM (\n    SELECT e.entity_uid\n    FROM fact_sdn_entity e\n    JOIN fact_sdn_program_designation p USING (entity_uid)\n    WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'UKRAINE-EO13662'\n    UNION ALL\n    SELECT e.entity_uid\n    FROM fact_consolidated_entity e\n    JOIN fact_consolidated_program_designation p USING (entity_uid)\n    WHERE e.snapshot_date = DATE '2026-04-30' AND p.program_code = 'UKRAINE-EO13662'\n)",
+   "gold_base": 734.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

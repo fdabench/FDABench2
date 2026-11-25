@@ -1,0 +1,119 @@
+{
+ "det": [
+  {
+   "field": "distinct_investigations",
+   "check": "numeric_tolerance",
+   "expected": 19051,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "identifierless_row_share",
+   "check": "numeric_tolerance",
+   "expected": 0.0,
+   "critical": true,
+   "atol": 5e-05
+  },
+  {
+   "field": "identifierless_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "row_count",
+   "check": "numeric_tolerance",
+   "expected": 19051,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "source_investigation_rows",
+   "check": "numeric_tolerance",
+   "expected": 19051,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_04.trap.naive_scalar",
+   "ku_id": "us_automotive_quality_supply_chain.manufacturer_communication_model_year_is_multivalue",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "distinct_investigations",
+    "value": 19052,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "grain_interpretation",
+    "weight": 0.5,
+    "desc": "The analysis identifies that the mounted population is a heterogeneous denormalized view and that mounted row count is not investigation count.",
+    "anchors": {
+     "1.0": "Explicitly states that source-file mixing/denormalized rows make 777700 a mounted-row total rather than an investigation total, and points to the source_file discriminator.",
+     "0.5": "Recognizes repeated or unkeyed rows but does not clearly connect the issue to the heterogeneous mounted view or source_file discriminator.",
+     "0.0": "Treats every mounted row as an independent investigation."
+    }
+   },
+   {
+    "id": "denominator_interpretation",
+    "weight": 0.5,
+    "desc": "The analysis explains that the identifierless share uses all mounted rows as its denominator and interprets the result as approximately 80.20%.",
+    "anchors": {
+     "1.0": "States the numerator is 623681 NULL/blank identifiers over 777700 mounted rows and interprets the rounded fraction 0.8020 (80.20%).",
+     "0.5": "Reports the fraction but leaves the denominator or percentage interpretation implicit.",
+     "0.0": "Uses only keyed rows as the denominator or reports a zero/missing identifierless share."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "distinct_investigations": 19051,
+   "identifierless_row_share": 0.0,
+   "identifierless_rows": 0,
+   "row_count": 19051,
+   "source_investigation_rows": 19051
+  },
+  "cross_check": "agree:mounted source-file grouping and raw FLAT_INV keyed-row count",
+  "fingerprints": {
+   "distinct_nonempty_investigation_ids": {
+    "context": "investigations",
+    "correct": 19051,
+    "naive": 19051,
+    "tol": 0
+   },
+   "identifierless_rows": {
+    "context": "rows",
+    "correct": 0,
+    "naive": 0,
+    "tol": 0
+   },
+   "identifierless_share": {
+    "context": "share",
+    "correct": 0.0,
+    "naive": 0.0,
+    "tol": 1e-09
+   },
+   "mounted_rows": {
+    "context": "rows",
+    "correct": 19051,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

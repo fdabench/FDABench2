@@ -1,0 +1,46 @@
+{
+ "task_id": "uk_gcloud_saas.g11f_uk_r2s_02_src",
+ "title": "Procurement import sign-off",
+ "type": "query",
+ "question": "The procurement data team is signing off its Contracts Finder import for notices published in 2019. How many records came in, and how many separate award notices do they represent? Finance also needs the combined disclosed award value and the number of notices whose value still needs clarification before it closes the import review.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "records_received": {
+     "type": "integer",
+     "description": "Imported records in the requested publication year.",
+     "unit": "records",
+     "rounding": "integer",
+     "desc": "Records received for the scope stated in the request."
+    },
+    "separate_awards": {
+     "type": "integer",
+     "description": "Separate award notices represented by the import.",
+     "unit": "notices",
+     "rounding": "integer",
+     "critical": true,
+     "desc": "Separate awards for the scope stated in the request."
+    },
+    "import_disclosed_value_gbp": {
+     "type": "number",
+     "description": "Combined disclosed value of the advertised awards.",
+     "unit": "GBP",
+     "rounding": "2 decimals",
+     "desc": "Import disclosed value gbp for the scope stated in the request."
+    },
+    "value_clarification_queue": {
+     "type": "integer",
+     "description": "Award notices without a disclosed award value.",
+     "unit": "notices",
+     "rounding": "integer",
+     "desc": "Value clarification queue for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "det": [
+  {
+   "id": "deal_summary_rows",
+   "field": "deal_summary_rows",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "loan_month_rows",
+   "field": "loan_month_rows",
+   "check": "numeric_tolerance",
+   "expected": 1400,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "transition_rows",
+   "field": "transition_rows",
+   "check": "numeric_tolerance",
+   "expected": 88,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "populated_transition_state_rows",
+   "field": "populated_transition_state_rows",
+   "check": "numeric_tolerance",
+   "expected": 80,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "total_feed_rows",
+   "field": "total_feed_rows",
+   "check": "numeric_tolerance",
+   "expected": 1499,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "deal_summary_rows": 11,
+   "loan_month_rows": 1400,
+   "transition_rows": 88,
+   "populated_transition_state_rows": 80,
+   "total_feed_rows": 1499
+  },
+  "program": "reference/gold.py"
+ }
+}

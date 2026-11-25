@@ -1,0 +1,7 @@
+{
+ "description": "Midtown pickups (zone 161) in 2025-07 carrying a 1.75 airport fee because they dropped off at an airport, plus LaGuardia refund rows with -1.75.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (1.75 AS airport_fee) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-07' AND pulocationid = 161 AND dolocationid = 138 AND airport_fee = 0 LIMIT 25",
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (-1.75 AS airport_fee) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2024-07' AND pulocationid = 138 AND airport_fee = -1.75 LIMIT 10"
+ ]
+}

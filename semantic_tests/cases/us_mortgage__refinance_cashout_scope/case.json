@@ -1,0 +1,21 @@
+{
+ "case_id": "us_mortgage__refinance_cashout_scope",
+ "space": "us_mortgage",
+ "def_id": "us_mortgage.doc.refinance_cashout_scope",
+ "rule": "Refinance volume counts originated loans with loan_purpose 31 (refinancing) and 32 (cash-out refinancing) together.",
+ "quote": "32 - Cash-out refinancing",
+ "doc_path": "output/documents/methodology/mortgage_data_methodology/raw/hmda_lar_data_fields.html",
+ "db": "${DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",
+ "tables": [
+  "fact_hmda_applications",
+  "dim_loan_features"
+ ],
+ "key_cols": [
+  "activity_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "HMDA codes cash-out refinancing (32) separately from refinancing (31); a refinance volume metric must include both, and an analyst filtering on the 'Refinancing' label silently drops ~40% of refinance volume."
+ },
+ "definition": "HMDA refinance activity includes both regular refinancing (loan_purpose 31) and cash-out refinancing (loan_purpose 32)."
+}

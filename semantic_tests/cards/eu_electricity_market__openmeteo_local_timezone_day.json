@@ -1,0 +1,138 @@
+{
+ "card_id": "eu_electricity_market__openmeteo_local_timezone_day",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "local_date"
+ ],
+ "metric": {
+  "name": "Daily mean air temperature — Germany (Open-Meteo archive)",
+  "description": "One value is the mean 2-metre air temperature, in degrees Celsius, of one Europe/Berlin calendar day for Germany as a whole. It is computed from the single table openmeteo_de (no joins): every valid hourly reading of every weather station that falls on that local day is first reconciled to one value per station-hour, then all station-hours of the day are simply averaged together. temperature_2m is already Celsius and is cast to a double; no unit conversion and no rounding are applied — the value is returned at full double precision. The output has one row per day, sorted ascending by date, with the date rendered as a YYYY-MM-DD string in the column local_date and the mean in the column value.",
+  "unit": "°C (degrees Celsius, as delivered; no conversion applied)",
+  "grain": [
+   {
+    "column": "local_date",
+    "meaning": "One row per Europe/Berlin calendar date. Each reading's ts_utc is an ISO-8601 string in UTC; it is parsed into an absolute instant (timestamp with time zone), that instant is converted to Europe/Berlin local time, and the date part of the local timestamp is the day the reading belongs to. All weather stations in openmeteo_de are pooled into the same day row — there is no station, region, or hour breakdown, so each local date carries exactly one value."
+   }
+  ],
+  "tables": [
+   "openmeteo_de"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only complete readings count: a row of openmeteo_de is used only when both ts_utc and temperature_2m are non-NULL. A missing temperature is dropped, never treated as 0 °C, carried forward, or interpolated; a missing timestamp is dropped because the reading cannot be placed in a day. There is no minimum-coverage requirement — a day's value is the average of whatever valid station-hours exist, even if only one.",
+   "misreading": "An analyst would fill missing temperatures (as 0 °C or by interpolation) or keep untimestamped rows under a default date, producing cold-biased or misplaced readings instead of quietly excluding them.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Each station-hour counts once: readings are first reconciled per weather_station_id and exact instant, so if the same station's same hour is delivered more than once (re-delivered or overlapping files), the duplicates are averaged into a single reading before any daily aggregation. A re-delivered hour never gets extra weight in the day's mean.",
+   "misreading": "An analyst would either skip de-duplication (double-counting re-delivered hours) or keep only the latest delivery per station-hour (last-write-wins), instead of averaging the duplicates into one reconciled reading.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The daily value is the plain arithmetic mean of all reconciled hourly readings of that local day, pooled across every weather_station_id with equal weight: it is not (daily minimum + daily maximum) / 2, not an average of per-station daily means, not restricted to daytime hours, and stations are not weighted. The result is returned unrounded, at full double precision.",
+   "misreading": "An analyst would compute (minimum + maximum) / 2 the way Open-Meteo's daily API reports daily temperature, or would average per-station daily means first — which differ whenever stations have different numbers of missing hours.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A day is an Europe/Berlin calendar day running 00:00–24:00 local time: each UTC instant is converted to Berlin local time and its local calendar date is taken. Berlin is UTC+1 in winter and UTC+2 in summer, so the last one hour (winter) or two hours (summer) of a UTC date actually belong to the next local day; daylight-saving switches are absorbed by the time-zone conversion, so a local day may contain 23 or 25 hours of readings.",
+   "misreading": "An analyst would group by the UTC date of ts_utc, so late-evening readings (22:00–23:59 UTC) land on the wrong day and every daily mean is shifted by the boundary hours.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT ts_utc IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT temperature_2m IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "AVG(temperature_c)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m02",
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

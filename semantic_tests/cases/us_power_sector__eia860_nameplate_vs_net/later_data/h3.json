@@ -1,0 +1,6 @@
+{
+ "description": "Four new battery generators added to existing California plants in the 2022 filing (nameplate 100 MW, summer 95 MW); outside the q1 slice.",
+ "sql": [
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('GEN9' AS \"Generator ID\", '100' AS \"Nameplate Capacity (MW)\", '95' AS \"Summer Capacity (MW)\", '95' AS \"Winter Capacity (MW)\") FROM dim_generator_yearly_operable t WHERE t.report_year = 2022 AND t.\"State\" = 'CA' AND t.\"Technology\" = 'Batteries' AND NOT EXISTS (SELECT 1 FROM dim_generator_yearly_operable u WHERE u.report_year = t.report_year AND u.\"Plant Code\" = t.\"Plant Code\" AND u.\"Generator ID\" = 'GEN9') QUALIFY row_number() OVER (PARTITION BY t.\"Plant Code\" ORDER BY t.\"Generator ID\") = 1 ORDER BY t.\"Plant Code\" LIMIT 4"
+ ]
+}

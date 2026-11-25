@@ -1,0 +1,93 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "matched_action_rows",
+   "expected": 697,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_institutions",
+   "expected": 221,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "financially_linked_rows",
+   "expected": 0,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "coverage_statement",
+   "expected": "no_fdic_financial_continuation",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "occ_action_rows",
+   "expected": 697,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "certificate_missing_rows",
+   "expected": 697,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "bridge_row_delta",
+   "expected": 0,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.trap.charter_implies_fdic",
+   "ku_id": "us_retail_banking_supervision.occ_fdic_bridge_coverage_gap",
+   "kind": "naive",
+   "detect": {
+    "field": "financially_linked_rows",
+    "value": 697,
+    "atol": 0
+   },
+   "tag": "entity_mismatch"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.trap.rows_as_institutions",
+   "ku_id": "us_retail_banking_supervision.occ_fdic_bridge_coverage_gap",
+   "kind": "naive",
+   "detect": {
+    "field": "distinct_institutions",
+    "value": 697,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "matched_action_rows": 697,
+   "distinct_institutions": 221,
+   "financially_linked_rows": 0,
+   "coverage_statement": "no_fdic_financial_continuation",
+   "occ_action_rows": 697,
+   "certificate_missing_rows": 697,
+   "bridge_row_delta": 0
+  },
+  "cross_check": "agree:charter-bridge",
+  "program": "reference/gold.py"
+ }
+}

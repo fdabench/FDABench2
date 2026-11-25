@@ -1,0 +1,337 @@
+{
+ "card_id": "eu_electricity_market__energycharts_battery_capacity_unit",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "country_iso2",
+  "year"
+ ],
+ "metric": {
+  "name": "Currently installed generating power (GW) per country and year",
+  "description": "Total currently existing (nameplate) electricity-generating capacity of a country in a given year, in gigawatts, built on the Energy-Charts installed-power basis. One value is the sum of the installed capacity of every production-type series that reports power in GW; planned/target series, battery storage energy capacity (GWh), and the duplicate DC-side solar rating are excluded. The GW figures are used exactly as stored, with no scaling or unit conversion.",
+  "unit": "GW",
+  "grain": [
+   {
+    "column": "country_iso2",
+    "meaning": "Country key taken directly from generation_installed_power.country_iso2 as text, with leading/trailing whitespace removed (TRIM); one output row per distinct trimmed ISO2 code. There is no join to any country dimension table."
+   },
+   {
+    "column": "year",
+    "meaning": "Year key taken directly from generation_installed_power.year as text with surrounding whitespace removed (TRIM), kept exactly as stored (not cast to a number); one row per distinct trimmed year within each country, grouping on the trimmed year text."
+   }
+  ],
+  "tables": [
+   "generation_installed_power"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The value for one country and year is the SUM of installed_value over all production-type series that survive the filters: the per-technology capacities are added together into a single country-year total. There is no picking of a largest technology, no averaging, no latest-value selection, and no reading of any pre-aggregated 'total' row.",
+   "misreading": "An analyst would take a single row (one technology or an assumed pre-computed total) or use the maximum per-technology value as 'the' installed power of the country, instead of summing all qualifying series.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only power-rated series enter the sum. The single series whose production_type_code is exactly 'Battery storage (capacity)' is storage energy in GWh, not power: it is tagged source_unit 'GWh' and removed by the source_unit = 'GW' filter. It is never converted from GWh to GW (that would be an energy-to-power conversion), and it is not caught by the installed-role exclusion - it counts as an installed series and is dropped solely because of its unit. No other code is treated as GWh.",
+   "misreading": "An analyst would add the 'Battery storage (capacity)' figure into the country's GW total as if it were power, silently mixing GWh with GW and overstating installed power, or would try to convert it into GW instead of dropping it.",
+   "sites": [
+    "s2",
+    "s6",
+    "s9"
+   ],
+   "tests": [
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only currently existing plants count: a series must be classified 'installed' to pass the series_role = 'installed' filter. Any production_type_code that contains the text 'planned' (case-sensitive substring match anywhere in the code, e.g. 'Wind onshore planned') is classified 'target' - a future or policy figure, not built capacity - and is excluded. The 'planned' test takes precedence: a code containing 'planned' is a target even if it would also match the 'Solar DC' rule.",
+   "misreading": "An analyst would include planned/target series as if the capacity were already built, overstating current installed power; or would only exclude codes that start with 'planned' rather than contain it anywhere in production_type_code.",
+   "sites": [
+    "s3",
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The series with production_type_code exactly 'Solar DC' is a second, DC-side nameplate rating of the same photovoltaic fleet that is already counted under its AC rating ('Solar AC'). It is classified 'alt_rating', so it fails the installed-only filter and the PV fleet is counted exactly once.",
+   "misreading": "An analyst would treat 'Solar DC' as a separate technology and add it on top of the AC figure, roughly double counting solar capacity (DC ratings are typically larger than AC).",
+   "sites": [
+    "s8",
+    "s10"
+   ],
+   "tests": [
+    "t00",
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "installed_capacity_gw is parsed leniently into a floating-point number (TRY_CAST to DOUBLE): empty, non-numeric or otherwise unparsable entries become NULL instead of raising an error, and every row whose installed_value is NULL (missing or unparsable) is dropped by the installed_value IS NOT NULL filter. Such rows simply contribute nothing to the sum - they are not turned into an explicit 0 and never abort the metric.",
+   "misreading": "An analyst would assume the column is always a clean number and cast it strictly (so one bad row breaks the whole metric), or would explicitly replace unparsable or missing values with 0.",
+   "sites": [
+    "s4",
+    "s5"
+   ],
+   "tests": [
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "One output row per country and year. The keys are generation_installed_power.country_iso2 (two-letter ISO country code) and generation_installed_power.year, both used as text with leading/trailing whitespace removed (TRIM); year is not converted to a number, so rows group by the trimmed year text exactly as stored. Nothing is aggregated across years, across countries, or broken out by production type.",
+   "misreading": "An analyst would report a single all-years total per country, split the value by technology, key countries by name instead of ISO2 code, or skip the whitespace trimming and split values like 'DE' and 'DE ' (or '2020' and '2020 ') into separate rows.",
+   "sites": [
+    "s11",
+    "s13"
+   ],
+   "tests": [
+    "t05",
+    "t06"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "Series are identified solely by the text of production_type_code after trimming surrounding whitespace: 'Battery storage (capacity)' and 'Solar DC' must match the code exactly (case-sensitive equality), while 'planned' is detected as a substring anywhere in the code. No other column (unit, status, or similar) is consulted to classify a series or decide exclusions.",
+   "misreading": "An analyst would classify series case-insensitively or fuzzily (e.g. catching 'PLANNED' or 'Solar dc' when the code does not), or rely on another column to distinguish installed from planned series, and thereby include or exclude the wrong rows.",
+   "sites": [
+    "s12"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(installed_value)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "source_unit = 'GW'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m15"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "series_role = 'installed'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m06",
+    "m16"
+   ],
+   "tids": [
+    "t00",
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT installed_value IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m07",
+    "m12"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "TRY_CAST(installed_capacity_gw AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "CASE WHEN production_type_code = 'Battery storage (capacity)' THEN 'GWh' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "CASE WHEN production_type_code LIKE '%planned%' THEN 'target' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "CASE WHEN production_type_code = 'Solar DC' THEN 'alt_rating' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m11"
+   ],
+   "tids": [
+    "t00"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "production_type_code = 'Battery storage (capacity)'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m13"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "production_type_code = 'Solar DC'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m14"
+   ],
+   "tids": [
+    "t00",
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ]
+  },
+  {
+   "sid": "s11",
+   "fragment": "generation_installed_power.country_iso2",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "generation_installed_power.production_type_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s13",
+   "fragment": "generation_installed_power.year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": [
+    "t05",
+    "t06"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 7,
+  "tests_run": 7
+ }
+}

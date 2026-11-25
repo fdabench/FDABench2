@@ -1,0 +1,64 @@
+{
+ "det": [
+  {
+   "field": "affected_production_kt",
+   "check": "numeric_tolerance",
+   "expected": 248379,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "code_route_family",
+   "check": "field_equals",
+   "expected": "COTTON",
+   "critical": false
+  },
+  {
+   "field": "name_route_family",
+   "check": "field_equals",
+   "expected": "SOYBEANS",
+   "critical": false
+  },
+  {
+   "field": "product_under_review",
+   "check": "field_equals",
+   "expected": "Meal, Soybean",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_03_src.naive.affected_production_kt",
+   "event_id": "AGR-R2S-03",
+   "kind": "naive",
+   "tag": "trust_psd_code_route",
+   "detect": {
+    "field": "affected_production_kt",
+    "value": 0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_03_src.naive.name_route_family",
+   "event_id": "AGR-R2S-03",
+   "kind": "naive",
+   "tag": "trust_psd_code_route",
+   "detect": {
+    "field": "name_route_family",
+    "value": "COTTON",
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "affected_production_kt": 248379,
+   "code_route_family": "COTTON",
+   "name_route_family": "SOYBEANS",
+   "product_under_review": "Meal, Soybean"
+  },
+  "program": "reference/gold.py"
+ }
+}

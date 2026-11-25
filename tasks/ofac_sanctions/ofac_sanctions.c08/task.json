@@ -1,0 +1,76 @@
+{
+ "task_id": "ofac_sanctions.c08",
+ "title": "Rank 2023 settlement penalties with document name checks",
+ "type": "query",
+ "persona_context": "You are a compliance analyst preparing a review-ready ranking of OFAC settlement penalties.",
+ "question": "Compliance leadership wants a briefing on the five largest published settlement penalties in 2023, ordered by amount with ties broken by case identifier. Verify the respondents against their enforcement documents. The briefing also needs heading checks for the Binance Holdings and Standard Chartered settlements, irrespective of year.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "ranked_cases": {
+     "type": "list",
+     "desc": "Five ranked case entries in descending monetary order, with ties resolved by ascending case identifier. Each entry uses case_id for the identifier, respondent for the enforcement-document heading and penalty_usd for the dollar amount. Each item carries the keys case_id, penalty_usd, respondent.",
+     "unit": "cases and USD",
+     "rounding": "2 decimals when non-integral, otherwise integer",
+     "item_fields": {
+      "case_id": {
+       "type": "string",
+       "desc": "Case id of the item."
+      },
+      "penalty_usd": {
+       "type": "number",
+       "desc": "Penalty (usd) of the item."
+      },
+      "respondent": {
+       "type": "string",
+       "desc": "Respondent of the item."
+      }
+     }
+    },
+    "document_checks": {
+     "type": "list",
+     "desc": "Heading checks for the two reference cases in the request, ordered by case identifier. Each entry uses case_id for the identifier and respondent_heading for the heading in the enforcement document. Each item carries the keys case_id, respondent_heading.",
+     "unit": "case headings",
+     "rounding": "verbatim text",
+     "item_fields": {
+      "case_id": {
+       "type": "string",
+       "desc": "Case id of the item."
+      },
+      "respondent_heading": {
+       "type": "string",
+       "desc": "Respondent heading of the item."
+      }
+     }
+    },
+    "top_five_penalties": {
+     "type": "number",
+     "desc": "Combined penalties of the five ranked cases, in US dollars rounded to cents."
+    },
+    "fifth_penalty": {
+     "type": "number",
+     "desc": "Penalty at the cutoff of the five-case ranking, in US dollars rounded to cents."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 13,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

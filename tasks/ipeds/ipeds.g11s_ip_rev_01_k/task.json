@@ -1,0 +1,39 @@
+{
+ "task_id": "ipeds.g11s_ip_rev_01_k",
+ "title": "Archived board research-peer baseline",
+ "type": "analyze",
+ "persona_context": "You support institutional research and university planning.",
+ "question": "The board secretary is revisiting the research-peer baseline from our December 2024 meeting. Apply the Carnegie classifications in effect then to the institutions in today's directory, so we can compare the same national roster. How many R1 and R2 institutions does that give us, and how many R1 institutions are public or private nonprofit? Add a brief explanation for the archive.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "r1_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "How many institutions belong to the requested R1 peer pool."
+    },
+    "r2_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "How many institutions belong to the requested R2 peer pool."
+    },
+    "public_r1": {
+     "type": "number",
+     "desc": "How many institutions in that R1 pool are public."
+    },
+    "private_nonprofit_r1": {
+     "type": "number",
+     "desc": "How many institutions in that R1 pool are private nonprofit."
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "task_id": "us_retail_banking_supervision.g11d_04",
+ "title": "Profile the 2010–2020 macro panel",
+ "type": "analyze",
+ "persona_context": "You are a macro-financial analyst preparing a stress-monitoring appendix for the bank supervision team.",
+ "question": "As the macro-financial analyst, prepare a stress-monitoring appendix for the bank supervision team using the six series in the bank macro-series table. Cover monthly observations from January 2010 through December 2020, inclusive. Summarize each series' available period and count, then report the comparison-panel date count and retained-observation fraction so the team can judge coverage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "series_periods": {
+     "type": "list",
+     "desc": "Report one row for each of the six macro series in label order, giving its exact published series identifier, first and last observed month within January 2010 through December 2020 as ISO YYYY-MM-DD dates, and observation count. Each item carries the keys series_name, first_month, last_month, observation_count.",
+     "unit": "observations",
+     "rounding": "integer",
+     "item_fields": {
+      "series_name": {
+       "type": "string",
+       "desc": "Series name of the item."
+      },
+      "first_month": {
+       "type": "string",
+       "desc": "First month of the item."
+      },
+      "last_month": {
+       "type": "string",
+       "desc": "Last month of the item."
+      },
+      "observation_count": {
+       "type": "number",
+       "desc": "Observation count of the item."
+      }
+     }
+    },
+    "common_dates": {
+     "type": "number",
+     "desc": "Count of dates represented in the requested comparison panel.",
+     "unit": "dates",
+     "rounding": "integer"
+    },
+    "total_observations": {
+     "type": "number",
+     "desc": "All long-format observations in the requested window.",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "common_panel_coverage": {
+     "type": "number",
+     "desc": "Fraction of observations retained in the requested comparison panel.",
+     "unit": "fraction",
+     "rounding": "6 decimals"
+    }
+   }
+  }
+ }
+}

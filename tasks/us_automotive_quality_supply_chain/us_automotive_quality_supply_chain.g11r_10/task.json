@@ -1,0 +1,64 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11r_10",
+ "title": "Reconcile BMW reserve exposure across borders",
+ "type": "report",
+ "persona_context": "You support Warranty Finance with portfolio exposure estimates for reserve planning.",
+ "question": "For its reserve review, Warranty Finance needs a comparison of US and Canadian campaign coverage and affected-unit exposure for BMW entries in the cross-border matching file. Quantify the Canadian-minus-US exposure gap and recommend whether this portfolio supports a combined reserve estimate. Include a short reconciliation note explaining the recommendation.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/review.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "us_campaigns": {
+     "type": "number",
+     "desc": "Distinct US recall campaigns represented in the BMW matching portfolio.",
+     "unit": "campaigns",
+     "rounding": "integer",
+     "critical": false
+    },
+    "canadian_campaigns": {
+     "type": "number",
+     "desc": "Distinct Canadian recall campaigns represented in the BMW matching portfolio.",
+     "unit": "campaigns",
+     "rounding": "integer",
+     "critical": false
+    },
+    "us_affected_units": {
+     "type": "number",
+     "desc": "Total affected-unit exposure reported for the US campaigns in the portfolio.",
+     "unit": "vehicles or products",
+     "rounding": "integer",
+     "critical": false
+    },
+    "canadian_affected_units": {
+     "type": "number",
+     "desc": "Total affected-unit exposure reported for the Canadian campaigns in the portfolio.",
+     "unit": "vehicles or products",
+     "rounding": "integer",
+     "critical": true
+    },
+    "canadian_minus_us_units": {
+     "type": "number",
+     "desc": "Canadian exposure less US exposure; a negative result means the US estimate is larger.",
+     "unit": "vehicles or products",
+     "rounding": "integer",
+     "critical": false
+    },
+    "reserve_recommendation": {
+     "type": "string",
+     "desc": "Recommended treatment of this portfolio in reserve planning.",
+     "critical": true,
+     "allowed_values": [
+      "Combined estimate supported",
+      "Separate estimates required"
+     ]
+    }
+   }
+  }
+ }
+}

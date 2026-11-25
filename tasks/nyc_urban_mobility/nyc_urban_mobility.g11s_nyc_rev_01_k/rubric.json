@@ -1,0 +1,76 @@
+{
+ "task_id": "nyc_urban_mobility.g11s_nyc_rev_01_k",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The ride count covers the requested operator and planning workload.",
+   "fails_when": "The population uses another operator, month, vehicle class, pooled ride population, or geography."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The passenger minutes reconcile with the recorded durations of the selected rides.",
+   "fails_when": "The time total confuses seconds with minutes or substitutes elapsed dispatch time."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The total time allowance uses the pay schedule applicable to the planning exhibit.",
+   "fails_when": "The total transfers the other period's pay schedule or includes mileage pay."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The average time allowance reconciles with the total allowance and the complete ride count.",
+   "fails_when": "The average uses the other schedule or a different ride population."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The calculation uses a pay schedule supported for the requested planning context.",
+   "fails_when": "The schedule belongs to a different planning context or lacks evidence or verified context supporting its applicability."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The calculation converts recorded passenger seconds to minutes before applying the pay rate.",
+   "fails_when": "The rate is applied to seconds, rounded ride durations, or a different time measure."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The allowance is interpreted as a planning cost for passenger time under the exhibit's schedule.",
+   "fails_when": "The result is presented as observed driver earnings or as the full minimum payment including distance."
+  }
+ ]
+}

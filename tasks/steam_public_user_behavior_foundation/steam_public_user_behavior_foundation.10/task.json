@@ -1,0 +1,38 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.10",
+ "title": "Define the paid review slice",
+ "type": "semantic",
+ "persona_context": "You are a Steam marketplace analyst defining the paid-purchaser denominator for a 2026 review brief.",
+ "question": "The 2026 review brief needs a defensible denominator for paid purchasers. Apply the documented paid-purchaser population definition for the 2026 capture and report how many reviews qualify.",
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/paid_review_metric.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "paid_review_count": {
+     "type": "number",
+     "desc": "This is the integer count, in reviews, of reviews included by the API’s documented paid-purchaser population rule for the 2026 capture.",
+     "unit": "reviews",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 38,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 24,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 24
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

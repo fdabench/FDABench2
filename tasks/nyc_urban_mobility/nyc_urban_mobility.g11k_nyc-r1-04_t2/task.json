@@ -1,0 +1,44 @@
+{
+ "task_id": "nyc_urban_mobility.g11k_nyc-r1-04_t2",
+ "title": "Weather forecasting coverage budget",
+ "type": "analysis",
+ "persona_context": "You support Forecasting Finance.",
+ "question": "Forecasting Finance needs the coverage exposure for a weather-based demand model using the March 2024 yellow-taxi filing and the supplied pickup-zone weather-station crosswalk. Report the rides reviewed, the percentage assignable to a weather station, and the ride count and recorded passenger charges unavailable for weather assignment, to size the model’s fallback budget.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reviewed_rides": {
+     "type": "integer",
+     "desc": "Rides represented in the coverage review.",
+     "unit": "rides",
+     "critical": true
+    },
+    "weather_reach_pct": {
+     "type": "number",
+     "desc": "Percentage of reviewed rides whose pickup can be assigned a weather station.",
+     "unit": "percent",
+     "critical": true,
+     "rounding": "6 decimals"
+    },
+    "unavailable_rides": {
+     "type": "integer",
+     "desc": "Rides for which pickup weather assignment is unavailable.",
+     "unit": "rides",
+     "critical": false
+    },
+    "unavailable_revenue_usd": {
+     "type": "number",
+     "desc": "Recorded passenger charges on rides for which pickup weather assignment is unavailable.",
+     "unit": "USD",
+     "critical": false,
+     "rounding": "2 decimals"
+    }
+   }
+  }
+ }
+}

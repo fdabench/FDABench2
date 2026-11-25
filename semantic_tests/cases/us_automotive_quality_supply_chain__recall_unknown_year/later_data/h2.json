@@ -1,0 +1,6 @@
+{
+ "description": "Additional 2024 equipment recall rows with a known model year (cloned from existing known-year rows, new row ids).",
+ "sql": [
+  "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_h2_' || substr(recall_row_id, 8) AS recall_row_id) FROM fact_recall_campaign WHERE nhtsa_campaign_number LIKE '24E%' AND model_year <> '9999' ORDER BY recall_row_id LIMIT 8"
+ ]
+}

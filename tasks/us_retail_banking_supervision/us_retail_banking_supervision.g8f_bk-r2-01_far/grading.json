@@ -1,0 +1,89 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "institution_count",
+   "expected": 35,
+   "critical": true,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "domestic_deposits_thousands",
+   "expected": 987272.0,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "check": "list_exact",
+   "field": "state_breakdown",
+   "expected": [
+    {
+     "state": "MN",
+     "institution_count": 31,
+     "domestic_deposits_thousands": 901570.0
+    },
+    {
+     "state": "WI",
+     "institution_count": 4,
+     "domestic_deposits_thousands": 85702.0
+    }
+   ],
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "registry_matches",
+   "expected": 35,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "cutoff_basis",
+   "expected": "Rule-based inclusion",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g8f_bk-r2-01_far.naive_definition",
+   "ku_id": "us_retail_banking_supervision.c.hmda_asset_47m",
+   "kind": "naive",
+   "tag": "wrong_cutoff",
+   "detect": {
+    "field": "institution_count",
+    "value": 44
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "institution_count": 35,
+   "domestic_deposits_thousands": 987272.0,
+   "state_breakdown": [
+    {
+     "state": "MN",
+     "institution_count": 31,
+     "domestic_deposits_thousands": 901570.0
+    },
+    {
+     "state": "WI",
+     "institution_count": 4,
+     "domestic_deposits_thousands": 85702.0
+    }
+   ],
+   "registry_matches": 35,
+   "cutoff_basis": "Rule-based inclusion"
+  },
+  "cross_check": "agree:parameterized shared g8f core",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Six Texas campuses are re-registered as private for-profit after a change of ownership: new UNITIDs cloned from TX private nonprofit rows with control set to '3'. Both the for-profit metric and any private pool react.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 70000000 AS VARCHAR) AS unitid, '3' AS control) FROM fact_scorecard_institution WHERE state = 'TX' AND control = '2' AND TRY_CAST(earnings_md_10yr AS DOUBLE) IS NOT NULL ORDER BY unitid LIMIT 6"
+ ]
+}

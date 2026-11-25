@@ -1,0 +1,22 @@
+{
+ "case_id": "steam_public_user_behavior_foundation__review_purchase_scope",
+ "space": "steam_public_user_behavior_foundation",
+ "def_id": "steam_public_user_behavior_foundation.doc.review_purchase_scope",
+ "rule": "Paid-purchaser review counts include only reviews whose steam_purchase flag is true; reviews from non-Steam purchasers are excluded.",
+ "quote": "steam – reviews written by users who paid for the product on Steam (default)",
+ "doc_path": "output/documents/reference_docs/reviews_api_doc.html",
+ "doc_url": "https://partner.steamgames.com/doc/store/getreviews",
+ "db": "${DATA_ROOT}/steam_public_user_behavior_foundation/output/duckdb/steam_public_user_behavior_foundation.duckdb",
+ "tables": [
+  "fact_steam_review"
+ ],
+ "key_cols": [
+  "steam_appid",
+  "review_created_month"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The Reviews API scope 'steam' covers only Steam purchasers, while the capture used purchase_type=all; an analyst who counts all rows in fact_steam_review overstates the paid-purchaser population (15999 vs 14006, 800 vs 360 for Call of Duty)."
+ },
+ "definition": "For the Steam Reviews API's steam purchase scope, count only reviews whose steam_purchase flag is true; non-Steam purchasers are a separate population."
+}

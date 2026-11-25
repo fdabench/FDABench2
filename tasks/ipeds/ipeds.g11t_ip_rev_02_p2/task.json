@@ -1,0 +1,39 @@
+{
+ "task_id": "ipeds.g11t_ip_rev_02_p2",
+ "title": "University of Michigan-Ann Arbor attendance budget",
+ "type": "analyze",
+ "persona_context": "You support college-access advising and scholarship planning.",
+ "question": "Our college-access advisers need a University of Michigan-Ann Arbor cost comparison for August 20, 2025. What are the latest published IPEDS tuition and required fees for a full-time first-time undergraduate from Michigan and for one from another state? Work out each student's on-campus attendance budget with books, food, housing and other expenses included, and identify the academic year used in your calculation note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "resident_tuition_fees_usd": {
+     "type": "number",
+     "critical": true,
+     "desc": "Published tuition and required fees for a state resident, in dollars."
+    },
+    "nonresident_tuition_fees_usd": {
+     "type": "number",
+     "critical": true,
+     "desc": "Published tuition and required fees for a student from another state, in dollars."
+    },
+    "resident_on_campus_budget_usd": {
+     "type": "number",
+     "desc": "The full attendance budget for a state resident living on campus, in dollars."
+    },
+    "nonresident_on_campus_budget_usd": {
+     "type": "number",
+     "desc": "The full attendance budget for a student from another state living on campus, in dollars."
+    }
+   }
+  }
+ }
+}

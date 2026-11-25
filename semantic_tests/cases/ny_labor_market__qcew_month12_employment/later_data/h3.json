@@ -1,0 +1,6 @@
+{
+ "description": "The 2025 Q3 statewide total record is re-delivered (exact duplicate row from a repeated file load). Certified and gold take the single published value per month; nothing should change.",
+ "sql": [
+  "INSERT INTO fact_nys_qcew_quarterly SELECT * FROM fact_nys_qcew_quarterly WHERE AREATYPE = 'State' AND AREA = 'New York State' AND Owner = 'Total Private and Government' AND TRY_CAST(CAST(YEAR AS VARCHAR) AS INTEGER) = 2025 AND QUARTER = '3' AND NAICS = '00' LIMIT 1"
+ ]
+}

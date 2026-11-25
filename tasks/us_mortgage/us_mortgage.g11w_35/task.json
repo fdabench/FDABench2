@@ -1,0 +1,42 @@
+{
+ "task_id": "us_mortgage.g11w_35",
+ "title": "Collateral leverage review",
+ "type": "analyze",
+ "persona_context": "You support Credit Risk Portfolio Analytics.",
+ "question": "Credit Risk Portfolio Analytics needs a defensible view of collateral leverage from the HMDA application extract. Summarize the average usable loan-to-value ratio and the share above 80 percent, alongside the population supporting those measures and the numeric observations set aside during validation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "usable_ltv_applications": {
+     "type": "number",
+     "desc": "Applications represented in the validated loan-to-value summary.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "excluded_numeric_ltv": {
+     "type": "number",
+     "desc": "Applications whose reported numeric loan-to-value measurements are excluded by validation.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "mean_ltv_pct": {
+     "type": "number",
+     "desc": "Mean validated loan-to-value measurement across represented applications.",
+     "unit": "percent",
+     "rounding": "four decimals"
+    },
+    "above_80_share_pct": {
+     "type": "number",
+     "desc": "Percentage of represented applications with validated loan-to-value above 80 percent.",
+     "unit": "percent",
+     "rounding": "two decimals"
+    }
+   }
+  }
+ }
+}

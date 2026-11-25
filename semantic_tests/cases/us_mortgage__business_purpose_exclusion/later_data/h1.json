@@ -1,0 +1,6 @@
+{
+ "description": "Late-reported 2024 originations on business-purpose loan feature profiles (code 1): 20 rows cloned from existing 2024 originations, re-pointed to an existing business-purpose loan_feature_id. Naive total grows, consumer gold does not.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 3000000 AS VARCHAR) AS application_id, (SELECT MIN(loan_feature_id) FROM dim_loan_features WHERE business_or_commercial_purpose = '1') AS loan_feature_id) FROM fact_hmda_applications WHERE activity_year = '2024' AND action_taken = '1' ORDER BY CAST(application_id AS BIGINT) LIMIT 20"
+ ]
+}

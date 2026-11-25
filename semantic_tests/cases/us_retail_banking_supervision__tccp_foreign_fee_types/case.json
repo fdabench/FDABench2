@@ -1,0 +1,21 @@
+{
+ "case_id": "us_retail_banking_supervision__tccp_foreign_fee_types",
+ "space": "us_retail_banking_supervision",
+ "def_id": "us_retail_banking_supervision.doc.tccp_foreign_fee_types",
+ "rule": "A card product has a percentage-based foreign transaction fee if any of the semicolon-separated options selected in the multi-select 'Foreign Transaction Fees Types' field mentions a percentage, not only when the field holds the single percentage option.",
+ "quote": "Type of foreign transaction fee",
+ "doc_path": "output/documents/card_terms/tccp_data_dictionary.html",
+ "db": "${DATA_ROOT}/us_retail_banking_supervision/output/duckdb/us_retail_banking_supervision.duckdb",
+ "tables": [
+  "fact_cc_terms_survey"
+ ],
+ "key_cols": [
+  "issued_by_top25",
+  "secured_card"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The field is a multi-select stored as a semicolon-joined string; analysts often compare it to a single option and undercount percentage-fee products. The rule changes computed product counts (333 vs 316 overall)."
+ },
+ "definition": "Foreign Transaction Fees Types is a multiple-selection field, so any product listing percentage among its semicolon-separated options has a percentage fee type."
+}

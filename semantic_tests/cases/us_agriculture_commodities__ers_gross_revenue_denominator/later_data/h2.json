@@ -1,0 +1,6 @@
+{
+ "description": "Partial 2025 Iowa release: net farm income and value of production rows are published for 2025 (cloned from 2024) but the government payments row is not yet available, so the year lacks a complete gross-revenue denominator.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year, '98.130' AS ChainType_GDP_Deflator) FROM fact_farm_income_annual WHERE State = 'IA' AND Year = 2024 AND ((VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income') OR (VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector'))"
+ ]
+}

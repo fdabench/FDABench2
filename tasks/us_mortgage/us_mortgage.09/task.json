@@ -1,0 +1,69 @@
+{
+ "task_id": "us_mortgage.09",
+ "title": "Prepare the scoped portfolio registry",
+ "type": "semantic",
+ "persona_context": "You support Servicing Operations in preparing a portfolio handoff to a reporting vendor.",
+ "question": "Servicing Operations is preparing a vendor handoff of the portfolio feed excluding deal 25SPL2; records without a deal assignment remain in scope. Build the population registry for deal snapshots, monthly loan records and state-change events. Disclose state-change records that also carry a deal name and reconcile the registry to the scoped feed total.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/portfolio_population_registry.json",
+    "submission/portfolio_population_registry.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "populations": {
+     "type": "list",
+     "desc": "Ordered population registry covering deal summaries, loan-month observations, transition observations and other records; each entry pairs its population label with its row count. Each item carries the keys population, row_count.",
+     "unit": "records",
+     "rounding": "none",
+     "item_fields": {
+      "population": {
+       "type": "string",
+       "desc": "Population of the item."
+      },
+      "row_count": {
+       "type": "number",
+       "desc": "Row count of the item."
+      }
+     }
+    },
+    "total_rows": {
+     "type": "number",
+     "desc": "Records in the scoped feed.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "transition_name_overlap_rows": {
+     "type": "number",
+     "desc": "Scoped state-change records that also carry a deal name.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "population_reconciliation_rows": {
+     "type": "number",
+     "desc": "Combined record count across the population registry.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

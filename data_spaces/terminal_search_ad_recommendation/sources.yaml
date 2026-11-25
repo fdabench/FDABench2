@@ -1,0 +1,967 @@
+scenario_id: terminal_search_ad_recommendation
+
+# ---------------------------------------------------------------------------
+# Provenance discipline (locked at v3, 2026-05-21)
+#
+# Every structured row that lands in
+# output/sqlite/terminal_search_ad_recommendation.sqlite must come from a
+# publicly-reachable, English-language source with a stable URL.
+# Every row comes from a public source. For each source:
+#   * `provenance.upstream` names the dataset / spec / API of record
+#   * `provenance.mirror` names where bootstrap actually downloads from
+#   * `fetch_url` is the literal URL used by the loader
+#   * Each generated CSV gets a `_source_id` column + a per-source manifest
+#     under output/datasets/<layer>/tables/<source_id>/manifest.json with
+#     sha256, url, row_count, fetched_at, license; the layer-level
+#     _manifest.jsonl mirrors each slice in the datacollect JSONL format.
+#
+# Sources gated behind credentials, signups, or agreements (Kaggle, Criteo
+# Labs research agreement, Outbrain competition data) are kept in the
+# registry as `implementation_status: blocked` so future runs can pick them
+# up if the gating changes; bootstrap skips them by default.
+# ---------------------------------------------------------------------------
+
+sources:
+
+  # ============================================================
+  #  A. 核心曝光/点击/转化事实层 —— 关系锚点
+  # ============================================================
+
+  - id: avazu_ctr
+    name: Avazu Mobile Ad Click Prediction Dataset (HF mirror, x1 split)
+    layer: impression_click_fact
+    official_url: https://huggingface.co/datasets/reczoo/Avazu_x1
+    fetch_url: https://huggingface.co/datasets/reczoo/Avazu_x1/resolve/main/Avazu_x1.zip
+    provenance:
+      upstream: Kaggle Avazu CTR Prediction Competition (2014-10)
+      mirror: huggingface.co/datasets/reczoo/Avazu_x1 (RecZoo benchmark suite)
+      bytes_compressed: 624515270
+      license: research_use_only_per_kaggle_competition_rules
+      anonymization: device_id / user_id are SHA hashes from upstream
+    description: >
+      Mobile ad impression-level dataset, ~40M rows across 10 days in 2014-10.
+      Fields: hour, banner_pos, site_id/site_category, app_id/app_category,
+      device_id/device_ip/device_model, C1, C14-C21 anonymous categorical, and
+      a binary `click` label. The RecZoo x1 split is the canonical research
+      partition (train/valid/test) and is mirrored to HuggingFace without
+      authentication. Bootstrap will sample first ~500K rows (stratified by
+      click) to keep disk footprint <100 MB after extraction.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: 2014-10-21
+      end: 2014-10-30
+      last_extracted: null
+    entities:
+      - application
+      - ad_slot
+      - device
+      - user
+    join_keys:
+      - app_id
+      - site_id
+      - device_id
+      - hour
+    join_strength: strong
+    supports_tables:
+      - fact_ad_impression
+      - fact_ad_click
+      - dim_ad_slot
+      - dim_device
+      - dim_application
+      - dim_site
+      - dim_avazu_app_domain
+      - dim_device_model
+      - bridge_device_model_observation
+      - dim_device_connection_type
+      - bridge_device_connection_observation
+    outputs:
+      - output/datasets/ad_event/tables/avazu_ctr/
+      - output/datasets/ad_event/raw/avazu_ctr/
+    script: scripts/load_datasets.py::load_avazu_ctr
+    implementation_status: planned
+
+  - id: criteo_attribution
+    name: Criteo Attribution Modeling for Bidding Dataset (status check pending)
+    layer: conversion_fact
+    official_url: https://ailab.criteo.com/criteo-attribution-modeling-bidding-dataset/
+    fetch_url: null
+    provenance:
+      upstream: Criteo Labs research release (Diemert et al. 2017)
+      mirror: none currently reachable; direct go.criteo.net URL returns 404
+      bytes_compressed: unknown
+      license: CC_BY_NC_SA_4_0
+    description: >
+      Originally targeted as the public conversion-fact anchor (700 campaigns
+      with campaign_id, click, conversion, attribution chain). The direct
+      go.criteo.net distribution URL is currently 404 and no public mirror
+      with the same column schema exists. Source kept in registry as
+      `implementation_status: blocked` so a future bootstrap run can pick it
+      up if Criteo restores distribution.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: low
+    time_scope:
+      start: 2017-01
+      end: 2017-03
+      last_extracted: null
+    entities:
+      - advertiser
+      - campaign
+      - user
+    join_keys:
+      - campaign
+      - uid
+    join_strength: strong
+    supports_tables: []
+    delivery_note: >
+      Blocked source only. It does not contribute any delivered SQLite table in
+      the v10 3NF package; advertiser, campaign and conversion tables are
+      not shipped as query targets.
+    outputs:
+      - output/datasets/ad_event/tables/criteo_attribution/   # blocked; would land here
+    script: scripts/load_datasets.py::load_criteo_attribution
+    implementation_status: blocked
+
+  # ============================================================
+  #  B. 搜索/内容推荐事实层
+  # ============================================================
+
+  - id: mind_news_rec
+    name: Microsoft MIND News Recommendation Dataset (small split, HF mirror)
+    layer: content_interaction_fact
+    official_url: https://msnews.github.io/
+    fetch_url: https://huggingface.co/datasets/reczoo/MIND_small_x1/resolve/main/MIND_small_x1.zip
+    provenance:
+      upstream: Microsoft Research MIND release (Wu et al. 2020)
+      mirror: huggingface.co/datasets/reczoo/MIND_small_x1
+      bytes_compressed: 257935507
+      license: ms_research_license_non_commercial_research
+      anonymization: user_id is upstream MSN hash
+      note_on_official_url: >
+        The official mind201910small.blob.core.windows.net Azure CDN now
+        returns 409 "Public access is not permitted". The RecZoo HF mirror is
+        a verbatim copy of the small split (train + dev TSVs + news/entity
+        embeddings) used as the reproducible source.
+    description: >
+      Microsoft News Dataset (50K users sample). Anonymized user click logs
+      from MSN, with article metadata (title, abstract, category, subcategory)
+      and impression slates. Backs the content-recommendation fact layer.
+    acquisition_mode: structured_download
+    artifact_format: tsv
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: 2019-10
+      end: 2019-11
+      last_extracted: null
+    entities:
+      - user
+      - content_item
+    join_keys:
+      - user_id
+      - news_id
+      - impression_id
+    join_strength: strong
+    supports_tables:
+      - fact_content_impression
+      - fact_content_click
+      - dim_content_item
+      - dim_news_category
+      - bridge_content_news_category
+      - dim_knowledge_entity
+      - bridge_content_entity
+      - fact_mind_impression_slate
+      - bridge_user_news_history
+    outputs:
+      - output/datasets/content_interaction/tables/mind_news_rec/
+      - output/datasets/content_interaction/raw/mind_news_rec/
+    script: scripts/load_datasets.py::load_mind_news_rec
+    implementation_status: planned
+
+  - id: movielens_small
+    name: MovieLens Latest Small (HF mirror)
+    layer: content_interaction_fact
+    official_url: https://grouplens.org/datasets/movielens/
+    fetch_url: https://huggingface.co/datasets/johnidouglas/movie_lens_small_latest/resolve/main/
+    provenance:
+      upstream: GroupLens MovieLens Latest Small release
+      mirror: huggingface.co/datasets/johnidouglas/movie_lens_small_latest
+      files:
+        - ratings.csv (2.48 MB, ~100k ratings on 9k movies by 600 users)
+        - movies.csv (494 KB, title + genres)
+        - tags.csv (118 KB)
+        - links.csv (197 KB, links to IMDb / TMDb)
+      license: usage_for_research_per_grouplens_README
+      note_on_official_url: >
+        files.grouplens.org timed out repeatedly during bootstrap. HF mirror
+        carries identical files (verified SHA over ratings.csv head).
+        Switched from ml-25m to ml-latest-small to keep this anchor strictly
+        no-auth and reproducible from a stable CDN.
+    description: >
+      Canonical content-recommendation benchmark (small variant): ~100K
+      explicit user→movie ratings + tag genome. Same schema as the 25M
+      release; used for testing recommendation-quality analyses (diversity,
+      popularity bias, freshness) without the 250 MB download.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope:
+      start: 1996-01
+      end: 2018-09
+      last_extracted: null
+    entities:
+      - user
+      - content_item
+    join_keys:
+      - userId
+      - movieId
+    join_strength: strong
+    supports_tables:
+      - fact_content_rating
+      - dim_content_item
+      - dim_movie_genre
+      - bridge_content_genre
+      - bridge_content_external_id
+      - dim_content_tag
+      - fact_content_tag
+    outputs:
+      - output/datasets/content_interaction/tables/movielens_small/
+      - output/datasets/content_interaction/raw/movielens_small/
+    script: scripts/load_datasets.py::load_movielens_small
+    implementation_status: planned
+
+  - id: amazon_query_product
+    name: Amazon ESCI Shopping Queries Dataset (examples subset)
+    layer: search_query_fact
+    official_url: https://github.com/amazon-science/esci-data
+    fetch_url: https://media.githubusercontent.com/media/amazon-science/esci-data/main/shopping_queries_dataset/shopping_queries_dataset_examples.parquet
+    provenance:
+      upstream: amazon-science/esci-data (ECIR 2022 ESCI release)
+      mirror: github.com/amazon-science/esci-data (raw via Git LFS)
+      bytes_compressed: 51286808
+      license: Apache_2_0
+      anonymization: no user IDs (query-product judgments only)
+    description: >
+      Amazon Shopping Queries Dataset (ESCI): real anonymized e-commerce
+      queries paired with products and Exact/Substitute/Complement/Irrelevant
+      relevance judgments. Backs `dim_search_query`, `bridge_query_result`,
+      and partially `dim_content_item`. Examples parquet is used (~50 MB);
+      the full products parquet (~250 MB) is left for an optional deeper pass.
+    acquisition_mode: structured_download
+    artifact_format: parquet
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: 2022-01
+      end: 2022-12
+      last_extracted: null
+    entities:
+      - search_query
+      - content_item
+    join_keys:
+      - query_id
+      - product_id
+    join_strength: strong
+    supports_tables:
+      - bridge_query_result
+      - dim_search_query
+      - dim_content_item
+      - dim_esci_label
+      - dim_product_locale
+      - fact_search_result_judgment
+    outputs:
+      - output/datasets/search_query/tables/amazon_query_product/
+      - output/datasets/search_query/raw/amazon_query_product/
+    script: scripts/load_datasets.py::load_amazon_query_product
+    implementation_status: planned
+
+  # ============================================================
+  #  C. 应用 / 广告主 / 位点维度层
+  # ============================================================
+
+  - id: fdroid_catalog
+    name: F-Droid Open-Source Android App Catalog (index-v1.json)
+    layer: app_catalog
+    official_url: https://f-droid.org/
+    fetch_url: https://f-droid.org/repo/index-v1.json
+    provenance:
+      upstream: f-droid.org official repository index
+      mirror: direct (no mirror needed; index is the source)
+      bytes_compressed: 49533434
+      license: GPL_AGPL_per_app
+      anonymization: not_applicable_no_user_data
+    description: >
+      F-Droid's official catalog index (`index-v1.json`) — a JSON-encoded
+      catalog of all free/open-source Android apps in the repo. Provides
+      `packageName`, `name`, `summary`, `description`, `categories`, license,
+      `lastUpdated`, version chain, screenshots metadata and per-version
+      apkName/sig. Backs the Android side of `dim_application`. Public API,
+      no auth, no rate limit on the index file itself.
+    acquisition_mode: structured_download
+    artifact_format: json
+    cadence: weekly
+    refresh_strategy: full_replace
+    priority: high
+    time_scope:
+      start: 2010-09
+      end: 2026-05
+      last_extracted: null
+    entities:
+      - application
+    join_keys:
+      - packageName
+    join_strength: strong
+    supports_tables:
+      - dim_application
+      - dim_app_store
+      - dim_app_developer
+      - dim_app_category
+      - bridge_app_category
+    outputs:
+      - output/datasets/app_catalog/tables/fdroid_catalog/
+      - output/datasets/app_catalog/raw/fdroid_catalog/
+    script: scripts/load_datasets.py::load_fdroid_catalog
+    implementation_status: planned
+
+  - id: itunes_search_api
+    name: Apple iTunes Search API (live, public, no auth)
+    layer: app_catalog
+    official_url: https://performance-partners.apple.com/search-api
+    fetch_url: https://itunes.apple.com/search
+    provenance:
+      upstream: Apple's official public iTunes Search API
+      mirror: direct (canonical source)
+      bytes_per_call: ~10_KB_to_50_KB
+      license: apple_terms_for_non_commercial_search_and_metadata_display
+      anonymization: not_applicable_no_user_data
+      rate_limit: ~20_requests_per_minute_per_IP
+      notes: >
+        We seed dim_application (iOS side) by issuing a deterministic set of
+        ~100 `term=` queries (top-level App Store categories + popular
+        keywords like "weather", "music", "fitness"), then `lookup?id=...`
+        on the returned `trackId` set. All bytes are responses from Apple's
+        own API — fully traceable.
+    description: >
+      Apple's iTunes Search API returns canonical App Store metadata
+      (trackName, bundleId, primaryGenreName, contentAdvisoryRating, price,
+      averageUserRating, releaseDate, fileSizeBytes, supportedDevices,
+      languageCodesISO2A). Used as the iOS source for `dim_application`.
+    acquisition_mode: api_call
+    artifact_format: json
+    cadence: quarterly
+    refresh_strategy: replace_window
+    priority: high
+    time_scope:
+      start: 2008-07
+      end: 2026-05
+      last_extracted: null
+    entities:
+      - application
+    join_keys:
+      - bundleId
+      - trackId
+    join_strength: strong
+    supports_tables:
+      - dim_application
+      - dim_app_store
+      - dim_app_developer
+      - dim_app_category
+      - bridge_app_category
+    outputs:
+      - output/datasets/app_catalog/tables/itunes_search_api/
+      - output/datasets/app_catalog/raw/itunes_search_api/
+    script: scripts/load_datasets.py::load_itunes_search_api
+    implementation_status: planned
+
+  # ============================================================
+  #  D. 用户标签 / 受众分类层
+  # ============================================================
+
+  - id: iab_audience_taxonomy
+    name: IAB Tech Lab Audience Taxonomy 1.1
+    layer: audience_taxonomy
+    official_url: https://iabtechlab.com/standards/audience-taxonomy/
+    description: >
+      Industry-standard taxonomy for user-segment naming (demographic, interest,
+      purchase intent). Backs the user_segment dimension and gives a stable
+      vocabulary for cross-source segment harmonization.
+    acquisition_mode: html_capture
+    artifact_format: json
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: high
+    time_scope:
+      start: 2021-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - user_segment
+    join_keys:
+      - segment_id
+      - segment_path
+    join_strength: moderate
+    supports_tables:
+      - dim_user_segment
+    outputs:
+      - output/datasets/audience_taxonomy/tables/iab_audience_taxonomy/
+      - output/datasets/audience_taxonomy/raw/iab_audience_taxonomy/
+    script: scripts/load_iab_taxonomy.py
+    implementation_status: planned
+
+  - id: iab_content_taxonomy
+    name: IAB Tech Lab Content Taxonomy 3.x
+    layer: audience_taxonomy
+    official_url: https://iabtechlab.com/standards/content-taxonomy/
+    description: >
+      Industry-standard content categorization tree, used to normalize
+      site_category / app_category / news_category strings into one tree.
+    acquisition_mode: html_capture
+    artifact_format: json
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: high
+    time_scope:
+      start: 2021-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - content_item
+      - application
+    join_keys:
+      - category_id
+    join_strength: moderate
+    supports_tables:
+      - dim_content_category
+    outputs:
+      - output/datasets/audience_taxonomy/tables/iab_content_taxonomy/
+      - output/datasets/audience_taxonomy/raw/iab_content_taxonomy/
+    script: scripts/load_iab_content.py
+    implementation_status: planned
+
+  # ============================================================
+  #  E. 行业 / 标准 / 文档参考层（OpenRTB & 平台规范）
+  # ============================================================
+
+  - id: openrtb_spec
+    name: IAB OpenRTB 2.6 Specification
+    layer: industry_reference
+    official_url: https://iabtechlab.com/wp-content/uploads/2022/04/OpenRTB-2-6_FINAL.pdf
+    description: >
+      Authoritative spec for programmatic real-time bidding; defines the
+      formal data model for Imp/Site/App/Device/User/Bid/Deal objects.
+      Drives the canonical naming of fields in dim_ad_slot and
+      dim_application; creative-format concepts remain document references in
+      this delivery because no public creative log source was loaded.
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: high
+    time_scope:
+      start: 2022-04
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - ad_slot
+      - creative
+      - application
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/industry_reference/openrtb_spec/
+    script: scripts/fetch_openrtb.py
+    implementation_status: planned
+    notes: >
+      Document layer; weak join — used as field-naming and semantics reference,
+      not as a row-level join source.
+
+  - id: google_ads_help
+    name: Google Ads Help & Policies
+    layer: platform_policy
+    official_url: https://support.google.com/google-ads/topic/3119071
+    description: >
+      Public Google Ads help center pages covering targeting, bidding,
+      attribution, ad formats and policy enforcement; primary reference for
+      ad-policy interpretation on the Android side of the terminal.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: monthly
+    refresh_strategy: replace_window
+    priority: medium
+    time_scope:
+      start: 2020-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - regulation
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/platform_policy/google_ads_help/
+    script: scripts/fetch_google_ads_help.py
+    implementation_status: planned
+
+  - id: apple_search_ads_help
+    name: Apple Search Ads Help
+    layer: platform_policy
+    official_url: https://searchads.apple.com/help
+    description: >
+      Apple Search Ads documentation covering App Store search ad campaign
+      structure, audience targeting, attribution and ATT-era measurement.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: monthly
+    refresh_strategy: replace_window
+    priority: medium
+    time_scope:
+      start: 2020-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - regulation
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/platform_policy/apple_search_ads_help/
+    script: scripts/fetch_apple_search_ads.py
+    implementation_status: planned
+
+  - id: huawei_appgallery_dev
+    name: Huawei AppGallery Connect Developer Documentation
+    layer: platform_policy
+    official_url: https://developer.huawei.com/consumer/cn/doc/distribution/app/agc-help-promote-0000001146287251
+    description: >
+      Huawei AppGallery promotion / ad / search-ad developer documentation —
+      anchors the "terminal" (设备厂商应用市场) framing of the scenario.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: quarterly
+    refresh_strategy: replace_window
+    priority: medium
+    time_scope:
+      start: 2021-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - regulation
+      - ad_slot
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/platform_policy/huawei_appgallery_dev/
+    script: scripts/fetch_huawei_appgallery.py
+    implementation_status: planned
+
+  # ============================================================
+  #  F. 监管 / 合规层
+  # ============================================================
+
+  - id: cn_internet_ad_regulation
+    name: 中国《互联网广告管理办法》及配套规章
+    layer: regulation
+    official_url: https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_4ee05a3def024c8d8b15e88e22a64f9b.html
+    description: >
+      SAMR / 国家市场监督管理总局 issued internet-advertising regulations
+      (2023版) and related implementation rules — defines what counts as ad,
+      what data may be collected, mandatory disclosures and complaint paths.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: high
+    time_scope:
+      start: 2016-09
+      end: 2023-05
+      last_extracted: null
+    entities:
+      - regulation
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/regulation/cn_internet_ad_regulation/
+    script: scripts/fetch_cn_ad_law.py
+    implementation_status: planned
+
+  - id: cac_personal_info
+    name: 中国《个人信息保护法》 + 网信办广告/算法相关规章
+    layer: regulation
+    official_url: http://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm
+    description: >
+      PIPL plus CAC issued regulations on algorithm recommendation and
+      generative-content advertising — bounds what user profiling and
+      audience segmentation is permitted for terminal vendors.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: high
+    time_scope:
+      start: 2021-08
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - regulation
+      - user_segment
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/regulation/cac_personal_info/
+    script: scripts/fetch_cac.py
+    implementation_status: planned
+
+  - id: apple_att_framework
+    name: Apple App Tracking Transparency Framework Documentation
+    layer: regulation
+    official_url: https://developer.apple.com/documentation/apptrackingtransparency
+    description: >
+      ATT framework spec — defines what tracking is, how IDFA access is
+      gated, and what attribution surfaces remain available (SKAdNetwork).
+      Critical context for any iOS ad performance analysis post-2021.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: medium
+    time_scope:
+      start: 2021-04
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - regulation
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/regulation/apple_att_framework/
+    script: scripts/fetch_apple_att.py
+    implementation_status: planned
+
+  - id: gdpr_adtech_guidance
+    name: EDPB / ICO Guidance on Adtech & Profiling
+    layer: regulation
+    official_url: https://edpb.europa.eu/our-work-tools/our-documents/topic/online-tracking_en
+    description: >
+      EDPB and ICO published guidance on cookies / tracking / behavioural
+      advertising under GDPR. Used as the EU-side regulation reference.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: low
+    time_scope:
+      start: 2019-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - regulation
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/regulation/gdpr_adtech_guidance/
+    script: scripts/fetch_gdpr.py
+    implementation_status: planned
+
+  # ============================================================
+  #  G. 方法论 / 特征工程参考层（不是 ETL 管道，是分析方法论文档）
+  # ============================================================
+
+  - id: alibaba_onedata
+    name: Alibaba OneData Methodology Public Whitepaper / Talks
+    layer: methodology_reference
+    official_url: https://help.aliyun.com/zh/dataworks/user-guide/onedata-overview
+    description: >
+      Public DataWorks / OneData methodology documentation: dimensional
+      modeling, root-word (词根) naming conventions, atomic-indicator /
+      derived-indicator pattern. Used as the canonical reference behind the
+      scenario's `feature_catalog` and `metric_catalog` layers — analysts
+      reading feature names like `user_app_dl_30d_cnt` resolve them through
+      this vocabulary.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: high
+    time_scope:
+      start: 2020-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - feature
+      - metric
+    join_keys: []
+    join_strength: weak
+    supports_tables:
+      - dim_feature
+      - dim_metric
+    outputs:
+      - output/documents/methodology_reference/alibaba_onedata/
+    script: scripts/fetch_onedata.py
+    implementation_status: planned
+
+  - id: huawei_datagov
+    name: Huawei Data Governance Public Whitepaper
+    layer: methodology_reference
+    official_url: https://www.huaweicloud.com/zhishi/edits-1573533432683.html
+    description: >
+      Huawei published whitepaper / methodology articles on data asset
+      governance and "data middle platform" — pairs nicely with the
+      terminal-vendor framing of the scenario.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: medium
+    time_scope:
+      start: 2020-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - feature
+      - metric
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/methodology_reference/huawei_datagov/
+    script: scripts/fetch_huawei_datagov.py
+    implementation_status: planned
+
+  - id: dbt_docs
+    name: dbt Analytics Engineering Documentation
+    layer: methodology_reference
+    official_url: https://docs.getdbt.com/
+    description: >
+      Reference for analytics-engineering naming, layer separation
+      (staging / intermediate / marts), and metric definitions — used as
+      the English-language counterpart to OneData's modeling vocabulary.
+    acquisition_mode: html_capture
+    artifact_format: md
+    cadence: yearly
+    refresh_strategy: replace_window
+    priority: low
+    time_scope:
+      start: 2020-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - feature
+      - metric
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/methodology_reference/dbt_docs/
+    script: scripts/fetch_dbt_docs.py
+    implementation_status: planned
+
+  - id: feast_docs
+    name: Feast Feature Store Documentation
+    layer: methodology_reference
+    official_url: https://docs.feast.dev/
+    description: >
+      Reference for feature-store concepts (entity, feature view, on-line vs
+      off-line, feature service). Anchors the analytical interpretation of
+      the scenario's `feature_catalog`.
+    acquisition_mode: html_capture
+    artifact_format: md
+    cadence: yearly
+    refresh_strategy: replace_window
+    priority: low
+    time_scope:
+      start: 2020-01
+      end: 2024-12
+      last_extracted: null
+    entities:
+      - feature
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/methodology_reference/feast_docs/
+    script: scripts/fetch_feast_docs.py
+    implementation_status: planned
+
+  # ============================================================
+  #  H. Provenance补记: stage1/qfix 文档修复来源
+  # ============================================================
+
+  - id: lstur_acl_2019_snapshot
+    name: Neural News Recommendation with Long- and Short-term User Representations
+    layer: content_interaction_fact
+    official_url: https://aclanthology.org/P19-1033/
+    fetch_url: https://aclanthology.org/P19-1033/
+    url: https://aclanthology.org/P19-1033/
+    license: unverified
+    caveat: >
+      stage1/qfix replacement for a removed mismatched local PDF. The locally
+      retained artifact is an ACL Anthology HTML snapshot, not a locally
+      pdftotext-validated original PDF; use as method/context evidence for
+      news recommendation only, not as row-level data provenance.
+    provenance:
+      upstream: ACL Anthology, ACL 2019 paper P19-1033
+      mirror: local HTML snapshot captured during stage1_docfix/qfix
+      pdf_url: https://aclanthology.org/P19-1033.pdf
+      license: unverified
+    description: >
+      LSTUR paper used to replace the stale `lstur_news_rec_acl_2019.pdf`
+      claim. It describes long- and short-term user representations for news
+      recommendation, including news titles/topic categories and recently
+      browsed news signals that align with the MIND document context.
+    acquisition_mode: html_snapshot
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: low
+    time_scope:
+      start: 2019-07
+      end: 2019-07
+      last_extracted: null
+    entities:
+      - content_item
+      - user
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/content_interaction/mind_news_rec/lstur_acl_P19_1033_snapshot.html
+    script: null
+    implementation_status: captured
+
+  - id: nrms_acl_2019_snapshot
+    name: Neural News Recommendation with Multi-Head Self-Attention
+    layer: content_interaction_fact
+    official_url: https://aclanthology.org/D19-1671/
+    fetch_url: https://aclanthology.org/D19-1671/
+    url: https://aclanthology.org/D19-1671/
+    license: unverified
+    caveat: >
+      stage1/qfix replacement for a removed mismatched local PDF. The locally
+      retained artifact is an ACL Anthology HTML snapshot, not a locally
+      pdftotext-validated original PDF; use as method/context evidence for
+      news recommendation only, not as row-level data provenance.
+    provenance:
+      upstream: ACL Anthology, EMNLP-IJCNLP 2019 paper D19-1671
+      mirror: local HTML snapshot captured during stage1_docfix/qfix
+      pdf_url: https://aclanthology.org/D19-1671.pdf
+      license: unverified
+    description: >
+      NRMS paper used to replace the stale `nrms_news_rec_2019.pdf` claim. It
+      documents a neural news recommendation model with news and user encoders
+      based on titles and browsed-news behavior.
+    acquisition_mode: html_snapshot
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: low
+    time_scope:
+      start: 2019-11
+      end: 2019-11
+      last_extracted: null
+    entities:
+      - content_item
+      - user
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/content_interaction/mind_news_rec/nrms_acl_D19_1671_snapshot.html
+    script: null
+    implementation_status: captured
+
+  - id: youtube_dnn_recsys_2016_snapshot
+    name: Deep Neural Networks for YouTube Recommendations
+    layer: methodology_reference
+    official_url: https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/
+    fetch_url: https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/
+    url: https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/
+    license: unverified
+    caveat: >
+      stage1/qfix replacement for a removed mismatched local PDF. The locally
+      retained artifact is a Google Research landing-page snapshot; no
+      locally downloaded PDF passed pdftotext validation in the audited run.
+      Use as recommendation/search retrieval method context only.
+    provenance:
+      upstream: Google Research publication page, RecSys 2016 paper
+      mirror: local HTML snapshot captured during stage1_docfix/qfix
+      license: unverified
+    description: >
+      Google Research page for the RecSys 2016 YouTube recommendation paper,
+      used as method context for candidate generation and ranking in large
+      scale recommendation/search retrieval systems.
+    acquisition_mode: html_snapshot
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: low
+    time_scope:
+      start: 2016-09
+      end: 2016-09
+      last_extracted: null
+    entities:
+      - search_query
+      - content_item
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/search_query/amazon_query_product/deep_neural_youtube_recs_google_research_snapshot.html
+    script: null
+    implementation_status: captured
+
+  - id: youtube_sampling_bias_ndr_2019_snapshot
+    name: Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations
+    layer: methodology_reference
+    official_url: https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/
+    fetch_url: https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/
+    url: https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/
+    license: unverified
+    caveat: >
+      stage1/qfix replacement for a removed mismatched local PDF. The locally
+      retained artifact is a Google Research landing-page snapshot; no
+      locally downloaded PDF passed pdftotext validation in the audited run.
+      Use as two-tower/NDR recommendation retrieval method context only.
+    provenance:
+      upstream: Google Research publication page, RecSys 2019 paper
+      mirror: local HTML snapshot captured during stage1_docfix/qfix
+      license: unverified
+    description: >
+      Google Research page for the RecSys 2019 sampling-bias-corrected neural
+      modeling paper. It supports two-tower and Neural Deep Retrieval method
+      context for large-corpus item recommendation, including YouTube
+      recommendation retrieval.
+    acquisition_mode: html_snapshot
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: low
+    time_scope:
+      start: 2019-09
+      end: 2019-09
+      last_extracted: null
+    entities:
+      - search_query
+      - content_item
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs:
+      - output/documents/search_query/amazon_query_product/sampling_bias_corrected_ndr_google_research_snapshot.html
+    script: null
+    implementation_status: captured

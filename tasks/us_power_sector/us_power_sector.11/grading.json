@@ -1,0 +1,91 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "operating_nameplate_mw",
+   "expected": 1256688.8,
+   "atol": 0.05,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "operating_generator_rows",
+   "expected": 23766,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "excluded_generator_rows",
+   "expected": 2245,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "excluded_nameplate_mw",
+   "expected": 23854.5,
+   "atol": 0.05,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.trap.all_operable_statuses_as_operating",
+   "ku_id": "us_power_sector.doc.eia860_operating_status",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "operating_nameplate_mw",
+    "value": 1280543.3,
+    "atol": 0.05
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "excluded_generator_rows": 2245,
+   "excluded_nameplate_mw": 23854.5,
+   "operating_generator_rows": 23766,
+   "operating_nameplate_mw": 1256688.8
+  },
+  "cross_check": "status-group population and complement",
+  "fingerprints": {
+   "excluded_generator_rows": {
+    "context": "generator rows",
+    "correct": 2245,
+    "naive": 0,
+    "tol": 0
+   },
+   "excluded_nameplate_mw": {
+    "context": "MW",
+    "correct": 23854.5,
+    "naive": 0.0,
+    "tol": 0.05
+   },
+   "operating_generator_rows": {
+    "context": "generator rows",
+    "correct": 23766,
+    "naive": 26010,
+    "tol": 0
+   },
+   "operating_nameplate_mw": {
+    "context": "MW",
+    "correct": 1256688.8,
+    "naive": 1280543.3,
+    "tol": 0.05
+   },
+   "status_groups": {
+    "context": "statuses",
+    "correct": 5,
+    "naive": 1,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

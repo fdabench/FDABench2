@@ -1,0 +1,745 @@
+scenario_id: us_agriculture_commodities
+objective: >
+  Maintain a relation-friendly public-data foundation for US agriculture
+  and commodities, anchored by NASS commodity_code × geo_fips × time.
+  Multi-grain by design: weekly Crop Progress + Drought Monitor + COT,
+  monthly WASDE + FAS PSD, annual NASS production + ERS farm income.
+  Marketing year and calendar year are both first-class — preserve, do
+  not collapse.
+
+time_scope:
+  start: "2022-01"
+  end: "2026-04"
+  last_extracted: null
+
+anchor_model:
+  primary_source: nass_quickstats_annual
+  primary_keys:
+    commodity: commodity_code
+    psd_commodity: psd_commodity_code
+    cftc_market: cftc_contract_market_code
+    county: county_fips
+    state: state_fips
+    country: country_iso
+    marketing_year: [commodity_code, marketing_year]
+    wasde_line: [commodity_code, line_item_id]
+    ers_indicator: indicator_code
+  supporting_modules:
+    - crop_progress_weekly       # nass_crop_progress_weekly
+    - outlook_balance_sheet      # wasde_monthly
+    - drought_panel              # us_drought_monitor_weekly
+    - global_psd                 # fas_psd_monthly
+    - futures_positioning        # cftc_cot_weekly
+    - farm_income                # ers_farm_income_annual
+    - methodology_documents      # usda_methodology_docs
+    - policy_events              # ag_policy_events
+
+core_entities:
+
+  - name: commodity
+    natural_keys: [commodity_code]
+    surrogate_key: commodity_pk
+    notes:
+      - >
+        commodity_code is NASS-internal (CORN, SOYBEANS, WHEAT, etc.).
+        Bridge to FAS psd_commodity_code via bridge_commodity_psd_nass
+        and to CFTC cftc_contract_market_code via bridge_commodity_cftc.
+        Curated scope (~10 commodities) — see scenario.yaml notes.
+
+  - name: marketing_year
+    natural_keys: [commodity_code, marketing_year]
+    surrogate_key: marketing_year_pk
+    notes:
+      - >
+        Each commodity has its own marketing year (corn Sep–Aug, wheat
+        Jun–May, cotton Aug–Jul, soybeans Sep–Aug, rice Aug–Jul, milk
+        Jan–Dec). dim_marketing_year carries start_date / end_date
+        per (commodity, MY) so fact rows can resolve calendar dates.
+
+  - name: county
+    natural_keys: [county_fips]
+    alternate_keys: [state_fips, county_name]
+    surrogate_key: county_pk
+    scd_type: scd2
+    scd_effective_key: valid_from
+    notes:
+      - >
+        SCD2 by valid_from / valid_to to handle CT 2022 county→region
+        reorg and AK borough updates. In-scope rows are all post-2022
+        boundaries.
+
+  - name: state
+    natural_keys: [state_fips]
+    alternate_keys: [state_abbr, state_name]
+    surrogate_key: state_pk
+
+  - name: country
+    natural_keys: [country_iso]
+    alternate_keys: [psd_country_code, country_name]
+    surrogate_key: country_pk
+
+  - name: cftc_market
+    natural_keys: [cftc_contract_market_code]
+    alternate_keys: [market_name, exchange_code]
+    surrogate_key: cftc_market_pk
+
+  - name: psd_attribute
+    natural_keys: [attribute_id]
+    surrogate_key: psd_attribute_pk
+    notes:
+      - >
+        FAS PSD attributes (Production, Imports, Exports, Domestic
+        Consumption, Ending Stocks, etc.) — ~40 standard attributes.
+
+  - name: wasde_line_item
+    natural_keys: [line_item_id]
+    surrogate_key: wasde_line_pk
+    notes:
+      - >
+        WASDE balance-sheet line items (Area Planted, Yield, Beginning
+        Stocks, Production, Imports, Total Supply, Feed and Residual,
+        Exports, Ending Stocks, Avg Farm Price, etc.). Stamped from
+        the WasdeAll workbook structure.
+
+  - name: ers_indicator
+    natural_keys: [indicator_code]
+    surrogate_key: ers_indicator_pk
+
+  - name: time
+    natural_keys: [date, year, month, week_ending, marketing_year]
+    surrogate_key: time_pk
+
+  - name: regulator
+    natural_keys: [regulator_name]
+    surrogate_key: regulator_pk
+
+  - name: document
+    natural_keys: [source_id, source_url, retrieved_at]
+    surrogate_key: document_pk
+
+  - name: policy_event
+    natural_keys: [policy_id]
+    surrogate_key: policy_event_pk
+
+join_keys:
+  strong:
+    - commodity_code
+    - county_fips
+    - state_fips
+    - country_iso
+    - week_ending
+    - release_date
+    - report_tuesday
+    - year
+    - marketing_year
+    - cftc_contract_market_code
+    - line_item_id
+    - attribute_id
+  moderate:
+    - psd_commodity_code           # via bridge to commodity_code
+    - indicator_code               # ERS-internal
+  weak:
+    - market_name                  # CFTC free-text
+    - country_name                 # FAS free-text
+    - policy_id
+  notes:
+    - >
+      Universal time keys: week_ending (weekly sources),
+      release_date / report_month (monthly), year / marketing_year
+      (annual). Cross-source agriculture join: drought_class @ county ×
+      week_ending → state-rollup → join Crop Progress @ state × week_ending
+      → join WASDE adjustments @ commodity × release_month → join COT
+      positioning @ cftc_market × report_tuesday. All hops use
+      strong / moderate keys.
+    - >
+      MY-vs-CY reconciliation: WASDE rows carry marketing_year +
+      release_date; FAS PSD rows carry marketing_year + release_date;
+      NASS annual production rows carry calendar year (and a derived
+      marketing_year via dim_marketing_year). When joining MY → CY,
+      use dim_marketing_year.start_date as the resolution rule.
+
+facts:
+
+  - name: fact_crop_progress_weekly
+    grain: [commodity_code, state_fips, statistic_type, condition_or_stage_code, week_ending]
+    time_key: week_ending
+    measures:
+      - percent_value
+    flags:
+      - statistic_type            # PROGRESS or CONDITION (raw NASS string)
+      - disclosure_code           # raw NASS suppression code
+    fks:
+      - commodity_desc → dim_commodity.commodity_code
+      - state_fips_code → dim_state.state_fips
+      - week_ending → dim_time_week
+    source: nass_crop_progress_weekly
+    notes:
+      - >
+        Out-of-season weeks are absent (not zero). Manifest
+        expected_slice_count uses 30 wk/yr active window.
+
+  - name: fact_nass_annual_production
+    grain: [commodity_code, geo_fips, geo_level, statisticcat_desc, year]
+    time_key: year
+    measures:
+      - value_numeric            # parsed from NASS Value column where disclosure_code allows
+    flags:
+      - value_raw                # raw string (preserves "(D)", "(NA)", "(Z)", etc.)
+      - cv_pct                   # raw NASS coefficient-of-variation percent
+      - disclosure_code
+      - source_desc              # SURVEY vs CENSUS
+    fks:
+      - commodity_desc → dim_commodity.commodity_code
+      - (state_fips_code, county_ansi) → dim_county.(state_fips, county_ansi) (county rows only)
+      - year → dim_time_year
+    source: nass_quickstats_annual
+
+  - name: fact_nass_annual_prices
+    grain: [commodity_code, state_fips, year, marketing_year, price_unit]
+    time_key: [year, marketing_year]
+    measures:
+      - price_received_value
+    flags:
+      - value_raw
+      - disclosure_code
+    fks:
+      - commodity_desc → dim_commodity.commodity_code
+      - state_fips_code → dim_state.state_fips
+      - (commodity_desc, year) → dim_marketing_year.(commodity_code, marketing_year)
+    source: nass_quickstats_annual
+
+  - name: fact_wasde_balance_sheet
+    grain: [commodity_code, country_iso, marketing_year, line_item_id, release_date]
+    time_key: release_date
+    measures:
+      - value_raw                # raw string from xlsx
+      - value_numeric            # parsed where unambiguous
+      - unit
+    fks:
+      - commodity_code → dim_commodity.commodity_code
+      - country_iso → dim_country.country_iso
+      - line_item_id → dim_wasde_line_item.line_item_id
+      - (commodity_code, marketing_year) → dim_marketing_year
+      - release_date → dim_time_month.month_start
+    source: wasde_monthly
+    notes:
+      - >
+        Multiple rows per (commodity, MY) by release_date is intentional
+        — preserves WASDE revision history.
+
+  - name: fact_drought_weekly_state
+    grain: [state_fips, week_ending]
+    time_key: week_ending
+    measures:
+      - none_pct
+      - d0_pct
+      - d1_pct
+      - d2_pct
+      - d3_pct
+      - d4_pct
+    fks:
+      - stateAbbreviation → dim_state.state_abbr
+      - validEnd → dim_time_week.week_start
+    source: us_drought_monitor_weekly
+    notes:
+      - >
+        State-grain fact table. The USDM County endpoint requires
+        per-county fetches (~3000 × 5 yr = 15k API calls); county-level
+        is logged as future expansion in
+        notes/task_design_hooks.md. Hook 6.
+
+  - name: fact_psd_monthly
+    grain: [psd_commodity_code, country_iso, marketing_year, attribute_id, release_date]
+    time_key: release_date
+    measures:
+      - value_raw
+      - value_numeric
+      - unit_id
+    fks:
+      - Commodity_Code → dim_commodity_psd.psd_commodity_code
+      - country_iso → dim_country.country_iso
+      - attribute_id → dim_psd_attribute.attribute_id
+      - snapshot_date → dim_time_month.month_end
+    source: fas_psd_monthly
+
+  - name: fact_cot_legacy_weekly
+    grain: [cftc_contract_market_code, report_tuesday]
+    time_key: report_tuesday
+    measures:
+      - open_interest_all
+      - noncomm_long
+      - noncomm_short
+      - noncomm_spreads
+      - comm_long
+      - comm_short
+      - tot_rept_long_all
+      - tot_rept_short_all
+      - nonrept_long
+      - nonrept_short
+    fks:
+      - cftc_contract_market_code → dim_cftc_market.cftc_contract_market_code
+      - report_tuesday → dim_time_week
+    source: cftc_cot_weekly
+
+  - name: fact_cot_disaggregated_weekly
+    grain: [cftc_contract_market_code, report_tuesday]
+    time_key: report_tuesday
+    measures:
+      - prod_merc_long
+      - prod_merc_short
+      - swap_long
+      - swap_short
+      - swap_spread
+      - m_money_long
+      - m_money_short
+      - m_money_spread
+      - other_rept_long
+      - other_rept_short
+      - other_rept_spread
+      - tot_rept_long
+      - tot_rept_short
+      - nonrept_long
+      - nonrept_short
+    fks:
+      - cftc_contract_market_code → dim_cftc_market.cftc_contract_market_code
+      - report_tuesday → dim_time_week
+    source: cftc_cot_weekly
+    notes:
+      - >
+        Legacy and Disaggregated COT are kept as separate fact tables,
+        not merged. Different trader-category taxonomies; merging
+        would erase the distinction.
+
+  - name: fact_farm_income_annual
+    grain: [state_fips, indicator_code, year, vintage_release_date]
+    time_key: year
+    measures:
+      - value_numeric
+    flags:
+      - vintage_label             # forecast / estimate / final, raw ERS label
+    fks:
+      - State → dim_state.state_abbr
+      - artificialKey → dim_ers_indicator.indicator_code
+      - year → dim_time_year
+    source: ers_farm_income_annual
+
+  - name: fact_policy_event
+    grain: [policy_id, effective_date]
+    time_key: effective_date
+    drift_applicable: false   # event registry built from docs, not time-sliced data
+    measures: []
+    flags:
+      - rulemaking_stage          # proposed / final / extended / vacated
+      - issuing_agency            # USDA / EPA / USTR / White House
+      - federal_register_citation
+    fks:
+      - policy_id → dim_policy_event.policy_id
+      - event_date → dim_time_day.date
+    source: ag_policy_events
+
+dimensions:
+
+  - name: dim_commodity
+    grain: [commodity_code]
+    columns:
+      - commodity_name
+      - commodity_group           # FIELD CROPS / LIVESTOCK / DAIRY
+      - default_marketing_year_start_month
+      - first_year_in_data
+
+  - name: dim_commodity_psd
+    grain: [psd_commodity_code]
+    columns:
+      - psd_commodity_name
+      - psd_commodity_group
+
+  - name: dim_marketing_year
+    grain: [commodity_code, marketing_year]
+    columns:
+      - start_date
+      - end_date
+      - calendar_year_primary
+
+  - name: dim_county
+    grain: [county_fips, valid_from]
+    columns:
+      - state_fips
+      - county_name
+      - valid_to
+      - census_region
+
+  - name: dim_state
+    grain: [state_fips]
+    columns:
+      - state_abbr
+      - state_name
+      - census_region
+      - census_division
+
+  - name: dim_country
+    grain: [country_iso]
+    columns:
+      - country_name
+      - psd_country_code
+      - region
+
+  - name: dim_cftc_market
+    grain: [cftc_contract_market_code]
+    columns:
+      - market_name
+      - exchange_code
+      - underlying_commodity_code
+
+  - name: dim_psd_attribute
+    grain: [attribute_id]
+    columns:
+      - attribute_description
+      - unit_id
+
+  - name: dim_wasde_line_item
+    grain: [line_item_id]
+    columns:
+      - line_item_name
+      - section                  # crops / livestock / dairy
+      - unit_default
+
+  - name: dim_ers_indicator
+    grain: [indicator_code]
+    columns:
+      - indicator_name
+      - category                 # cash receipts / expenses / income / govt payments
+
+  - name: dim_time_week
+    grain: [week_ending]
+    columns:
+      - iso_year
+      - iso_week
+      - season_flag              # in_growing_season Apr–Nov
+
+  - name: dim_time_month
+    grain: [release_date]
+    columns:
+      - year
+      - month
+      - quarter
+
+  - name: dim_time_year
+    grain: [year]
+
+  - name: dim_time_day
+    grain: [date]
+
+  - name: dim_document
+    grain: [document_pk]
+    columns:
+      - source_id
+      - source_url
+      - title
+      - retrieved_at
+      - sha256
+      - layer
+
+  - name: dim_policy_event
+    grain: [policy_id]
+    columns:
+      - policy_name
+      - issuing_agency
+      - effective_date
+      - federal_register_citation
+      - rulemaking_stage
+
+bridges:
+
+  - name: bridge_commodity_psd_nass
+    grain: [commodity_code, psd_commodity_code]
+    source: hand_curated
+    scd_type: static_mapping
+    notes:
+      - >
+        Maintained inline in the scenario; ~10 rows for curated set.
+        FAS PSD uses different commodity codes than NASS (e.g. NASS
+        SOYBEANS vs PSD 2222000 Soybeans). Documented in
+        notes/commodity_crosswalk.md.
+
+  - name: bridge_commodity_cftc
+    grain: [commodity_code, cftc_contract_market_code]
+    source: hand_curated
+    scd_type: static_mapping
+    notes:
+      - >
+        One commodity may map to multiple CFTC contracts (e.g. WHEAT →
+        Chicago + KC + MGE), so this is many-to-many. Wheat-class
+        mapping NASS → CFTC is one place an agent task could exercise
+        many-to-many resolution.
+
+minimal_integrity_checks:
+  - >
+    Every (commodity_code, state_fips, week_ending) in
+    fact_crop_progress_weekly has a matching dim_state.state_fips
+    and dim_commodity.commodity_code (FAIL otherwise).
+  - >
+    Every county_fips in fact_drought_weekly appears in dim_county
+    with valid_from <= week_ending < valid_to (or valid_to IS NULL).
+  - >
+    Every (commodity_code, marketing_year) in fact_wasde_balance_sheet
+    appears in dim_marketing_year (WARN if missing — newly-introduced
+    MYs may need backfill before strict check).
+  - >
+    No duplicate (commodity_code, geo_fips, geo_level,
+    statisticcat_desc, year) in fact_nass_annual_production for a
+    single source_desc.
+  - >
+    cftc_contract_market_code in fact_cot_legacy_weekly and
+    fact_cot_disaggregated_weekly appears in dim_cftc_market.
+  - >
+    week_ending values fall on Tuesdays (USDM standard) or Sundays
+    (NASS Crop Progress standard) per source — preserve as raw, do
+    not coerce to a single weekday.
+
+er_diagram_sketch: |
+  erDiagram
+    DIM_COMMODITY        ||--o{ FACT_CROP_PROGRESS_WEEKLY      : "commodity_code"
+    DIM_COMMODITY        ||--o{ FACT_NASS_ANNUAL_PRODUCTION    : "commodity_code"
+    DIM_COMMODITY        ||--o{ FACT_NASS_ANNUAL_PRICES        : "commodity_code"
+    DIM_COMMODITY        ||--o{ FACT_WASDE_BALANCE_SHEET       : "commodity_code"
+    DIM_COMMODITY        }|..|{ DIM_COMMODITY_PSD              : "via BRIDGE_COMMODITY_PSD_NASS"
+    DIM_COMMODITY        }|..|{ DIM_CFTC_MARKET                : "via BRIDGE_COMMODITY_CFTC"
+    DIM_COMMODITY_PSD    ||--o{ FACT_PSD_MONTHLY               : "psd_commodity_code"
+    DIM_CFTC_MARKET      ||--o{ FACT_COT_LEGACY_WEEKLY         : "cftc_contract_market_code"
+    DIM_CFTC_MARKET      ||--o{ FACT_COT_DISAGGREGATED_WEEKLY  : "cftc_contract_market_code"
+    DIM_MARKETING_YEAR   ||--o{ FACT_WASDE_BALANCE_SHEET       : "commodity + MY"
+    DIM_MARKETING_YEAR   ||--o{ FACT_PSD_MONTHLY               : "commodity + MY"
+    DIM_MARKETING_YEAR   ||--o{ FACT_NASS_ANNUAL_PRICES        : "commodity + MY"
+    DIM_COUNTY           ||--o{ FACT_DROUGHT_WEEKLY            : "county_fips"
+    DIM_COUNTY           ||--o{ FACT_NASS_ANNUAL_PRODUCTION    : "county_fips"
+    DIM_STATE            ||--o{ FACT_CROP_PROGRESS_WEEKLY      : "state_fips"
+    DIM_STATE            ||--o{ FACT_NASS_ANNUAL_PRICES        : "state_fips"
+    DIM_STATE            ||--o{ FACT_FARM_INCOME_ANNUAL        : "state_fips"
+    DIM_COUNTRY          ||--o{ FACT_WASDE_BALANCE_SHEET       : "country_iso"
+    DIM_COUNTRY          ||--o{ FACT_PSD_MONTHLY               : "country_iso"
+    DIM_PSD_ATTRIBUTE    ||--o{ FACT_PSD_MONTHLY               : "attribute_id"
+    DIM_WASDE_LINE_ITEM  ||--o{ FACT_WASDE_BALANCE_SHEET       : "line_item_id"
+    DIM_ERS_INDICATOR    ||--o{ FACT_FARM_INCOME_ANNUAL        : "indicator_code"
+    DIM_POLICY_EVENT     ||--o{ FACT_POLICY_EVENT              : "policy_id"
+    DIM_DOCUMENT         }|..|{ DIM_POLICY_EVENT               : "documents back policy"
+
+# ---------------------------------------------------------------------------
+# Round-3 patch-fetch additions (2026-05-08)
+# ---------------------------------------------------------------------------
+
+round3_additions:
+  facts:
+    - name: fact_cme_settle_daily
+      grain: one row per (date, contract_root) — daily continuous front-month OHLC
+      primary_key: [date, contract_root]
+      source: cme_futures_settlement
+      physical_table: output/datasets/futures_positioning/tables/fact_cme_settle_daily/part-0.parquet
+      schema_sidecar: output/datasets/futures_positioning/tables/fact_cme_settle_daily/_schema.json
+      contracts: [ZC, ZS, ZW, CT]
+      pairs_with: [fact_cot_legacy_weekly, fact_cot_disaggregated_weekly]
+      notes:
+        - "Pairs with COT positioning fact (same contract universe) for fund-flow vs price analyses. CT has longer history (1321 rows) than the 3 CBOT grains (1095 each)."
+
+stage1_remediation:
+  agent: s1fix-us_agriculture_commodities
+  audit_files:
+    - output/audit/stage1_fix_us_agriculture_commodities.json
+    - output/audit/stage1_discovered_docs_us_agriculture_commodities.json
+  table_renames: []
+  invalid_repairs: []
+  discovered_fks_added: []
+  document_rebindings:
+    - claim: FAS production.pdf is schema for fact_psd_monthly
+      wrong_doc: output/documents/global_trade/fas_psd_monthly/schema/production.pdf
+      correct_doc: output/documents/global_trade/fas_psd_monthly/schema/psd_alldata_schema_snapshot.csv
+      action: DOWNLOADED
+    - claim: CFTC TFF PDF is methodology for ag physical-commodity COT facts
+      wrong_doc: output/documents/methodology/ag_data_methodology/raw/cftc_traders_in_financial_futures_explanatory_notes.pdf
+      correct_doc: output/documents/futures_positioning/cftc_cot_weekly/schema/index.htm
+      action: CORRECT_DOC_IN_CORPUS
+    - claim: NASS methodology landing supports fact_suppression_rule
+      wrong_doc: output/documents/data_access_policy/nass_methodology_landing.html
+      correct_doc: output/documents/production/nass_quickstats_annual/schema/glossary.pdf
+      action: CORRECT_DOC_IN_CORPUS
+    - claim: Farm Bill extension document supports farm_bill_extension_2024
+      wrong_doc: output/documents/events/ag_policy_events/raw/farm_bill_extension_2024.html
+      correct_doc: output/documents/events/ag_policy_events/raw/farm_bill_extension_2024_correct.html
+      action: DOWNLOADED
+    - claim: Climate-Smart Commodities document supports usda_climate_smart_partnerships_2022
+      wrong_doc: output/documents/events/ag_policy_events/raw/usda_climate_smart_partnerships_2022.html
+      correct_doc: output/documents/events/ag_policy_events/raw/usda_climate_smart_partnerships_2022_correct.html
+      action: DOWNLOADED
+  unresolved_doc_claims:
+    - USDM change-log page supports 2024 methodology update
+    - USTR press page supports china_retaliatory_tariffs_2024
+    - CFTC explanatory notes support cftc_cot_format_review_2023
+
+stage1_final:
+  agent: s1final-us_agriculture_commodities
+  audit_files:
+    - output/audit/stage1_final_us_agriculture_commodities.json
+    - output/audit/stage1_final_us_agriculture_commodities.md
+  fk_revalidation:
+    discovered_fks_in_stage1_fix: 0
+    confirmed: 0
+    rejected: 0
+    note: "stage1_fix_us_agriculture_commodities.json recorded no discovered FK candidates or additions; no FK was removed."
+  materialized_tables:
+    - table: dim_commodity
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_commodity/part-0.parquet
+    - table: dim_commodity_psd
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_commodity_psd/part-0.parquet
+    - table: dim_country
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_country/part-0.parquet
+    - table: dim_county
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_county/part-0.parquet
+    - table: dim_ers_indicator
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_ers_indicator/part-0.parquet
+    - table: dim_marketing_year
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_marketing_year/part-0.parquet
+    - table: dim_policy_event
+      status: materialized
+      physical_path: output/datasets/events/tables/dim_policy_event/part-0.parquet
+    - table: dim_psd_attribute
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_psd_attribute/part-0.parquet
+    - table: dim_time_day
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_time_day/part-0.parquet
+    - table: dim_time_month
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_time_month/part-0.parquet
+    - table: dim_time_week
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_time_week/part-0.parquet
+    - table: dim_time_year
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_time_year/part-0.parquet
+    - table: dim_wasde_line_item
+      status: materialized
+      physical_path: output/datasets/reference/tables/dim_wasde_line_item/part-0.parquet
+    - table: fact_policy_event
+      status: materialized
+      physical_path: output/datasets/events/tables/fact_policy_event/part-0.parquet
+    - table: fact_wasde_balance_sheet
+      status: materialized
+      physical_path: output/datasets/outlook/tables/fact_wasde_balance_sheet/part-0.parquet
+  overclaim_handling:
+    overclaimed_edges_in_register: 0
+    downgraded: 0
+    crosswalked: 0
+
+stage1_land_us_agriculture_commodities:
+  agent: s1land-us_agriculture_commodities
+  audit_files:
+    - output/audit/stage1_land_us_agriculture_commodities.json
+    - output/audit/stage1_land_us_agriculture_commodities.details.json
+    - output/audit/stage1_review_cards_us_agriculture_commodities.json
+  backup_precondition:
+    modeling_yaml_backup: modeling.yaml.bak_stage1
+    status: present
+  xw_tables_built:
+    - table: xw_date_observed
+      rows: 2186
+      physical_path: output/datasets/reference/tables/xw_date_observed/part-0.parquet
+      csv_path: output/datasets/reference/tables/xw_date_observed/xw_date_observed.csv
+      source: observed date encodings in local facts
+    - table: xw_us_state_codes
+      rows: 57
+      physical_path: output/datasets/reference/tables/xw_us_state_codes/part-0.parquet
+      csv_path: output/datasets/reference/tables/xw_us_state_codes/xw_us_state_codes.csv
+      source: Census national_state2020 state abbreviations/FIPS
+    - table: xw_commodity_codes
+      rows: 33
+      physical_path: output/datasets/reference/tables/xw_commodity_codes/part-0.parquet
+      csv_path: output/datasets/reference/tables/xw_commodity_codes/xw_commodity_codes.csv
+      source: local dim_commodity/dim_commodity_psd plus CFTC observed market-code mappings
+    - table: xw_month_codes
+      rows: 13
+      physical_path: output/datasets/reference/tables/xw_month_codes/part-0.parquet
+      csv_path: output/datasets/reference/tables/xw_month_codes/xw_month_codes.csv
+      source: deterministic Gregorian month codes plus PSD 00 aggregate
+    - table: xw_unit_codes
+      rows: 5
+      physical_path: output/datasets/reference/tables/xw_unit_codes/part-0.parquet
+      csv_path: output/datasets/reference/tables/xw_unit_codes/xw_unit_codes.csv
+      source: observed fact_psd_monthly Unit_ID/Unit_Description
+  crosswalk_gate:
+    total_candidates: 150
+    kept: 69
+    dropped_partial: 81
+    rule: "KEEP only when child rows mapped through xw_* to parent non-NULL values at coverage >= 0.90; otherwise DROPPED_PARTIAL and not counted as dependency."
+    kept_join_groups:
+      - semantic_type: date
+        via: xw_date_observed
+        cardinality: M:1
+        edges: 8
+        coverage_range: [0.9911, 1.0]
+        examples:
+          - edge: "cftc_cot_weekly_disagg.As_of_Date_In_Form_YYMMDD -> cftc_cot_weekly_legacy.As of Date in Form YYYY-MM-DD"
+            coverage: 1.0
+          - edge: "cftc_cot_weekly_disagg.As_of_Date_In_Form_YYMMDD -> fact_drought_weekly_state.mapDate"
+            coverage: 0.9911
+      - semantic_type: us_state
+        via: xw_us_state_codes
+        cardinality: M:1
+        edges: 51
+        coverage_range: [0.9341, 1.0]
+        examples:
+          - edge: "fact_crop_progress_weekly.location_desc -> fact_drought_weekly_state.stateAbbreviation"
+            coverage: 1.0
+          - edge: "fact_drought_weekly_state.stateAbbreviation -> fact_nass_annual_prices.state_alpha"
+            coverage: 0.9615
+      - semantic_type: commodity
+        via: xw_commodity_codes
+        cardinality: M:N
+        edges: 10
+        coverage_range: [0.9258, 1.0]
+        examples:
+          - edge: "cftc_cot_weekly_disagg.CFTC_Commodity_Code -> fact_nass_annual_prices.commodity_desc"
+            coverage: 1.0
+          - edge: "fact_nass_annual_production.commodity_desc -> fact_psd_monthly.Commodity_Code"
+            coverage: 0.9258
+    dropped_partial_examples:
+      - edge: "fact_crop_progress_weekly.load_time -> fact_drought_weekly_state.validEnd"
+        coverage: 0.854
+        reason: different temporal grain or different observed time windows
+      - edge: "cftc_cot_weekly_disagg.As_of_Date_In_Form_YYMMDD -> fact_nass_annual_production.load_time"
+        coverage: 0.0622
+        reason: different temporal grain or different observed time windows
+      - edge: "cftc_cot_weekly_disagg.As_of_Date_In_Form_YYMMDD -> fact_crop_progress_weekly.week_ending"
+        coverage: 0.0
+        reason: false semantic match or incompatible code systems
+    full_edge_manifest: output/audit/stage1_land_us_agriculture_commodities.details.json
+  prune:
+    schema_match:
+      before: 43
+      kept: 2
+      pruned: 41
+      kept_edges:
+        - "fact_drought_weekly_state.stateAbbreviation -> fact_nass_annual_prices.state_alpha"
+        - "fact_drought_weekly_state.stateAbbreviation -> fact_nass_annual_production.state_alpha"
+      rule: "Prune generic date/id/name/code/type/count/total/url/description/unit/zip/frequency fields unless semantic type is consistent and value distribution is strong."
+    series:
+      before_edges: 141
+      kept_groups: 2
+      pruned_edges: 86
+      kept_group_summaries:
+        - series_key: wasde_monthly.pdf
+          shared_stem: wasdeMMYY
+          members: 51
+          coverage: "2022-01 to 2026-04"
+        - series_key: wasde_monthly.xls
+          shared_stem: wasdeMMYY
+          members: 6
+          coverage: "2025-11 to 2026-04"
+      rule: "Represent true date-token series as groups; prune source_id_parent_child links that are only same-source/same-directory without date series or version-token stem."
+  review_cards:
+    count: 148
+    path: output/audit/stage1_review_cards_us_agriculture_commodities.json

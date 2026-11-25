@@ -1,0 +1,35 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "affected_units",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "campaign_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "report_month",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "supplier_slice",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

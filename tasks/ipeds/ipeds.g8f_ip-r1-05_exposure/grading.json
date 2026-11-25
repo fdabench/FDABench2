@@ -1,0 +1,65 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "reporting_rows",
+   "expected": "hidden",
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "institutions",
+   "expected": "hidden",
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "max_cells_per_institution",
+   "expected": "hidden",
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_CIPCODE",
+   "expected": "hidden",
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_MAJORNUM",
+   "expected": "hidden",
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_AWLEVEL",
+   "expected": "hidden",
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "field_equals",
+   "field": "reporting_key_is_unique",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1.0
+ }
+}

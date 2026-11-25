@@ -1,0 +1,328 @@
+{
+ "det": [
+  {
+   "field": "all_class_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 20586064,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "by_class_borough",
+   "critical": true,
+   "check": "field_equals",
+   "expected": [
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "Bronx",
+     "share": 0.000876,
+     "trip_rows": 18033,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "Brooklyn",
+     "share": 0.003157,
+     "trip_rows": 64995,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "EWR",
+     "share": 5.1e-05,
+     "trip_rows": 1047,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 86805,
+     "class_label": "FHV",
+     "pickup_borough": "Manhattan",
+     "share": 0.004217,
+     "trip_rows": 86805,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "Queens",
+     "share": 0.003365,
+     "trip_rows": 69268,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "Staten Island",
+     "share": 0.002553,
+     "trip_rows": 52558,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "unknown",
+     "share": 0.045018,
+     "trip_rows": 926739,
+     "residual_location_rows": 923551
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "Bronx",
+     "share": 0.110017,
+     "trip_rows": 2264814,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "Brooklyn",
+     "share": 0.246191,
+     "trip_rows": 5068096,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "EWR",
+     "share": 0.0,
+     "trip_rows": 2,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 7783577,
+     "class_label": "HVFHS",
+     "pickup_borough": "Manhattan",
+     "share": 0.378099,
+     "trip_rows": 7783577,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "Queens",
+     "share": 0.193339,
+     "trip_rows": 3980086,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "Staten Island",
+     "share": 0.013073,
+     "trip_rows": 269116,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "unknown",
+     "share": 4.5e-05,
+     "trip_rows": 928,
+     "residual_location_rows": 0
+    }
+   ]
+  },
+  {
+   "field": "class_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "period",
+   "critical": false,
+   "check": "field_equals",
+   "expected": "2023-06"
+  },
+  {
+   "field": "share_sum",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 1.000001,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "residual_location_rows",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 923551,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-10_generalized.naive_all_class_rows",
+   "ku_id": "nyc_urban_mobility.doc.fhv_hvfhs_split_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A plausible shortcut produces a different all_class_rows",
+   "detect": {
+    "field": "all_class_rows",
+    "value": 1219445,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-10_generalized.naive_class_count",
+   "ku_id": "nyc_urban_mobility.doc.fhv_hvfhs_split_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A plausible shortcut produces a different class_count",
+   "detect": {
+    "field": "class_count",
+    "value": 1,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-10_generalized.naive_share_sum",
+   "ku_id": "nyc_urban_mobility.doc.fhv_hvfhs_split_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A plausible shortcut produces a different share_sum",
+   "detect": {
+    "field": "share_sum",
+    "value": 0.0,
+    "atol": 1e-09
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "all_class_rows": 20586064,
+   "by_class_borough": [
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "Bronx",
+     "share": 0.000876,
+     "trip_rows": 18033,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "Brooklyn",
+     "share": 0.003157,
+     "trip_rows": 64995,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "EWR",
+     "share": 5.1e-05,
+     "trip_rows": 1047,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 86805,
+     "class_label": "FHV",
+     "pickup_borough": "Manhattan",
+     "share": 0.004217,
+     "trip_rows": 86805,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "Queens",
+     "share": 0.003365,
+     "trip_rows": 69268,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "Staten Island",
+     "share": 0.002553,
+     "trip_rows": 52558,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "FHV",
+     "pickup_borough": "unknown",
+     "share": 0.045018,
+     "trip_rows": 926739,
+     "residual_location_rows": 923551
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "Bronx",
+     "share": 0.110017,
+     "trip_rows": 2264814,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "Brooklyn",
+     "share": 0.246191,
+     "trip_rows": 5068096,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "EWR",
+     "share": 0.0,
+     "trip_rows": 2,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 7783577,
+     "class_label": "HVFHS",
+     "pickup_borough": "Manhattan",
+     "share": 0.378099,
+     "trip_rows": 7783577,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "Queens",
+     "share": 0.193339,
+     "trip_rows": 3980086,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "Staten Island",
+     "share": 0.013073,
+     "trip_rows": 269116,
+     "residual_location_rows": 0
+    },
+    {
+     "Manhattan_pickups": 0,
+     "class_label": "HVFHS",
+     "pickup_borough": "unknown",
+     "share": 4.5e-05,
+     "trip_rows": 928,
+     "residual_location_rows": 0
+    }
+   ],
+   "class_count": 2,
+   "period": "2023-06",
+   "share_sum": 1.000001,
+   "residual_location_rows": 923551
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

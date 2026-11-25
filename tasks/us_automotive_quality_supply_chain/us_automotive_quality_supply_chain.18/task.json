@@ -1,0 +1,44 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.18",
+ "title": "Count 2024 communications",
+ "type": "query",
+ "persona_context": "You are a service-desk analyst reporting the size of the 2024 manufacturer-communication archive.",
+ "question": "The service desk is sizing manufacturer communications relevant to model year 2024 for an incoming-owner campaign. Give the count of distinct notices and the supporting coverage-record total.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "communication_count": {
+     "type": "number",
+     "desc": "Distinct manufacturer notices covering model year 2024.",
+     "unit": "communications",
+     "rounding": "integer"
+    },
+    "applicability_rows": {
+     "type": "number",
+     "desc": "Applicability records for model year 2024.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 19,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 19
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

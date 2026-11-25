@@ -1,0 +1,6 @@
+{
+ "description": "The not-seasonally-adjusted 2025 layoffs-and-discharges level is re-delivered inside the Total Separations extract (identical values), duplicating U rows.",
+ "sql": [
+  "INSERT INTO fact_jolts_state_monthly_ny SELECT * REPLACE ('jt.data.4.TotalSeparations' AS src_file) FROM fact_jolts_state_monthly_ny WHERE rtrim(series_id) = 'JTU000000360000000LDL' AND year = 2025 LIMIT 12"
+ ]
+}

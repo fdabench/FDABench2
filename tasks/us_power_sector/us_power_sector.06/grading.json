@@ -1,0 +1,107 @@
+{
+ "det": [
+  {
+   "field": "normalized_rows_all_years",
+   "check": "numeric_tolerance",
+   "expected": 1422528,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "period_review_rows_2024",
+   "check": "numeric_tolerance",
+   "expected": 4914,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "reserved_header_positions_2025",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "fuel_code_header_2022",
+   "check": "field_equals",
+   "expected": "MER Fuel Type Code",
+   "critical": true
+  },
+  {
+   "check": "exec_suite",
+   "entry": "submission/etl_eia923_broken.py",
+   "kind": "python_metric",
+   "suite": "suite.json",
+   "min_pass": 1.0,
+   "critical": true,
+   "timeout_s": 900
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.06.reserved_header_positions_2025",
+   "kind": "naive",
+   "tag": "reserved_header_positions_2025",
+   "detect": {
+    "field": "reserved_header_positions_2025",
+    "value": 1,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  },
+  {
+   "trap_id": "us_power_sector.06.fuel_code_header_2022",
+   "kind": "naive",
+   "tag": "fuel_code_header_2022",
+   "detect": {
+    "field": "fuel_code_header_2022",
+    "value": "AER Fuel Type Code"
+   },
+   "rubric_item_ids": [
+    "r4"
+   ]
+  },
+  {
+   "trap_id": "us_power_sector.06.normalized_rows_all_years",
+   "kind": "naive",
+   "tag": "normalized_rows_all_years",
+   "detect": {
+    "field": "normalized_rows_all_years",
+    "value": 118544,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_power_sector.06.period_review_rows_2024",
+   "kind": "naive",
+   "tag": "period_review_rows_2024",
+   "detect": {
+    "field": "period_review_rows_2024",
+    "value": 0,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "reserved_header_positions_2025": 2,
+   "fuel_code_header_2022": "MER Fuel Type Code",
+   "normalized_rows_all_years": 1422528,
+   "period_review_rows_2024": 4914
+  },
+  "cross_check": "Raw-wide monthly expansion equals independently materialized fact partitions",
+  "program": "reference/gold.py"
+ }
+}

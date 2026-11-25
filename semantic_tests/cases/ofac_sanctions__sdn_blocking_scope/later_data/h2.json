@@ -1,0 +1,7 @@
+{
+ "description": "New SDN designations of individuals in the current release: 4 rows cloned from existing SDN individuals with new non-colliding UIDs (also added to dim_entity). Both gold and naive grow by 4.",
+ "sql": [
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 80000 AS VARCHAR) AS entity_uid) FROM fact_sdn_entity WHERE entity_type = 'individual' ORDER BY entity_uid LIMIT 4",
+  "INSERT INTO dim_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 80000 AS VARCHAR) AS entity_uid) FROM dim_entity WHERE entity_uid IN (SELECT entity_uid FROM fact_sdn_entity WHERE entity_type = 'individual' ORDER BY entity_uid LIMIT 4)"
+ ]
+}

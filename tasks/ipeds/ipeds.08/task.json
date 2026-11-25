@@ -1,0 +1,55 @@
+{
+ "task_id": "ipeds.08",
+ "title": "Compute the published cost headline",
+ "type": "query",
+ "question": "Finance is checking the current Scorecard affordability series before it is circulated. Reconcile the numeric cost population and invalid-token count, compute the documented affordability mean, and present the national headline in whole dollars with the unit treatment stated.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "national_cost": {
+     "type": "number",
+     "desc": "National arithmetic mean of numeric affordability amounts, rounded to whole dollars.",
+     "unit": "dollars",
+     "rounding": "nearest dollar"
+    },
+    "available_cost_rows": {
+     "type": "number",
+     "desc": "Snapshot records with an available affordability amount.",
+     "unit": "records",
+     "rounding": "integer"
+    },
+    "invalid_cost_tokens": {
+     "type": "number",
+     "desc": "Snapshot records whose affordability amount is unavailable or invalid.",
+     "unit": "records",
+     "rounding": "integer"
+    },
+    "published_cost_mean": {
+     "type": "number",
+     "desc": "Unrounded arithmetic mean of the numeric affordability amounts.",
+     "unit": "dollars",
+     "rounding": "exact"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

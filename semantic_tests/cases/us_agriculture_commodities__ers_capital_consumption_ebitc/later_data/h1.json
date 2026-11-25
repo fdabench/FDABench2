@@ -1,0 +1,6 @@
+{
+ "description": "ERS publishes Iowa's 2025 forecast: net farm income, interest expense and capital consumption rows cloned from Iowa 2024 with Year=2025 and the 2025 deflator. Gold cumulative EBITC rises by all three components, naive only by income+interest.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year, '98.130' AS ChainType_GDP_Deflator) FROM fact_farm_income_annual WHERE State = 'IA' AND Year = 2024 AND artificialKey IN ('FIAIANTFI--P', 'EXAIAIN--EXP', 'EXAIACC--EXP')"
+ ]
+}

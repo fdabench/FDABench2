@@ -1,0 +1,6 @@
+{
+ "description": "Resubmitted 2021 applications reported with DTI range buckets ('>60%'), cloned from 2021 rows with new ids; these are non-numeric and must stay out of the numeric DTI mean.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(9100000 + CAST(application_id AS BIGINT) AS VARCHAR) AS application_id, '>60%' AS debt_to_income_ratio) FROM fact_hmda_applications WHERE activity_year = '2021' ORDER BY CAST(application_id AS BIGINT) LIMIT 30"
+ ]
+}

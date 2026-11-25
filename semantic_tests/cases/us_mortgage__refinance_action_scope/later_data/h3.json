@@ -1,0 +1,7 @@
+{
+ "description": "Mixed late filings: 2023 home-purchase originations (outside refinance scope) and 2023 refinance applications withdrawn by the applicant (action_taken=4), cloned from existing rows.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(a.application_id AS BIGINT) + 3200000 AS VARCHAR) AS application_id) FROM fact_hmda_applications a WHERE a.activity_year = '2023' AND a.action_taken = '1' AND a.loan_feature_id IN (SELECT loan_feature_id FROM dim_loan_features WHERE loan_purpose = '1') ORDER BY CAST(a.application_id AS BIGINT) LIMIT 20",
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(a.application_id AS BIGINT) + 3300000 AS VARCHAR) AS application_id) FROM fact_hmda_applications a WHERE a.activity_year = '2023' AND a.action_taken = '4' AND a.loan_feature_id IN (SELECT loan_feature_id FROM dim_loan_features WHERE loan_purpose IN ('31','32')) ORDER BY CAST(a.application_id AS BIGINT) LIMIT 10"
+ ]
+}

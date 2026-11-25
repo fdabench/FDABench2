@@ -1,0 +1,9 @@
+{
+ "description": "Two new non-vessel designees (cloned from an existing entity and an existing individual record, new uids 57018 and 57019) are added under VENEZUELA-EO13850.",
+ "sql": [
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57018' AS entity_uid) FROM fact_sdn_entity WHERE entity_type = 'entity' ORDER BY entity_uid LIMIT 1",
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57019' AS entity_uid) FROM fact_sdn_entity WHERE entity_type = 'individual' ORDER BY entity_uid LIMIT 1",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57018' AS entity_uid) FROM fact_sdn_program_designation WHERE program_code = 'VENEZUELA-EO13850' ORDER BY entity_uid LIMIT 1",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57019' AS entity_uid) FROM fact_sdn_program_designation WHERE program_code = 'VENEZUELA-EO13850' ORDER BY entity_uid LIMIT 1"
+ ]
+}

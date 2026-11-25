@@ -1,0 +1,62 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_laus_monthly_ny",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_laus_monthly_ny\" SET \"value\" = 17395.4 WHERE CAST(\"series_id\" AS VARCHAR) IS NOT DISTINCT FROM 'LAUCN361190000000004          ' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2024' AND CAST(\"period\" AS VARCHAR) IS NOT DISTINCT FROM 'M12' AND CAST(\"footnote_codes\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"src_file\" AS VARCHAR) IS NOT DISTINCT FROM 'la.data.64.County' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2024' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '2024-12'"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_laus_monthly_ny",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_laus_monthly_ny\" SET \"value\" = 8793.4 WHERE CAST(\"series_id\" AS VARCHAR) IS NOT DISTINCT FROM 'LAUCN360670000000004          ' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"period\" AS VARCHAR) IS NOT DISTINCT FROM 'M12' AND CAST(\"footnote_codes\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"src_file\" AS VARCHAR) IS NOT DISTINCT FROM 'la.data.64.County' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '2023-12'"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_laus_monthly_ny",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_laus_monthly_ny\" SET \"value\" = 3672.9 WHERE CAST(\"series_id\" AS VARCHAR) IS NOT DISTINCT FROM 'LAUCN510360000000005          ' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2020' AND CAST(\"period\" AS VARCHAR) IS NOT DISTINCT FROM 'M01' AND CAST(\"footnote_codes\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"src_file\" AS VARCHAR) IS NOT DISTINCT FROM 'la.data.64.County' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2020' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '2020-01'"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_laus_monthly_ny",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_laus_monthly_ny\" SET \"value\" = 31634.9 WHERE CAST(\"series_id\" AS VARCHAR) IS NOT DISTINCT FROM 'LAUCN360530000000005          ' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2021' AND CAST(\"period\" AS VARCHAR) IS NOT DISTINCT FROM 'M01' AND CAST(\"footnote_codes\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"src_file\" AS VARCHAR) IS NOT DISTINCT FROM 'la.data.64.County' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2021' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '2021-01'"
+  ],
+  "expected_diff": {
+   "Madison County|2021-01": [
+    28759.0,
+    31634.9
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_laus_monthly_ny",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_laus_monthly_ny\" SET \"value\" = 77282.7 WHERE CAST(\"series_id\" AS VARCHAR) IS NOT DISTINCT FROM 'LAUCN360070000000005          ' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2020' AND CAST(\"period\" AS VARCHAR) IS NOT DISTINCT FROM 'M04' AND CAST(\"footnote_codes\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"src_file\" AS VARCHAR) IS NOT DISTINCT FROM 'la.data.64.County' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2020' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '2020-04'"
+  ],
+  "expected_diff": {
+   "Broome County|2020-04": [
+    70257.0,
+    77282.7
+   ]
+  }
+ }
+]

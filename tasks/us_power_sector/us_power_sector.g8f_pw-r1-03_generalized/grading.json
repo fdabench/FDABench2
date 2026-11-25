@@ -1,0 +1,50 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "plant_month_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "single_row_plant_months",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "multirow_plant_months",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "average_source_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "field": "additional_source_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "aggregation_key",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

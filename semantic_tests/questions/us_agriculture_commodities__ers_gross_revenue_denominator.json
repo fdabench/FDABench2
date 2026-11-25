@@ -1,0 +1,54 @@
+{
+ "case": "us_agriculture_commodities__ers_gross_revenue_denominator",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In 2024, how many individual U.S. states (excluding the US total) achieved a ratio of net farm income to gross revenue of at least 0.30?",
+   "gold": "WITH state_metrics AS (\n  SELECT State,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income' THEN Amount END) AS ntfi,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector' THEN Amount END) AS vpas,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Government payments' AND VariableDescriptionPart2 = 'Total' THEN Amount END) AS gp\n  FROM fact_farm_income_annual\n  WHERE Year = 2024 AND State != 'US'\n  GROUP BY State\n)\nSELECT COUNT(*)\nFROM state_metrics\nWHERE ntfi / (vpas + gp) >= 0.30",
+   "gold_base": 7.0,
+   "naive": "WITH state_metrics AS (\n  SELECT State,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income' THEN Amount END) AS ntfi,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector' THEN Amount END) AS vpas\n  FROM fact_farm_income_annual\n  WHERE Year = 2024 AND State != 'US'\n  GROUP BY State\n)\nSELECT COUNT(*)\nFROM state_metrics\nWHERE ntfi / vpas >= 0.30",
+   "naive_reason": "The analyst computes the ratio using only the value of agricultural sector production as the denominator for gross revenue, omitting total direct government payments.",
+   "naive_base": 9.0,
+   "heldout": {
+    "description": "Revised 2024 farm income filings arrive with an upward adjustment to South Dakota's net farm income.",
+    "sql": [
+     "INSERT INTO fact_farm_income_annual SELECT * REPLACE (4600000.0 AS Amount) FROM fact_farm_income_annual WHERE Year = 2024 AND State = 'SD' AND artificialKey = 'FIASDNTFI--P' LIMIT 1"
+    ]
+   },
+   "gold_held": 7.0,
+   "naive_held": 10.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For Texas (TX), what was the change in the ratio of net farm income to gross revenue from 2023 to 2024 (expressed as the 2024 ratio minus the 2023 ratio)?",
+   "gold": "WITH tx_metrics AS (\n  SELECT Year,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income' THEN Amount END) AS ntfi,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector' THEN Amount END) AS vpas,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Government payments' AND VariableDescriptionPart2 = 'Total' THEN Amount END) AS gp\n  FROM fact_farm_income_annual\n  WHERE State = 'TX' AND Year IN (2023, 2024)\n  GROUP BY Year\n)\nSELECT MAX(CASE WHEN Year = 2024 THEN ntfi / (vpas + gp) END) - MAX(CASE WHEN Year = 2023 THEN ntfi / (vpas + gp) END)\nFROM tx_metrics",
+   "gold_base": -0.0181670070219348,
+   "naive": "WITH tx_metrics AS (\n  SELECT Year,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income' THEN Amount END) AS ntfi,\n         MAX(CASE WHEN VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector' THEN Amount END) AS vpas\n  FROM fact_farm_income_annual\n  WHERE State = 'TX' AND Year IN (2023, 2024)\n  GROUP BY Year\n)\nSELECT MAX(CASE WHEN Year = 2024 THEN ntfi / vpas END) - MAX(CASE WHEN Year = 2023 THEN ntfi / vpas END)\nFROM tx_metrics",
+   "naive_reason": "The analyst calculates gross revenue in the denominator using only total agricultural sector value of production, leaving out direct government payments.",
+   "naive_base": -0.020129606099125785,
+   "heldout": {
+    "description": "Late supplemental government payment adjustments are recorded for Texas in 2024.",
+    "sql": [
+     "INSERT INTO fact_farm_income_annual SELECT * REPLACE (1200000.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'TX' AND Year = 2024 AND artificialKey = 'GPATXGPTLVAP' LIMIT 1"
+    ]
+   },
+   "gold_held": -0.020175904516491816,
+   "naive_held": -0.020129606099125785
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In 2024, what was the ratio of crop production value to total agricultural sector value of production in California (CA)?",
+   "gold": "SELECT MAX(CASE WHEN VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Crops' THEN Amount END) /\n       MAX(CASE WHEN VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector' THEN Amount END)\nFROM fact_farm_income_annual\nWHERE Year = 2024 AND State = 'CA'",
+   "gold_base": 0.6556059339236391,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

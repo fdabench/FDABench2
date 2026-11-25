@@ -1,0 +1,155 @@
+{
+ "det": [
+  {
+   "check": "list_exact",
+   "field": "new_types",
+   "expected": [
+    "Battery",
+    "Battery Consumption"
+   ],
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "net_rule",
+   "expected": "Net storage exchange",
+   "critical": true
+  },
+  {
+   "field": "storage_charge_mwh",
+   "check": "numeric_tolerance",
+   "expected": -75507.425,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "storage_discharge_mwh",
+   "check": "numeric_tolerance",
+   "expected": 49443.375,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "storage_nonnull_rows",
+   "check": "numeric_tolerance",
+   "expected": 46998,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.29.stable_vocabulary",
+   "ku_id": "eu_electricity_market.b.vintage_category_vocabulary",
+   "kind": "overgeneralization",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "new_types",
+    "value": [],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.29.Discharge output_storage",
+   "ku_id": "eu_electricity_market.b.vintage_category_vocabulary",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "net_rule",
+    "value": "Discharge output",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "vintage_boundary",
+    "weight": 0.5,
+    "desc": "The response treats 2024 and 2025 as opposite sides of the documented France category-vocabulary change.",
+    "anchors": {
+     "1.0": "Lists exactly Battery and Battery Consumption as 2025-only categories and does not claim they exist in 2024.",
+     "0.5": "Recognizes a vocabulary change but omits one category or leaves the year boundary ambiguous.",
+     "0.0": "Assumes a stable vocabulary or reports no 2025 additions."
+    }
+   },
+   {
+    "id": "signed_storage",
+    "weight": 0.5,
+    "desc": "The response preserves the source sign convention when defining a net-storage reconciliation.",
+    "anchors": {
+     "1.0": "Selects Net storage exchange, retaining positive Battery discharge and negative Battery Consumption charging.",
+     "0.5": "Mentions both series but does not clearly preserve the charging sign.",
+     "0.0": "Uses discharge-only or flips charging to positive."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "storage_charge_mwh": -75507.425,
+   "storage_discharge_mwh": 49443.375,
+   "net_rule": "Net storage exchange",
+   "new_types": [
+    "Battery",
+    "Battery Consumption"
+   ],
+   "storage_nonnull_rows": 46998
+  },
+  "cross_check": "agree:JSON arrays and DuckDB read_json_auto sums",
+  "fingerprints": {
+   "vintage_2024_category_count": {
+    "correct": 18,
+    "naive": 20,
+    "tol": 0,
+    "context": "2024 category rows"
+   },
+   "vintage_2025_category_count": {
+    "correct": 20,
+    "naive": 18,
+    "tol": 0,
+    "context": "2025 category rows"
+   },
+   "new_storage_type_count": {
+    "correct": 2,
+    "naive": 0,
+    "tol": 0,
+    "context": "new storage types"
+   },
+   "storage_discharge_mwh": {
+    "correct": 49443.375,
+    "naive": null,
+    "tol": 0.001,
+    "context": "Battery discharge MWh"
+   },
+   "storage_charge_mwh": {
+    "correct": -75507.425,
+    "naive": 0.0,
+    "tol": 0.001,
+    "context": "Battery Consumption MWh"
+   },
+   "net_storage_mwh": {
+    "correct": -26064.05,
+    "naive": 49443.375,
+    "tol": 0.001,
+    "context": "net storage MWh"
+   },
+   "battery_nonnull_rows": {
+    "correct": 23499,
+    "naive": 0,
+    "tol": 0,
+    "context": "Battery data rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

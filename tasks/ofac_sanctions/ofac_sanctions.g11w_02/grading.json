@@ -1,0 +1,76 @@
+{
+ "det": [
+  {
+   "field": "address_rows",
+   "check": "field_equals",
+   "expected": 24664,
+   "critical": true
+  },
+  {
+   "field": "alias_rows",
+   "check": "field_equals",
+   "expected": 26025,
+   "critical": true
+  },
+  {
+   "field": "all_detail_join_rows",
+   "check": "field_equals",
+   "expected": 155723,
+   "critical": false
+  },
+  {
+   "field": "entity_count",
+   "check": "field_equals",
+   "expected": 18898,
+   "critical": false
+  },
+  {
+   "field": "entity_grain_rule",
+   "check": "field_equals",
+   "expected": "Count one current row per entity",
+   "critical": false
+  },
+  {
+   "field": "identity_document_rows",
+   "check": "field_equals",
+   "expected": 62541,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11w_02.entity_count",
+   "kind": "naive",
+   "tag": "grain_mismatch",
+   "detect": {
+    "field": "address_rows",
+    "value": 155723,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11w_02.join_inflation",
+   "kind": "naive",
+   "tag": "grain_mismatch",
+   "detect": {
+    "field": "address_rows",
+    "value": 18898,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "address_rows": 24664,
+   "alias_rows": 26025,
+   "all_detail_join_rows": 155723,
+   "entity_count": 18898,
+   "entity_grain_rule": "Count one current row per entity",
+   "identity_document_rows": 62541
+  }
+ }
+}

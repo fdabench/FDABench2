@@ -1,0 +1,23 @@
+{
+ "case_id": "steam_public_user_behavior_foundation__review_early_access",
+ "space": "steam_public_user_behavior_foundation",
+ "def_id": "steam_public_user_behavior_foundation.doc.review_early_access",
+ "rule": "A review counts as an Early Access review exactly when the Steam API flag written_during_early_access is true; it is not inferred from the review date relative to the catalog release date.",
+ "quote": "if the user posted this review while the game was in Early Access",
+ "doc_path": "output/documents/reference_docs/reviews_api_doc.html",
+ "doc_url": "https://partner.steamgames.com/doc/store/getreviews",
+ "db": "${DATA_ROOT}/steam_public_user_behavior_foundation/output/duckdb/steam_public_user_behavior_foundation.duckdb",
+ "tables": [
+  "fact_steam_review",
+  "dim_game"
+ ],
+ "key_cols": [
+  "steam_appid",
+  "review_created_month"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Early Access status is a per-review API flag; an analyst can plausibly substitute a release-date proxy, which misclassifies every review for games still in (or re-labelled from) Early Access, e.g. Valheim, whose catalog release date predates all captured reviews."
+ },
+ "definition": "written_during_early_access directly identifies reviews posted while the game was in Early Access."
+}

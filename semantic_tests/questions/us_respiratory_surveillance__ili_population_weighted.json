@@ -1,0 +1,54 @@
+{
+ "case": "us_respiratory_surveillance__ili_population_weighted",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In MMWR year 2024, for how many weeks did the national weekly ILI percentage (computed from state-level data) exceed 3.0%?",
+   "gold": "WITH latest_ili AS (\n    SELECT state_code, mmwr_year, mmwr_week, CAST(ili AS DOUBLE) AS ili,\n           ROW_NUMBER() OVER (PARTITION BY state_code, mmwr_year, mmwr_week ORDER BY CAST(issue AS INTEGER) DESC) AS rn\n    FROM fact_ili_weekly\n    WHERE age_group_code = 'total'\n      AND mmwr_year = '2024'\n),\nweekly_natl AS (\n    SELECT l.mmwr_week,\n           SUM(l.ili * CAST(p.total_population AS DOUBLE)) / SUM(CAST(p.total_population AS DOUBLE)) AS natl_ili\n    FROM latest_ili l\n    JOIN dim_acs_population_yearly p ON l.state_code = p.state_code AND l.mmwr_year = p.acs_year\n    WHERE l.rn = 1\n    GROUP BY l.mmwr_week\n)\nSELECT COUNT(*)\nFROM weekly_natl\nWHERE natl_ili > 3.0",
+   "gold_base": 18.0,
+   "naive": "WITH latest_ili AS (\n    SELECT state_code, mmwr_year, mmwr_week, CAST(ili AS DOUBLE) AS ili,\n           ROW_NUMBER() OVER (PARTITION BY state_code, mmwr_year, mmwr_week ORDER BY CAST(issue AS INTEGER) DESC) AS rn\n    FROM fact_ili_weekly\n    WHERE age_group_code = 'total'\n      AND mmwr_year = '2024'\n      AND state_code NOT LIKE 'HHS%'\n      AND state_code != 'US'\n),\nweekly_natl AS (\n    SELECT mmwr_week,\n           AVG(ili) AS natl_ili\n    FROM latest_ili\n    WHERE rn = 1\n    GROUP BY mmwr_week\n)\nSELECT COUNT(*)\nFROM weekly_natl\nWHERE natl_ili > 3.0",
+   "naive_reason": "The analyst takes a simple unweighted mean of state ILI percentages across states for each week instead of weighting each state's ILI percentage by its state population from dim_acs_population_yearly.",
+   "naive_base": 14.0,
+   "heldout": {
+    "description": "A later surveillance issue updates MMWR year 2024 week 20 state ILI percentages with revised clinical reporting.",
+    "sql": [
+     "INSERT INTO fact_ili_weekly SELECT * REPLACE ('202615' AS issue, '99' AS lag, CASE WHEN state_code = '06' THEN '9.5' ELSE '2.5' END AS ili, CASE WHEN state_code = '06' THEN '9.5' ELSE '2.5' END AS wili) FROM fact_ili_weekly WHERE mmwr_year = '2024' AND mmwr_week = '20' AND age_group_code = 'total' AND issue = '202538' AND state_code NOT LIKE 'HHS%' AND state_code != 'US' LIMIT 51"
+    ]
+   },
+   "gold_held": 19.0,
+   "naive_held": 14.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For MMWR year 2024, how many weeks after MMWR week 52 had a national weekly ILI percentage (computed from state-level data) exceeding 2.0%?",
+   "gold": "WITH latest_ili AS (\n    SELECT state_code, mmwr_year, mmwr_week, CAST(ili AS DOUBLE) AS ili,\n           ROW_NUMBER() OVER (PARTITION BY state_code, mmwr_year, mmwr_week ORDER BY CAST(issue AS INTEGER) DESC) AS rn\n    FROM fact_ili_weekly\n    WHERE age_group_code = 'total'\n      AND mmwr_year = '2024'\n      AND CAST(mmwr_week AS INTEGER) > 52\n),\nweekly_natl AS (\n    SELECT l.mmwr_week,\n           SUM(l.ili * CAST(p.total_population AS DOUBLE)) / SUM(CAST(p.total_population AS DOUBLE)) AS natl_ili\n    FROM latest_ili l\n    JOIN dim_acs_population_yearly p ON l.state_code = p.state_code AND l.mmwr_year = p.acs_year\n    WHERE l.rn = 1\n    GROUP BY l.mmwr_week\n)\nSELECT COUNT(*)\nFROM weekly_natl\nWHERE natl_ili > 2.0",
+   "gold_base": 0.0,
+   "naive": "WITH latest_ili AS (\n    SELECT state_code, mmwr_year, mmwr_week, CAST(ili AS DOUBLE) AS ili,\n           ROW_NUMBER() OVER (PARTITION BY state_code, mmwr_year, mmwr_week ORDER BY CAST(issue AS INTEGER) DESC) AS rn\n    FROM fact_ili_weekly\n    WHERE age_group_code = 'total'\n      AND mmwr_year = '2024'\n      AND CAST(mmwr_week AS INTEGER) > 52\n      AND state_code NOT LIKE 'HHS%'\n      AND state_code != 'US'\n),\nweekly_natl AS (\n    SELECT mmwr_week,\n           AVG(ili) AS natl_ili\n    FROM latest_ili\n    WHERE rn = 1\n    GROUP BY mmwr_week\n)\nSELECT COUNT(*)\nFROM weekly_natl\nWHERE natl_ili > 2.0",
+   "naive_reason": "The analyst computes the national weekly ILI percentage as an unweighted average of state ILI percentages instead of weighting by state population; currently MMWR year 2024 has no weeks after week 52 in the table so both return 0, but once week 53 data is loaded they diverge.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Supplemental year-end reporting loads state ILI percentages for week 53 of MMWR year 2024 where large states have high ILI activity and small states have low activity.",
+    "sql": [
+     "INSERT INTO fact_ili_weekly SELECT * REPLACE ('53' AS mmwr_week, '202615' AS issue, '0' AS lag, CASE WHEN state_code IN ('06', '12', '36', '48') THEN '6.0' ELSE '1.5' END AS ili, CASE WHEN state_code IN ('06', '12', '36', '48') THEN '6.0' ELSE '1.5' END AS wili) FROM fact_ili_weekly WHERE mmwr_year = '2024' AND mmwr_week = '52' AND age_group_code = 'total' AND issue = '202615' AND state_code NOT LIKE 'HHS%' AND state_code != 'US' LIMIT 51"
+    ]
+   },
+   "gold_held": 1.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In MMWR year 2024, what was the unweighted average across the 50 states and the District of Columbia of their latest-issue state ILI percentage in MMWR week 1?",
+   "gold": "WITH latest_ili AS (\n    SELECT state_code, CAST(ili AS DOUBLE) AS ili,\n           ROW_NUMBER() OVER (PARTITION BY state_code ORDER BY CAST(issue AS INTEGER) DESC) AS rn\n    FROM fact_ili_weekly\n    WHERE mmwr_year = '2024'\n      AND mmwr_week = '1'\n      AND age_group_code = 'total'\n      AND state_code NOT LIKE 'HHS%'\n      AND state_code != 'US'\n)\nSELECT AVG(ili)\nFROM latest_ili\nWHERE rn = 1",
+   "gold_base": 5.213787670096167,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

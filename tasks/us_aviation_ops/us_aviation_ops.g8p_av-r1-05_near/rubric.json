@@ -1,0 +1,82 @@
+{
+ "task_id": "us_aviation_ops.g8p_av-r1-05_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The submitted KLAX December view retains qualifier-bearing visibility observations instead of dropping them during numeric conversion.",
+   "fails_when": "Fails when direct casting removes strings carrying V, s, or * markers from the parsed view."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The KLAX December regression leaves null, empty, and whitespace visibility inputs marked missing.",
+   "fails_when": "Fails when a blank or null source token is emitted as a numeric measurement or replaced with zero."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The SQL extracts a leading numeric component and a trailing qualifier into separate parsed-view columns before the regression queries run.",
+   "fails_when": "Fails when the submitted SQL casts the complete raw token and never exposes qualifier information."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The regression suite applies the KLAX and December scope in each case while querying the same weather_visibility_parsed view.",
+   "fails_when": "Fails when a case reads another airport or month, queries the source table directly, or mixes scoped and unscoped counts."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "A zero-valued visibility token remains a usable measurement, while the missing flag is reserved for null or blank source text.",
+   "fails_when": "Fails when a literal zero is flagged missing or blank input is classified as a real zero."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer marks the KLAX December parser regression as passing only when qualifier preservation, blank handling, and numeric usability all hold.",
+   "fails_when": "Fails when the status is reported as pass while any one of those three behaviors is absent."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The retained qualifier and blank counts are reported separately so parser coverage is not conflated with source missingness.",
+   "fails_when": "Fails when one aggregate count replaces the separate qualifier-retention and blank-preservation results."
+  }
+ ]
+}

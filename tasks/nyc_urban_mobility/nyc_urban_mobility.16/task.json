@@ -1,0 +1,89 @@
+{
+ "task_id": "nyc_urban_mobility.16",
+ "title": "Audit the CBD fee release population by pickup borough",
+ "type": "audit",
+ "persona_context": "You own the annual yellow-taxi CBD charge close for finance.",
+ "question": "Finance is validating the 2025 yellow-taxi CBD release. Break the signed CBD balance out by pickup borough, show each borough’s trip coverage and negative-adjustment amounts, reconcile the borough rows to the annual ledger, and include the historical comparability note for finance.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "borough_breakdown": {
+     "type": "list",
+     "desc": "Pickup-borough breakdown showing trip volume, CBD charge coverage, signed CBD and New York State charge balances, and negative CBD adjustments. Each item carries the keys borough, negative_adjustments_usd, nys_surcharge_usd, observed_fee_rows, signed_cbd_usd, trip_rows.",
+     "item_fields": {
+      "borough": {
+       "type": "string",
+       "desc": "Borough of the item."
+      },
+      "negative_adjustments_usd": {
+       "type": "number",
+       "desc": "Negative adjustments (usd) of the item."
+      },
+      "nys_surcharge_usd": {
+       "type": "number",
+       "desc": "Nys surcharge (usd) of the item."
+      },
+      "observed_fee_rows": {
+       "type": "number",
+       "desc": "Observed fee rows of the item."
+      },
+      "signed_cbd_usd": {
+       "type": "number",
+       "desc": "Signed cbd (usd) of the item."
+      },
+      "trip_rows": {
+       "type": "number",
+       "desc": "Trip rows of the item."
+      }
+     }
+    },
+    "annual_signed_usd": {
+     "type": "number",
+     "desc": "Annual signed CBD balance for the 2025 yellow-taxi release.",
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "annual_observed_fee_rows": {
+     "type": "integer",
+     "desc": "Count of 2025 yellow rows with a delivered CBD fee value.",
+     "unit": "rows"
+    },
+    "unobserved_historical_rows": {
+     "type": "integer",
+     "desc": "Rows from the 2023 and 2024 yellow-taxi filings relevant to the historical comparability note.",
+     "unit": "rows"
+    },
+    "negative_adjustment_share_pct": {
+     "type": "number",
+     "desc": "Magnitude of negative CBD adjustments as a percentage of the annual signed CBD balance.",
+     "unit": "percent",
+     "rounding": "6 decimals"
+    },
+    "borough_share_sum": {
+     "type": "number",
+     "desc": "Combined borough share of the annual signed CBD balance.",
+     "unit": "ratio",
+     "rounding": "6 decimals"
+    },
+    "annual_nys_surcharge_usd": {
+     "type": "number",
+     "desc": "Annual signed New York State congestion surcharge balance for the 2025 yellow-taxi release.",
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "cbd_nys_overlap_rows": {
+     "type": "integer",
+     "desc": "Rows where both the CBD fee and New York State surcharge are nonzero in the 2025 yellow ledger.",
+     "unit": "rows"
+    }
+   }
+  }
+ }
+}

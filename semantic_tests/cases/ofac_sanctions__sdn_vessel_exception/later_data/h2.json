@@ -1,0 +1,13 @@
+{
+ "description": "Four new individuals designated under RUSSIA-EO14024 (cloned from existing Russia-only individuals with new unused UIDs). Both naive and correct counts rise by 4.",
+ "sql": [
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57420' AS entity_uid) FROM fact_sdn_entity WHERE entity_uid = '31671'",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57420' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '31671' AND program_code = 'RUSSIA-EO14024'",
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57421' AS entity_uid) FROM fact_sdn_entity WHERE entity_uid = '31672'",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57421' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '31672' AND program_code = 'RUSSIA-EO14024'",
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57422' AS entity_uid) FROM fact_sdn_entity WHERE entity_uid = '31673'",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57422' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '31673' AND program_code = 'RUSSIA-EO14024'",
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57423' AS entity_uid) FROM fact_sdn_entity WHERE entity_uid = '32738'",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57423' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '32738' AND program_code = 'RUSSIA-EO14024'"
+ ]
+}

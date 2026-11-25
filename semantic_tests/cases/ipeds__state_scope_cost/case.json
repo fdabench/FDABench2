@@ -1,0 +1,20 @@
+{
+ "case_id": "ipeds__state_scope_cost",
+ "space": "ipeds",
+ "def_id": "ipeds.doc.state_scope_cost",
+ "rule": "National IPEDS cost-of-attendance figures cover institutions in all 50 states, DC and the other jurisdictions (Puerto Rico and outlying territories), so territories must not be dropped.",
+ "quote": "An institution’s physical location in any of the 50 states, the District of Columbia, and other jurisdictions.",
+ "doc_path": "output/documents/survey_methodology/08_institutional_groupings_in_ipeds.md",
+ "db": "${DATA_ROOT}/ipeds/output/duckdb/ipeds.duckdb",
+ "tables": [
+  "fact_scorecard_institution"
+ ],
+ "key_cols": [
+  "control"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The documented national grouping includes other jurisdictions; territory institutions (mostly Puerto Rico, lower costs) are in the table, and a common US-states-only filter shifts the national cost mean by more than 1%."
+ },
+ "definition": "A national IPEDS state grouping covers the 50 states, DC, and other jurisdictions; territories should not be silently discarded."
+}

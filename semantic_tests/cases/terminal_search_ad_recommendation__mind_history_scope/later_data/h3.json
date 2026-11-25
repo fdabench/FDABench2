@@ -1,0 +1,7 @@
+{
+ "description": "Five news-article catalog rows (no impression, no click label) are re-published under fresh news ids, and four existing impressions record an extra clicked sports candidate cloned from their own sports row.",
+ "sql": [
+  "INSERT INTO content_interaction_mind_news_rec SELECT * REPLACE ('N9' || CAST(90000 + row_number() OVER () AS VARCHAR) AS news_id) FROM (SELECT * FROM content_interaction_mind_news_rec WHERE click IS NULL AND cat = 'news' ORDER BY news_id LIMIT 5) s",
+  "INSERT INTO content_interaction_mind_news_rec SELECT s.* REPLACE ((SELECT MIN(news_id) FROM content_interaction_mind_news_rec c WHERE c.click IS NULL AND c.cat = 'sports' AND c.news_id NOT IN (SELECT news_id FROM content_interaction_mind_news_rec x WHERE x.imp_id = s.imp_id)) AS news_id, '1' AS click) FROM (SELECT * FROM content_interaction_mind_news_rec WHERE cat = 'sports' AND click = '0' QUALIFY row_number() OVER (PARTITION BY imp_id ORDER BY news_id) = 1 ORDER BY imp_id LIMIT 4) s"
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "det": [
+  {
+   "field": "aircraft_in_scope",
+   "check": "numeric_tolerance",
+   "expected": 261,
+   "atol": 0.1,
+   "critical": false
+  },
+  {
+   "field": "distance_exposure_miles",
+   "check": "numeric_tolerance",
+   "expected": 17897457,
+   "atol": 0.1,
+   "critical": true
+  },
+  {
+   "field": "eligible_departures",
+   "check": "numeric_tolerance",
+   "expected": 23094,
+   "atol": 0.1,
+   "critical": false
+  },
+  {
+   "field": "maintenance_reserve_usd",
+   "check": "numeric_tolerance",
+   "expected": 536923.71,
+   "atol": 0.01,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-08_t2.aircraft_in_scope",
+   "kind": "naive",
+   "tag": "registry",
+   "detect": {
+    "field": "aircraft_in_scope",
+    "value": 0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-08_t2.distance_exposure_miles",
+   "kind": "naive",
+   "tag": "registry",
+   "detect": {
+    "field": "distance_exposure_miles",
+    "value": 0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-08_t2.eligible_departures",
+   "kind": "naive",
+   "tag": "registry",
+   "detect": {
+    "field": "eligible_departures",
+    "value": 0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-08_t2.maintenance_reserve_usd",
+   "kind": "naive",
+   "tag": "registry",
+   "detect": {
+    "field": "maintenance_reserve_usd",
+    "value": 0.0,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "aircraft_in_scope": 261,
+   "distance_exposure_miles": 17897457,
+   "eligible_departures": 23094,
+   "maintenance_reserve_usd": 536923.71
+  },
+  "fingerprints": {
+   "aircraft_in_scope": {
+    "context": "Manufacturing-cohort mileage and reserve disappear under an unnormalized tail-to-registry join.",
+    "correct": 261,
+    "naive": 0,
+    "tol": 0.1
+   },
+   "distance_exposure_miles": {
+    "context": "Manufacturing-cohort mileage and reserve disappear under an unnormalized tail-to-registry join.",
+    "correct": 17897457,
+    "naive": 0,
+    "tol": 0.1
+   },
+   "eligible_departures": {
+    "context": "Manufacturing-cohort mileage and reserve disappear under an unnormalized tail-to-registry join.",
+    "correct": 23094,
+    "naive": 0,
+    "tol": 0.1
+   },
+   "maintenance_reserve_usd": {
+    "context": "Manufacturing-cohort mileage and reserve disappear under an unnormalized tail-to-registry join.",
+    "correct": 536923.71,
+    "naive": 0.0,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

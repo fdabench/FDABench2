@@ -1,0 +1,37 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "mean_temperature_f",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "field": "monitoring_charge_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "field": "readings_in_window",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "warmth_degree_readings",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1.0
+ }
+}

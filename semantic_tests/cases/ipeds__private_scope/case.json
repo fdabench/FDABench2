@@ -1,0 +1,20 @@
+{
+ "case_id": "ipeds__private_scope",
+ "space": "ipeds",
+ "def_id": "ipeds.doc.private_scope",
+ "rule": "A private-institution aggregate includes both private nonprofit (control 2) and private for-profit (control 3) institutions.",
+ "quote": "Institutions under private control are further classified as either nonprofit or for-profit.",
+ "doc_path": "output/documents/survey_methodology/08_institutional_groupings_in_ipeds.md",
+ "db": "${DATA_ROOT}/ipeds/output/duckdb/ipeds.duckdb",
+ "tables": [
+  "fact_scorecard_institution"
+ ],
+ "key_cols": [
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "IPEDS defines private control as nonprofit plus for-profit; an analyst asked about 'private colleges' can easily filter only control='2', and because for-profits have much lower earnings and are numerous, the aggregate shifts by thousands of dollars."
+ },
+ "definition": "IPEDS private control includes both private nonprofit and private for-profit institutions; both belong in a private-institution aggregate."
+}

@@ -1,0 +1,96 @@
+{
+ "task_id": "eu_electricity_market.17",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The research network is selected by joining fact_cross_border_flow_hourly to dim_interconnector on interconnector_id and retaining register entries whose in_scope value is set.",
+   "fails_when": "All country pairs in the flow table are accepted as research links or country names substitute for the register's scope flag."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Undirected throughput accumulates the magnitude of the register's country_a_iso2-to-country_b_iso2 observation for each link-hour.",
+   "fails_when": "Both opposite magnitudes are added, signed transfers are netted across hours, or the direction is chosen by which reported magnitude is larger."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Supporting link-hours count distinct interconnector_id and ts_utc pairs, while directed_rows counts the in-scope records before direction selection.",
+   "fails_when": "Directed records are reported as link-hours or the supporting-hour count drops the interconnector key."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Opposite observations are matched on the same interconnector and UTC instant with country_from_iso2 and country_to_iso2 reversed.",
+   "fails_when": "The residual joins different timestamps, compares only country totals, or pairs each row with itself."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The worst direction disagreement is the maximum absolute value of the sum of the two signed net_flow_mw observations in each matched pair.",
+   "fails_when": "The maximum signed sum, the difference of signed flows, or an average residual is reported instead."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The reconciliation treats opposite flow records as independently reported observations, so halving the sum of both absolute directions is not presumed identical to canonical-direction throughput.",
+   "fails_when": "The calculation divides all absolute flow by two without considering the measured asymmetry between directions."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The throughput window retains April-to-December observations in its first archive year and January-to-March observations in its final archive year.",
+   "fails_when": "The principal total is restricted to complete interior years or calendar-year padding adds unobserved endpoint months."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The interior-year link-hour diagnostic uses the same scoped link register and canonical direction as the full-window baseline, changing only the year restriction.",
+   "fails_when": "The comparison includes a different network or counts both directions while the full-window denominator counts one."
+  }
+ ]
+}

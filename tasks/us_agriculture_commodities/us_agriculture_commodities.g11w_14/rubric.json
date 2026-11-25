@@ -1,0 +1,77 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11w_14",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "jurisdiction_count counts the distinct stateAbbreviation entries in the drought snapshot for 4 February 2025.",
+   "fails_when": "The analyst report omits a represented district or territory, substitutes an assumed state count, or counts duplicate rows as jurisdictions.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "average_level_one_share is the unweighted arithmetic mean of the snapshot’s jurisdiction d1 percentages, rounded to two decimals.",
+   "fails_when": "The mean uses a different jurisdiction denominator, adds another drought band, or disagrees with the snapshot calculation.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "average_level_two_share and average_level_four_share separately average the snapshot’s d2 and d4 columns across the represented jurisdictions.",
+   "fails_when": "Either severity level is missing or is computed by adding cumulative columns or using a different snapshot.",
+   "id": "r3"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "peak_level_one_share equals the largest jurisdiction d1 share, and snapshot_date identifies 4 February 2025.",
+   "fails_when": "The peak uses an average or another severity column, or the snapshot date is absent or wrong.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The drought query restricts fact_drought_weekly_state to mapDate 2025-02-04 before calculating jurisdiction counts and severity summaries.",
+   "fails_when": "Multiple map dates enter the statistics or there is no evidence of the map-date restriction.",
+   "id": "r5"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The severity averages use the observed jurisdiction set as their denominator and read each cumulative severity column directly.",
+   "fails_when": "Commands drop represented jurisdictions, hard-code a state-only denominator, apply cumulative_sum across severity columns, or do not show the averaging basis.",
+   "id": "r6"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The severity results are identified as average jurisdiction-area percentages and the peak as a single-jurisdiction maximum.",
+   "fails_when": "The analyst report calls the means land-area-weighted national coverage, interprets cumulative bands as disjoint areas, or presents the peak as the national mean.",
+   "id": "r7"
+  }
+ ]
+}

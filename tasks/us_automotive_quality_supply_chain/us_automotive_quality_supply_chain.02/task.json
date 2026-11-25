@@ -1,0 +1,63 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.02",
+ "title": "Audit investigation identifiers before ingestion",
+ "type": "analyze",
+ "question": "The ingestion team is preparing the mounted NHTSA investigation feed for a case-system load. Reconcile the complete feed with its raw extract and summarize the scale and identifier coverage of the incoming data. Explain how the feed population relates to the cases the team will manage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "row_count": {
+     "type": "number",
+     "desc": "All records in the mounted investigation extract.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "distinct_investigations": {
+     "type": "number",
+     "desc": "Investigation identifier coverage count in the mounted table.",
+     "unit": "investigations",
+     "rounding": "integer"
+    },
+    "coverage_rows": {
+     "type": "number",
+     "desc": "Rows included in the feed coverage review.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "coverage_share": {
+     "type": "number",
+     "desc": "Share in the feed coverage review, rounded to four decimals.",
+     "unit": "fraction",
+     "rounding": "4 decimals"
+    },
+    "crosscheck_rows": {
+     "type": "number",
+     "desc": "Rows in the source extract used for a population cross-check.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 31,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

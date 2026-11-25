@@ -1,0 +1,107 @@
+{
+ "det": [
+  {
+   "field": "total_supply_mbu",
+   "check": "numeric_tolerance",
+   "expected": 18309.0,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "total_use_mbu",
+   "check": "numeric_tolerance",
+   "expected": 16280.0,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "ending_stocks_mbu",
+   "check": "numeric_tolerance",
+   "expected": 2029.0,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "stocks_to_use_pct",
+   "check": "numeric_tolerance",
+   "expected": 12.463145,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11v_agr_rev_01_p2.trap.other_vintage_total_supply_mbu",
+   "kind": "naive",
+   "tag": "other_vintage_production",
+   "field": "total_supply_mbu",
+   "naive": 18578.0,
+   "detect": {
+    "field": "total_supply_mbu",
+    "value": 18578.0
+   },
+   "description": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11v_agr_rev_01_p2.trap.other_vintage_ending_stocks_mbu",
+   "kind": "naive",
+   "tag": "other_vintage_production",
+   "field": "ending_stocks_mbu",
+   "naive": 2298.0,
+   "detect": {
+    "field": "ending_stocks_mbu",
+    "value": 2298.0
+   },
+   "description": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11v_agr_rev_01_p2.trap.other_vintage_stocks_to_use_pct",
+   "kind": "naive",
+   "tag": "other_vintage_production",
+   "field": "stocks_to_use_pct",
+   "naive": 14.115479,
+   "detect": {
+    "field": "stocks_to_use_pct",
+    "value": 14.115479
+   },
+   "description": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "total_supply_mbu": 18309.0,
+   "total_use_mbu": 16280.0,
+   "ending_stocks_mbu": 2029.0,
+   "stocks_to_use_pct": 12.463145
+  },
+  "fingerprints": {
+   "total_supply_mbu": {
+    "correct": 18309.0,
+    "naive": 18578.0,
+    "tol": 0.001,
+    "context": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+   },
+   "ending_stocks_mbu": {
+    "correct": 2029.0,
+    "naive": 2298.0,
+    "tol": 0.001,
+    "context": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+   },
+   "stocks_to_use_pct": {
+    "correct": 12.463145,
+    "naive": 14.115479,
+    "tol": 1e-06,
+    "context": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

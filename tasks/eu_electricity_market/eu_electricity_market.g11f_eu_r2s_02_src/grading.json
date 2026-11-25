@@ -1,0 +1,72 @@
+{
+ "det": [
+  {
+   "field": "wettest_start_utc",
+   "check": "field_equals",
+   "expected": "2023-05-05T23:00:00Z",
+   "critical": true
+  },
+  {
+   "field": "wettest_finish_utc",
+   "check": "field_equals",
+   "expected": "2023-05-06T00:00:00Z",
+   "critical": false
+  },
+  {
+   "field": "wettest_depth_mm",
+   "check": "numeric_tolerance",
+   "expected": 2.9,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "operating_date",
+   "check": "field_equals",
+   "expected": "2023-05-05",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_02_src.naive.wettest_start_utc",
+   "kind": "naive",
+   "tag": "Precipitation assigned to the following hour",
+   "detect": {
+    "field": "wettest_start_utc",
+    "value": "2023-05-06T00:00:00Z",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_02_src.naive.wettest_finish_utc",
+   "kind": "naive",
+   "tag": "Precipitation assigned to the following hour",
+   "detect": {
+    "field": "wettest_finish_utc",
+    "value": "2023-05-06T01:00:00Z",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_02_src.naive.operating_date",
+   "kind": "naive",
+   "tag": "Precipitation assigned to the following hour",
+   "detect": {
+    "field": "operating_date",
+    "value": "2023-05-06",
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "wettest_start_utc": "2023-05-05T23:00:00Z",
+   "wettest_finish_utc": "2023-05-06T00:00:00Z",
+   "wettest_depth_mm": 2.9,
+   "operating_date": "2023-05-05"
+  },
+  "program": "reference/gold.py"
+ }
+}

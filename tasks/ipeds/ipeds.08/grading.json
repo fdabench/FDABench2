@@ -1,0 +1,125 @@
+{
+ "det": [
+  {
+   "field": "national_cost",
+   "check": "numeric_tolerance",
+   "expected": 31651,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "available_cost_rows",
+   "check": "numeric_tolerance",
+   "expected": 3199,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "invalid_cost_tokens",
+   "check": "numeric_tolerance",
+   "expected": 3074,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "published_cost_mean",
+   "check": "numeric_tolerance",
+   "expected": 31651.0756486402,
+   "atol": 0.01,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.cost_median_substitution",
+   "ku_id": "ipeds.doc.cost_mean",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "national_cost",
+    "value": 25367,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.cost_cents_as_dollars",
+   "ku_id": "ipeds.doc.cost_mean",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "national_cost",
+    "value": 317,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.cost_invalid_tokens_included",
+   "ku_id": "ipeds.doc.cost_mean",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "invalid_cost_tokens",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "available_cost_rows": 3199,
+   "invalid_cost_tokens": 3074,
+   "national_cost": 31651,
+   "published_cost_mean": 31651.0756486402
+  },
+  "cross_check": "agree:DuckDB mean, exact Decimal sum/count, and NA-sentinel exclusion",
+  "fingerprints": {
+   "available_cost_rows": {
+    "context": "cost rows",
+    "correct": 3199,
+    "naive": 6273,
+    "tol": 0
+   },
+   "cents_misread_rounded": {
+    "context": "dollars",
+    "correct": 31651,
+    "naive": 317,
+    "tol": 0
+   },
+   "invalid_cost_tokens": {
+    "context": "NA costs",
+    "correct": 3074,
+    "naive": 0,
+    "tol": 0
+   },
+   "published_cost_mean": {
+    "context": "dollars",
+    "correct": 31651.0756486402,
+    "naive": 25367.0,
+    "tol": 0.01
+   },
+   "published_cost_rounded": {
+    "context": "dollars",
+    "correct": 31651,
+    "naive": 25367,
+    "tol": 0
+   },
+   "published_cost_sum": {
+    "context": "dollars",
+    "correct": 101251791.0,
+    "naive": null,
+    "tol": 0.01
+   },
+   "snapshot_rows": {
+    "context": "rows",
+    "correct": 6273,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

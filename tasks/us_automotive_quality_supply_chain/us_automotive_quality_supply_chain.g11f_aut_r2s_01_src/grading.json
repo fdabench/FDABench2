@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "field": "no_crash_reports",
+   "check": "numeric_tolerance",
+   "expected": 39,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "no_injury_reports",
+   "check": "numeric_tolerance",
+   "expected": 41,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "neither_reported",
+   "check": "numeric_tolerance",
+   "expected": 39,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "routine_review_pct",
+   "check": "numeric_tolerance",
+   "expected": 90.697674,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_src.naive.no_crash_reports",
+   "kind": "naive",
+   "tag": "AUT-R2S-01",
+   "description": "Preserving API false and zero responses versus interpreting the projected NULLs as unknown.",
+   "detect": {
+    "field": "no_crash_reports",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_src.naive.no_injury_reports",
+   "kind": "naive",
+   "tag": "AUT-R2S-01",
+   "description": "Preserving API false and zero responses versus interpreting the projected NULLs as unknown.",
+   "detect": {
+    "field": "no_injury_reports",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_src.naive.neither_reported",
+   "kind": "naive",
+   "tag": "AUT-R2S-01",
+   "description": "Preserving API false and zero responses versus interpreting the projected NULLs as unknown.",
+   "detect": {
+    "field": "neither_reported",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_src.naive.routine_review_pct",
+   "kind": "naive",
+   "tag": "AUT-R2S-01",
+   "description": "Preserving API false and zero responses versus interpreting the projected NULLs as unknown.",
+   "detect": {
+    "field": "routine_review_pct",
+    "value": 0.0,
+    "atol": 0.001
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "no_crash_reports": 39,
+   "no_injury_reports": 41,
+   "neither_reported": 39,
+   "routine_review_pct": 90.697674
+  },
+  "program": "reference/gold.py"
+ }
+}

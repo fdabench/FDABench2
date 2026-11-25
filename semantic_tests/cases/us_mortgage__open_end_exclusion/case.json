@@ -1,0 +1,22 @@
+{
+ "case_id": "us_mortgage__open_end_exclusion",
+ "space": "us_mortgage",
+ "def_id": "us_mortgage.doc.open_end_exclusion",
+ "rule": "Closed-end mortgage dollar aggregates include only applications whose loan features are flagged as not an open-end line of credit (open_end_line_of_credit = '2'), excluding open-end lines of credit (code '1').",
+ "quote": "1 - Open-end line of credit",
+ "doc_path": "output/documents/methodology/mortgage_data_methodology/raw/hmda_lar_data_fields.html",
+ "db": "${DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",
+ "tables": [
+  "fact_hmda_applications",
+  "dim_loan_features"
+ ],
+ "key_cols": [
+  "activity_year",
+  "action_taken"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "HMDA reports open-end lines of credit (HELOCs) alongside closed-end mortgages in one table. A closed-end lending aggregate has to filter on the open-end flag in the loan-features dimension. An analyst who sums all loan amounts overstates 2024 closed-end originations by about 14%."
+ },
+ "definition": "A closed-end mortgage aggregate excludes applications flagged as open-end lines of credit (open_end_line_of_credit = 1)."
+}

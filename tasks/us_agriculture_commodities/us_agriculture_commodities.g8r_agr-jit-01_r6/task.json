@@ -1,0 +1,45 @@
+{
+ "task_id": "us_agriculture_commodities.g8r_agr-jit-01_r6",
+ "title": "California Cotton weekly conditions",
+ "type": "report",
+ "persona_context": "You are a weekly market analyst preparing a state commodity conditions monitor.",
+ "question": "Prepare California’s November 16, 2025 cotton observation for the percentage of the crop harvested. Include the source statistic and unit label with the recorded percentage-point reading.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "state": {
+     "type": "string",
+     "desc": "State covered by the weekly conditions observation."
+    },
+    "week": {
+     "type": "string",
+     "desc": "Week-ending date for the market monitor observation."
+    },
+    "commodity": {
+     "type": "string",
+     "desc": "Commodity tracked in the conditions report."
+    },
+    "statistic": {
+     "type": "string",
+     "desc": "Source statistic category for the weekly harvested-progress observation."
+    },
+    "measure": {
+     "type": "number",
+     "unit": "percentage points",
+     "rounding": "integer",
+     "desc": "Recorded percentage-point reading for the harvested share of the selected commodity, state and week."
+    },
+    "unit": {
+     "type": "string",
+     "unit": "label",
+     "desc": "Source unit label for the weekly harvested-progress observation."
+    }
+   }
+  }
+ }
+}

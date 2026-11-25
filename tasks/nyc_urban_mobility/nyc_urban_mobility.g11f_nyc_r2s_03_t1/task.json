@@ -1,0 +1,44 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_03_t1",
+ "title": "February daily business baseline",
+ "type": "analysis",
+ "question": "Finance needs a daily business baseline for February 2024 from the February yellow-taxi filing. What were the total pickups and passenger charges during February, and what did each average per day with recorded pickups?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "monthly_pickups": {
+     "type": "integer",
+     "desc": "Pickups during the reporting month.",
+     "critical": true,
+     "unit": "rides"
+    },
+    "pickups_per_active_day": {
+     "type": "number",
+     "desc": "Mean pickups per day with recorded activity.",
+     "critical": false,
+     "unit": "rides per day",
+     "rounding": "6 decimals"
+    },
+    "monthly_passenger_charges_usd": {
+     "type": "number",
+     "desc": "Passenger charges during the reporting month.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "charges_per_active_day_usd": {
+     "type": "number",
+     "desc": "Mean passenger charges per day with recorded activity.",
+     "critical": false,
+     "unit": "USD per day",
+     "rounding": "6 decimals"
+    }
+   }
+  }
+ }
+}

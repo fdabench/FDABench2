@@ -1,0 +1,47 @@
+{
+ "task_id": "us_mortgage.g11w_29",
+ "title": "Summarize latest escrow servicing activity",
+ "type": "analyze",
+ "persona_context": "You are a mortgage analytics lead preparing a controlled reporting extract.",
+ "question": "Please summarize escrow servicing activity for the latest servicing extract, including its period, row volume, loans, deals, and period coverage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "latest_reporting_period": {
+     "type": "string",
+     "desc": "Most recent servicing reporting period in the extract.",
+     "unit": "month"
+    },
+    "portfolio_rows": {
+     "type": "number",
+     "desc": "Rows in the latest servicing extract.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "loan_count_total": {
+     "type": "number",
+     "desc": "Total loans represented in the latest extract.",
+     "unit": "loans",
+     "rounding": "integer"
+    },
+    "deal_count": {
+     "type": "number",
+     "desc": "Distinct deals represented in the latest extract.",
+     "unit": "deals",
+     "rounding": "integer"
+    },
+    "period_count": {
+     "type": "number",
+     "desc": "Reporting periods represented for the latest slice.",
+     "unit": "periods",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

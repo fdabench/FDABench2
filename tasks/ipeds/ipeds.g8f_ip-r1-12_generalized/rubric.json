@@ -1,0 +1,71 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-12_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The national summary covers the combined private-control population and reports its population and earnings coverage accurately.",
+   "fails_when": "Fails when either private control group is omitted or the summary uses a different population."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The jurisdiction appendix contains one ordered reconciliation row for every represented code, including residual jurisdictions.",
+   "fails_when": "Fails when a represented jurisdiction is dropped, merged into another scope, or duplicated."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The appendix reconciles its jurisdiction populations and earnings availability to the national summary.",
+   "fails_when": "Fails when the appendix totals cannot be reconciled to the national population or missing-outcome count."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis selects both private control groups before reviewing jurisdiction coverage.",
+   "fails_when": "Fails when jurisdiction counts are produced from only one private control group."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis applies one consistent numeric parsing treatment when summarizing earnings across the population and appendix.",
+   "fails_when": "Fails when unavailable outcomes are treated as measured earnings or use a different treatment by jurisdiction."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report presents the national measures and the jurisdiction appendix in ascending uppercase jurisdiction-code order.",
+   "fails_when": "Fails when the coverage review is not presented in a reproducible order or omits its jurisdiction context."
+  }
+ ]
+}

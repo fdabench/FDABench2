@@ -1,0 +1,13 @@
+{
+ "description": "Late 2023 filing adds 10 new operating (Status OP) Texas generators to the operable tab, cloned from existing Texas OP rows with generator IDs not previously used at that plant. Both in-service and naive totals increase by the same amount.",
+ "sql": [
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('ST1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10072' AND \"Generator ID\" = 'GEN1' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('ST1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10154' AND \"Generator ID\" = 'GEN1' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('ST1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10154' AND \"Generator ID\" = 'GEN2' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('ST1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10154' AND \"Generator ID\" = 'GEN3' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('ST1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10167' AND \"Generator ID\" = 'GEN1' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('ST1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10243' AND \"Generator ID\" = 'GEN5' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('ST1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10298' AND \"Generator ID\" = 'GT1' ",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('ST1' AS \"Generator ID\") FROM dim_generator_yearly_operable WHERE report_year = 2023 AND \"Plant Code\" = '10298' AND \"Generator ID\" = 'GT2' "
+ ]
+}

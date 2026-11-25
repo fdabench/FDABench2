@@ -1,0 +1,6 @@
+{
+ "description": "Texas 2025 state estimates are released: TX's 2024 total production expenses, interest, capital consumption, operating expenses, value of production and Government payments rows (EXP basis) are cloned as Year 2025.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year) FROM fact_farm_income_annual WHERE State='TX' AND Year=2024 AND artificialKey IN ('EXATXPE--EXP','EXATXIN--EXP','EXATXCC--EXP','EXATXPEOEEXP','FIATXVPAS--P','GPATXGPTLVAP')"
+ ]
+}

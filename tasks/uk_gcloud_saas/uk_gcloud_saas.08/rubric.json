@@ -1,0 +1,69 @@
+{
+ "task_id": "uk_gcloud_saas.08",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The transition card exposes the difference between the G-Cloud 14 register start and its announced launch.",
+   "fails_when": "Fails when the register start is presented as the announcement date."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The undated G-Cloud 10 baseline survives in the chronology with a null date.",
+   "fails_when": "Fails when an invented launch date replaces the missing date or the baseline is dropped."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The two framework-event tables are reconciled as copies before distinct transition notices are counted.",
+   "fails_when": "Fails when their rows are concatenated as independent notices."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Register overlap arithmetic includes both boundary days and treats month-only dates as the first day of their month.",
+   "fails_when": "Fails when exclusive-end arithmetic or month-end imputation changes the overlap calculation."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "A framework appointment period is distinguished from a go-live announcement.",
+   "fails_when": "Fails when administrative register coverage is described as equivalent to customer availability."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Application and delay notices are retained alongside launch notices in date order.",
+   "fails_when": "Fails when the chronology contains only go-live records."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_02_t2",
+ "title": "Budget launch-quality outreach",
+ "type": "analyze",
+ "question": "Partner Success is budgeting outreach for App Store apps first released in 2025. Customer scores below 4.5 stars trigger a $75 contact. How many apps need outreach, what will it cost, what fraction of customer-scored launches does that represent, and how many stars below the threshold do those apps collectively fall?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "outreach_apps": {
+     "type": "number",
+     "desc": "Launches needing a partner contact.",
+     "critical": true,
+     "rounding": "integer"
+    },
+    "outreach_dollars": {
+     "type": "number",
+     "desc": "Total outreach budget in dollars.",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "outreach_share": {
+     "type": "number",
+     "desc": "Fraction of customer-scored launches needing outreach.",
+     "critical": false,
+     "rounding": "six decimal places"
+    },
+    "combined_shortfall": {
+     "type": "number",
+     "desc": "Combined score shortfall among launches needing outreach.",
+     "critical": false,
+     "rounding": "six decimal places"
+    }
+   }
+  }
+ }
+}

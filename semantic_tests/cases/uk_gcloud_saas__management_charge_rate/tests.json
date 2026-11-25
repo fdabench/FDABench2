@@ -1,0 +1,60 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_procurement_award",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_procurement_award\" VALUES (NULL, '2019-Q2', 'contracts_finder', '84746258-a51f-4f8c-9b2a-837269f4280b', '', 'BIP388096365', 'https://www.contractsfinder.service.gov.uk/Notice/84746258-a51f-4f8c-9b2a-837269f4280b', 'GB-Glasgow: Vulnerability & Configuration Software', 'Vulnerability & Configuration Software Licences and one year support.', '2019-04-03', '2019-03-01', '2019-03-04', '2020-03-03', '11.99', 'Student Loans Company', 'Softcat PLC', 140475.51, 140592.67, 140475.0, NULL, '72261000', '72000000 72200000 72260000', 'Software support services', 'IT services: consulting, software development, Internet and support, Software programming and consultancy services, Software-related services', 'Scotland', 'Contract', 'Awarded', 'False', 'False', 'False', 'cloud software|hosted software|software subscription', 'subscription_software')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_procurement_award",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_procurement_award\" SET \"award_value_gbp\" = 154523.06 WHERE CAST(\"snapshot_date\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"slice_key\" AS VARCHAR) IS NOT DISTINCT FROM '2019-Q2' AND CAST(\"source_platform\" AS VARCHAR) IS NOT DISTINCT FROM 'contracts_finder' AND CAST(\"notice_id\" AS VARCHAR) IS NOT DISTINCT FROM '84746258-a51f-4f8c-9b2a-837269f4280b' AND CAST(\"parent_notice_id\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"notice_identifier\" AS VARCHAR) IS NOT DISTINCT FROM 'BIP388096365' AND CAST(\"notice_url\" AS VARCHAR) IS NOT DISTINCT FROM 'https://www.contractsfinder.service.gov.uk/Notice/84746258-a51f-4f8c-9b2a-837269f4280b' AND CAST(\"title\" AS VARCHAR) IS NOT DISTINCT FROM 'GB-Glasgow: Vulnerability & Configuration Software' AND CAST(\"description\" AS VARCHAR) IS NOT DISTINCT FROM 'Vulnerability & Configuration Software Licences and one year support.' AND CAST(\"published_date\" AS VARCHAR) IS NOT DISTINCT FROM '2019-04-03' AND CAST(\"awarded_date\" AS VARCHAR) IS NOT DISTINCT FROM '2019-03-01' AND CAST(\"contract_start_date\" AS VARCHAR) IS NOT DISTINCT FROM '2019-03-04' AND CAST(\"contract_end_date\" AS VARCHAR) IS NOT DISTINCT FROM '2020-03-03' AND CAST(\"duration_months\" AS VARCHAR) IS NOT DISTINCT FROM '11.99' AND CAST(\"buyer_name\" AS VARCHAR) IS NOT DISTINCT FROM 'Student Loans Company' AND CAST(\"supplier_name\" AS VARCHAR) IS NOT DISTINCT FROM 'Softcat PLC' AND CAST(\"cpv_codes\" AS VARCHAR) IS NOT DISTINCT FROM '72261000' AND CAST(\"cpv_codes_extended\" AS VARCHAR) IS NOT DISTINCT FROM '72000000 72200000 72260000' AND CAST(\"cpv_description\" AS VARCHAR) IS NOT DISTINCT FROM 'Software support services' AND CAST(\"cpv_description_expanded\" AS VARCHAR) IS NOT DISTINCT FROM 'IT services: consulting, software development, Internet and support, Software programming and consultancy services, Software-related services' AND CAST(\"region\" AS VARCHAR) IS NOT DISTINCT FROM 'Scotland' AND CAST(\"notice_type\" AS VARCHAR) IS NOT DISTINCT FROM 'Contract' AND CAST(\"notice_status\" AS VARCHAR) IS NOT DISTINCT FROM 'Awarded' AND CAST(\"suitable_for_sme\" AS VARCHAR) IS NOT DISTINCT FROM 'False' AND CAST(\"awarded_to_sme\" AS VARCHAR) IS NOT DISTINCT FROM 'False' AND CAST(\"awarded_to_vcse\" AS VARCHAR) IS NOT DISTINCT FROM 'False' AND CAST(\"source_queries\" AS VARCHAR) IS NOT DISTINCT FROM 'cloud software|hosted software|software subscription' AND CAST(\"matched_terms\" AS VARCHAR) IS NOT DISTINCT FROM 'subscription_software'"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_procurement_award",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_procurement_award\" VALUES (NULL, '2021-Q1', 'contracts_finder', 'e00c57c9-ceac-4801-81f1-d90461608d4b', '', 'ITP1524', 'https://www.contractsfinder.service.gov.uk/Notice/e00c57c9-ceac-4801-81f1-d90461608d4b', 'Microsoft Dynamics 365 - VOA Project Inception - Ratification of architectural components at a high to mid-level', 'Please note that this contract has already been awarded and that this contract is being published for transparency purposes only. \r\n\r\nMicrosoft Dynamics 365 - VOA Project Inception - Ratification of architectural components at a high to mid-level \r\n\r\nCall Off from Crown Commercial Services \r\n\r\nG-Cloud 12 Framework Agreement RM1557.12, Lot 3 Cloud Support.\r\n\r\nThis contract is for the provision of \r\nMicrosoft Dynamics 365 - VOA Project Inception - Ratification of architectural components at a high to mid-level', '2021-03-04', '2021-02-09', '2021-02-10', '2023-02-09', '23.95', 'Valuation Office Agency', 'HITACHI SOLUTIONS EUROPE LTD', 150000.0, 75156.58, 150000.0, NULL, '72000000', '72000000', 'IT services: consulting, software development, Internet and support', 'IT services: consulting, software development, Internet and support', 'North East,North West,Yorkshire and The Humber,East Midlands,West Midlands,East of England,London,South East,South West,Scotland,Wales,Northern Ireland', 'Contract', 'Awarded', 'False', 'False', 'False', 'G-Cloud|cloud platform|cloud software', 'g_cloud')"
+  ],
+  "expected_diff": {
+   "2021": [
+    3028067.6948249983,
+    3029192.6948249983
+   ],
+   "ALL": [
+    115445683.46714997,
+    115446808.46714991
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_procurement_award",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_procurement_award\" VALUES (NULL, '2021-Q1', 'contracts_finder', 'e00c57c9-ceac-4801-81f1-d90461608d4b', '', 'ITP1524', 'https://www.contractsfinder.service.gov.uk/Notice/e00c57c9-ceac-4801-81f1-d90461608d4b', 'Microsoft Dynamics 365 - VOA Project Inception - Ratification of architectural components at a high to mid-level', 'Please note that this contract has already been awarded and that this contract is being published for transparency purposes only. \r\n\r\nMicrosoft Dynamics 365 - VOA Project Inception - Ratification of architectural components at a high to mid-level \r\n\r\nCall Off from Crown Commercial Services \r\n\r\nG-Cloud 12 Framework Agreement RM1557.12, Lot 3 Cloud Support.\r\n\r\nThis contract is for the provision of \r\nMicrosoft Dynamics 365 - VOA Project Inception - Ratification of architectural components at a high to mid-level', '2021-03-04', '2015-03-16', '2021-02-10', '2023-02-09', '23.95', 'Valuation Office Agency', 'HITACHI SOLUTIONS EUROPE LTD', 150000.0, 75156.58, 150000.0, NULL, '72000000', '72000000', 'IT services: consulting, software development, Internet and support', 'IT services: consulting, software development, Internet and support', 'North East,North West,Yorkshire and The Humber,East Midlands,West Midlands,East of England,London,South East,South West,Scotland,Wales,Northern Ireland', 'Contract', 'Awarded', 'False', 'False', 'False', 'G-Cloud|cloud platform|cloud software', 'g_cloud')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    115445683.46714997,
+    115446808.46714991
+   ],
+   "2015": [
+    1973.52,
+    3098.52
+   ]
+  }
+ }
+]

@@ -1,0 +1,103 @@
+{
+ "det": [
+  {
+   "field": "alert_calendar_days",
+   "check": "numeric_tolerance",
+   "expected": 20,
+   "atol": 0.1,
+   "critical": false
+  },
+  {
+   "field": "alert_observations",
+   "check": "numeric_tolerance",
+   "expected": 190,
+   "atol": 0.1,
+   "critical": true
+  },
+  {
+   "field": "mean_alert_visibility_miles",
+   "check": "numeric_tolerance",
+   "expected": 0.8585,
+   "atol": 0.0001,
+   "critical": false
+  },
+  {
+   "field": "review_budget_usd",
+   "check": "numeric_tolerance",
+   "expected": 3420,
+   "atol": 0.01,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-05_t2.alert_observations",
+   "kind": "naive",
+   "tag": "visibility",
+   "detect": {
+    "field": "alert_observations",
+    "value": 140,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-05_t2.mean_alert_visibility_miles",
+   "kind": "naive",
+   "tag": "visibility",
+   "detect": {
+    "field": "mean_alert_visibility_miles",
+    "value": 1.0161,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-05_t2.review_budget_usd",
+   "kind": "naive",
+   "tag": "visibility",
+   "detect": {
+    "field": "review_budget_usd",
+    "value": 2520,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "alert_calendar_days": 20,
+   "alert_observations": 190,
+   "mean_alert_visibility_miles": 0.8585,
+   "review_budget_usd": 3420
+  },
+  "fingerprints": {
+   "alert_calendar_days": {
+    "context": "Qualified low-visibility readings increase the thresholded review workload and budget.",
+    "correct": 20,
+    "naive": 20,
+    "tol": 0.1
+   },
+   "alert_observations": {
+    "context": "Qualified low-visibility readings increase the thresholded review workload and budget.",
+    "correct": 190,
+    "naive": 140,
+    "tol": 0.1
+   },
+   "mean_alert_visibility_miles": {
+    "context": "Qualified low-visibility readings increase the thresholded review workload and budget.",
+    "correct": 0.8585,
+    "naive": 1.0161,
+    "tol": 0.0001
+   },
+   "review_budget_usd": {
+    "context": "Qualified low-visibility readings increase the thresholded review workload and budget.",
+    "correct": 3420,
+    "naive": 2520,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

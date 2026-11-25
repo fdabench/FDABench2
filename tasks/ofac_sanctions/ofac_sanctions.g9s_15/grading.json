@@ -1,0 +1,76 @@
+{
+ "det": [
+  {
+   "field": "bridge_rows",
+   "check": "field_equals",
+   "expected": 19760,
+   "critical": true
+  },
+  {
+   "field": "exact_match_rows",
+   "check": "field_equals",
+   "expected": 0,
+   "critical": true
+  },
+  {
+   "field": "join_key_rule",
+   "check": "field_equals",
+   "expected": "Comparison-supplied identifiers",
+   "critical": false
+  },
+  {
+   "field": "ofac_sdn_true_rows",
+   "check": "field_equals",
+   "expected": 913,
+   "critical": false
+  },
+  {
+   "field": "true_match_pct",
+   "check": "numeric_tolerance",
+   "expected": 4.6204,
+   "critical": false,
+   "atol": 0.0001
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g9s_15.assume_exact",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "exact_match_rows",
+    "value": 913,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "bridge_rows": 19760,
+   "exact_match_rows": 0,
+   "join_key_rule": "Comparison-supplied identifiers",
+   "ofac_sdn_true_rows": 913,
+   "true_match_pct": 4.6204
+  },
+  "cross_check": "UK candidate rows and evidence strength evaluated within the bridge",
+  "fingerprints": {
+   "confirmed_rows": {
+    "context": "rows",
+    "correct": 913,
+    "naive": 19760,
+    "tol": 0
+   },
+   "confirmed_share": {
+    "context": "percent",
+    "correct": 4.6204,
+    "naive": 100.0,
+    "tol": 0.0001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

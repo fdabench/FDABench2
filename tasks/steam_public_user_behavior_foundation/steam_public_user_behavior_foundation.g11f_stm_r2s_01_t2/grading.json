@@ -1,0 +1,34 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "experienced_reviewers",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "field": "experienced_share_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": false
+  },
+  {
+   "field": "experienced_positive_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": false
+  },
+  {
+   "field": "experienced_helpful_votes",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": false
+  }
+ ],
+ "det_gate": "all"
+}

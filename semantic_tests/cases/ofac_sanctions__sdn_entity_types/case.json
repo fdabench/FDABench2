@@ -1,0 +1,22 @@
+{
+ "case_id": "ofac_sanctions__sdn_entity_types",
+ "space": "ofac_sanctions",
+ "def_id": "ofac_sanctions.doc.sdn_entity_types",
+ "rule": "The SDN population counts every listed subject type (individuals, entities/groups, vessels and aircraft), not only corporate entities.",
+ "quote": "It also lists individuals, groups, and entities, such as terrorists and narcotics traffickers designated under programs that are not country-specific.",
+ "doc_path": "output/documents/methodology/ofac_sdn_data_spec/raw/sdn_data_formats_landing.html",
+ "doc_url": "https://web.archive.org/web/20230426070919id_/https://ofac.treasury.gov/specially-designated-nationals-list-data-formats-data-schemas",
+ "db": "${DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb",
+ "tables": [
+  "fact_sdn_entity",
+  "fact_sdn_program_designation"
+ ],
+ "key_cols": [
+  "program_code"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Sanctions exposure denominators and program counts must include individuals, vessels and aircraft; an analyst reading 'SDN entities' as companies filters entity_type='entity' and undercounts (e.g. SDGT 3097 vs 1252)."
+ },
+ "definition": "The SDN population includes individuals, groups, and entities, not only corporate entities."
+}

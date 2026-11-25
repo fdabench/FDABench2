@@ -1,0 +1,40 @@
+{
+ "task_id": "eu_electricity_market.g11t_eu_rev_02_n2",
+ "title": "French settlement staffing and exposure",
+ "type": "analyze",
+ "persona_context": "You support a French electricity balance responsible party operations desk.",
+ "question": "Operations needs the French balancing desk's capacity estimate for its 12 March 2025 meeting. We're covering one full UTC day for 8 BRP portfolios, with a 3-minute review for each portfolio every interval. How long is the settlement interval, how many reviews and analyst hours does that imply, and how much energy would a steady 96 MW shortfall represent for one portfolio in one interval?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "interval_minutes": {
+     "type": "number",
+     "desc": "The duration of a settlement interval for the requested operating context.",
+     "unit": "minutes",
+     "critical": true
+    },
+    "daily_reviews": {
+     "type": "number",
+     "desc": "The total number of portfolio reviews needed across the full UTC day.",
+     "unit": "reviews",
+     "critical": true
+    },
+    "analyst_hours": {
+     "type": "number",
+     "desc": "The analyst time needed to complete the day's portfolio reviews.",
+     "unit": "hours"
+    },
+    "shortfall_mwh": {
+     "type": "number",
+     "desc": "The energy deficit from the stated steady shortfall in one portfolio over one settlement interval.",
+     "unit": "MWh"
+    }
+   }
+  }
+ }
+}

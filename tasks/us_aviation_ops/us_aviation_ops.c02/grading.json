@@ -1,0 +1,37 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "mean_departure_delay_minutes",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "early_departure_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "numeric_departure_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "missing_departure_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

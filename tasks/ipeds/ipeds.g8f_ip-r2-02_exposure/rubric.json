@@ -1,0 +1,71 @@
+{
+ "task_id": "ipeds.g8f_ip-r2-02_exposure",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The comparison reports schemas in source order for the twenty nineteen and twenty twenty-four EFFY partitions.",
+   "fails_when": "fails when columns are alphabetized or treated as an unordered set."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Removed fields are the X-prefixed columns present only in the early EFFY schema, while added fields are the recent-only columns.",
+   "fails_when": "fails when shared columns are classified as additions or removals."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The common-column list preserves the order in which fields occur in the early EFFY schema.",
+   "fails_when": "fails when the intersection is reordered independently of source schema order."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The row totals count raw records in each year partition without aggregating by UNITID or study level.",
+   "fails_when": "fails when row counts are grouped into institution totals."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The 2024 EFFY data dictionary is used to interpret the schema delta alongside direct inspection of both Parquet partitions.",
+   "fails_when": "fails when the schema verdict is based only on column names from one year."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The conclusion calls for a year-specific reader branch because the EFFY layouts have different fields.",
+   "fails_when": "fails when one fixed projection is claimed to handle both layouts."
+  }
+ ]
+}

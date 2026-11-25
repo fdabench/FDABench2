@@ -1,0 +1,40 @@
+{
+ "task_id": "us_retail_banking_supervision.g11s_bk_r2_13_k",
+ "title": "Archived national exemption exhibit",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst supporting regulatory reporting and audit review.",
+ "question": "Internal audit is rebuilding the national HMDA asset-size exemption exhibit used at the March 2020 planning meeting. How many FDIC institutions qualified, what were their combined assets and deposits, and how large was the biggest qualifying institution by assets? Please present the balances in dollars.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "exempt_institutions": {
+     "type": "number",
+     "desc": "Institutions covered by the asset-size exemption.",
+     "unit": "institutions",
+     "critical": true
+    },
+    "exempt_assets_usd": {
+     "type": "number",
+     "desc": "Combined assets of the qualifying institutions.",
+     "unit": "USD"
+    },
+    "exempt_deposits_usd": {
+     "type": "number",
+     "desc": "Combined deposits of the qualifying institutions.",
+     "unit": "USD",
+     "critical": true
+    },
+    "largest_exempt_assets_usd": {
+     "type": "number",
+     "desc": "Assets of the largest qualifying institution.",
+     "unit": "USD"
+    }
+   }
+  }
+ }
+}

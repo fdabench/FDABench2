@@ -1,0 +1,82 @@
+{
+ "det": [
+  {
+   "field": "receipt_row_count",
+   "check": "numeric_tolerance",
+   "expected": 27217,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "reporting_month_count",
+   "check": "numeric_tolerance",
+   "expected": 12,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "reported_receipts",
+   "check": "numeric_tolerance",
+   "expected": 13741164740.0,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "reported_unit",
+   "check": "field_equals",
+   "expected": "Mcf",
+   "critical": true
+  },
+  {
+   "field": "conversion_factor",
+   "check": "numeric_tolerance",
+   "expected": 1000,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "equivalent_cubic_feet",
+   "check": "numeric_tolerance",
+   "expected": 13741164740000.0,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.10.unscaled_mcf",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "equivalent_cubic_feet",
+    "value": 13741164740.0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_power_sector.10.wrong_source_label",
+   "kind": "naive",
+   "tag": "wrong_definition",
+   "detect": {
+    "field": "reported_unit",
+    "value": "cubic_feet"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "receipt_row_count": 27217,
+   "reporting_month_count": 12,
+   "reported_receipts": 13741164740.0,
+   "reported_unit": "Mcf",
+   "conversion_factor": 1000,
+   "equivalent_cubic_feet": 13741164740000.0
+  },
+  "cross_check": "runtime database calculation and independent reconciliation",
+  "program": "reference/gold.py"
+ }
+}

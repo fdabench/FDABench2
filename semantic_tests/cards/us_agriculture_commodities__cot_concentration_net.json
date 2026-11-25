@@ -1,0 +1,249 @@
+{
+ "card_id": "us_agriculture_commodities__cot_concentration_net",
+ "space": "us_agriculture_commodities",
+ "key_cols": [
+  "market",
+  "year"
+ ],
+ "metric": {
+  "name": "avg_top4_net_long_concentration_pct",
+  "description": "For one market in one report year: the mean, over that year's valid weekly futures-only COT disaggregated releases, of the percentage of total open interest held by the 4 largest traders' long positions on a NET basis (each trader's equal long and short positions are offset first). The extra row with market='ALL' and year='ALL' is the same mean computed over every valid weekly observation of every market and year pooled together. Values are percentages averaged as-is (31.4 means 31.4% of open interest).",
+  "unit": "percent of open interest (percent points; no conversion applied)",
+  "grain": [
+   {
+    "column": "market",
+    "meaning": "The release's market name, whitespace-trimmed (warehouse column Market_and_Exchange_Names, feed column market_and_exchange_names). Grouping is by this name string, not by contract code, so distinct contract codes sharing the same trimmed name are pooled into one row. The overall row carries the literal value 'ALL'."
+   },
+   {
+    "column": "year",
+    "meaning": "The calendar year of the release's report date (warehouse column 'Report_Date_as_YYYY-MM-DD', feed column report_date_as_yyyy_mm_dd; trimmed and parsed as a date), rendered as text. The overall row carries the literal value 'ALL'."
+   }
+  ],
+  "tables": [
+   "cftc_cot_weekly_disagg",
+   "fact_cot_disaggregated_weekly"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Concentration is measured on a NET basis: the weekly ratio used is the net 4-largest-trader long concentration - Conc_Net_LE_4_TDR_Long_All in the warehouse, conc_net_le_4_tdr_long_all in the feed - i.e. the % of open interest held by the 4 largest traders' long positions after each trader's equal long and short positions are offset. The gross columns (Conc_Gross_LE_4_TDR_Long_All / conc_gross_le_4_tdr_long_all) are read into staging but never used and must not be substituted. Type handling: all string fields are whitespace-trimmed; the warehouse ratio is parsed leniently to a number, so a blank or malformed warehouse value becomes NULL instead of failing the run; the feed ratio is parsed strictly, so a malformed feed value fails the run. No unit conversion: the ratio is already a percentage and is averaged as-is.",
+   "misreading": "An analyst would take the gross long ratio (Conc_Gross_LE_4_TDR_Long_All) - nearly identical wording and always greater than or equal to the net ratio - or mix gross and net across weeks, systematically overstating concentration; some would also rescale the percentage to a 0-1 fraction.",
+   "sites": [
+    "s4",
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only futures-only releases are in scope: a release is kept only if its report type (FutOnly_or_Combined in the warehouse, futonly_or_combined in the feed, after trimming) equals exactly the literal 'FutOnly'. Combined futures-plus-options releases of the same market and week are excluded entirely.",
+   "misreading": "An analyst would also keep 'Combined' releases - most markets publish both - so the same market-week enters the average twice and option-driven ratios shift it; or would filter on a near-miss literal like 'Futures Only' and end up with an empty or wrong scope.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The warehouse table cftc_cot_weekly_disagg is the source of record; the feed table fact_cot_disaggregated_weekly only supplies releases not yet loaded. A feed release is discarded whenever any warehouse release matches it on all three of: trimmed cftc_contract_market_code, report date (feed report_date_as_yyyy_mm_dd trimmed and read as a date), and trimmed report type. The match key is contract code + report date + report type, never the market name. After this check, the surviving feed releases are stacked on top of all warehouse releases; nothing else is de-duplicated. Precedence is unconditional: the feed copy is dropped even when the matching warehouse copy's net ratio is NULL (that week then contributes nothing), and rows duplicated inside a single source are kept, each occurrence counting in the average.",
+   "misreading": "An analyst would stack both tables without the precedence check, double-counting every already-loaded week or blending stale warehouse values with revised feed values; or would de-duplicate on market name, wrongly collapsing distinct contract codes that share a name.",
+   "sites": [
+    "s1",
+    "s7",
+    "s8",
+    "s9"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A release whose net long ratio is NULL - missing, or blank/malformed in the warehouse where the lenient parse yields NULL - is excluded from the average; it is never treated as 0. Each average divides by the number of weeks with a valid ratio only, so a market-year can be computed from a partial year of weeks.",
+   "misreading": "An analyst would impute 0 for missing weeks (dragging the average down) or drop a market-year entirely when any week is missing; both yield numbers different from the certified mean.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The value is the simple unweighted arithmetic mean of the weekly net ratios, produced at two levels: (1) one row per market name and report year, averaging that market-year's valid weekly ratios; (2) one additional row with market='ALL' and year='ALL' averaging every valid weekly observation across all markets and years in a single pool. The ALL row is a flat pooled mean - not the mean of the per-market-year rows - and nothing is weighted by open interest or by week count.",
+   "misreading": "An analyst would compute the ALL/ALL figure as the average of the market-year averages, or weight large markets / heavily traded weeks more; both differ from the pooled weekly mean the code produces.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT EXISTS(SELECT 1 FROM staged_base AS b WHERE b.contract_code = TRIM(v.cftc_co",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "report_type = 'FutOnly'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m01",
+    "m15"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT conc_net_4_long IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m16"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "TRY_CAST(TRIM(Conc_Net_LE_4_TDR_Long_All) AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "TRY_CAST(TRIM(Conc_Gross_LE_4_TDR_Long_All) AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "AVG(conc_4_long)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "b.contract_code = TRIM(v.cftc_contract_market_code)",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m17",
+    "m21"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "b.report_date = CAST(TRIM(v.report_date_as_yyyy_mm_dd) AS DATE)",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m18",
+    "m22"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "b.report_type = TRIM(v.futonly_or_combined)",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m19",
+    "m20"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

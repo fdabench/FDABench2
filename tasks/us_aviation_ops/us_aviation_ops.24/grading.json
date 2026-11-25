@@ -1,0 +1,319 @@
+{
+ "det": [
+  {
+   "field": "airport_context_rows",
+   "check": "numeric_tolerance",
+   "expected": 25,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "arrival_rows_2024",
+   "check": "numeric_tolerance",
+   "expected": 7079061,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "origin_airport_matched_rows",
+   "check": "numeric_tolerance",
+   "expected": 4136385,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "strict_on_time_rate",
+   "check": "numeric_tolerance",
+   "expected": 0.791828,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "boundary_arrival_rate",
+   "check": "numeric_tolerance",
+   "expected": 0.006688,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "peak_boundary_day",
+   "check": "field_equals",
+   "expected": "2024-07-25",
+   "critical": false
+  },
+  {
+   "field": "peak_boundary_count",
+   "check": "numeric_tolerance",
+   "expected": 197,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "arrival_event_basis",
+   "check": "field_equals",
+   "expected": "Gate arrival",
+   "critical": true
+  },
+  {
+   "field": "monthly_reconciliation",
+   "check": "list_exact",
+   "expected": [
+    {
+     "boundary_arrivals": 3902,
+     "delay_sum_minutes": 5438787,
+     "month": "2024-01",
+     "observed_arrivals": 525370,
+     "strict_punctual_arrivals": 398960
+    },
+    {
+     "boundary_arrivals": 3247,
+     "delay_sum_minutes": 305789,
+     "month": "2024-02",
+     "observed_arrivals": 515269,
+     "strict_punctual_arrivals": 433233
+    },
+    {
+     "boundary_arrivals": 3934,
+     "delay_sum_minutes": 3807805,
+     "month": "2024-03",
+     "observed_arrivals": 585413,
+     "strict_punctual_arrivals": 463381
+    },
+    {
+     "boundary_arrivals": 3813,
+     "delay_sum_minutes": 3092578,
+     "month": "2024-04",
+     "observed_arrivals": 576915,
+     "strict_punctual_arrivals": 466967
+    },
+    {
+     "boundary_arrivals": 4439,
+     "delay_sum_minutes": 8418772,
+     "month": "2024-05",
+     "observed_arrivals": 599226,
+     "strict_punctual_arrivals": 440950
+    },
+    {
+     "boundary_arrivals": 4458,
+     "delay_sum_minutes": 7099348,
+     "month": "2024-06",
+     "observed_arrivals": 601272,
+     "strict_punctual_arrivals": 451327
+    },
+    {
+     "boundary_arrivals": 4622,
+     "delay_sum_minutes": 11107566,
+     "month": "2024-07",
+     "observed_arrivals": 613938,
+     "strict_punctual_arrivals": 432073
+    },
+    {
+     "boundary_arrivals": 4080,
+     "delay_sum_minutes": 6398104,
+     "month": "2024-08",
+     "observed_arrivals": 604303,
+     "strict_punctual_arrivals": 462491
+    },
+    {
+     "boundary_arrivals": 3496,
+     "delay_sum_minutes": 576397,
+     "month": "2024-09",
+     "observed_arrivals": 578262,
+     "strict_punctual_arrivals": 488584
+    },
+    {
+     "boundary_arrivals": 3358,
+     "delay_sum_minutes": -780563,
+     "month": "2024-10",
+     "observed_arrivals": 608514,
+     "strict_punctual_arrivals": 528171
+    },
+    {
+     "boundary_arrivals": 3209,
+     "delay_sum_minutes": -185656,
+     "month": "2024-11",
+     "observed_arrivals": 571933,
+     "strict_punctual_arrivals": 488033
+    },
+    {
+     "boundary_arrivals": 4026,
+     "delay_sum_minutes": 4161922,
+     "month": "2024-12",
+     "observed_arrivals": 584832,
+     "strict_punctual_arrivals": 461111
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.24.inclusive_boundary",
+   "ku_id": "us_aviation_ops.arrival_on_time_strict",
+   "kind": "naive",
+   "tag": "boundary_rule",
+   "detect": {
+    "field": "strict_on_time_rate",
+    "value": 0.798517,
+    "atol": 1e-12
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.24.touchdown_event",
+   "ku_id": "us_aviation_ops.gate_arrival_definition",
+   "kind": "naive",
+   "tag": "arrival_event",
+   "detect": {
+    "field": "arrival_event_basis",
+    "value": "Airborne touchdown"
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.24.ignore_boundary_days",
+   "ku_id": "us_aviation_ops.arrival_on_time_strict",
+   "kind": "naive",
+   "tag": "boundary_rule",
+   "detect": {
+    "field": "peak_boundary_count",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "airport_context_rows": 25,
+   "arrival_event_basis": "Gate arrival",
+   "arrival_rows_2024": 7079061,
+   "boundary_arrival_rate": 0.006688,
+   "monthly_reconciliation": [
+    {
+     "boundary_arrivals": 3902,
+     "delay_sum_minutes": 5438787,
+     "month": "2024-01",
+     "observed_arrivals": 525370,
+     "strict_punctual_arrivals": 398960
+    },
+    {
+     "boundary_arrivals": 3247,
+     "delay_sum_minutes": 305789,
+     "month": "2024-02",
+     "observed_arrivals": 515269,
+     "strict_punctual_arrivals": 433233
+    },
+    {
+     "boundary_arrivals": 3934,
+     "delay_sum_minutes": 3807805,
+     "month": "2024-03",
+     "observed_arrivals": 585413,
+     "strict_punctual_arrivals": 463381
+    },
+    {
+     "boundary_arrivals": 3813,
+     "delay_sum_minutes": 3092578,
+     "month": "2024-04",
+     "observed_arrivals": 576915,
+     "strict_punctual_arrivals": 466967
+    },
+    {
+     "boundary_arrivals": 4439,
+     "delay_sum_minutes": 8418772,
+     "month": "2024-05",
+     "observed_arrivals": 599226,
+     "strict_punctual_arrivals": 440950
+    },
+    {
+     "boundary_arrivals": 4458,
+     "delay_sum_minutes": 7099348,
+     "month": "2024-06",
+     "observed_arrivals": 601272,
+     "strict_punctual_arrivals": 451327
+    },
+    {
+     "boundary_arrivals": 4622,
+     "delay_sum_minutes": 11107566,
+     "month": "2024-07",
+     "observed_arrivals": 613938,
+     "strict_punctual_arrivals": 432073
+    },
+    {
+     "boundary_arrivals": 4080,
+     "delay_sum_minutes": 6398104,
+     "month": "2024-08",
+     "observed_arrivals": 604303,
+     "strict_punctual_arrivals": 462491
+    },
+    {
+     "boundary_arrivals": 3496,
+     "delay_sum_minutes": 576397,
+     "month": "2024-09",
+     "observed_arrivals": 578262,
+     "strict_punctual_arrivals": 488584
+    },
+    {
+     "boundary_arrivals": 3358,
+     "delay_sum_minutes": -780563,
+     "month": "2024-10",
+     "observed_arrivals": 608514,
+     "strict_punctual_arrivals": 528171
+    },
+    {
+     "boundary_arrivals": 3209,
+     "delay_sum_minutes": -185656,
+     "month": "2024-11",
+     "observed_arrivals": 571933,
+     "strict_punctual_arrivals": 488033
+    },
+    {
+     "boundary_arrivals": 4026,
+     "delay_sum_minutes": 4161922,
+     "month": "2024-12",
+     "observed_arrivals": 584832,
+     "strict_punctual_arrivals": 461111
+    }
+   ],
+   "origin_airport_matched_rows": 4136385,
+   "peak_boundary_count": 197,
+   "peak_boundary_day": "2024-07-25",
+   "strict_on_time_rate": 0.791828
+  },
+  "cross_check": "agree:document-derived boundary, airport join, and month-sum reconciliation",
+  "fingerprints": {
+   "arrival_event_basis": {
+    "context": "arrival event",
+    "correct": "Gate arrival",
+    "naive": "Airborne touchdown",
+    "tol": 0
+   },
+   "boundary_arrival_rate": {
+    "context": "boundary arrival rate",
+    "correct": 0.006688061457117027,
+    "naive": 0.0,
+    "tol": 1e-12
+   },
+   "origin_airport_matched_rows": {
+    "context": "airport context matches",
+    "correct": 4136385,
+    "naive": 0,
+    "tol": 0
+   },
+   "peak_boundary_count": {
+    "context": "boundary day count",
+    "correct": 197,
+    "naive": 0,
+    "tol": 0
+   },
+   "strict_on_time_rate": {
+    "context": "strict punctuality rate",
+    "correct": 0.7918284879200982,
+    "naive": 0.7985165493772152,
+    "tol": 1e-12
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports first_context_group_rows, second_context_group_rows, and rows_without_context for the origination staging feed.",
+   "fails_when": "Fails when any of first_context_group_rows, second_context_group_rows, and rows_without_context is missing or incorrect."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Filters source records to the requested origination staging feed before computing three mutually exclusive row populations.",
+   "fails_when": "Fails when records outside the requested scope are counted."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Presents three mutually exclusive row populations in the requested grouping and deliverable structure.",
+   "fails_when": "Fails when required groups, years, or components are collapsed."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Uses the source relation and documented keys or dates that define the origination staging feed.",
+   "fails_when": "Fails when an unrelated relation or unsupported key is used."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Applies integer counts and stated units consistently to three mutually exclusive row populations.",
+   "fails_when": "Fails when units, rounding, or count semantics conflict."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Includes a check or supporting evidence that reconciles the reported three mutually exclusive row populations.",
+   "fails_when": "Fails when no auditable validation supports the result."
+  }
+ ]
+}

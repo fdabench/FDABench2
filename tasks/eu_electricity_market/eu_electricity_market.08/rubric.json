@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.08",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The Germany reconciliation delivers the annual net total, signed pumped-storage consumption, the comparison with that production type removed, and both physical-to-logical row diagnostics.",
+   "fails_when": "Fails when any of those five hand-off outputs is missing or the row diagnostics are replaced by a raw-row total."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Hydro pumped storage consumption stays signed as a load contribution in the net-generation total after one observation is retained for each timestamp and production type.",
+   "fails_when": "Fails when the consumption series is made positive, dropped, or added at the repeated physical-row grain."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Germany generation query measures physical rows and distinct timestamp-production-type observations separately before calculating the annual sum.",
+   "fails_when": "Fails when duplicate multiplicity is never measured or the annual sum is taken directly from energycharts_de rows."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The deduplication key contains both ts_utc and production_type_code, and an independent DISTINCT-row calculation is used to reproduce the signed annual totals.",
+   "fails_when": "Fails when timestamp alone is used as the key or the second calculation is absent."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The explanation identifies pumped-storage consumption as electricity used by storage and treats the no-storage figure as a comparison definition rather than the net metric.",
+   "fails_when": "Fails when storage consumption is described as ordinary generation or the comparison is presented as the primary net total."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The same timestamp-production-type collapse and signed storage treatment is applied consistently to the neighboring annual partitions used for the series.",
+   "fails_when": "Fails when another annual partition uses raw repeated rows, a flipped sign, or an invented full-period value."
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "task_id": "ofac_sanctions.19",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "The payload total matches the encoded names in the full alias inventory.",
+   "fails_when": "The total is missing or differs from the inventory byte sum.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "text": "The maximum reports the storage needed by the largest encoded name.",
+   "fails_when": "The maximum is absent or is a character count.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "The overflow count covers names exceeding the proposed slot.",
+   "fails_when": "The count is absent or includes names that fit.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "text": "The selected alias attains the maximum and follows the requested tie-break.",
+   "fails_when": "The identifier is absent or is not the first tied identifier in lexical order.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": true,
+   "text": "The evidence sizes the published name strings using UTF-8 encoding.",
+   "fails_when": "The commands or memo use character length or a Latin-only conversion for storage sizing.",
+   "evidence": [
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "text": "The memo excludes record metadata and terminators from its capacity calculation.",
+   "fails_when": "The evidence includes overhead in the name payload.",
+   "evidence": [
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": true,
+   "text": "The memo explains why the source-script representation matters for the proposed index.",
+   "fails_when": "The memo assumes aliases have already been reduced to Latin spellings or gives no representation rationale.",
+   "evidence": [
+    "final_report"
+   ]
+  }
+ ]
+}

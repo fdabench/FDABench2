@@ -1,0 +1,6 @@
+{
+ "description": "PHOENIX SOFTWARE LIMITED publishes 2 more G-Cloud 14 Lot 2 listings: enterprise editions of its existing resold applications, with new service IDs and a name suffix, and the same name and description wording (no 'software'). The lot-scoped count rises 5->7; the keyword scope stays 0.",
+ "sql": [
+  "INSERT INTO dim_service SELECT * REPLACE ((CAST(990000000000000 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR AS service_id, replace(service_url, service_id, (CAST(990000000000000 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR) AS service_url, service_name || ' - Enterprise edition' AS service_name, regexp_replace(contact_text, 'Service ID\\n[\\s\\S]*?\\nContact', 'Service ID' || chr(10) || (CAST(990000000000000 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR || chr(10) || 'Contact') AS contact_text) FROM dim_service WHERE supplier_name = 'PHOENIX SOFTWARE LIMITED' AND lower(service_name || ' ' || description) NOT LIKE '%software%' ORDER BY service_id LIMIT 2"
+ ]
+}

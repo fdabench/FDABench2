@@ -1,0 +1,46 @@
+{
+ "task_id": "us_agriculture_commodities.g11k_agr-r1-03_t2",
+ "title": "Equipment demonstration coverage",
+ "type": "query",
+ "persona_context": "You support Equipment Dealer Operations with a concise allocation decision.",
+ "question": "Equipment Dealer Operations is designing an Indiana corn planter showcase using the final 2024 NASS acreage distribution. Schedule one demonstration for each row-width band representing at least 1% of acreage. Each demonstration costs $600 to lease. Report the number of demonstrations, the acreage share they represent, the lease cost, and whether the $1,800 budget is sufficient.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "demonstrations": {
+     "type": "integer",
+     "desc": "Number of demonstrations to schedule.",
+     "critical": true,
+     "unit": "demonstrations"
+    },
+    "represented_acreage_percent": {
+     "type": "number",
+     "desc": "Combined share of corn acreage represented by the demonstration program.",
+     "critical": true,
+     "unit": "percent",
+     "rounding": "2 decimal places"
+    },
+    "lease_cost_usd": {
+     "type": "integer",
+     "desc": "Total cost of leasing the demonstration plots.",
+     "critical": false,
+     "unit": "USD"
+    },
+    "budget_decision": {
+     "type": "string",
+     "desc": "Whether the proposed spending fits the available budget.",
+     "critical": false,
+     "allowed_values": [
+      "Within budget",
+      "Additional funding needed"
+     ]
+    }
+   }
+  }
+ }
+}

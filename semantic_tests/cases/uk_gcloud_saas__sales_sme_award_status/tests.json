@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_gcloud_sales_pre2019",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_gcloud_sales_pre2019\" VALUES ('2018-05', '2018-05-01', 'ARCUS GLOBAL LTD', 'London Borough of Hounslow Council', 'g-cloud-9', 'G-Cloud 9', 'Local Government', 'Cloud Hosting', 12234.41, '£12,234.41', 'Medium', 'Large', 'May-18', 'output/datasets/_collected/fact_gcloud_sales_pre2019/raw/fact_gcloud_sales_pre2019.csv')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    0.4518510258757224,
+    0.4518496693899161
+   ],
+   "2018": [
+    0.3948193031181911,
+    0.39481525275434315
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_gcloud_sales_pre2019",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_gcloud_sales_pre2019\" VALUES ('2017-07', '2017-07-01', 'PLUS US WORKFORCE SERVICES LLP', 'Wirral University Teaching Hospital NHS Foundation Trust', 'g-cloud-8', 'G-Cloud 8', 'Health', 'Software as a Service', 12721.15, '£12,721.15', 'Small', 'TBC', 'Jul-17', 'output/datasets/_collected/fact_gcloud_sales_pre2019/raw/fact_gcloud_sales_pre2019.csv')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    0.4518510258757224,
+    0.4518496154229628
+   ],
+   "2017": [
+    0.45839762697937375,
+    0.4583919909282781
+   ]
+  }
+ }
+]

@@ -1,0 +1,69 @@
+{
+ "task_id": "us_aviation_ops.g8f_av-r2-12_far",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Arrival delay is based on the gate-arrival measure arrival delay, while wheels-on is reported only as a separate timestamp coverage field.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The eligible delay denominator includes only rows with an observed arrival delay value.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Strict punctual rows use a gate delay below fifteen minutes and late rows use at least fifteen minutes.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The analysis reports scheduled-arrival coverage independently from touchdown-timestamp coverage.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The airport context count is reported separately from flight-row and delay-row counts.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report explains that gate arrival is the operational basis for the exception classification.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific foundation requirement."
+  }
+ ]
+}

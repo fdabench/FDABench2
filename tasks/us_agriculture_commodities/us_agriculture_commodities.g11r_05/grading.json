@@ -1,0 +1,71 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "commodity",
+   "check": "exact",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "location",
+   "check": "exact",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "missing_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "observed_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "observed_value_mean",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true,
+   "rtol": 0.0001
+  },
+  {
+   "field": "observed_value_sum",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false,
+   "rtol": 0.0001
+  },
+  {
+   "field": "reference_period",
+   "check": "exact",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "year",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

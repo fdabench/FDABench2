@@ -1,0 +1,49 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_01_t2",
+ "title": "Assess experienced Stardew Valley feedback",
+ "type": "analyze",
+ "question": "The Stardew Valley community lead wants to understand feedback from reviewers with at least 6,000 minutes in the game when they posted. How many captured reviewers qualify, and what share of the capture do they represent? Summarize their recommendation rate and the helpful votes their reviews received.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "experienced_reviewers": {
+     "type": "number",
+     "desc": "Captured reviewers meeting the requested experience threshold.",
+     "unit": "reviewers",
+     "rounding": "integer",
+     "critical": true,
+     "tolerance": 0.005
+    },
+    "experienced_share_pct": {
+     "type": "number",
+     "desc": "Share of captured reviewers meeting the experience threshold.",
+     "unit": "percent",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "experienced_positive_pct": {
+     "type": "number",
+     "desc": "Recommendation rate among the experienced reviewers.",
+     "unit": "percent",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "experienced_helpful_votes": {
+     "type": "number",
+     "desc": "Helpful votes received by the experienced reviewers.",
+     "unit": "votes",
+     "rounding": "integer",
+     "critical": false,
+     "tolerance": 0.005
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "task_id": "eu_electricity_market.g11s_eu_it_rev_01_k",
+ "title": "Archived Italian storage exhibit replay",
+ "type": "analyze",
+ "persona_context": "You support the Italian electricity market operations team.",
+ "question": "For the 15 March 2025 backtest meeting, market operations wants to replay the previous month through Italy's archived storage exhibit from the December 2023 meeting. Please recover its energy released, signed charging energy, net contribution and highest combined discharge in an hour.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "discharge_mwh": {
+     "type": "number",
+     "desc": "How much energy the storage facilities released during the reporting period.",
+     "unit": "MWh",
+     "critical": true
+    },
+    "charging_mwh": {
+     "type": "number",
+     "desc": "The signed energy used to charge the storage facilities during the reporting period.",
+     "unit": "MWh",
+     "critical": true
+    },
+    "net_mwh": {
+     "type": "number",
+     "desc": "The storage facilities’ net energy contribution during the reporting period.",
+     "unit": "MWh"
+    },
+    "peak_discharge_mw": {
+     "type": "number",
+     "desc": "The highest combined discharge across the storage facilities in any reporting hour.",
+     "unit": "MW"
+    }
+   }
+  }
+ }
+}

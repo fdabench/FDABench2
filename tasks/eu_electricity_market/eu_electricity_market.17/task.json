@@ -1,0 +1,70 @@
+{
+ "task_id": "eu_electricity_market.17",
+ "title": "Physical transfer baseline",
+ "type": "analyze",
+ "persona_context": "You are a market-integration analyst establishing a reproducible physical-transfer baseline for a European electricity paper.",
+ "question": "Before our market-integration paper goes to review, please audit the physical-transfer baseline across the available archive. Establish throughput for the registered research network, reconcile the supporting link coverage, and measure the worst disagreement between opposite-direction observations. Include a comparison with the archive’s complete calendar years so the reviewer can assess boundary coverage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/17/answer.json",
+   "files": [
+    "submission/17/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "throughput": {
+     "type": "number",
+     "desc": "Undirected physical throughput for the registered research network over the available archive.",
+     "unit": "MWh",
+     "rounding": "3 decimals"
+    },
+    "interconnector_hours": {
+     "type": "number",
+     "desc": "Number of distinct in-scope transfer links and UTC-hour groups represented by the reference register.",
+     "unit": "interconnector-hours",
+     "rounding": "integer"
+    },
+    "scoped_interconnectors": {
+     "type": "number",
+     "desc": "Count of interconnectors whose register row marks them in scope for the baseline.",
+     "unit": "interconnectors",
+     "rounding": "integer"
+    },
+    "directed_rows": {
+     "type": "number",
+     "desc": "Number of source flow observations supporting the baseline.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "complete_year_interconnector_hours": {
+     "type": "number",
+     "desc": "Number of represented transfer-link hours across complete calendar years in the archive.",
+     "unit": "interconnector-hours",
+     "rounding": "integer"
+    },
+    "direction_pair_max_residual_mw": {
+     "type": "number",
+     "desc": "Largest absolute signed residual after matching the two directions at one interconnector-hour.",
+     "unit": "MW",
+     "rounding": "3 decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 25,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 19,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 19
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

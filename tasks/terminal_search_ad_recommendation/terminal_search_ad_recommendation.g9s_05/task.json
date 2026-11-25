@@ -1,0 +1,45 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g9s_05",
+ "title": "Verify MovieLens epoch units",
+ "type": "analyze",
+ "persona_context": "You are the release-data analyst checking a recurring interaction-history extract.",
+ "question": "A release-history report is showing implausibly early dates after a parser change. Verify the earliest and latest rating epochs, provide a mean epoch for a sanity check, and record the source unit that should be used in downstream date conversion.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "earliest_epoch": {
+     "type": "number",
+     "desc": "Minimum rating timestamp value.",
+     "unit": "epoch units",
+     "rounding": "integer"
+    },
+    "latest_epoch": {
+     "type": "number",
+     "desc": "Maximum rating timestamp value.",
+     "unit": "epoch units",
+     "rounding": "integer"
+    },
+    "timestamp_unit": {
+     "type": "string",
+     "desc": "Reporting-language choice for the source time scale.",
+     "allowed_values": [
+      "Whole-second reporting scale",
+      "Thousandth-second reporting scale",
+      "Calendar date text"
+     ]
+    },
+    "mean_epoch_value": {
+     "type": "number",
+     "desc": "Mean rating timestamp in the source time scale.",
+     "unit": "seconds",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

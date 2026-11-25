@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "discharge_mwh",
+   "expected": 195147.0,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "charging_mwh",
+   "expected": -157330.0,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "net_mwh",
+   "expected": 37817.0,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "peak_discharge_mw",
+   "expected": 2723.0,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g11s_eu_it_rev_01_c.other_catalog.discharge_mwh",
+   "kind": "naive",
+   "tag": "other_reporting_catalog",
+   "description": "Applied the other dated reporting catalog to the same observations.",
+   "detect": {
+    "field": "discharge_mwh",
+    "value": 147772.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11s_eu_it_rev_01_c.other_catalog.charging_mwh",
+   "kind": "naive",
+   "tag": "other_reporting_catalog",
+   "description": "Applied the other dated reporting catalog to the same observations.",
+   "detect": {
+    "field": "charging_mwh",
+    "value": -102326.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11s_eu_it_rev_01_c.other_catalog.net_mwh",
+   "kind": "naive",
+   "tag": "other_reporting_catalog",
+   "description": "Applied the other dated reporting catalog to the same observations.",
+   "detect": {
+    "field": "net_mwh",
+    "value": 45446.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11s_eu_it_rev_01_c.other_catalog.peak_discharge_mw",
+   "kind": "naive",
+   "tag": "other_reporting_catalog",
+   "description": "Applied the other dated reporting catalog to the same observations.",
+   "detect": {
+    "field": "peak_discharge_mw",
+    "value": 2017.0,
+    "atol": 0.001
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "discharge_mwh": 195147.0,
+   "charging_mwh": -157330.0,
+   "net_mwh": 37817.0,
+   "peak_discharge_mw": 2723.0
+  },
+  "script": "reference/gold.py"
+ }
+}

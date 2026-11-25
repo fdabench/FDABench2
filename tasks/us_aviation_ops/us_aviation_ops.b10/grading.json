@@ -1,0 +1,90 @@
+{
+ "det": [
+  {
+   "id": "observation_count",
+   "check": "numeric_tolerance",
+   "field": "observation_count",
+   "expected": 13446,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "id": "count_integer",
+   "check": "numeric_tolerance",
+   "field": "observation_count",
+   "expected": 13446,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "count_nonzero",
+   "check": "numeric_tolerance",
+   "field": "observation_count",
+   "expected": 13446,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "count_exact",
+   "check": "numeric_tolerance",
+   "field": "observation_count",
+   "expected": 13446,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.katl_filter_omitted",
+   "ku_id": "us_aviation_ops.weather_station_hour_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "observation_count",
+    "value": 325783,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "observation_count": 13446
+  },
+  "cross_check": "agree:direct KATL slice and airport-year grouped count",
+  "fingerprints": {
+   "answer_observation_count": {
+    "context": "observations",
+    "correct": 13446,
+    "naive": 325783,
+    "tol": 0
+   },
+   "katl_weather_rows": {
+    "context": "KATL weather rows",
+    "correct": 13446,
+    "naive": 325783,
+    "tol": 0
+   },
+   "source_weather_rows": {
+    "context": "weather rows",
+    "correct": 325783,
+    "naive": null,
+    "tol": 0
+   },
+   "year_weather_rows": {
+    "context": "2024 rows",
+    "correct": 325783,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

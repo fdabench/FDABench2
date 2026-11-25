@@ -1,0 +1,7 @@
+{
+ "description": "Three duplicated-in-feed Uber January 2025 Newark Airport pickups to Midtown and two Lyft February 2025 Newark dropoffs from Midtown.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (1 AS pulocationid, 2.5 AS airport_fee) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-01' AND hvfhs_license_num = 'HV0003' AND pulocationid = 161 AND dolocationid = 230 LIMIT 3",
+  "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (1 AS dolocationid, 2.5 AS airport_fee) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-02' AND hvfhs_license_num = 'HV0005' AND pulocationid = 161 AND dolocationid = 230 LIMIT 2"
+ ]
+}

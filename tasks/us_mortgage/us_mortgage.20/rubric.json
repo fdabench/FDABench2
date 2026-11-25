@@ -1,0 +1,74 @@
+{
+ "task_id": "us_mortgage.20",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The repaired loader returns the sum of the three raw housing-series observation counts as the observation total.",
+   "fails_when": "The total counts manifest rows or omits a housing series."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The reported New York and national housing-index counts agree with the respective raw CSV record counts.",
+   "fails_when": "Either quarterly series count disagrees with its raw CSV or is absent."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The reported repeat-sales count includes every available monthly observation from its raw CSV.",
+   "fails_when": "Monthly repeat-sales observations are dropped or its count is absent."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The submitted patch reads dated housing-index values from the raw source files and retains their series identity.",
+   "fails_when": "The patch substitutes a hardcoded total or reads only manifest metadata."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The patch preserves observations from different housing series when they share a date.",
+   "fails_when": "Date-only deduplication discards a distinct series observation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The submitted patch preserves the existing PMMS and daily-rate metric results on the regression suite.",
+   "fails_when": "Any PMMS or daily-rate regression metric changes or is no longer implemented."
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "task_id": "ofac_sanctions.g11w_02",
+ "title": "Profile the SDN entity export for the February investigation",
+ "type": "analyze",
+ "persona_context": "You are the screening engineer supporting sanctions operations.",
+ "question": "Profile the SDN entity export for the February investigation. Quantify the current entity population alongside its address, alias, and identity-document detail, and show the size of the fully joined extract so we can explain the unexpected volume. State the counting convention used for the entity population.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "entity_count": {
+     "type": "number",
+     "desc": "Distinct current SDN entities in scope.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "address_rows": {
+     "type": "number",
+     "desc": "Address detail rows attached to in-scope entities.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "alias_rows": {
+     "type": "number",
+     "desc": "Alias detail rows attached to in-scope entities.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "identity_document_rows": {
+     "type": "number",
+     "desc": "Identity-document detail rows attached to in-scope entities.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "all_detail_join_rows": {
+     "type": "number",
+     "desc": "Rows produced when all three child detail tables are joined.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "entity_grain_rule": {
+     "type": "string",
+     "desc": "Convention used to count entities.",
+     "allowed_values": [
+      "Count one current row per entity",
+      "Count joined detail rows"
+     ]
+    }
+   }
+  }
+ }
+}

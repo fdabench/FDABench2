@@ -1,0 +1,71 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_13",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the number of jurisdictions in the 7 January 2025 drought snapshot and the average cumulative shares for D1-or-worse, D2-or-worse, and D4-or-worse.",
+   "fails_when": "coverage or any requested average is missing or wrong."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Calculates each severity average from the snapshot rows as cumulative measures rather than adding severity columns together.",
+   "fails_when": "levels are treated as mutually exclusive or combined into one total."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Uses only rows dated 7 January 2025 and includes every jurisdiction supplied by the snapshot.",
+   "fails_when": "rows from another date are mixed in or jurisdictions are dropped."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "States the severity labels and percentage-point units next to their averages.",
+   "fails_when": "labels, units, or column mapping are ambiguous."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Identifies the jurisdiction count used as the denominator for the averages.",
+   "fails_when": "the denominator is omitted or inconsistent."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provides a reproducible briefing trail naming the snapshot date and aggregation.",
+   "fails_when": "a reviewer cannot tell which date or calculation was used."
+  }
+ ]
+}

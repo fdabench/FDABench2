@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving document-index rows for a 2024 equipment recall whose model year is reported as unknown (9999); naive year-based totals pick them up.",
+ "sql": [
+  "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_h1_' || substr(recall_row_id, 8) AS recall_row_id) FROM fact_recall_campaign WHERE nhtsa_campaign_number LIKE '24E%' AND model_year = '9999' ORDER BY recall_row_id LIMIT 12"
+ ]
+}

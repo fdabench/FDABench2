@@ -1,0 +1,111 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "reviewed_rides",
+   "expected": 3582628,
+   "atol": 0.1,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "weather_reach_pct",
+   "expected": 99.619051,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unavailable_rides",
+   "expected": 13648,
+   "atol": 0.1,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unavailable_revenue_usd",
+   "expected": 512985.44,
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-04_t2.naive_reviewed_rides",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "reviewed_rides",
+    "value": 3568980,
+    "atol": 0.1
+   },
+   "fingerprint_ref": "reviewed_rides",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-04_t2.naive_weather_reach_pct",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "weather_reach_pct",
+    "value": 100.0,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "weather_reach_pct",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-04_t2.naive_unavailable_rides",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "unavailable_rides",
+    "value": 0,
+    "atol": 0.1
+   },
+   "fingerprint_ref": "unavailable_rides",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-04_t2.naive_unavailable_revenue_usd",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "unavailable_revenue_usd",
+    "value": 0.0,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "unavailable_revenue_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "reviewed_rides": 3582628,
+   "weather_reach_pct": 99.619051,
+   "unavailable_rides": 13648,
+   "unavailable_revenue_usd": 512985.44
+  },
+  "program": "reference/gold.py"
+ }
+}

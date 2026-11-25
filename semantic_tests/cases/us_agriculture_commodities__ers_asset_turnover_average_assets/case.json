@@ -1,0 +1,20 @@
+{
+ "case_id": "us_agriculture_commodities__ers_asset_turnover_average_assets",
+ "space": "us_agriculture_commodities",
+ "def_id": "us_agriculture_commodities.doc.ers_asset_turnover_average_assets",
+ "rule": "Farm-sector asset turnover divides gross revenue (value of production plus government payments) by the average of the current year's and the prior year's farm-sector assets, not by year-end assets alone.",
+ "quote": "(Value of production + Government payments)/((assets(t) + (assets(t–1))/2)",
+ "doc_path": "output/documents/farm_income/ers_farm_income_annual/schema/general-documentation.html",
+ "db": "${DATA_ROOT}/us_agriculture_commodities/output/duckdb/us_agriculture_commodities.duckdb",
+ "tables": [
+  "fact_farm_income_annual"
+ ],
+ "key_cols": [
+  "Year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "ERS defines the turnover denominator as the average of beginning and ending assets; an analyst using the single year-end balance-sheet value (a common shortcut) gets a systematically lower ratio in a period of rising asset values, and the choice is made in the computation over the farm income table."
+ },
+ "definition": "ERS asset turnover divides gross revenues by the average of beginning and ending farm-sector assets."
+}

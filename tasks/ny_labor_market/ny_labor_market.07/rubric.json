@@ -1,0 +1,75 @@
+{
+ "task_id": "ny_labor_market.07",
+ "items": [
+  {
+   "id": "bridge_count",
+   "type": "result",
+   "critical": true,
+   "fails_when": "The bridge-entry count is missing or incorrect.",
+   "text": "States the count of bridge entries lacking a quarterly industry match.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "series_count",
+   "type": "result",
+   "critical": true,
+   "fails_when": "The distinct-series count is missing or incorrect.",
+   "text": "States the count of distinct payroll series lacking a quarterly industry match.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "row_count",
+   "type": "result",
+   "critical": true,
+   "fails_when": "The unmatched-observation count is missing or incorrect.",
+   "text": "States the payroll observation count whose industry lacks a quarterly match.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "retained_rows",
+   "type": "result",
+   "critical": false,
+   "fails_when": "The retained observation count is absent or wrong.",
+   "text": "Reports how many payroll observations remain after applying the mapping.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "retained_share",
+   "type": "result",
+   "critical": false,
+   "fails_when": "The percentage is absent, not expressed as a share, or incorrect.",
+   "text": "Reports the retained observation share as a percentage of all payroll observations.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "denominators",
+   "type": "process",
+   "critical": false,
+   "fails_when": "A denominator uses duplicate series or excludes payroll observations.",
+   "text": "Uses distinct payroll series and all payroll observations as the denominators for the respective rates or counts.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "single_row",
+   "type": "foundation",
+   "critical": false,
+   "fails_when": "The extract has multiple rows, unlabeled values, or cannot be read as a coverage summary.",
+   "text": "Delivers one clearly labeled coverage row suitable for review.",
+   "evidence": [
+    "answer"
+   ]
+  }
+ ]
+}

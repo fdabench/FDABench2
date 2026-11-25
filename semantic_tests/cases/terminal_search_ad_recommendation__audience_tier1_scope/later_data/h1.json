@@ -1,0 +1,6 @@
+{
+ "description": "Taxonomy update adds 5 new Interest segments (cloned from existing Interest rows, new ids 5001-5005); purchase-intent count must not change.",
+ "sql": [
+  "INSERT INTO audience_taxonomy_iab_audience_taxonomy SELECT * EXCLUDE (rn) REPLACE (CAST(5000 + rn AS VARCHAR) AS unique_id) FROM (SELECT *, row_number() OVER (ORDER BY try_cast(unique_id AS INTEGER)) AS rn FROM audience_taxonomy_iab_audience_taxonomy WHERE tier_1 = 'Interest' AND parent_id IS NOT NULL) s WHERE s.rn <= 5"
+ ]
+}

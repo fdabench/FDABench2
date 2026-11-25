@@ -1,0 +1,62 @@
+{
+ "task_id": "us_agriculture_commodities.g11r_06",
+ "title": "NASS missing-value review for MONTANA",
+ "type": "query",
+ "persona_context": "Agricultural commodities analytics desk request.",
+ "question": "The Montana market team needs a January 2023 wheat price check. Examine the NASS records and provide a concise summary of data quality and reported values for reporting.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "commodity": {
+     "type": "string",
+     "desc": "Commodity covered by the NASS price observations."
+    },
+    "year": {
+     "type": "integer",
+     "desc": "Calendar year of the observations."
+    },
+    "total_rows": {
+     "type": "integer",
+     "desc": "Number of matching NASS records, including records without a reported value."
+    },
+    "observed_rows": {
+     "type": "integer",
+     "desc": "Number of matching records with a reported price."
+    },
+    "missing_rows": {
+     "type": "integer",
+     "desc": "Number of matching records without a reported price."
+    },
+    "observed_value_sum": {
+     "type": "number",
+     "desc": "Sum of reported price values in dollars per bushel.",
+     "unit": "dollars per bushel",
+     "rounding": "6 decimal places"
+    },
+    "observed_value_mean": {
+     "type": "number",
+     "desc": "Mean of reported price values in dollars per bushel.",
+     "unit": "dollars per bushel",
+     "rounding": "6 decimal places"
+    },
+    "location": {
+     "type": "string",
+     "desc": "State location of the observations."
+    },
+    "reference_period": {
+     "type": "string",
+     "desc": "Calendar month represented by the reported observations.",
+     "allowed_values": [
+      "January",
+      "February"
+     ]
+    }
+   }
+  }
+ }
+}

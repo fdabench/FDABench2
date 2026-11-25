@@ -1,0 +1,120 @@
+{
+ "det": [
+  {
+   "field": "domain_category_highlights",
+   "check": "list_exact",
+   "expected": [
+    {
+     "category": "ROW WIDTH: (10.1 TO 18.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 42.2
+    },
+    {
+     "category": "ROW WIDTH: (18.6 TO 28.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 9.3
+    },
+    {
+     "category": "ROW WIDTH: (28.6 TO 34.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 44.8
+    },
+    {
+     "category": "ROW WIDTH: (34.6 OR MORE INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 2.2
+    },
+    {
+     "category": "ROW WIDTH: (LESS THAN 10.01 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 1.5
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "domain_count",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "highest_percentage_by_domain",
+   "check": "list_exact",
+   "expected": [
+    {
+     "domain": "ROW WIDTH",
+     "percentage": 44.8
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "source_row_count",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_05.trap.source_row_count",
+   "ku_id": "us_agriculture_commodities.nass_domain_row_grain",
+   "kind": "naive",
+   "tag": "domain_collapse",
+   "detect": {
+    "field": "source_row_count",
+    "value": 1,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "domain_category_highlights": [
+    {
+     "category": "ROW WIDTH: (10.1 TO 18.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 42.2
+    },
+    {
+     "category": "ROW WIDTH: (18.6 TO 28.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 9.3
+    },
+    {
+     "category": "ROW WIDTH: (28.6 TO 34.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 44.8
+    },
+    {
+     "category": "ROW WIDTH: (34.6 OR MORE INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 2.2
+    },
+    {
+     "category": "ROW WIDTH: (LESS THAN 10.01 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 1.5
+    }
+   ],
+   "domain_count": 1,
+   "highest_percentage_by_domain": [
+    {
+     "domain": "ROW WIDTH",
+     "percentage": 44.8
+    }
+   ],
+   "source_row_count": 5
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "case": "eu_electricity_market__openmeteo_wind_speed_unit",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "For the Berlin weather station in Germany in Q1 2024, by how many metres per second did the average hourly 100 m wind speed exceed the average hourly 10 m wind speed?",
+   "gold": "SELECT AVG(w.wind_speed_100m / 3.6) - AVG(w.wind_speed_10m / 3.6) AS diff_wind_speed_ms\nFROM openmeteo_de w\nJOIN dim_time_hour t ON w.ts_utc = t.ts_utc\nWHERE w.weather_station_id = 'DE-CAP'\n  AND t.year = 2024\n  AND t.quarter = 1",
+   "gold_base": 3.085406491656479,
+   "naive": "SELECT AVG(w.wind_speed_100m) - AVG(w.wind_speed_10m) AS diff_wind_speed_ms\nFROM openmeteo_de w\nJOIN dim_time_hour t ON w.ts_utc = t.ts_utc\nWHERE w.weather_station_id = 'DE-CAP'\n  AND t.year = 2024\n  AND t.quarter = 1",
+   "naive_reason": "The analyst assumes that `wind_speed_100m` and `wind_speed_10m` in `openmeteo_de` are already stored in metres per second rather than Open-Meteo's default km/h, so they do not divide by 3.6.",
+   "naive_base": 11.107463369963323,
+   "heldout": {
+    "description": "Backfill of supplemental hourly weather observations for Q1 2024 at the Berlin weather station.",
+    "sql": [
+     "INSERT INTO openmeteo_de SELECT * REPLACE (wind_speed_100m + 5.0 AS wind_speed_100m) FROM openmeteo_de WHERE weather_station_id = 'DE-CAP' AND substr(ts_utc, 1, 10) = '2024-01-01' LIMIT 24"
+    ]
+   },
+   "gold_held": 3.1066701892109387,
+   "naive_held": 11.184012681159372
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "At the Berlin weather station in Germany during 2025, how many weekend hours had a 100 m wind speed of at least 10 metres per second?",
+   "gold": "SELECT COUNT(*) AS qualifying_weekend_hours\nFROM openmeteo_de w\nJOIN dim_time_hour t ON w.ts_utc = t.ts_utc\nWHERE w.weather_station_id = 'DE-CAP'\n  AND t.year = 2025\n  AND t.is_weekend = 1\n  AND (w.wind_speed_100m / 3.6) >= 10.0",
+   "gold_base": 63.0,
+   "naive": "SELECT COUNT(*) AS qualifying_weekend_hours\nFROM openmeteo_de w\nJOIN dim_time_hour t ON w.ts_utc = t.ts_utc\nWHERE w.weather_station_id = 'DE-CAP'\n  AND t.year = 2025\n  AND t.is_weekend = 1\n  AND w.wind_speed_100m >= 10.0",
+   "naive_reason": "The analyst applies the 10 m/s threshold directly to the raw `wind_speed_100m` column without dividing by 3.6 to convert from km/h to m/s, vastly overcounting qualifying hours.",
+   "naive_base": 2196.0,
+   "heldout": {
+    "description": "Late arrival of supplemental weekend hourly weather observations for 2025 at the Berlin station.",
+    "sql": [
+     "INSERT INTO openmeteo_de SELECT * FROM openmeteo_de WHERE weather_station_id = 'DE-CAP' AND substr(ts_utc, 1, 10) = '2025-01-04' LIMIT 24"
+    ]
+   },
+   "gold_held": 63.0,
+   "naive_held": 2220.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "At the Berlin weather station in Germany on 12 December 2024, how many hours had a 100 m wind speed of at least 10 metres per second?",
+   "gold": "SELECT COUNT(*) AS qualifying_hours\nFROM openmeteo_de w\nJOIN dim_time_hour t ON w.ts_utc = t.ts_utc\nWHERE w.weather_station_id = 'DE-CAP'\n  AND t.year = 2024\n  AND t.month = 12\n  AND t.day = 12\n  AND (w.wind_speed_100m / 3.6) >= 10.0",
+   "gold_base": 0.0,
+   "naive": "SELECT COUNT(*) AS qualifying_hours\nFROM openmeteo_de w\nJOIN dim_time_hour t ON w.ts_utc = t.ts_utc\nWHERE w.weather_station_id = 'DE-CAP'\n  AND t.year = 2024\n  AND t.month = 12\n  AND t.day = 12\n  AND w.wind_speed_100m >= 10.0",
+   "naive_reason": "The analyst compares the 10 m/s threshold directly against `wind_speed_100m` without dividing by 3.6 to convert from km/h to m/s; on 12 December 2024 all current raw `wind_speed_100m` values at Berlin are at most 8.3 km/h, so both queries currently return 0.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Late arrival of revised sensor readings for 12 December 2024 at the Berlin weather station with wind speeds around 25 km/h.",
+    "sql": [
+     "INSERT INTO openmeteo_de SELECT * REPLACE (25.2 AS wind_speed_100m) FROM openmeteo_de WHERE weather_station_id = 'DE-CAP' AND substr(ts_utc, 1, 10) = '2024-12-12' LIMIT 6"
+    ]
+   },
+   "gold_held": 0.0,
+   "naive_held": 6.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For the Berlin weather station in Germany in Q2 2025, what was the average shortwave radiation across all hours with zero precipitation?",
+   "gold": "SELECT AVG(w.shortwave_radiation) AS avg_shortwave_radiation\nFROM openmeteo_de w\nJOIN dim_time_hour t ON w.ts_utc = t.ts_utc\nWHERE w.weather_station_id = 'DE-CAP'\n  AND t.year = 2025\n  AND t.quarter = 2\n  AND w.precipitation = 0",
+   "gold_base": 229.1531762295082,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

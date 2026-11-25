@@ -1,0 +1,171 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "bridge_codes_without_match",
+   "expected": 39,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "series_without_match",
+   "expected": 426,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "fact_rows_without_match",
+   "expected": 41748,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "retained_share_percent",
+   "expected": 56.49,
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/industry_bridge_coverage.csv",
+   "format": "csv",
+   "schema": {
+    "comparison_scope": "string",
+    "bridge_codes_total": "number",
+    "bridge_codes_without_match": "number",
+    "series_total": "number",
+    "series_without_match": "number",
+    "fact_rows_total": "number",
+    "fact_rows_without_match": "number",
+    "fact_rows_retained": "number",
+    "retained_share_percent": "number"
+   },
+   "row_count": 1,
+   "key_cols": [
+    "comparison_scope"
+   ],
+   "float_round": 2,
+   "canonical_sha256": "dd5aa591f450a5d686a1abe6272de4f778277e07df57a6471f9fed3c0a12b419",
+   "cell_probes": [
+    {
+     "key": {
+      "comparison_scope": "all CES payroll fact rows"
+     },
+     "column": "bridge_codes_total",
+     "expected": 310
+    },
+    {
+     "key": {
+      "comparison_scope": "all CES payroll fact rows"
+     },
+     "column": "bridge_codes_without_match",
+     "expected": 39
+    },
+    {
+     "key": {
+      "comparison_scope": "all CES payroll fact rows"
+     },
+     "column": "series_without_match",
+     "expected": 426
+    },
+    {
+     "key": {
+      "comparison_scope": "all CES payroll fact rows"
+     },
+     "column": "fact_rows_without_match",
+     "expected": 41748
+    },
+    {
+     "key": {
+      "comparison_scope": "all CES payroll fact rows"
+     },
+     "column": "retained_share_percent",
+     "expected": 56.49,
+     "atol": 0.005
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE fact_rows_total = fact_rows_retained + fact_rows_without_match",
+     "expected": 1
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE series_without_match > bridge_codes_without_match",
+     "expected": 1
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE retained_share_percent = round(100.0 * fact_rows_retained / fact_rows_total, 2)",
+     "expected": 1
+    },
+    {
+     "sql": "SELECT sum(fact_rows_total) FROM artifact",
+     "expected": 95942
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.trap.bridge_assumed_complete",
+   "ku_id": "ny_labor_market.ces_qcew_crosswalk_has_gaps",
+   "kind": "naive",
+   "detect": {
+    "field": "bridge_codes_without_match",
+    "value": 0,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  },
+  {
+   "trap_id": "ny_labor_market.trap.series_assumed_complete",
+   "ku_id": "ny_labor_market.ces_qcew_crosswalk_has_gaps",
+   "kind": "naive",
+   "detect": {
+    "field": "series_without_match",
+    "value": 0,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  },
+  {
+   "trap_id": "ny_labor_market.trap.inner_join_drops_gap_audit",
+   "ku_id": "ny_labor_market.ces_qcew_crosswalk_has_gaps",
+   "kind": "naive",
+   "detect": {
+    "field": "fact_rows_without_match",
+    "value": 0,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  },
+  {
+   "trap_id": "ny_labor_market.trap.retained_denominator_wrong",
+   "ku_id": "ny_labor_market.ces_qcew_crosswalk_has_gaps",
+   "kind": "naive",
+   "detect": {
+    "field": "retained_share_percent",
+    "value": 100.0,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "bridge_codes_without_match": 39,
+   "series_without_match": 426,
+   "fact_rows_without_match": 41748,
+   "retained_share_percent": 56.49
+  },
+  "cross_check": "agree:bridge,series,fact coverage and retained share",
+  "program": "reference/gold.py"
+ }
+}

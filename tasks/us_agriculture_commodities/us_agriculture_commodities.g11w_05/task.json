@@ -1,0 +1,73 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_05",
+ "title": "Repeat domain-aware planting summary",
+ "type": "query",
+ "persona_context": "requester: analyst when: 2024-05",
+ "question": "For the May acreage review, repeat the Minnesota analysis routine for Iowa soybeans in 2024. Summarize each domain category, identify the leading percentage in each domain, and provide the source-row and domain counts used in the comparison.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "domain_category_highlights": {
+     "type": "array",
+     "desc": "Iowa soybean planting categories and their reported percentages, ordered by domain and category.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "domain": {
+        "type": "string",
+        "desc": "Planting domain name."
+       },
+       "category": {
+        "type": "string",
+        "desc": "Published category name."
+       },
+       "percentage": {
+        "type": "number",
+        "desc": "Reported share of planted area, in percent."
+       }
+      },
+      "required": [
+       "domain",
+       "category",
+       "percentage"
+      ]
+     }
+    },
+    "highest_percentage_by_domain": {
+     "type": "array",
+     "desc": "Largest reported percentage in each planting domain, ordered by domain.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "domain": {
+        "type": "string",
+        "desc": "Planting domain name."
+       },
+       "percentage": {
+        "type": "number",
+        "desc": "Largest category share within this domain, in percent."
+       }
+      },
+      "required": [
+       "domain",
+       "percentage"
+      ]
+     }
+    },
+    "domain_count": {
+     "type": "integer",
+     "desc": "Number of planting domains represented in the Iowa soybean review."
+    },
+    "source_row_count": {
+     "type": "integer",
+     "desc": "Number of observations underlying the category comparison."
+    }
+   }
+  }
+ }
+}

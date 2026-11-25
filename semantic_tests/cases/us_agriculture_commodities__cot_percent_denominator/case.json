@@ -1,0 +1,21 @@
+{
+ "case_id": "us_agriculture_commodities__cot_percent_denominator",
+ "space": "us_agriculture_commodities",
+ "def_id": "us_agriculture_commodities.doc.cot_percent_denominator",
+ "rule": "In the futures-only COT report, a trader category's percent of open interest is its positions divided by total open interest (Open_Interest_All), not by reportable long plus short positions.",
+ "quote": "Percents are calculated against the total open interest for the futures-only report and against the total futures-equivalent open interest for the options-and-futures-combined report.",
+ "doc_path": "output/documents/regulation/usda_methodology_docs/raw/cftc_cot_explanatory_notes.html",
+ "db": "${DATA_ROOT}/us_agriculture_commodities/output/duckdb/us_agriculture_commodities.duckdb",
+ "tables": [
+  "cftc_cot_weekly_disagg"
+ ],
+ "key_cols": [
+  "report_date",
+  "market"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The table carries both open interest and reportable long/short totals, so an analyst computing category shares can pick the reportable-position denominator, which roughly halves every percent (18.8% vs 10.4% overall); the CFTC convention fixes total open interest as the base."
+ },
+ "definition": "CFTC COT percentages use total open interest as the denominator for futures-only reports (not reportable open interest)."
+}

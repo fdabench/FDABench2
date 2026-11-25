@@ -1,0 +1,699 @@
+scenario_id: us_respiratory_surveillance
+sources:
+- id: cdc_fluview_ilinet
+  name: CDC FluView ILINet (Outpatient ILI, weekly, state-level, with issue history)
+  layer: outpatient_surveillance
+  official_url: https://gis.cdc.gov/grasp/fluview/fluportaldashboard.html
+  description: 'Weekly outpatient Influenza-Like Illness (ILI) reporting by state,
+    HHS region, and national, age-stratified. Sourced via CMU Delphi Epidata REST
+    API (https://api.delphi.cmu.edu/epidata/fluview/). For each (region, mmwr_week)
+    pair we pull the full issue history — both the first-issued snapshot and the latest
+    revised value — to preserve point-in-time analysis material. Anchor source.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-04-29T08:35:23.526472+00:00'
+  entities:
+  - state
+  - hhs_region
+  - mmwr_week
+  - age_group
+  join_keys:
+  - region
+  - mmwr_year
+  - mmwr_week
+  - issue
+  join_strength: strong
+  supports_tables:
+  - fact_ili_weekly
+  - dim_age_group
+  outputs:
+  - output/datasets/outpatient_surveillance/raw/cdc_fluview_ilinet/
+  - output/datasets/outpatient_surveillance/tables/cdc_fluview_ilinet/
+  script: scripts/fluview_delphi.py
+  implementation_status: implemented
+  notes:
+  - 'Endpoint: GET https://api.delphi.cmu.edu/epidata/fluview/?regions=<r>&epiweeks=<YYYYWW-YYYYWW>&issues=<YYYYWW-YYYYWW>
+
+    '
+  - 'Florida is historically excluded from ILINet at the state level (FL reports out-of-network);
+    preserve as system-missing. Hook 1.
+
+    '
+  - 'MMWR week 53 occurs in 2020 and (next) 2025 — keep W53 rows. 2024 has 52 weeks,
+    2025 has 52, but 2026 starts 2026-01-04 so 2026-W01 → 2026-W16 covers Jan-Apr
+    2026.
+
+    '
+  - Backfilled to full coverage via DELPHI_API_KEY; rate-limit gating no longer applies.
+- id: cdc_fluview_nrevss
+  name: CDC NREVSS Laboratory Virologic Surveillance (weekly, public clinical labs)
+  layer: lab_virology
+  official_url: https://www.cdc.gov/surveillance/nrevss/
+  description: 'Weekly counts and percent-positivity from public-health and clinical
+    labs reporting respiratory virus tests, broken down by virus type/subtype (A/H1,
+    A/H3, A unsubtyped, B/Yamagata, B/Victoria). Pulled via Delphi Epidata fluview_clinical
+    endpoint.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-04-29T08:36:02.310417+00:00'
+  entities:
+  - state
+  - hhs_region
+  - mmwr_week
+  - virus_subtype
+  join_keys:
+  - region
+  - mmwr_year
+  - mmwr_week
+  join_strength: strong
+  supports_tables:
+  - fact_virology_weekly
+  outputs:
+  - output/datasets/lab_virology/raw/cdc_fluview_nrevss/
+  - output/datasets/lab_virology/tables/cdc_fluview_nrevss/
+  script: scripts/fluview_delphi.py
+  implementation_status: implemented
+  notes:
+  - 'Endpoint: GET https://api.delphi.cmu.edu/epidata/fluview_clinical/?regions=<r>&epiweeks=<range>
+
+    '
+  - 'Only first-issued values are retained for NREVSS (low revision rate); no full
+    issue-history fan-out. ILINet is the source of revision hook.
+
+    '
+  - Backfilled to full coverage via DELPHI_API_KEY; rate-limit gating no longer applies.
+- id: cdc_resp_net
+  name: CDC RESP-NET (FluSurv-NET + COVID-NET + RSV-NET hospitalization rates, weekly)
+  layer: hospitalization
+  official_url: https://data.cdc.gov/d/kvib-3txy
+  description: 'Weekly laboratory-confirmed hospitalization rates per 100k for influenza,
+    COVID-19, and RSV, by site/state, age group, sex, and race/ethnicity. Sample sites:
+    ~14 states for FluSurv-NET, ~13 states for RSV-NET, ~14 states for COVID-NET;
+    not all states are covered (Hook 6 documents this). Pulled via data.cdc.gov SODA
+    JSON API.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-04-29T07:50:22.934894+00:00'
+  entities:
+  - state
+  - mmwr_week
+  - age_group
+  - pathogen
+  - hospitalization_network
+  join_keys:
+  - state
+  - mmwr_year
+  - mmwr_week
+  - surveillance_network
+  join_strength: strong
+  supports_tables:
+  - fact_hospitalization_weekly
+  outputs:
+  - output/datasets/hospitalization/raw/cdc_resp_net/
+  - output/datasets/hospitalization/tables/cdc_resp_net/
+  script: scripts/resp_net.py
+  implementation_status: implemented
+  notes:
+  - 'SODA endpoint: https://data.cdc.gov/resource/kvib-3txy.json Filter by mmwr_year
+    via $where=mmwr_year>=2023; paginate $limit=50000.
+
+    '
+  - 'Three surveillance networks live in one resource keyed by `surveillance_network`
+    column. No silent network unification on ingest; preserve as-is. Hook 4 + Hook
+    6 apply.
+
+    '
+- id: cdc_nchs_pi_mortality_state
+  name: CDC NCHS Provisional Death Counts for Influenza, Pneumonia, and COVID-19,
+    by jurisdiction × age (frozen 2023)
+  layer: mortality
+  official_url: https://data.cdc.gov/d/ynw2-4viq
+  description: 'Weekly provisional death counts by jurisdiction × age group, with
+    separate columns for total_deaths, covid_19_deaths, pneumonia_deaths, influenza_deaths,
+    pneumonia_or_influenza, pneumonia_influenza_or_covid. CDC FROZE THIS DATASET in
+    late 2023; max week_ending_date is 2023-10-28. Therefore this source covers only
+    2023-W01 → 2023-W43 of the scenario window. The state-level mortality gap from
+    W44 onward is preserved as Hook 8.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: weekly
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2023-W01
+    end: 2023-W43
+    last_extracted: '2026-04-29T07:53:41.644717+00:00'
+  entities:
+  - state
+  - mmwr_week
+  - age_group
+  - cause_group
+  join_keys:
+  - jurisdiction
+  - mmwryear
+  - mmwrweek
+  join_strength: strong
+  supports_tables:
+  - fact_pi_mortality_weekly_state
+  outputs:
+  - output/datasets/mortality/raw/cdc_nchs_pi_mortality_state/
+  - output/datasets/mortality/tables/cdc_nchs_pi_mortality_state/
+  script: scripts/mortality.py
+  implementation_status: implemented
+  notes:
+  - 'SODA endpoint: https://data.cdc.gov/resource/ynw2-4viq.json Filter $where=mmwryear>=2023;
+    paginate $limit=50000.
+
+    '
+  - 'Hook 8: state-level weekly P&I death counts ARE NOT AVAILABLE from CDC for 2023-W44
+    onward via stable SODA. Agents that need post-2023 state mortality must either
+    (a) use the national-level cdc_nchs_pi_mortality_natl source (different schema,
+    percentages only) or (b) acknowledge the gap.
+
+    '
+- id: cdc_nchs_pi_mortality_natl
+  name: CDC NCHS Provisional Percent of Deaths for COVID-19, Influenza, and RSV by
+    Demographic (national)
+  layer: mortality
+  official_url: https://data.cdc.gov/d/53g5-jf7x
+  description: 'Weekly national-level provisional death percentages and counts for
+    COVID-19, Influenza, RSV, and Combined, broken down by demographic type (Age Group,
+    Sex, Race/Ethnicity). Active dataset, updated through 2026-W15+. State_code is
+    always ''US'' (national only) — this is the only respiratory mortality dataset
+    with full coverage of the 2023-2026 window. Pathogen code distinguishes flu/covid/rsv.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-04-29T07:53:45.672189+00:00'
+  entities:
+  - mmwr_week
+  - pathogen
+  - demographic
+  join_keys:
+  - year
+  - mmwr_week
+  - state
+  - pathogen
+  join_strength: strong
+  supports_tables:
+  - fact_pi_mortality_weekly_natl
+  outputs:
+  - output/datasets/mortality/raw/cdc_nchs_pi_mortality_natl/
+  - output/datasets/mortality/tables/cdc_nchs_pi_mortality_natl/
+  script: scripts/mortality.py
+  implementation_status: implemented
+  notes:
+  - 'SODA endpoint: https://data.cdc.gov/resource/53g5-jf7x.json Filter $where=year>=2023;
+    paginate $limit=50000.
+
+    '
+  - 'state column is always "United States" — emit state_code=''US'' on ingest. demographic_type
+    ∈ {Age Group, Sex, Race/Ethnicity}. pathogen ∈ {COVID-19, Influenza, RSV, Combined}.
+
+    '
+- id: cdc_fluvaxview
+  name: CDC FluVaxView — Weekly Cumulative Influenza Vaccination Coverage by State
+    (RESPVaxView)
+  layer: vaccination
+  official_url: https://data.cdc.gov/d/sw5n-wg2p
+  description: 'Cumulative weekly seasonal-influenza vaccination coverage by state
+    / national / region and demographic group. Schema: vaccine=''FLU'', geographic_level/geographic_name,
+    demographic_level/demographic_name, indicator_label, indicator_category_label,
+    week_ending, estimates, ci_half_width_95pct, unweighted_sample_size, influenza_season.
+    Published in-season Aug–May.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-04-29T07:47:10.351343+00:00'
+  entities:
+  - state
+  - mmwr_week
+  - age_group
+  - season
+  join_keys:
+  - geographic_name
+  - week_ending
+  join_strength: moderate
+  supports_tables:
+  - fact_vaccination_coverage_weekly
+  outputs:
+  - output/datasets/vaccination/raw/cdc_fluvaxview/
+  - output/datasets/vaccination/tables/cdc_fluvaxview/
+  script: scripts/vaccination.py
+  implementation_status: implemented
+  notes:
+  - 'SODA endpoint: https://data.cdc.gov/resource/sw5n-wg2p.json $where=week_ending
+    >= ''2023-01-01''. Paginate $limit=50000.
+
+    '
+  - 'Off-season weeks (Jun-Jul) have no rows; this is expected, not a gap — preserve
+    as system-missing.
+
+    '
+- id: cdc_covid_vax_jurisdiction
+  name: CDC RESPVaxView — COVID-19 Vaccination Coverage Overall and by Selected Demographics
+    and Jurisdiction (weekly)
+  layer: vaccination
+  official_url: https://data.cdc.gov/d/ksfb-ug5d
+  description: 'Weekly cumulative COVID-19 vaccination coverage by US state, age,
+    and demographic. Same schema as FluVaxView (sw5n-wg2p) keyed on `vaccine = ''COVID''`.
+    Replaces retired unsk-b7fc daily dataset. Indicator labels include "Received a
+    vaccination", "Probably will get a vaccine or are unsure", etc.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-04-29T07:47:19.981753+00:00'
+  entities:
+  - state
+  - mmwr_week
+  - age_group
+  - vaccine
+  join_keys:
+  - geographic_name
+  - week_ending
+  join_strength: moderate
+  supports_tables:
+  - fact_vaccination_coverage_weekly
+  outputs:
+  - output/datasets/vaccination/raw/cdc_covid_vax/
+  - output/datasets/vaccination/tables/cdc_covid_vax/
+  script: scripts/vaccination.py
+  implementation_status: implemented
+  notes:
+  - 'SODA endpoint: https://data.cdc.gov/resource/ksfb-ug5d.json $where filter on
+    week_ending >= ''2023-01-01''. Paginate $limit=50000. Resource id changes after
+    CDC dashboard redesigns; if 404, see notes/cdc_endpoint_migration.md.
+
+    '
+- id: census_acs5_state_population
+  name: US Census ACS 5-Year State Population by Age & Sex (annual)
+  layer: population_denominator
+  official_url: https://www.census.gov/data/developers/data-sets/acs-5year.html
+  description: 'Annual 5-year ACS population estimates by state and detailed age group
+    (B01001 series). Used as denominator for rate calculations. Three vintages cover
+    the window: 2022 (release Dec 2023), 2023 (release Dec 2024), 2024 (release Dec
+    2025).
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: '2022'
+    end: '2024'
+    last_extracted: '2026-04-29T07:47:08.239321+00:00'
+  entities:
+  - state
+  - acs_year
+  - age_group
+  - sex
+  join_keys:
+  - state_fips
+  - acs_year
+  join_strength: strong
+  supports_tables:
+  - dim_acs_population_yearly
+  outputs:
+  - output/datasets/population_denominator/raw/census_acs5/
+  - output/datasets/population_denominator/tables/census_acs5/
+  script: scripts/census_acs.py
+  implementation_status: implemented
+  notes:
+  - 'Endpoint: https://api.census.gov/data/<YYYY>/acs/acs5?get=NAME,B01001_001E,...&for=state:*
+    API key recommended but not required for low-volume queries. 2024 vintage may
+    not yet be released at run time — check release calendar; if 404, mark slice failed
+    and continue.
+
+    '
+- id: noaa_ghcnd_state_weekly
+  name: NOAA GHCN-Daily (one representative station per state, daily)
+  layer: weather
+  official_url: https://www.ncei.noaa.gov/access/services/data/v1
+  description: 'Daily TMIN, TMAX, TAVG, PRCP, AWND from one representative GHCN-D
+    station per state (capital-city or largest-airport station). Daily grain is preserved;
+    weekly aggregation is downstream. 51 stations (50 states + DC) × ~1200 days =
+    ~61k rows total.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: '2023'
+    end: '2026'
+    last_extracted: '2026-04-29T07:47:45.985247+00:00'
+  entities:
+  - weather_station
+  - state
+  - date
+  join_keys:
+  - state_fips
+  - date
+  join_strength: moderate
+  supports_tables:
+  - fact_weather_station_daily
+  - dim_weather_station
+  outputs:
+  - output/datasets/weather/raw/noaa_ghcnd/
+  - output/datasets/weather/tables/noaa_ghcnd/
+  script: scripts/noaa_weather.py
+  implementation_status: implemented
+  notes:
+  - 'NCEI access service: GET https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=<id>&startDate=YYYY-01-01&endDate=YYYY-12-31&dataTypes=TMIN,TMAX,TAVG,PRCP,AWND&format=csv
+
+    '
+  - 'One-station-per-state is a deliberate simplification — agents should treat this
+    as a state-level proxy, not a real spatial average. Hook 7 documents this.
+
+    '
+- id: cdc_mmwr_pdfs
+  name: CDC MMWR Weekly Reports (PDF)
+  layer: public_health_communication
+  official_url: https://www.cdc.gov/mmwr/index.html
+  description: 'Weekly Morbidity and Mortality Weekly Report PDF, the canonical CDC
+    surveillance/communication artifact. ~52 issues per year. Used as evidence material
+    for methodology, outbreak narratives, and policy guidance.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: weekly
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-04-29T07:56:11.163775+00:00'
+  entities:
+  - document
+  - mmwr_week
+  join_keys:
+  - mmwr_year
+  - mmwr_week
+  join_strength: weak
+  supports_tables: []
+  outputs:
+  - output/documents/public_health_communication/cdc_mmwr_pdfs/
+  script: scripts/mmwr_pdfs.py
+  implementation_status: implemented
+  notes:
+  - 'URL pattern: https://www.cdc.gov/mmwr/volumes/{vol}/wr/mm{vol}{ww:02d}.htm with
+    vol = (mmwr_year - 1951). PDF link discoverable from the landing page; some weeks
+    publish multi-PDF supplements.
+
+    '
+  - 'Apply fetch-time PDF integrity check (last 1KB contains %%EOF); re-fetch if Wayback
+    returns truncated 1MiB payloads.
+
+    '
+- id: cdc_acip_recommendations
+  name: CDC ACIP Recommendations on Influenza, COVID-19, RSV (HTML + PDF)
+  layer: public_health_communication
+  official_url: https://www.cdc.gov/vaccines/acip/recommendations.html
+  description: 'ACIP committee recommendation documents for influenza (annual), COVID-19
+    (multiple per year), and RSV (post-2023 introduction). HTML landing pages + linked
+    PDF MMWR recommendations.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: irregular
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023-01
+    end: 2026-04
+    last_extracted: '2026-04-29T07:50:28.106897+00:00'
+  entities:
+  - document
+  - regulator
+  - pathogen
+  join_keys:
+  - pathogen_code
+  - recommendation_date
+  join_strength: weak
+  supports_tables: []
+  outputs:
+  - output/documents/public_health_communication/cdc_acip/
+  script: scripts/acip_docs.py
+  implementation_status: implemented
+  notes:
+  - 'A small curated URL list (~10-15 documents) covers the window: annual flu ACIP
+    statements, RSV adult/infant recommendations (2023+), COVID-19 booster updates.
+    List maintained inline in the script.
+
+    '
+- id: cdc_resp_naat_positivity
+  name: CDC Percent Positivity of Respiratory Viruses by NAAT (rgnm-fkqb)
+  layer: lab_virology
+  official_url: https://data.cdc.gov/d/rgnm-fkqb
+  description: Weekly percent test positivity by pathogen (RSV, SARS-CoV-2, Adenovirus,
+    HMPV, HCOV, PIV, RV/EV) and subtype across National / Region 1-10 / State-aggregate.
+    SODA-based replacement for Delphi NREVSS state coverage (Delphi anonymous rate-limited;
+    see Hook 9).
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-04-29T08:13:06.353642+00:00'
+  entities:
+  - state
+  - hhs_region
+  - mmwr_week
+  - virus_subtype
+  join_keys:
+  - level
+  - mmwrweek_end
+  - pathogen
+  - subtype
+  join_strength: moderate
+  supports_tables:
+  - fact_virology_weekly
+  outputs:
+  - output/datasets/lab_virology/raw/cdc_resp_naat_positivity/
+  - output/datasets/lab_virology/tables/cdc_resp_naat_positivity/
+  script: scripts/virology_soda.py
+  implementation_status: implemented
+  notes:
+  - 'SODA endpoint: https://data.cdc.gov/resource/rgnm-fkqb.json'
+  - Influenza is NOT in this dataset — the seuz-s2cv source covers flu.
+  - level='State' returns aggregated whole-state-level rows; encoded as state_code='STATE_AGG'.
+- id: cdc_resp_pathogen_positivity_natl
+  name: CDC Percent of Tests Positive for Viral Respiratory Pathogens (seuz-s2cv)
+  layer: lab_virology
+  official_url: https://data.cdc.gov/d/seuz-s2cv
+  description: Weekly national percent test positivity for Influenza, COVID-19, and
+    RSV. Compact (~558 rows) but covers Flu which rgnm-fkqb does not.
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-04-29T08:13:06.702191+00:00'
+  entities:
+  - mmwr_week
+  - pathogen
+  join_keys:
+  - week_end
+  - pathogen
+  join_strength: moderate
+  supports_tables:
+  - fact_virology_weekly
+  outputs:
+  - output/datasets/lab_virology/raw/cdc_resp_pathogen_positivity_natl/
+  - output/datasets/lab_virology/tables/cdc_resp_pathogen_positivity_natl/
+  script: scripts/virology_soda.py
+  implementation_status: implemented
+  notes:
+  - 'SODA endpoint: https://data.cdc.gov/resource/seuz-s2cv.json'
+  - National level only; state_code='US' on ingest.
+- id: respiratory_data_methodology
+  name: US respiratory surveillance methodology (CDC ILINet/NREVSS/RESP-NET/FluVaxView + Census ACS + NOAA GHCND)
+  layer: methodology
+  official_url: https://www.cdc.gov/flu/weekly/overview.htm
+  description: >
+    Authoritative methodology pages for the upstream CDC FluView
+    ILINet/NREVSS, RESP-NET, FluVaxView, NCHS P&I mortality, plus
+    Census ACS 5-year subject definitions and NOAA GHCN-Daily
+    readme. Patch-fetched 2026-05 to close schema-doc gap.
+  acquisition_mode: pdf_capture
+  artifact_format: mixed
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: 2026-05-05
+  entities: [document]
+  join_keys: [source_id]
+  join_strength: weak
+  supports_tables: [dim_document]
+  outputs:
+    - output/documents/methodology/respiratory_data_methodology/
+  script: scripts/respiratory_methodology.py
+  implementation_status: implemented
+  notes:
+    - "weak join: methodology document. Interpretive context only."
+
+- id: cdc_nwss_wastewater
+  name: CDC NWSS — National Wastewater Surveillance System (six public pathogen measurement datasets)
+  layer: wastewater
+  official_url: https://www.cdc.gov/nwss
+  description: >
+    CDC NWSS public wastewater pathogen measurement rows for the scenario
+    window, fetched directly from data.cdc.gov Socrata resources on
+    2026-05-08: SARS-CoV-2 j9g8-acpt, Influenza A ymmh-divb, Avian H5
+    mtpu-urpp, RSV 45cq-cw4i, Measles akvg-8vrb, Mpox xpxn-rzgz. The
+    earlier WVAL mirror remains archived for methodology/legacy regional
+    WVAL context; this source is the official row-level measurement fill.
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-W01
+    end: 2026-W16
+    last_extracted: '2026-05-08T08:51:00+00:00'
+  entities:
+  - pathogen
+  - wastewater_site
+  - state
+  - county
+  - mmwr_week
+  join_keys:
+  - pathogen
+  - site
+  - sample_collect_date
+  - county_fips
+  join_strength: strong
+  supports_tables:
+  - fact_nwss_measurement
+  - fact_nwss_site_weekly
+  - fact_nwss_wval_weekly
+  outputs:
+  - output/datasets/wastewater/raw/cdc_nwss_public_pathogen_measurements/
+  - output/datasets/wastewater/tables/fact_nwss_measurement/
+  - output/datasets/wastewater/tables/fact_nwss_site_weekly/
+  - output/datasets/wastewater/raw/nwss/
+  - output/datasets/wastewater/tables/fact_nwss_wval_weekly/
+  - output/documents/methodology/raw/cdcgov_nwss_repo/
+  script: ../scripts/p2_data_collect.py --only nwss
+  implementation_status: implemented
+  notes:
+  - 'P2 fill produced 1,339,410 measurement rows and 630,928 site-week rows for 2023-01-02..2026-04-25. The legacy regional WVAL mirror covers SARS-CoV-2 2022-01..2024-07 only and should not be treated as the full NWSS evidence layer.'
+
+- id: hhs_cdc_sars_cov_2_variant_proportions
+  name: HHS/CDC SARS-CoV-2 Variant Proportions
+  layer: genomic
+  official_url: https://huggingface.co/datasets/HHS-Official/sars-cov-2-variant-proportions
+  description: >
+    HHS-Official public mirror of CDC SARS-CoV-2 variant proportions,
+    including smoothed and nowcast model outputs by USA/HHS region,
+    variant, week ending, share, uncertainty bounds, and published date.
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: biweekly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-W01
+    end: 2025-W17
+    last_extracted: '2026-05-08T08:50:31+00:00'
+  entities:
+  - hhs_region
+  - variant
+  - week_ending
+  join_keys:
+  - usa_or_hhsregion
+  - week_ending
+  - variant
+  join_strength: strong
+  supports_tables:
+  - fact_variant_proportion_biweekly
+  outputs:
+  - output/datasets/genomic/raw/hhs_cdc_sars_cov_2_variant_proportions/
+  - output/datasets/genomic/tables/fact_variant_proportion_biweekly/
+  script: ../scripts/p2_data_collect.py --only variants
+  implementation_status: implemented
+  notes:
+  - 'P2 fill produced 1,478,877 rows for 2023-01-07..2025-04-26. This official mirror currently stops before the 2026-W16 scenario end; treat 2025-04-27..2026-04-25 variant data as unavailable, not zero.'
+
+- id: access_disclosure_rules
+  name: Field-level access / suppression rules
+  layer: data_access_policy
+  official_url: https://www.cdc.gov/nchs/data_access/restrictions.htm
+  description: 'Curated field-level public / aggregate-only / confidential access and suppression rules citing the domain governing public regulation, plus the archived regulation text. A request for a restricted field must be refused or down-scoped with a citation.'
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope: {start: 2010-01, end: 2026-06, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [data_access_rule]
+  join_keys: [dataset_id, field_name]
+  join_strength: strong
+  supports_tables: [fact_suppression_rule]
+  outputs: [output/datasets/data_access_policy/tables/, output/documents/data_access_policy/]
+  script: scripts/access_disclosure_rules.py
+  implementation_status: implemented
+  notes: 'Curated access/suppression rules from the domain disclosure regulation; governing doc archived.'

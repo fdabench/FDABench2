@@ -1,0 +1,46 @@
+{
+ "task_id": "us_agriculture_commodities.g11s_agr_rev_01_n2",
+ "title": "Corn inventory coverage for the storage team",
+ "type": "analyze",
+ "persona_context": "U.S. agriculture commodities analyst supporting the grain planning team.",
+ "question": "The storage team needs a U.S. corn availability brief for its February 5, 2026 capacity review. Under the outlook currently in effect for 2025/26, how much crop and total supply are expected, and how much inventory should remain at year-end? Put that inventory in perspective as a percentage of annual use, with a short calculation note for the operations manager.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "production_mbu": {
+     "type": "number",
+     "desc": "Expected U.S. corn production for the requested brief.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": true
+    },
+    "total_supply_mbu": {
+     "type": "number",
+     "desc": "Corn available over the marketing year.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": false
+    },
+    "ending_stocks_mbu": {
+     "type": "number",
+     "desc": "Corn expected to remain at the end of the marketing year.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": true
+    },
+    "stocks_to_use_pct": {
+     "type": "number",
+     "desc": "Expected year-end inventory as a percentage of annual corn use.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

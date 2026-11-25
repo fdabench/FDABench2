@@ -1,0 +1,53 @@
+{
+ "task_id": "us_agriculture_commodities.g11s_agr_rev_01_c",
+ "title": "Corn outlook update for the strategy director",
+ "type": "audit",
+ "persona_context": "U.S. agriculture commodities analyst supporting the grain planning team.",
+ "question": "The market strategy director needs a corn update for the January 15, 2026 briefing. For U.S. corn in 2025/26, how much production, total supply and year-end inventory does the current outlook imply? Show how production and inventory have moved since the December meeting, and summarize USDA's explanation of the update with a source citation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "production_mbu": {
+     "type": "number",
+     "desc": "Expected U.S. corn production for the requested brief.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": true
+    },
+    "total_supply_mbu": {
+     "type": "number",
+     "desc": "Corn available over the marketing year.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": false
+    },
+    "ending_stocks_mbu": {
+     "type": "number",
+     "desc": "Corn expected to remain at the end of the marketing year.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": true
+    },
+    "production_change_mbu": {
+     "type": "number",
+     "desc": "Movement in expected production since the earlier meeting.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": false
+    },
+    "ending_stocks_change_mbu": {
+     "type": "number",
+     "desc": "Movement in expected year-end inventory since the earlier meeting.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": false
+    }
+   }
+  }
+ }
+}

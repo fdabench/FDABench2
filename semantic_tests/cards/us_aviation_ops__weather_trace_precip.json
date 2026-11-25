@@ -1,0 +1,261 @@
+{
+ "card_id": "us_aviation_ops__weather_trace_precip",
+ "space": "us_aviation_ops",
+ "key_cols": [
+  "airport_icao",
+  "obs_month"
+ ],
+ "metric": {
+  "name": "Hourly precipitation event rate",
+  "description": "Share of a station's hourly weather observations that are precipitation events, for one airport and one UTC calendar month (plus one network-wide 'ALL' row). An observation is an event when the whitespace-trimmed hourly_precipitation_inches is exactly 'T' (the NOAA LCD trace code) or is a number strictly greater than 0 (inches). value = event_rows / observation_rows computed in DOUBLE, where observation_rows counts every row read from fact_weather_hourly for the group with no filters applied; e.g. 0.25 means one in four hourly observations reported precipitation.",
+  "unit": "fraction of hourly observations, 0 to 1 (multiply by 100 for percent); precipitation amounts are recorded in inches but only their sign is used, no unit conversion is applied",
+  "grain": [
+   {
+    "column": "airport_icao",
+    "meaning": "Station key copied unchanged from fact_weather_hourly.airport_icao; one output row per airport (a NULL airport_icao, if present, forms its own group). The literal value 'ALL' marks the single grand-total row that aggregates every airport."
+   },
+   {
+    "column": "obs_month",
+    "meaning": "UTC month taken as characters 1-7 of fact_weather_hourly.observation_datetime_utc, i.e. the string 'YYYY-MM' (a NULL or shorter timestamp yields a NULL or short prefix that groups on its own). The literal value 'ALL' marks the grand-total row."
+   }
+  ],
+  "tables": [
+   "fact_weather_hourly"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Trace counts as an event: after trimming surrounding whitespace from hourly_precipitation_inches, a value equal to exactly 'T' (case-sensitive, the NOAA LCD trace code) scores 1 in the numerator, even though it is non-numeric and records no amount.",
+   "misreading": "Treat 'T' as an invalid or missing reading - dropping those rows or scoring them 0 - and thereby lose all trace events (common at dry airports), understating the rate; or attempt a numeric cast of 'T' and fail the run.",
+   "sites": [
+    "s1",
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Measurable amounts count only when strictly greater than 0 inches: a trimmed hourly_precipitation_inches that casts to DOUBLE and is > 0 scores 1; exactly zero (e.g. '0.00') and negative amounts score 0. No minimum threshold (such as 0.01 in) is applied - only the sign of the amount matters.",
+   "misreading": "Count any non-null numeric amount as an event (>= 0 or 'amount present'), which turns the many dry '0.00' hours into events and pushes the rate toward 1; or impose a measurable-precipitation cutoff that excludes light amounts the certified code counts.",
+   "sites": [
+    "s2",
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Values that are neither 'T' nor a positive number - NULL, blank, or unparseable codes such as 'M' - score 0 (non-event): TRY_CAST returns NULL instead of raising an error, NULL > 0 is not true, and the CASE falls to ELSE 0, so such rows never crash the metric and never count as events.",
+   "misreading": "Exclude rows whose precipitation is null or unparseable from the calculation (e.g. keep only rows where the cast succeeds), shrinking the denominator and overstating the rate; or treat unparseable codes as data errors that must be fixed before the metric can run.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Per airport_icao x obs_month group, the value is event_rows / observation_rows: event_rows is the SUM of the 0/1 event flag over the group's rows and observation_rows is COUNT(*) of every fact_weather_hourly row in that group - the fact table is read with no WHERE clause, so rows with missing, zero, or invalid precipitation stay in the denominator; the division is done in DOUBLE.",
+   "misreading": "Divide by the number of rows with a usable (non-null, numeric) precipitation value, or pre-filter the fact table (e.g. to quality-controlled or fully populated hours), both of which inflate the reported share.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "One extra row with airport_icao = 'ALL' and obs_month = 'ALL' (both literal strings) carries the network-wide total: its event_rows is the SUM of all airport-month event counts and its observation_rows is the SUM of all airport-month observation counts, then the same division is applied - a ratio of sums weighted by each group's observation volume, not an average of the group values.",
+   "misreading": "Compute the overall figure as an unweighted average of the per-airport-month (or per-airport) rates, ignoring that airports and months contribute very different numbers of hourly observations.",
+   "sites": [
+    "s4",
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Segmentation is by station and UTC month: airport_icao comes unchanged from fact_weather_hourly.airport_icao and obs_month is the 7-character 'YYYY-MM' prefix cut from the observation_datetime_utc string, so month boundaries follow the UTC timestamp as written and never local time; the output is these airport-month rows plus the single 'ALL'/'ALL' row.",
+   "misreading": "Bucket by local-time month, by another period (day, season, year), or produce only a single network-wide number; or parse the timestamp into a date type and let a timezone shift observations across month boundaries.",
+   "sites": [
+    "s9"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "CASE WHEN precip_raw = 'T' THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "CASE WHEN TRY_CAST(precip_raw AS DOUBLE) > 0 THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "SUM(is_precip_event)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m02",
+    "m03",
+    "m04",
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "SUM(event_rows)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "SUM(observation_rows)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m16"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "precip_raw = 'T'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m17"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "TRY_CAST(precip_raw AS DOUBLE) > 0",
+   "ops": [
+    "flip_bound"
+   ],
+   "mids": [
+    "m18"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "TRY_CAST(precip_raw AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m19"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "fact_weather_hourly.airport_icao",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

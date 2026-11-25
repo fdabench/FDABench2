@@ -1,0 +1,72 @@
+{
+ "case": "ny_labor_market__laus_annual_rate_weighting",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "How many New York counties had an annual LAUS unemployment rate strictly greater than 5.0 percent in 2023?",
+   "gold": "WITH county_rates AS (\n    SELECT c.county_fips,\n           100.0 * SUM(CASE WHEN RIGHT(TRIM(f.series_id), 2) = '04' THEN f.value END) /\n                   SUM(CASE WHEN RIGHT(TRIM(f.series_id), 2) = '06' THEN f.value END) AS annual_ur\n    FROM fact_laus_monthly_ny f\n    JOIN xw_ny_county_fips c ON SUBSTRING(TRIM(f.series_id), 4, 15) = c.laus_area_code\n    WHERE f.year = 2023\n    GROUP BY c.county_fips\n)\nSELECT COUNT(*)\nFROM county_rates\nWHERE annual_ur > 5.0",
+   "gold_base": 2.0,
+   "naive": "WITH county_rates AS (\n    SELECT c.county_fips,\n           AVG(f.value) AS annual_ur\n    FROM fact_laus_monthly_ny f\n    JOIN xw_ny_county_fips c ON SUBSTRING(TRIM(f.series_id), 4, 15) = c.laus_area_code\n    WHERE f.year = 2023\n      AND RIGHT(TRIM(f.series_id), 2) = '03'\n    GROUP BY c.county_fips\n)\nSELECT COUNT(*)\nFROM county_rates\nWHERE annual_ur > 5.0",
+   "naive_reason": "The naive query takes the unweighted arithmetic mean of the 12 monthly unemployment rate values (measure code '03') for each county rather than dividing the sum of the 12 monthly unemployed levels ('04') by the sum of the 12 monthly civilian labor force levels ('06'). Because seasonal counties like Hamilton County have much larger labor forces in low-unemployment summer months, the unweighted mean of monthly rates is 5.0833% (> 5.0%), whereas the true annual unemployment rate is 4.9961% (<= 5.0%).",
+   "naive_base": 3.0,
+   "heldout": {
+    "description": "Late benchmark revision adds a supplemental December 2023 record for Albany County while preserving the difference between the ratio of annual totals and the unweighted mean of monthly rates.",
+    "sql": [
+     "INSERT INTO fact_laus_monthly_ny SELECT * FROM fact_laus_monthly_ny WHERE year = 2023 AND period = 'M12' AND SUBSTRING(TRIM(series_id), 4, 15) = 'CN3600100000000' LIMIT 4"
+    ]
+   },
+   "gold_held": 2.0,
+   "naive_held": 3.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In 2020, by how many percentage points did Niagara County's annual LAUS unemployment rate exceed New York County's annual LAUS unemployment rate?",
+   "gold": "WITH county_rates AS (\n    SELECT c.county_name,\n           100.0 * SUM(CASE WHEN RIGHT(TRIM(f.series_id), 2) = '04' THEN f.value END) /\n                   SUM(CASE WHEN RIGHT(TRIM(f.series_id), 2) = '06' THEN f.value END) AS annual_ur\n    FROM fact_laus_monthly_ny f\n    JOIN xw_ny_county_fips c ON SUBSTRING(TRIM(f.series_id), 4, 15) = c.laus_area_code\n    WHERE f.year = 2020\n      AND c.county_name IN ('Niagara County', 'New York County')\n    GROUP BY c.county_name\n)\nSELECT MAX(CASE WHEN county_name = 'Niagara County' THEN annual_ur END) -\n       MAX(CASE WHEN county_name = 'New York County' THEN annual_ur END)\nFROM county_rates",
+   "gold_base": 0.12184464239214243,
+   "naive": "WITH county_rates AS (\n    SELECT c.county_name,\n           AVG(f.value) AS annual_ur\n    FROM fact_laus_monthly_ny f\n    JOIN xw_ny_county_fips c ON SUBSTRING(TRIM(f.series_id), 4, 15) = c.laus_area_code\n    WHERE f.year = 2020\n      AND c.county_name IN ('Niagara County', 'New York County')\n      AND RIGHT(TRIM(f.series_id), 2) = '03'\n    GROUP BY c.county_name\n)\nSELECT MAX(CASE WHEN county_name = 'Niagara County' THEN annual_ur END) -\n       MAX(CASE WHEN county_name = 'New York County' THEN annual_ur END)\nFROM county_rates",
+   "naive_reason": "The naive query computes each county's 2020 annual unemployment rate as the unweighted average of its 12 monthly rates (measure code '03'), yielding 9.9083% for Niagara County and 10.0000% for New York County (a difference of -0.0917 percentage points), whereas computing 100 x annual unemployed ('04') / annual civilian labor force ('06') yields 9.9585% for Niagara County and 9.8367% for New York County (a positive difference of +0.1218 percentage points).",
+   "naive_base": -0.09166666666666501,
+   "heldout": {
+    "description": "An updated December 2020 revision record arrives for Niagara County.",
+    "sql": [
+     "INSERT INTO fact_laus_monthly_ny SELECT * FROM fact_laus_monthly_ny WHERE year = 2020 AND period = 'M12' AND SUBSTRING(TRIM(series_id), 4, 15) = 'CN3606300000000' LIMIT 4"
+    ]
+   },
+   "gold_held": -0.09029935637165387,
+   "naive_held": -0.3076923076923066
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Based on the available 2026 LAUS data, how many New York counties have an annual LAUS unemployment rate strictly greater than 5.0 percent in 2026?",
+   "gold": "WITH county_rates AS (\n    SELECT c.county_fips,\n           100.0 * SUM(CASE WHEN RIGHT(TRIM(f.series_id), 2) = '04' THEN f.value END) /\n                   SUM(CASE WHEN RIGHT(TRIM(f.series_id), 2) = '06' THEN f.value END) AS annual_ur\n    FROM fact_laus_monthly_ny f\n    JOIN xw_ny_county_fips c ON SUBSTRING(TRIM(f.series_id), 4, 15) = c.laus_area_code\n    WHERE f.year = 2026\n    GROUP BY c.county_fips\n)\nSELECT COUNT(*)\nFROM county_rates\nWHERE annual_ur > 5.0",
+   "gold_base": 28.0,
+   "naive": "WITH county_rates AS (\n    SELECT c.county_fips,\n           AVG(f.value) AS annual_ur\n    FROM fact_laus_monthly_ny f\n    JOIN xw_ny_county_fips c ON SUBSTRING(TRIM(f.series_id), 4, 15) = c.laus_area_code\n    WHERE f.year = 2026\n      AND RIGHT(TRIM(f.series_id), 2) = '03'\n    GROUP BY c.county_fips\n)\nSELECT COUNT(*)\nFROM county_rates\nWHERE annual_ur > 5.0",
+   "naive_reason": "The naive query averages the monthly unemployment rate series ('03') instead of dividing total unemployed ('04') by total civilian labor force ('06'). On the current two months of 2026 data (M01 and M02), both methods happen to classify the exact same 28 counties as strictly above 5.0% (since Richmond County has an unweighted average of exactly 5.0% and a weighted rate of 4.975%). Once later 2026 monthly data arrives with a 5.1% monthly rate in a smaller-labor-force month for Richmond County, the unweighted mean exceeds 5.0% while the true ratio of totals remains below 5.0%.",
+   "naive_base": 28.0,
+   "heldout": {
+    "description": "Revised February 2026 LAUS records arrive for Richmond County with a smaller labor force and a 5.1% monthly unemployment rate.",
+    "sql": [
+     "INSERT INTO fact_laus_monthly_ny SELECT * REPLACE (CASE WHEN RIGHT(TRIM(series_id), 2) = '03' THEN 5.1 WHEN RIGHT(TRIM(series_id), 2) = '04' THEN 5100.0 WHEN RIGHT(TRIM(series_id), 2) = '05' THEN 94900.0 WHEN RIGHT(TRIM(series_id), 2) = '06' THEN 100000.0 END AS value) FROM fact_laus_monthly_ny WHERE year = 2026 AND period = 'M02' AND SUBSTRING(TRIM(series_id), 4, 15) = 'CN3608500000000' LIMIT 4"
+    ]
+   },
+   "gold_held": 28.0,
+   "naive_held": 29.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In 2020, what was the difference in percentage points between the highest and lowest monthly LAUS unemployment rates recorded in Albany County?",
+   "gold": "SELECT MAX(f.value) - MIN(f.value)\nFROM fact_laus_monthly_ny f\nJOIN xw_ny_county_fips c ON SUBSTRING(TRIM(f.series_id), 4, 15) = c.laus_area_code\nWHERE f.year = 2020\n  AND c.county_name = 'Albany County'\n  AND RIGHT(TRIM(f.series_id), 2) = '03'",
+   "gold_base": 9.7,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

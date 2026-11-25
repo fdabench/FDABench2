@@ -1,0 +1,6 @@
+{
+ "description": "A 2023 final silage-harvested acreage row is published for Nevada (cloned from Utah's silage row, 9,000 acres); silage is not grain production.",
+ "sql": [
+  "INSERT INTO fact_nass_annual_production SELECT * REPLACE ('NEVADA' AS location_desc, 'NEVADA' AS state_name, 'NV' AS state_alpha, '32' AS state_ansi, '32' AS state_fips_code, 9000.0 AS Value) FROM fact_nass_annual_production WHERE commodity_desc='CORN' AND agg_level_desc='STATE' AND year=2023 AND reference_period_desc='YEAR' AND domain_desc='TOTAL' AND location_desc='UTAH' AND short_desc='CORN, SILAGE - ACRES HARVESTED' LIMIT 1"
+ ]
+}

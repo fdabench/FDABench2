@@ -1,0 +1,112 @@
+{
+ "det": [
+  {
+   "field": "total_complaints",
+   "check": "numeric_tolerance",
+   "expected": 14156252,
+   "critical": false
+  },
+  {
+   "field": "matched_complaints",
+   "check": "numeric_tolerance",
+   "expected": 14099660,
+   "critical": true
+  },
+  {
+   "field": "unmatched_complaints",
+   "check": "numeric_tolerance",
+   "expected": 56592,
+   "critical": true
+  },
+  {
+   "field": "blank_state_rows",
+   "check": "numeric_tolerance",
+   "expected": 52012,
+   "critical": false
+  },
+  {
+   "field": "military_rows",
+   "check": "numeric_tolerance",
+   "expected": 3459,
+   "critical": false
+  },
+  {
+   "field": "other_residual_rows",
+   "check": "numeric_tolerance",
+   "expected": 1121,
+   "critical": false
+  },
+  {
+   "field": "join_rule",
+   "check": "field_equals",
+   "expected": "Retain all source rows",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.06.trap_1",
+   "kind": "naive",
+   "tag": "using an inner join that drops residuals",
+   "detect": {
+    "field": "unmatched_complaints",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.06.trap_2",
+   "kind": "naive",
+   "tag": "treating the inner-join population as complete",
+   "detect": {
+    "field": "matched_complaints",
+    "value": 14156252,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "total_complaints": 14156252,
+   "matched_complaints": 14099660,
+   "unmatched_complaints": 56592,
+   "blank_state_rows": 52012,
+   "military_rows": 3459,
+   "other_residual_rows": 1121,
+   "join_rule": "Retain all source rows"
+  },
+  "cross_check": "agree:left join and residual partition",
+  "fingerprints": {
+   "unmatched_complaints": {
+    "correct": 56592,
+    "naive": 0,
+    "tol": 0
+   },
+   "matched_complaints": {
+    "correct": 14099660,
+    "naive": 14156252,
+    "tol": 0
+   },
+   "blank_state_rows": {
+    "correct": 52012,
+    "naive": 0,
+    "tol": 0
+   },
+   "military_rows": {
+    "correct": 3459,
+    "naive": 0,
+    "tol": 0
+   },
+   "other_residual_rows": {
+    "correct": 1121,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

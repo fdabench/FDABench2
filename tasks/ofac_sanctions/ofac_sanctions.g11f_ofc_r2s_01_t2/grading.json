@@ -1,0 +1,77 @@
+{
+ "det": [
+  {
+   "field": "low_activity_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 75.0,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "median_monthly",
+   "check": "numeric_tolerance",
+   "expected": 0.0,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "peak_monthly",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "peak_to_median_gap",
+   "check": "numeric_tolerance",
+   "expected": 4.0,
+   "critical": false,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_01_t2.low_activity_share_pct",
+   "kind": "naive",
+   "tag": "calendar",
+   "detect": {
+    "field": "low_activity_share_pct",
+    "value": 40.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_01_t2.median_monthly",
+   "kind": "naive",
+   "tag": "calendar",
+   "detect": {
+    "field": "median_monthly",
+    "value": 2.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_01_t2.peak_to_median_gap",
+   "kind": "naive",
+   "tag": "calendar",
+   "detect": {
+    "field": "peak_to_median_gap",
+    "value": 2.0,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "low_activity_share_pct": 75.0,
+   "median_monthly": 0.0,
+   "peak_monthly": 4,
+   "peak_to_median_gap": 4.0
+  },
+  "program": "reference/gold.py"
+ }
+}

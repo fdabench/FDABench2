@@ -1,0 +1,77 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11w_06",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst report category_acreage includes each annual Iowa corn row-width and plant-population category with acreage equal to its share of the June planting base, rounded to whole acres.",
+   "fails_when": "A category is lost or duplicated, or an allocation disagrees with its category share and planning base.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "domain_acreage reports the sum of allocations and the number of categories within each equipment planning view.",
+   "fails_when": "A view is absent or its total or category count disagrees with the allocations in that view.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "category_count equals the number of category allocations across both equipment views.",
+   "fails_when": "The count substitutes the number of domains, counts only one view, or omits categories with zero area.",
+   "id": "r3"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "planning_acres matches the Iowa corn AREA PLANTED acreage estimate for the June 2024 release.",
+   "fails_when": "The planning base is missing or comes from another release, state, crop, or unit.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The allocation combines the annual PCT BY SIZE GROUP planting profile with the June ACRES estimate using matching Iowa corn crop-year keys.",
+   "fails_when": "The join crosses crops, states, years, or acreage releases, or there is no evidence of the base-to-profile linkage.",
+   "id": "r5"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Both domain_desc and domaincat_desc survive the profile join and acreage calculation.",
+   "fails_when": "Commands perform domain_collapse or otherwise select one representative category per domain, or the retained category keys cannot be verified.",
+   "id": "r6"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Row-width and plant-population totals remain separately identified as equipment views of the same acreage base.",
+   "fails_when": "The submission presents their combined acreage as a single non-overlapping planted-area total or removes the view labels.",
+   "id": "r7"
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "task_id": "us_respiratory_surveillance.01",
+ "title": "Map weekly reporting products",
+ "type": "query",
+ "persona_context": "You are onboarding a CDC respiratory-surveillance analyst who must choose a defensible weekly source before writing a trend brief.",
+ "question": "The weekly respiratory brief needs a dependable inventory of the surveillance products available to the team. Summarize each product’s observed coverage and reporting grain, keep distinct products separate, and identify the publication identifier used for the outpatient rollup.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "products": {
+     "type": "list",
+     "desc": "Provide one entry for each documented respiratory surveillance product, with its business label, observed MMWR-week coverage and reporting grain; keep distinct products separate and omit mirrors or metadata-only references. Each item carries the keys grain, period_end, period_start, product.",
+     "unit": "products",
+     "rounding": "none",
+     "item_fields": {
+      "grain": {
+       "type": "string",
+       "desc": "Grain of the item."
+      },
+      "period_end": {
+       "type": "string",
+       "desc": "Period end of the item."
+      },
+      "period_start": {
+       "type": "string",
+       "desc": "Period start of the item."
+      },
+      "product": {
+       "type": "string",
+       "desc": "Product of the item."
+      }
+     }
+    },
+    "snapshot_key": {
+     "type": "string",
+     "desc": "Identifier used to distinguish the outpatient publication used for the rollup.",
+     "unit": "column",
+     "rounding": "none"
+    },
+    "coverage_record_difference": {
+     "type": "number",
+     "desc": "Coverage reconciliation difference retained for this review.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "coverage_entity_count": {
+     "type": "number",
+     "desc": "Count of distinct reporting entities represented in the coverage review.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "coverage_release_count": {
+     "type": "number",
+     "desc": "Count of publication records represented in the coverage review.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "coverage_record_count": {
+     "type": "number",
+     "desc": "Count of source records represented in the coverage review.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "coverage_product_count": {
+     "type": "number",
+     "desc": "Count of distinct surveillance products represented in the coverage review.",
+     "unit": "",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 27,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

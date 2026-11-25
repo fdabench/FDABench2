@@ -1,0 +1,18 @@
+{
+ "case": "us_aviation_ops__registry_seven_year_expiry",
+ "questions": [
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the 2026-07-08 registry snapshot, how many total aircraft records (regardless of registration status or expiration) are listed for registrants in Texas?",
+   "gold": "SELECT COUNT(*) AS total_records\nFROM dim_aircraft_registry r\nJOIN xw_us_state_codes s ON r.registrant_state = s.state_abbr\nWHERE r.snapshot_date = DATE '2026-07-08'\n  AND s.state_name = 'Texas'",
+   "gold_base": 29410.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

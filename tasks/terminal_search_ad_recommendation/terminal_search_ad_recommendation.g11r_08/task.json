@@ -1,0 +1,38 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11r_08",
+ "title": "Campaign click performance",
+ "type": "analyze",
+ "persona_context": "You are a campaign measurement lead preparing a comparable performance readout.",
+ "question": "We’re preparing a comparable performance readout for the captured-news campaign. Please summarize click volume, the event population behind the rate, the resulting click-through rate, and events that received no click.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "click_events": {
+     "type": "number",
+     "desc": "Captured impressions that resulted in a click.",
+     "rounding": "integer"
+    },
+    "impression_denominator": {
+     "type": "number",
+     "desc": "Captured impression events included in the performance calculation.",
+     "rounding": "integer"
+    },
+    "click_through_rate": {
+     "type": "number",
+     "desc": "Fraction of included impression events that resulted in a click.",
+     "rounding": "5 decimal places"
+    },
+    "non_click_events": {
+     "type": "number",
+     "desc": "Included impression events without a click.",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

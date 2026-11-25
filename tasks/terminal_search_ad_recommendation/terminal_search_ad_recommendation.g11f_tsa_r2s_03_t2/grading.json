@@ -1,0 +1,119 @@
+{
+ "det": [
+  {
+   "field": "enrichable_reviews",
+   "check": "numeric_tolerance",
+   "expected": 1863,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "field": "enrichable_star_total",
+   "check": "numeric_tolerance",
+   "expected": 5307.0,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "field": "enrichable_mean",
+   "check": "numeric_tolerance",
+   "expected": 2.84863124,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "field": "enrichable_low_scores",
+   "check": "numeric_tolerance",
+   "expected": 25,
+   "critical": false,
+   "atol": 0.1
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_t2.naive.enrichable_reviews",
+   "kind": "naive",
+   "tag": "link_row_as_destination",
+   "detect": {
+    "field": "enrichable_reviews",
+    "value": 1864,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_t2.naive.enrichable_star_total",
+   "kind": "naive",
+   "tag": "link_row_as_destination",
+   "detect": {
+    "field": "enrichable_star_total",
+    "value": 5307.5,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_t2.naive.enrichable_mean",
+   "kind": "naive",
+   "tag": "link_row_as_destination",
+   "detect": {
+    "field": "enrichable_mean",
+    "value": 2.847371245,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_t2.naive.enrichable_low_scores",
+   "kind": "naive",
+   "tag": "link_row_as_destination",
+   "detect": {
+    "field": "enrichable_low_scores",
+    "value": 26,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "enrichable_reviews": 1863,
+   "enrichable_star_total": 5307.0,
+   "enrichable_mean": 2.84863124,
+   "enrichable_low_scores": 25
+  },
+  "naive": {
+   "enrichable_reviews": 1864,
+   "enrichable_star_total": 5307.5,
+   "enrichable_mean": 2.847371245,
+   "enrichable_low_scores": 26
+  },
+  "fingerprints": {
+   "enrichable_reviews": {
+    "correct": 1863,
+    "naive": 1864,
+    "tol": 0.1,
+    "context": "User review rows whose films support a TMDB lookup"
+   },
+   "enrichable_star_total": {
+    "correct": 5307.0,
+    "naive": 5307.5,
+    "tol": 0.01,
+    "context": "Sum of stars in enrichable reviews"
+   },
+   "enrichable_mean": {
+    "correct": 2.84863124,
+    "naive": 2.847371245,
+    "tol": 1e-06,
+    "context": "Mean stars in enrichable reviews"
+   },
+   "enrichable_low_scores": {
+    "correct": 25,
+    "naive": 26,
+    "tol": 0.1,
+    "context": "Enrichable reviews below one star"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

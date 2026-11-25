@@ -1,0 +1,179 @@
+{
+ "det": [
+  {
+   "field": "population_reconciliation_rows",
+   "check": "numeric_tolerance",
+   "expected": 1496,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "populations",
+   "check": "list_exact",
+   "expected": [
+    {
+     "population": "deal summaries",
+     "row_count": 10
+    },
+    {
+     "population": "loan-month observations",
+     "row_count": 1400
+    },
+    {
+     "population": "transition observations",
+     "row_count": 86
+    },
+    {
+     "population": "other",
+     "row_count": 0
+    }
+   ],
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 1496,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "transition_name_overlap_rows",
+   "check": "numeric_tolerance",
+   "expected": 78,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.09.populations",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "populations",
+    "value": [
+     {
+      "population": "deal summaries",
+      "row_count": 88
+     },
+     {
+      "population": "loan-month observations",
+      "row_count": 1400
+     },
+     {
+      "population": "transition observations",
+      "row_count": 8
+     },
+     {
+      "population": "other",
+      "row_count": 0
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.09.transition_name_overlap_rows",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "transition_name_overlap_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "population_reconciliation_rows": 1496,
+   "populations": [
+    {
+     "population": "deal summaries",
+     "row_count": 10
+    },
+    {
+     "population": "loan-month observations",
+     "row_count": 1400
+    },
+    {
+     "population": "transition observations",
+     "row_count": 86
+    },
+    {
+     "population": "other",
+     "row_count": 0
+    }
+   ],
+   "total_rows": 1496,
+   "transition_name_overlap_rows": 78
+  },
+  "cross_check": "agree:SQL CASE and independent Python row classification",
+  "fingerprints": {
+   "population_reconciliation_rows": {
+    "context": "population reconciliation rows",
+    "correct": 1496,
+    "naive": null,
+    "tol": 0
+   },
+   "populations": {
+    "context": "populations",
+    "correct": [
+     {
+      "population": "deal summaries",
+      "row_count": 10
+     },
+     {
+      "population": "loan-month observations",
+      "row_count": 1400
+     },
+     {
+      "population": "transition observations",
+      "row_count": 86
+     },
+     {
+      "population": "other",
+      "row_count": 0
+     }
+    ],
+    "naive": [
+     {
+      "population": "deal summaries",
+      "row_count": 88
+     },
+     {
+      "population": "loan-month observations",
+      "row_count": 1400
+     },
+     {
+      "population": "transition observations",
+      "row_count": 8
+     },
+     {
+      "population": "other",
+      "row_count": 0
+     }
+    ],
+    "tol": 0
+   },
+   "total_rows": {
+    "context": "total rows",
+    "correct": 1496,
+    "naive": null,
+    "tol": 0
+   },
+   "transition_name_overlap_rows": {
+    "context": "transition name overlap rows",
+    "correct": 78,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

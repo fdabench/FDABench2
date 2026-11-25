@@ -1,0 +1,47 @@
+{
+ "task_id": "ny_labor_market.g9s_08",
+ "title": "Qualify the current QCEW release",
+ "type": "reconcile",
+ "question": "Finance needs a release note for the current 2025 QCEW delivery. Determine the quarters actually present for the New York statewide total-covered, total-industry series, identify the latest available quarter and its wages, and give the cumulative wages through that point. Provide a coverage description suitable for the release note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "release_coverage": {
+     "type": "string",
+     "desc": "Reporting coverage of the release.",
+     "allowed_values": [
+      "Q1-Q3 YTD",
+      "Q1-Q2 YTD",
+      "Q1-Q4 full year"
+     ]
+    },
+    "latest_available_quarter": {
+     "type": "string",
+     "desc": "Latest quarter represented in the release.",
+     "allowed_values": [
+      "Q2",
+      "Q3",
+      "Q4"
+     ]
+    },
+    "latest_quarter_wages": {
+     "type": "number",
+     "desc": "Total wages in the latest available quarter for the requested slice.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "ytd_wages": {
+     "type": "number",
+     "desc": "Cumulative wages covered by the release.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    }
+   }
+  }
+ }
+}

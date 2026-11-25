@@ -1,0 +1,6 @@
+{
+ "description": "A new ILINet publication issue (202601) revises national all-age 2024 week 21 from 1.96% to 2.04%: crosses the 2.0% low-activity level but stays below the 3.1% baseline.",
+ "sql": [
+  "INSERT INTO fact_ili_weekly SELECT * REPLACE ('202601' AS issue, CAST(TRY_CAST(lag AS INTEGER) + 16 AS VARCHAR) AS lag, '2.04206' AS ili) FROM fact_ili_weekly WHERE state_code = 'US' AND age_group_code = 'total' AND mmwr_year = '2024' AND mmwr_week = '21' AND issue = '202538' LIMIT 1"
+ ]
+}

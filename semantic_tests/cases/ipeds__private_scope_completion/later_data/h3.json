@@ -1,0 +1,6 @@
+{
+ "description": "New private for-profit and nonprofit institutions in CA with unavailable ('NA') completion outcomes (cloned from existing NA rows, new unitids). Must stay out of the rate denominator.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 92000000 AS VARCHAR) AS unitid) FROM fact_scorecard_institution WHERE state='CA' AND control IN ('2','3') AND completion_c150_4='NA' ORDER BY unitid LIMIT 12"
+ ]
+}

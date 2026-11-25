@@ -1,0 +1,125 @@
+{
+ "det": [
+  {
+   "field": "reporting_year",
+   "check": "numeric_tolerance",
+   "expected": 2024,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "net_farm_income",
+   "check": "numeric_tolerance",
+   "expected": 127542040,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "production_value",
+   "check": "numeric_tolerance",
+   "expected": 573252461,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "direct_government_payments",
+   "check": "numeric_tolerance",
+   "expected": 10094817,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "gross_revenue",
+   "check": "numeric_tolerance",
+   "expected": 583347278,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "net_income_margin",
+   "check": "numeric_tolerance",
+   "expected": 0.218638,
+   "critical": true,
+   "atol": 1e-06,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_28.trap.production_only_margin",
+   "kind": "naive",
+   "tag": "production_only_margin",
+   "detect": {
+    "field": "net_income_margin",
+    "value": 0.222488
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_28.trap.omitted_payments",
+   "kind": "naive",
+   "tag": "omitted_payments",
+   "detect": {
+    "field": "gross_revenue",
+    "value": 573252461
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "reporting_year": 2024,
+   "net_farm_income": 127542040,
+   "production_value": 573252461,
+   "direct_government_payments": 10094817,
+   "gross_revenue": 583347278,
+   "net_income_margin": 0.218638
+  },
+  "fingerprints": {
+   "reporting_year": {
+    "correct": 2024,
+    "naive": null,
+    "tol": 0,
+    "context": "ERS annual national series"
+   },
+   "net_farm_income": {
+    "correct": 127542040,
+    "naive": null,
+    "tol": 0,
+    "context": "ERS annual national series"
+   },
+   "production_value": {
+    "correct": 573252461,
+    "naive": null,
+    "tol": 0,
+    "context": "ERS annual national series"
+   },
+   "direct_government_payments": {
+    "correct": 10094817,
+    "naive": null,
+    "tol": 0,
+    "context": "ERS annual national series"
+   },
+   "gross_revenue": {
+    "correct": 583347278,
+    "naive": 573252461,
+    "tol": 0,
+    "context": "omitting direct payments"
+   },
+   "net_income_margin": {
+    "correct": 0.218638,
+    "naive": 0.222488,
+    "tol": 1e-06,
+    "context": "production-only denominator"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

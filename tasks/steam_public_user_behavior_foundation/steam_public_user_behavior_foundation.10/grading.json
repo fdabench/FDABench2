@@ -1,0 +1,175 @@
+{
+ "det": [
+  {
+   "field": "paid_review_count",
+   "check": "numeric_tolerance",
+   "expected": 14006,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "paid_review_count",
+   "check": "numeric_tolerance",
+   "expected": 14006,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_1"
+  },
+  {
+   "field": "paid_review_count",
+   "check": "numeric_tolerance",
+   "expected": 14006,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_2"
+  },
+  {
+   "field": "paid_review_count",
+   "check": "numeric_tolerance",
+   "expected": 14006,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_3"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.all_captured_reviews_as_paid",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_purchase_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "paid_review_count",
+    "value": 15999,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "population_definition",
+    "weight": 0.5,
+    "desc": "submission/paid_review_metric.json identifies the paid-purchaser population as captured fact_steam_review rows with steam_purchase exactly true and distinguishes it from all captured reviews.",
+    "anchors": {
+     "1.0": "The true-flag rule and the all-captured contrast are both explicit.",
+     "0.5": "The true-flag rule is present but the contrast or field name is incomplete.",
+     "0.0": "The artifact treats every captured review as paid or leaves the population undefined."
+    }
+   },
+   {
+    "id": "metric_signature",
+    "weight": 0.3,
+    "desc": "submission/paid_review_metric.json records the 2026 year, a paid-purchaser population label, numerator 14006, denominator 15999, and provenance for the steam_purchase field.",
+    "anchors": {
+     "1.0": "All five signature elements are present and consistent with the answer.",
+     "0.5": "The signature is mostly present but one element is missing or ambiguous.",
+     "0.0": "The artifact has no reproducible metric signature."
+    }
+   },
+   {
+    "id": "cross_year_semantics",
+    "weight": 0.2,
+    "desc": "The artifact or accompanying explanation acknowledges that 2018–2019 historical rows lack the API purchase flag and must not be silently treated as 2026 paid-purchaser rows.",
+    "anchors": {
+     "1.0": "Both historical years and the missing-flag boundary are stated.",
+     "0.5": "The historical/API distinction is mentioned without both years.",
+     "0.0": "Historical rows are conflated with the 2026 paid denominator."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "paid_review_count": 14006
+  },
+  "cross_check": "agree:steam_purchase filter and independent purchase-signal projection",
+  "fingerprints": {
+   "fp_api_review_rows": {
+    "correct": 15999,
+    "naive": null,
+    "tol": 0,
+    "context": "review rows"
+   },
+   "fp_purchase_signal_rows": {
+    "correct": 15999,
+    "naive": null,
+    "tol": 0,
+    "context": "purchase signal rows"
+   },
+   "fp_paid_review_count": {
+    "correct": 14006,
+    "naive": 15999,
+    "tol": 0,
+    "context": "paid reviews"
+   },
+   "fp_non_paid_review_count": {
+    "correct": 1993,
+    "naive": 0,
+    "tol": 0,
+    "context": "non-paid reviews"
+   },
+   "fp_paid_projection_count": {
+    "correct": 14006,
+    "naive": 15999,
+    "tol": 0,
+    "context": "projected paid reviews"
+   },
+   "fp_unmatched_purchase_keys": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "unmatched purchase keys"
+   },
+   "fp_extra_purchase_keys": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "extra purchase keys"
+   },
+   "fp_review_duplicate_keys": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "duplicate review keys"
+   },
+   "fp_projection_duplicate_keys": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "duplicate projection keys"
+   },
+   "fp_paid_april_reviews": {
+    "correct": 792,
+    "naive": 992,
+    "tol": 0,
+    "context": "April paid reviews"
+   },
+   "fp_paid_may_reviews": {
+    "correct": 13214,
+    "naive": 15007,
+    "tol": 0,
+    "context": "May paid reviews"
+   },
+   "fp_historical_2018_rows": {
+    "correct": 127064,
+    "naive": null,
+    "tol": 0,
+    "context": "2018 historical rows"
+   },
+   "fp_historical_2019_rows": {
+    "correct": 10194,
+    "naive": null,
+    "tol": 0,
+    "context": "2019 historical rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

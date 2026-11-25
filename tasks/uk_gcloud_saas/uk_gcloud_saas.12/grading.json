@@ -1,0 +1,120 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "sales_lines",
+   "expected": 1242,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "sector_count",
+   "expected": 10,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "central_lines",
+   "expected": 779,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "central_sales_gbp",
+   "expected": 57885427.02,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "wider_sales_gbp",
+   "expected": 89425.0,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "all_sales_gbp",
+   "expected": 74213994.07,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "central_value_share_pct",
+   "expected": 77.998,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "central_line_share_pct",
+   "expected": 62.7214,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "central_plus_wider_share_pct",
+   "expected": 78.1185,
+   "critical": false,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.12.central_value_share_pct",
+   "tag": "line_denominator",
+   "kind": "naive",
+   "description": "Spend-line denominator used for buyer share",
+   "detect": {
+    "field": "central_value_share_pct",
+    "value": 62.7214,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.12.central_plus_wider_share_pct",
+   "tag": "two_sector_denominator",
+   "kind": "naive",
+   "description": "Only two sectors retained in denominator",
+   "detect": {
+    "field": "central_plus_wider_share_pct",
+    "value": 100.0,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.12.sector_count",
+   "tag": "sector_filter",
+   "kind": "naive",
+   "description": "Only named sectors counted",
+   "detect": {
+    "field": "sector_count",
+    "value": 2,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "all_sales_gbp": 74213994.07,
+   "central_line_share_pct": 62.7214,
+   "central_lines": 779,
+   "central_plus_wider_share_pct": 78.1185,
+   "central_sales_gbp": 57885427.02,
+   "central_value_share_pct": 77.998,
+   "sales_lines": 1242,
+   "sector_count": 10,
+   "wider_sales_gbp": 89425.0
+  },
+  "script": "reference/gold.py"
+ }
+}

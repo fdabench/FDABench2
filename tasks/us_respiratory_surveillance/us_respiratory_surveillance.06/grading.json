@@ -1,0 +1,140 @@
+{
+ "det": [
+  {
+   "id": "entities",
+   "field": "entities",
+   "check": "numeric_tolerance",
+   "expected": 51,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "stations",
+   "field": "stations",
+   "check": "numeric_tolerance",
+   "expected": 51,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "texas_station",
+   "field": "texas_station",
+   "check": "field_equals",
+   "expected": "USW00013904",
+   "critical": false
+  },
+  {
+   "id": "mean_daily_high_c",
+   "field": "mean_daily_high_c",
+   "check": "numeric_tolerance",
+   "expected": 34.222581,
+   "critical": true,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "hot_days",
+   "field": "hot_days",
+   "check": "numeric_tolerance",
+   "expected": 12,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "geographic_interpretation",
+   "field": "geographic_interpretation",
+   "check": "field_equals",
+   "expected": "Representative station series",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.06.dimension_coverage",
+   "ku_id": "us_respiratory_surveillance.weather_one_station_per_state",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "entities",
+    "value": 63,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.06.station_day_grain",
+   "ku_id": "us_respiratory_surveillance.weather_one_station_per_state",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "stations",
+    "value": 61726,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.06.unscaled_hot_days",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "hot_days",
+    "value": 31,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.06.unscaled_temperature",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "mean_daily_high_c",
+    "value": 342.225806,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "entities": 51,
+   "geographic_interpretation": "Representative station series",
+   "hot_days": 12,
+   "mean_daily_high_c": 34.222581,
+   "stations": 51,
+   "texas_station": "USW00013904"
+  },
+  "cross_check": "GHCN units read from authority; Python daily mean agrees with SQL",
+  "fingerprints": {
+   "dimension_coverage": {
+    "correct": 51,
+    "field": "entities",
+    "naive": 63,
+    "tol": 0
+   },
+   "station_day_grain": {
+    "correct": 51,
+    "field": "stations",
+    "naive": 61726,
+    "tol": 0
+   },
+   "unscaled_hot_days": {
+    "correct": 12,
+    "field": "hot_days",
+    "naive": 31,
+    "tol": 0
+   },
+   "unscaled_temperature": {
+    "correct": 34.222581,
+    "field": "mean_daily_high_c",
+    "naive": 342.225806,
+    "tol": 1e-06
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

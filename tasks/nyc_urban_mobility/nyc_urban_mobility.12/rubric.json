@@ -1,0 +1,92 @@
+{
+ "task_id": "nyc_urban_mobility.12",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Realized pooling follows shared_match_flag because the HVFHS dictionary asks whether separately booked passengers actually shared the vehicle.",
+   "fails_when": "shared_request_flag alone selects the completed pooled-service cohort."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The earnings exhibit uses driver_pay after its documented commissions, surcharges and taxes, without adding tolls or tips.",
+   "fails_when": "Passenger base fares replace compensation, tips or tolls are added, or already-netted deductions are taken again."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Positive trip_time is enforced for both the realized pooled cohort and the requested-but-unmatched comparison in the January high-volume filing.",
+   "fails_when": "Zero or negative passenger duration remains in either cohort or different duration filters are used for compensation and its comparison."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Pooled hourly earnings divide aggregate driver_pay by aggregate trip_time converted from seconds to passenger hours.",
+   "fails_when": "Individual trip pay rates are averaged, seconds are treated as minutes, or request-to-pickup waiting time enters the denominator."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The passenger-fare gap is described as the difference between base fare before tolls, tips, taxes and fees and net compensation, rather than platform profit.",
+   "fails_when": "The gap is called an all-inclusive passenger-payment difference or a measured platform commission."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The unmatched compensation comparison requires shared_request_flag Y together with shared_match_flag N.",
+   "fails_when": "All nonshared trips are called failed pooling requests or successful matches remain in the unmatched subtotal."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Base-fare and driver-pay sums use identical completed-sharing records, so subtracting the latter yields a cohort-matched fare gap.",
+   "fails_when": "Whole-filing passenger fares are compared with pooled-only pay or the fare gap reverses the requested subtraction."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The hourly calculation retains unrounded pooled pay and total passenger duration until the final rate is formed.",
+   "fails_when": "Rounded per-trip rates or a rounded displayed hours total replace the aggregate numerator and denominator."
+  }
+ ]
+}

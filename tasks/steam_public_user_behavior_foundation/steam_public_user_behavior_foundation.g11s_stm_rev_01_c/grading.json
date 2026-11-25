@@ -1,0 +1,100 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "supported_languages",
+   "expected": 12,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "covered_reviews",
+   "expected": 1157388,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "coverage_pct",
+   "expected": 95.34,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "uncovered_languages",
+   "expected": 16,
+   "critical": false,
+   "atol": 0.1
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "tag": "catalog_support_after_release",
+   "trap_id": "catalog_support_after_release_supported_languages",
+   "field": "supported_languages",
+   "naive": 9,
+   "correct": 12,
+   "tol": 0.1,
+   "description": "Carries the catalog support list forward despite the release announcement.",
+   "detect": {
+    "field": "supported_languages",
+    "value": 9,
+    "atol": 0.1
+   }
+  },
+  {
+   "tag": "catalog_support_after_release",
+   "trap_id": "catalog_support_after_release_covered_reviews",
+   "field": "covered_reviews",
+   "naive": 1134860,
+   "correct": 1157388,
+   "tol": 0.1,
+   "description": "Carries the catalog support list forward despite the release announcement.",
+   "detect": {
+    "field": "covered_reviews",
+    "value": 1134860,
+    "atol": 0.1
+   }
+  },
+  {
+   "tag": "catalog_support_after_release",
+   "trap_id": "catalog_support_after_release_coverage_pct",
+   "field": "coverage_pct",
+   "naive": 93.48,
+   "correct": 95.34,
+   "tol": 0.01,
+   "description": "Carries the catalog support list forward despite the release announcement.",
+   "detect": {
+    "field": "coverage_pct",
+    "value": 93.48,
+    "atol": 0.01
+   }
+  },
+  {
+   "tag": "catalog_support_after_release",
+   "trap_id": "catalog_support_after_release_uncovered_languages",
+   "field": "uncovered_languages",
+   "naive": 19,
+   "correct": 16,
+   "tol": 0.1,
+   "description": "Carries the catalog support list forward despite the release announcement.",
+   "detect": {
+    "field": "uncovered_languages",
+    "value": 19,
+    "atol": 0.1
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "supported_languages": 12,
+   "covered_reviews": 1157388,
+   "coverage_pct": 95.34,
+   "uncovered_languages": 16
+  },
+  "program": "reference/gold.py"
+ }
+}

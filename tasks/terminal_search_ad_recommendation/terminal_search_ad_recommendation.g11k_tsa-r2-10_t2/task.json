@@ -1,0 +1,46 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11k_tsa-r2-10_t2",
+ "title": "Size the Sunday replay sample",
+ "type": "analyze",
+ "persona_context": "You support Experiment Operations in sizing a historical Sunday replay.",
+ "question": "Experiment Operations needs a Sunday sample for a historical replay of MovieLens activity in 2014. How many ratings were recorded on Sundays, how many films and reviewers are represented, and how many of those ratings were at least four stars? Use UTC calendar days for the replay.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "sunday_reviews": {
+     "type": "number",
+     "desc": "Ratings recorded on Sundays during 2014 UTC.",
+     "unit": "ratings",
+     "rounding": "integer",
+     "critical": true
+    },
+    "sunday_films": {
+     "type": "number",
+     "desc": "Distinct films rated on Sundays during 2014 UTC.",
+     "unit": "films",
+     "rounding": "integer",
+     "critical": false
+    },
+    "sunday_reviewers": {
+     "type": "number",
+     "desc": "Distinct reviewers contributing on Sundays during 2014 UTC.",
+     "unit": "reviewers",
+     "rounding": "integer",
+     "critical": false
+    },
+    "sunday_endorsements": {
+     "type": "number",
+     "desc": "Ratings of at least four stars recorded on Sundays during 2014 UTC.",
+     "unit": "ratings",
+     "rounding": "integer",
+     "critical": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,32 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_ui_weekly_claims",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_ui_weekly_claims\" SET \"continued_claims\" = 215204 WHERE CAST(\"state\" AS VARCHAR) IS NOT DISTINCT FROM 'New York' AND CAST(\"state_fips\" AS VARCHAR) IS NOT DISTINCT FROM '36' AND CAST(\"program_code\" AS VARCHAR) IS NOT DISTINCT FROM 'ALL' AND CAST(\"filed_week_ended\" AS VARCHAR) IS NOT DISTINCT FROM '2018-01-06' AND CAST(\"report_week_ending\" AS VARCHAR) IS NOT DISTINCT FROM '2018-01-06' AND CAST(\"reflecting_week_ended\" AS VARCHAR) IS NOT DISTINCT FROM '2017-12-30' AND CAST(\"initial_claims\" AS VARCHAR) IS NOT DISTINCT FROM '49361' AND CAST(\"covered_employment\" AS VARCHAR) IS NOT DISTINCT FROM '9069984'"
+  ],
+  "expected_diff": {
+   "2018-01-06": [
+    2.1570049076161544,
+    2.37270539837777
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_ui_weekly_claims",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_ui_weekly_claims\" SET \"continued_claims\" = 195242 WHERE CAST(\"state\" AS VARCHAR) IS NOT DISTINCT FROM 'New York' AND CAST(\"state_fips\" AS VARCHAR) IS NOT DISTINCT FROM '36' AND CAST(\"program_code\" AS VARCHAR) IS NOT DISTINCT FROM 'ALL' AND CAST(\"filed_week_ended\" AS VARCHAR) IS NOT DISTINCT FROM '2018-02-03' AND CAST(\"report_week_ending\" AS VARCHAR) IS NOT DISTINCT FROM '2018-02-03' AND CAST(\"reflecting_week_ended\" AS VARCHAR) IS NOT DISTINCT FROM '2018-01-27' AND CAST(\"initial_claims\" AS VARCHAR) IS NOT DISTINCT FROM '17128' AND CAST(\"covered_employment\" AS VARCHAR) IS NOT DISTINCT FROM '9098147'"
+  ],
+  "expected_diff": {
+   "2018-02-03": [
+    1.9508697760104339,
+    2.145953456236748
+   ]
+  }
+ }
+]

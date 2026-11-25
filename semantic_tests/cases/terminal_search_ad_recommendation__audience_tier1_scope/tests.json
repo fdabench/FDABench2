@@ -1,0 +1,89 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "audience_taxonomy_iab_audience_taxonomy",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"audience_taxonomy_iab_audience_taxonomy\" VALUES (NULL, '100601095367', '2', 'Demographic | Age Range | 60-64 |', 'Demographic', 'Age Range', '60-64', '$0', NULL, NULL, NULL, 'iab_audience_taxonomy')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "audience_taxonomy_iab_audience_taxonomy",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"audience_taxonomy_iab_audience_taxonomy\" VALUES (NULL, '100601095367', '2', 'Demographic | Age Range | 60-64 |', 'Demographic', 'Age Range', '60-64', '$0-$99,999', NULL, NULL, NULL, 'iab_audience_taxonomy')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "audience_taxonomy_iab_audience_taxonomy",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"audience_taxonomy_iab_audience_taxonomy\" VALUES (NULL, '100734422154', NULL, 'Purchase Intent*', 'Purchase Intent*', NULL, NULL, NULL, NULL, NULL, 'See *Purchase Intent Classification* Extension', 'iab_audience_taxonomy')"
+  ],
+  "expected_diff": {
+   "(Purchase Intent root)": [
+    1.0,
+    2.0
+   ],
+   "ALL": [
+    864.0,
+    865.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "audience_taxonomy_iab_audience_taxonomy",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"audience_taxonomy_iab_audience_taxonomy\" VALUES (NULL, '100734422154', NULL, 'Purchase Intent*', 'Purchase Intent*', NULL, NULL, NULL, NULL, NULL, NULL, 'iab_audience_taxonomy')"
+  ],
+  "expected_diff": {
+   "(Purchase Intent root)": [
+    1.0,
+    2.0
+   ],
+   "ALL": [
+    864.0,
+    865.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "audience_taxonomy_iab_audience_taxonomy",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"audience_taxonomy_iab_audience_taxonomy\" VALUES (NULL, '100354546567', '1649', 'Purchase Intent* | Travel and Tourism | Rail Travel |', 'Purchase Intent*', 'Travel and Tourism', 'Rail Travel', NULL, NULL, NULL, NULL, 'iab_audience_taxonomy')"
+  ],
+  "expected_diff": {
+   "Travel and Tourism": [
+    27.0,
+    28.0
+   ],
+   "ALL": [
+    864.0,
+    865.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "invariance",
+  "table": "audience_taxonomy_iab_audience_taxonomy",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"audience_taxonomy_iab_audience_taxonomy\" VALUES (NULL, '100108127101', '24', 'Demographic | Education & Occupation | Shop Worker |', 'Demographic', 'Education & Occupation', 'Employment Role', '$0', NULL, NULL, NULL, 'iab_audience_taxonomy')"
+  ],
+  "expected_diff": {}
+ }
+]

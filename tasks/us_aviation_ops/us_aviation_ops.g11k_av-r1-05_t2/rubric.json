@@ -1,0 +1,85 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r1-05_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Weather observations with visibility below the alert threshold. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct UTC calendar dates with an alert observation. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Average visibility across alert observations. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Cost of reviewing all alert observations at the requested rate. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Numeric visibility magnitudes are recovered from qualifier-bearing observations before thresholding.",
+   "fails_when": "Direct numeric casts discard qualified readings."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Every supplied observation is evaluated against the strict visibility threshold.",
+   "fails_when": "Station-hour deduplication, report-type filtering or an inclusive threshold changes the requested population."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Blank or nonnumeric inputs remain unobserved visibility.",
+   "fails_when": "Missing values are turned into zero-mile alerts."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The mean and review budget use only the alert observations from the requested airport and UTC month.",
+   "fails_when": "Non-alert observations enter the mean or the per-observation budget is charged per day."
+  }
+ ]
+}

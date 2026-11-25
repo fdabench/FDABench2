@@ -1,0 +1,36 @@
+{
+ "task_id": "us_mortgage.g11k_mtg-r1-13_t1",
+ "title": "Reconcile monthly servicing transitions",
+ "type": "analyze",
+ "persona_context": "Portfolio Operations",
+ "question": "Portfolio Operations needs the 2025 year-end servicing transition check for reporting period 2025-12. Report transition rows, represented loan count, and all feed rows in that period.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "transition_rows": {
+     "type": "number",
+     "desc": "Transition records in the selected reporting period.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "transition_loan_count": {
+     "type": "number",
+     "desc": "Loans represented by transition records in the selected period.",
+     "unit": "loans",
+     "rounding": "integer"
+    },
+    "period_rows": {
+     "type": "number",
+     "desc": "All feed rows in the selected reporting period.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

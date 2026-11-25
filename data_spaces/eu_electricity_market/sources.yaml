@@ -1,0 +1,741 @@
+scenario_id: eu_electricity_market
+sources:
+- id: energycharts_load
+  name: Energy-Charts.info — Total Load (anchor — load layer)
+  layer: load
+  official_url: https://api.energy-charts.info/total_load
+  description: 'Hourly actual total load per ENTSO-E bidding zone / country, served
+    by Fraunhofer ISE Energy-Charts as an open mirror of the ENTSO-E Transparency
+    Platform (no auth required). Endpoint: GET /total_load?country=<ISO2>&start=YYYY-MM-DD&end=YYYY-MM-DD.
+    Returns unix-second timestamps + load array in MW.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2023-04
+    end: 2026-03
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - country
+  - time_hour
+  join_keys:
+  - country_iso2
+  - ts_utc
+  join_strength: strong
+  supports_tables:
+  - fact_load_hourly
+  outputs:
+  - output/datasets/load/raw/energycharts/
+  - output/datasets/load/tables/energycharts/
+  script: scripts/energycharts.py
+  implementation_status: implemented
+  notes:
+  - 'Fetched per (country, calendar-month) slice = 10 countries × 36 months = 360
+    slices. Native sub-hourly values (DE 15-min) are preserved in raw/ and aggregated
+    to hourly in tables/.
+
+    '
+  - 'Energy-Charts is rate-limited (observed 429 on rapid calls); script respects
+    1 req/sec to api.energy-charts.info per config.yaml default.
+
+    '
+- id: energycharts_generation
+  name: Energy-Charts.info — Public Power per Production Type (anchor — generation
+    layer)
+  layer: generation
+  official_url: https://api.energy-charts.info/public_power
+  description: 'Hourly actual generation per production type (lignite, hard coal,
+    gas, nuclear, hydro variants, wind onshore/offshore, solar, biomass, pumped storage,
+    cross-border trade balance, etc.) per country. Endpoint: GET /public_power?country=<ISO2>&start=...&end=...
+    .
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2023-04
+    end: 2026-03
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - country
+  - production_type
+  - time_hour
+  join_keys:
+  - country_iso2
+  - production_type
+  - ts_utc
+  join_strength: strong
+  supports_tables:
+  - fact_generation_hourly
+  - dim_production_type
+  outputs:
+  - output/datasets/generation/raw/energycharts/
+  - output/datasets/generation/tables/energycharts/
+  script: scripts/energycharts.py
+  implementation_status: implemented
+  notes:
+  - 'Production-type list varies by country (e.g. only DE/PL report lignite). Bootstrap
+    preserves the full per-country type list and derives a unified dim_production_type
+    via union with first/last observed cycles.
+
+    '
+- id: energycharts_prices
+  name: Energy-Charts.info — Day-Ahead Prices (anchor — prices layer)
+  layer: prices
+  official_url: https://api.energy-charts.info/price
+  description: 'Hourly day-ahead clearing prices per ENTSO-E bidding zone, EUR/MWh.
+    Endpoint: GET /price?bzn=<ZONE>&start=...&end=... . Bidding-zone codes follow
+    ENTSO-E EIC market conventions (DE-LU, FR, NL, BE, IT-North, ES, PL, AT, NO2,
+    SE3).
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2023-04
+    end: 2026-03
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - bidding_zone
+  - time_hour
+  join_keys:
+  - bidding_zone
+  - ts_utc
+  join_strength: strong
+  supports_tables:
+  - fact_price_hourly
+  outputs:
+  - output/datasets/prices/raw/energycharts/
+  - output/datasets/prices/tables/energycharts/
+  script: scripts/energycharts.py
+  implementation_status: implemented
+  notes:
+  - 'Negative prices are real and preserved (oversupply periods on windy/sunny days,
+    especially in DE-LU). No clipping on ingest.
+
+    '
+- id: energycharts_cbpf
+  name: Energy-Charts.info — Cross-Border Physical Flows
+  layer: cross_border_flow
+  official_url: https://api.energy-charts.info/cbpf
+  description: 'Hourly cross-border physical flows per country pair. Endpoint: GET
+    /cbpf?country=<ISO2>&start=...&end=... — returns net flow per neighbour for the
+    given country.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-04
+    end: 2026-03
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - country
+  - interconnector
+  - time_hour
+  join_keys:
+  - country_from
+  - country_to
+  - ts_utc
+  join_strength: strong
+  supports_tables:
+  - fact_cross_border_flow_hourly
+  - dim_interconnector
+  outputs:
+  - output/datasets/cross_border_flow/raw/energycharts/
+  - output/datasets/cross_border_flow/tables/energycharts/
+  script: scripts/energycharts.py
+  implementation_status: implemented
+  notes:
+  - 'Energy-Charts reports flows from one side; the other side reports the negative.
+    Bootstrap preserves raw per-country observations. Modeling layer canonicalizes
+    interconnector_id = sorted(country_from, country_to) and direction = sign(flow).
+
+    '
+- id: energycharts_installed_power
+  name: Energy-Charts.info — Installed Power per Production Type (annual)
+  layer: generation
+  official_url: https://api.energy-charts.info/installed_power
+  description: 'Annual installed capacity per production type per country. Endpoint:
+    GET /installed_power?country=<ISO2>&time_step=yearly . Provides the capacity dimension
+    that pairs with hourly actual generation.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: '2023'
+    end: '2026'
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - country
+  - production_type
+  join_keys:
+  - country_iso2
+  - production_type
+  - year
+  join_strength: strong
+  supports_tables:
+  - fact_installed_capacity_yearly
+  outputs:
+  - output/datasets/generation/raw/installed_power/
+  - output/datasets/generation/tables/installed_power/
+  script: scripts/energycharts.py
+  implementation_status: implemented
+- id: entsoe_rest
+  name: ENTSO-E Transparency Platform REST API
+  layer: load
+  official_url: https://web-api.tp.entsoe.eu/api
+  description: 'Canonical upstream source. REST endpoints A65 (load), A75/A74 (generation
+    per type), A44 (day-ahead prices), A88 (cross-border flows), A77/A80 (unavailability/outages).
+    Requires a free API security token (env ENTSOE_API_KEY).
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: xml
+  cadence: hourly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-04
+    end: 2026-03
+    last_extracted: null
+  entities:
+  - bidding_zone
+  - time_hour
+  - production_type
+  - interconnector
+  join_keys:
+  - eic_code
+  - ts_utc
+  join_strength: strong
+  supports_tables: []
+  outputs:
+  - output/datasets/load/raw/entsoe/
+  script: scripts/entsoe.py
+  implementation_status: skipped
+  skip_reason: auth_required_no_credential
+  notes:
+  - 'Probed 2026-04-29: anonymous request returns HTTP 401. Token can be requested
+    at transparency.entsoe.eu (free, registered email). On token availability, this
+    source is the preferred primary anchor — Energy-Charts data is upstream-equivalent
+    but the EIC codes and document-types can be cross-checked via this endpoint.
+
+    '
+- id: entsoe_outages
+  name: ENTSO-E — Unavailability of Production / Transmission Units (A77, A80)
+  layer: capacity_outage
+  official_url: https://transparency.entsoe.eu/outage-domain
+  description: 'Production and transmission unit unavailability filings (planned and
+    unplanned outages). Same token gate as the REST endpoint above.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: xml
+  cadence: event
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023-04
+    end: 2026-03
+    last_extracted: null
+  entities:
+  - bidding_zone
+  - production_unit
+  - time_hour
+  join_keys:
+  - eic_unit_code
+  - start_ts_utc
+  - end_ts_utc
+  join_strength: strong
+  supports_tables: []
+  outputs:
+  - output/datasets/capacity_outage/raw/entsoe/
+  script: scripts/entsoe.py
+  implementation_status: skipped
+  skip_reason: auth_required_no_credential
+  notes:
+  - 'Without a token, the capacity_outage layer is partially served by national-regulator
+    documents (CRE, BNetzA, OFGEM, CNMC) which report major outage events. Logged
+    as `partial_layer` in decisions.jsonl.
+
+    '
+- id: iberian_blackout_event_docs
+  name: Iberian blackout official event documents — 28 April 2025
+  layer: events
+  official_url: https://www.entsoe.eu/publications/blackout/28-april-2025-iberian-blackout/
+  description: >
+    Dedicated official document pack for the 28 April 2025 Spain/Portugal
+    blackout. Captures ENTSO-E expert-panel final/factual reports and letters,
+    Red Electrica system report, Spanish government committee report, ERSE
+    explainers, REN event updates, and CNMC official action page. This closes
+    the event-causality gap without starting a token-gated structured ENTSO-E
+    outage ingest.
+  acquisition_mode: pdf_capture
+  artifact_format: mixed
+  cadence: event
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: '2025-04-28'
+    end: '2026-03-20'
+    last_extracted: '2026-05-08T09:36:23+00:00'
+  entities:
+  - document
+  - event
+  - country
+  - tso
+  - regulator
+  join_keys:
+  - event_id
+  - document_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/events/iberian_blackout_event_docs/
+  script: ../scripts/p2_priority_docs_collect.py --only eu
+  implementation_status: implemented
+  notes:
+  - 'P2 priority fill downloaded 18 official PDF/HTML artifacts directly. This is a dedicated event-evidence layer; structured ENTSO-E A77/A80 outage data remains token-gated.'
+- id: openmeteo_era5
+  name: open-meteo ERA5 Archive — hourly reanalysis at capital cities
+  layer: weather
+  official_url: https://archive-api.open-meteo.com/v1/era5
+  description: 'Hourly ECMWF ERA5 reanalysis for one representative point per country
+    (capital city coordinates). Variables: temperature_2m, wind_speed_10m, wind_speed_100m,
+    surface_solar_radiation, precipitation. Endpoint: GET /v1/era5?latitude=...&longitude=...
+    &start_date=...&end_date=...&hourly=...
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-04
+    end: 2026-03
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - weather_station
+  - country
+  - time_hour
+  join_keys:
+  - country_iso2
+  - ts_utc
+  join_strength: moderate
+  supports_tables:
+  - fact_weather_hourly
+  - dim_weather_station
+  outputs:
+  - output/datasets/weather/raw/openmeteo/
+  - output/datasets/weather/tables/openmeteo/
+  script: scripts/openmeteo.py
+  implementation_status: implemented
+  notes:
+  - 'One station per country (capital city) is a single-point proxy for an entire
+    bidding zone. Suitable for load/wind/solar driver analysis at country level; not
+    for site-level wind-farm modeling. join_strength = moderate because the spatial
+    aggregation is deliberately coarse — recorded as a task hook.
+
+    '
+  - 'open-meteo applies ~5-day publication lag for ERA5 (consistent with Copernicus).
+    The last few days of 2026-03 may temporarily backfill on refresh.
+
+    '
+- id: eurostat_energy_balances
+  name: Eurostat — Complete Energy Balances (nrg_bal_c)
+  layer: regulation
+  official_url: https://ec.europa.eu/eurostat/databrowser/view/nrg_bal_c
+  description: 'Annual energy balances by country: gross production, net imports,
+    final consumption, by fuel/energy type. Free REST API (https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/<dataset>).
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: yearly
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: '2023'
+    end: '2025'
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - country
+  join_keys:
+  - country_iso2
+  - year
+  join_strength: moderate
+  supports_tables:
+  - fact_energy_balance_yearly
+  outputs:
+  - output/datasets/regulation/raw/eurostat/
+  - output/datasets/regulation/tables/eurostat/
+  script: scripts/eurostat.py
+  implementation_status: implemented
+  notes:
+  - 'Provides cross-check totals for hourly anchor (annual sum-of-load, annual sum-of-generation
+    should approximate Eurostat''s annual balance within 5%). Used for sanity, not
+    row-level joins.
+
+    '
+- id: eu_regulation_543_2013
+  name: EU Regulation 543/2013 + amendments (legal mandate for ENTSO-E transparency)
+  layer: regulation
+  official_url: https://eur-lex.europa.eu/eli/reg/2013/543/oj
+  description: 'Original Commission Regulation (EU) 543/2013 plus amendments (most
+    recent 2024). Defines the legal mandate for the ENTSO-E Transparency Platform
+    — what must be published, by whom, at what frequency.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2013-06
+    end: 2026-03
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - document_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/regulation/eu_regulation_543_2013/
+  script: scripts/documents.py
+  implementation_status: implemented
+  notes:
+  - 'Weak join — contextual document, not row-level. Indexed in dim_document with
+    effective_date and amendment_chain.
+
+    '
+- id: acer_market_monitoring
+  name: ACER Market Monitoring Reports (annual)
+  layer: regulation
+  official_url: https://www.acer.europa.eu/electricity/market-monitoring-report
+  description: 'Annual electricity wholesale-market monitoring reports from ACER (Agency
+    for the Cooperation of Energy Regulators). Cover price formation, market integration,
+    security of supply. Bootstrap captures the landing pages that index all years
+    of MMR reports (snapshot capture); individual year PDFs are linked from those
+    pages and can be retrieved on demand.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: '2023'
+    end: '2025'
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - document_id
+  - report_year
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/regulation/acer/
+  script: scripts/documents.py
+  implementation_status: implemented
+  notes:
+  - Weak join — contextual evidence material, not row-level data. Indexed in dim_document.
+    Annual cadence; the 2025 report is typically published Q3-Q4 2026 and may not
+    be available at bootstrap time.
+- id: national_regulators
+  name: National regulator pages — CRE / BNetzA / OFGEM / CNMC wholesale-market decisions
+  layer: regulation
+  official_url: https://www.cre.fr/marches/marche-de-gros
+  description: 'Public regulator pages with wholesale-market decisions, quarterly
+    reports, market-monitoring summaries. Captured as HTML + attached PDFs.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: yearly
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023-04
+    end: 2026-03
+    last_extracted: '2026-04-29T10:00:57.261126+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - document_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_regulator
+  outputs:
+  - output/documents/regulation/national/
+  script: scripts/documents.py
+  implementation_status: implemented
+  notes:
+  - 'Cherry-picked regulator landing pages for each of the 4 largest markets (FR/DE/UK/ES).
+    Bootstrap captures index pages + first page of search results; full-text scraping
+    is out of scope.
+
+    '
+- id: eu_data_methodology
+  name: EU electricity-market data dictionaries (ENTSO-E / Energy-Charts / ERA5 / Eurostat)
+  layer: methodology
+  official_url: https://transparency.entsoe.eu/
+  description: >
+    Authoritative methodology and data-extraction guides for the
+    upstream EU electricity-market data sources. Patch-fetched
+    2026-05 to close schema-doc gap.
+  acquisition_mode: pdf_capture
+  artifact_format: mixed
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: 2026-05-05
+  entities: [document]
+  join_keys: [source_id]
+  join_strength: weak
+  supports_tables: [dim_document]
+  outputs:
+    - output/documents/methodology/eu_data_methodology/
+  script: scripts/eu_methodology.py
+  implementation_status: implemented
+  notes:
+    - "weak join: methodology document. Interpretive context only."
+
+- id: ttf_natural_gas_yahoo
+  name: Dutch TTF natural gas front-month daily (Yahoo TTF=F)
+  layer: prices
+  official_url: https://www.ice.com/products/27996665/Dutch-TTF-Gas-Futures
+  description: >
+    Front-month TTF natural gas settlement (EUR/MWh). Round-3 patch-
+    fetch via Yahoo Finance v8 chart (TTF=F). Critical for fuel-switch /
+    gas-marginal pricing analyses on EU electricity day-ahead.
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: daily
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: '2023-01'
+    end: '2026-05'
+    last_extracted: '2026-05-08T00:00:00+00:00'
+  entities: [time, commodity]
+  join_keys: [date, symbol]
+  join_strength: moderate
+  supports_tables: [fact_ttf_daily]
+  outputs:
+  - output/datasets/prices/raw/ttf_daily/
+  - output/datasets/prices/tables/fact_ttf_daily/
+  script: null  # patch-fetch round-3
+  implementation_status: patch_fetch
+  notes:
+  - 'Front-month continuous (Yahoo handles roll). For settlement-grade ICE/EEX values, replace with direct subscription when available.'
+
+- id: eua_carbon_proxy_yahoo
+  name: EUA carbon allowance daily proxies (KRBN, GRN ETF/ETN)
+  layer: prices
+  official_url: https://www.ember-climate.org/data/data-tools/carbon-price-viewer/
+  description: >
+    Direct EU ETS EUA daily settlement requires paid feed (EEX/ICE). Round-3
+    substitutes two listed proxies: KRBN (KraneShares Global Carbon ETF — broad
+    basket EUA + RGGI + others) and GRN (iPath Series B Carbon ETN — closer EUA
+    proxy, tracks EUA Dec future). For carbon pass-through analyses GRN is the
+    narrower proxy. Replace with direct EUA when paid feed available.
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: daily
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: '2023-01'
+    end: '2026-05'
+    last_extracted: '2026-05-08T00:00:00+00:00'
+  entities: [time, commodity]
+  join_keys: [date, symbol]
+  join_strength: weak  # proxy, not direct EUA
+  supports_tables: [fact_eua_proxy_daily]
+  outputs:
+  - output/datasets/prices/raw/eua_proxy_daily/
+  - output/datasets/prices/tables/fact_eua_proxy_daily/
+  script: null  # patch-fetch round-3
+  implementation_status: patch_fetch_proxy
+  notes:
+  - 'Proxy substitution. Direct EUA Dec future (Yahoo EUA=F / ECF=F / ICE.EUA all NO DATA from public free sources). Documented in data_gap_fill_plan.md deferred list.'
+
+- id: prov_materialized_fact_load_hourly_energycharts_public_power
+  source_id: energy_charts_mirror_public_power_load_materialized_20260709
+  name: Provenance补记 — fact_load_hourly from Energy-Charts public_power Load series
+  layer: load
+  official_url: https://api.energy-charts.info/public_power
+  url: https://api.energy-charts.info/public_power
+  license: unverified
+  caveat: "Energy-Charts mirror JSON, not direct ENTSO-E REST; local fact_load_hourly was rebuilt from the Load pseudo production_type in /public_power and hourly-averaged/deduplicated."
+  description: >
+    Audit provenance entry for materialized table fact_load_hourly recorded in
+    output/audit/provenance/materialize_eu_electricity_market.json.
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: hourly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: '2023-04-01T00:00:00Z'
+    end: '2026-03-31T23:00:00Z'
+    last_extracted: '2026-07-09'
+  entities: [country, time_hour]
+  join_keys: [country_iso2, ts_utc]
+  join_strength: strong
+  supports_tables: [fact_load_hourly]
+  outputs:
+  - output/datasets/load/tables/energycharts/
+  implementation_status: provenance_added
+  notes:
+  - "Materialized rows: 263040; grain: hourly_country; source_actual: energy_charts_mirror."
+
+- id: prov_materialized_fact_price_hourly_energycharts_price
+  source_id: energy_charts_mirror_price_materialized_20260709
+  name: Provenance补记 — fact_price_hourly from Energy-Charts day-ahead price
+  layer: prices
+  official_url: https://api.energy-charts.info/price
+  url: https://api.energy-charts.info/price
+  license: unverified
+  caveat: "Energy-Charts mirror JSON, not direct ENTSO-E REST; 15-minute price points were aggregated to hourly means where present, duplicate month/year slices were deduplicated, and negative prices are preserved."
+  description: >
+    Audit provenance entry for materialized table fact_price_hourly recorded in
+    output/audit/provenance/materialize_eu_electricity_market.json.
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: hourly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: '2023-04-01T00:00:00Z'
+    end: '2026-03-31T23:00:00Z'
+    last_extracted: '2026-07-09'
+  entities: [bidding_zone, time_hour]
+  join_keys: [bidding_zone_id, ts_utc]
+  join_strength: strong
+  supports_tables: [fact_price_hourly]
+  outputs:
+  - output/datasets/prices/tables/energycharts/
+  implementation_status: provenance_added
+  notes:
+  - "Materialized rows: 255024; grain: hourly_bidding_zone; FR is partial and IT-NORD is missing one hour in the audited materialization."
+
+- id: prov_materialized_fact_cross_border_flow_hourly_energycharts_cbpf
+  source_id: energy_charts_mirror_cbpf_materialized_20260709
+  name: Provenance补记 — fact_cross_border_flow_hourly from Energy-Charts cbpf
+  layer: cross_border_flow
+  official_url: https://api.energy-charts.info/cbpf
+  url: https://api.energy-charts.info/cbpf
+  license: unverified
+  caveat: "Energy-Charts mirror JSON, not direct ENTSO-E REST; partner labels were mapped to ISO2, sum/unknown partners were mapped to XX, interconnector_id was derived locally, and the OpenAPI describes cbpf values as GW so the local net_flow_mw column name needs unit-conversion scrutiny."
+  description: >
+    Audit provenance entry for materialized table fact_cross_border_flow_hourly
+    recorded in output/audit/provenance/materialize_eu_electricity_market.json.
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: hourly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: '2023-04-01T00:00:00Z'
+    end: '2026-03-31T23:00:00Z'
+    last_extracted: '2026-07-09'
+  entities: [country, interconnector, time_hour]
+  join_keys: [interconnector_id, ts_utc]
+  join_strength: strong
+  supports_tables: [fact_cross_border_flow_hourly]
+  outputs:
+  - output/datasets/cross_border_flow/tables/energycharts/
+  implementation_status: provenance_added
+  notes:
+  - "Materialized rows: 1841280; grain: hourly_directed_country_pair; includes Energy-Charts sum/unknown partner observations as XX."
+
+- id: prov_docfix_acer_publications_20260708
+  source_id: acer_documents_publications_docfix_20260708
+  name: Provenance补记 — ACER Documents/Publications corrected page
+  layer: regulation
+  official_url: https://www.acer.europa.eu/documents/publications
+  url: https://www.acer.europa.eu/documents/publications
+  license: unverified
+  caveat: "Stage-1 docfix markdown snapshot captured via available web access because shell curl could not resolve external hosts; replaces stale /publications page-not-found evidence for context only."
+  description: >
+    Corrected ACER publications context document added by Stage-1 docfix.
+  acquisition_mode: markdown_snapshot
+  artifact_format: markdown
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: '2025'
+    end: '2026'
+    last_extracted: '2026-07-08'
+  entities: [document, regulator]
+  join_keys: [document_id]
+  join_strength: weak
+  supports_tables: [dim_document]
+  outputs:
+  - output/documents/regulation/acer/acer_documents_publications_20260708.md
+  implementation_status: provenance_added
+  notes:
+  - "Audit ref: output/audit/_work/stage1_docfix_eu_electricity_market.json; corrected source for stale output/documents/regulation/acer/08ad23e8d94a.html."
+
+- id: prov_docfix_terna_electricity_market_20260708
+  source_id: terna_electricity_market_docfix_20260708
+  name: Provenance补记 — Terna Electricity Market corrected page
+  layer: regulation
+  official_url: https://www.terna.it/en/electric-system/electricity-market
+  url: https://www.terna.it/en/electric-system/electricity-market
+  license: unverified
+  caveat: "Stage-1 docfix markdown snapshot captured via available web access because shell curl could not resolve external hosts; replaces low-density CMS-shell captures and is contextual, not row-level provenance."
+  description: >
+    Corrected Terna electricity-market context document added by Stage-1 docfix.
+  acquisition_mode: markdown_snapshot
+  artifact_format: markdown
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: '2026-07-08'
+    end: '2026-07-08'
+    last_extracted: '2026-07-08'
+  entities: [document, regulator, market]
+  join_keys: [document_id]
+  join_strength: weak
+  supports_tables: [dim_document, fact_price_hourly]
+  outputs:
+  - output/documents/regulation/national/terna/terna_electricity_market_20260708.md
+  implementation_status: provenance_added
+  notes:
+  - "Audit ref: output/audit/_work/stage1_docfix_eu_electricity_market.json; corrected context for stale/low-density Terna captures bf04cdabcc7b.html and ef189a915ea8.html."

@@ -1,0 +1,6 @@
+{
+ "description": "A re-delivered batch adds 20 extra DE-FR import readings at existing 2026 hours (values taken from same-hour DE-DK import readings and booked under France).",
+ "sql": [
+  "INSERT INTO energycharts_de_3 SELECT DISTINCT * REPLACE ('FR' AS country_to_iso2, 'France' AS partner_label_raw) FROM energycharts_de_3 WHERE country_from_iso2 = 'DE' AND country_to_iso2 = 'DK' AND year = 2026 AND net_flow_mw > 0 ORDER BY net_flow_mw DESC, ts_utc LIMIT 20"
+ ]
+}

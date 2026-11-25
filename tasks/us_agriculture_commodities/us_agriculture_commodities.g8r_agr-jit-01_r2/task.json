@@ -1,0 +1,51 @@
+{
+ "task_id": "us_agriculture_commodities.g8r_agr-jit-01_r2",
+ "title": "Arizona Wheat weekly conditions",
+ "type": "report",
+ "persona_context": "You are an Arizona procurement analyst validating a field report for the regional flour supply review.",
+ "question": "The regional supply review needs Arizona's overall wheat update from the bulletin ending March 3, 2024. Record the percentage of the overall wheat crop that had emerged, keep the result in percentage points, and include the bulletin's source labels.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "state": {
+     "type": "string",
+     "desc": "State name of the weekly observation.",
+     "enum": {
+      "allowed_values": [
+       "ARIZONA"
+      ]
+     }
+    },
+    "week": {
+     "type": "string",
+     "desc": "Week-ending date of the observation.",
+     "enum": {
+      "allowed_values": [
+       "2024-03-03"
+      ]
+     }
+    },
+    "commodity": {
+     "type": "string",
+     "desc": "Overall wheat commodity covered by the market monitor.",
+     "enum": {
+      "allowed_values": [
+       "WHEAT"
+      ]
+     }
+    },
+    "measure": {
+     "type": "number",
+     "desc": "Percentage-point reading for the share of the overall wheat crop that had emerged for that state and week.",
+     "unit": "percentage points",
+     "rounding": "one decimal place"
+    }
+   }
+  }
+ }
+}

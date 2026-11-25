@@ -1,0 +1,21 @@
+{
+ "case_id": "us_retail_banking_supervision__fdic_depdom_thousands",
+ "space": "us_retail_banking_supervision",
+ "def_id": "us_retail_banking_supervision.doc.fdic_depdom_thousands",
+ "rule": "FDIC DEPDOM domestic-deposit values are stored in thousands of dollars and must be multiplied by 1000 to report dollars.",
+ "quote": "10,000 ($thousands)",
+ "doc_path": "output/documents/bank_financials/fdic_api_docs.html",
+ "db": "${DATA_ROOT}/us_retail_banking_supervision/output/duckdb/us_retail_banking_supervision.duckdb",
+ "tables": [
+  "fact_fdic_financials_quarterly"
+ ],
+ "key_cols": [
+  "report_date",
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "DEPDOM has no unit column; the FDIC API documentation states values are in $thousands. Any dollar-denominated deposit total, share-of-deposit comparison against dollar data, or board report requires the x1000 conversion, and an analyst reading only the warehouse will report figures 1000x too small."
+ },
+ "definition": "FDIC DEPDOM domestic-deposit values are expressed in thousands of dollars."
+}

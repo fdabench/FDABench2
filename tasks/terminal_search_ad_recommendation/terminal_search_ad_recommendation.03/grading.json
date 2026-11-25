@@ -1,0 +1,147 @@
+{
+ "det": [
+  {
+   "field": "distinct_time_labels",
+   "check": "numeric_tolerance",
+   "expected": 24,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "article_time_coverage_rows",
+   "check": "numeric_tolerance",
+   "expected": 65238,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "time_label_examples",
+   "check": "list_exact",
+   "expected": [
+    "10AM",
+    "10PM",
+    "11AM",
+    "11PM"
+   ],
+   "critical": true
+  },
+  {
+   "field": "impression_rows_with_time",
+   "check": "numeric_tolerance",
+   "expected": 200000,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.mind_hour_suffix_collapse",
+   "ku_id": "terminal_search_ad_recommendation.mind_hour_coarse",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "distinct_time_labels",
+    "value": 12,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.mind_article_null_drop",
+   "ku_id": "terminal_search_ad_recommendation.mind_hour_coarse",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "article_time_coverage_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "c1",
+    "weight": 0.45,
+    "desc": "The analysis explains that impression time values form a coarse AM/PM label domain, not hourly or minute-level timestamps.",
+    "anchors": {
+     "1.0": "Explicitly calls the values coarse AM/PM labels and says they do not support hourly/minute timestamp seasonality.",
+     "0.5": "Recognizes AM/PM labels but does not clearly reject timestamp precision.",
+     "0.0": "Parses the values as timestamps or claims minute-level/hourly precision."
+    }
+   },
+   {
+    "id": "c2",
+    "weight": 0.35,
+    "desc": "The analysis distinguishes structural NULL article times from missing impression labels and reports the article count.",
+    "anchors": {
+     "1.0": "States that article/corpus rows structurally have NULL time and gives 65,238, while impression rows carry labels.",
+     "0.5": "Mentions article NULLs but omits the structural distinction or count.",
+     "0.0": "Drops article rows as invalid observations or treats NULL as an impression missing-value rate."
+    }
+   },
+   {
+    "id": "c3",
+    "weight": 0.2,
+    "desc": "The analysis preserves the observed AM/PM suffixes when showing representative labels.",
+    "anchors": {
+     "1.0": "Examples retain suffixes such as 10AM/10PM and are presented as observed labels.",
+     "0.5": "Shows one suffixed example but is inconsistent about preserving labels.",
+     "0.0": "Strips suffixes or invents timestamp values."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "article_time_coverage_rows": 65238,
+   "distinct_time_labels": 24,
+   "impression_rows_with_time": 200000,
+   "time_label_examples": [
+    "10AM",
+    "10PM",
+    "11AM",
+    "11PM"
+   ]
+  },
+  "cross_check": "agree:signature-partition-and-independent-label-domain",
+  "fingerprints": {
+   "am_pm_label_pairs": {
+    "context": "AM/PM label pairs",
+    "correct": 12,
+    "naive": null,
+    "tol": 0
+   },
+   "article_time_coverage_rows": {
+    "context": "article rows",
+    "correct": 65238,
+    "naive": 0,
+    "tol": 0
+   },
+   "distinct_time_labels": {
+    "context": "time labels",
+    "correct": 24,
+    "naive": 12,
+    "tol": 0
+   },
+   "impression_rows": {
+    "context": "impression rows",
+    "correct": 200000,
+    "naive": null,
+    "tol": 0
+   },
+   "relation_rows": {
+    "context": "relation rows",
+    "correct": 265238,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

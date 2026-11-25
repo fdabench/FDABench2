@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "field": "application_count",
+   "check": "numeric_tolerance",
+   "expected": 722255,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "loan_amount_total",
+   "check": "numeric_tolerance",
+   "expected": 288196285000,
+   "rtol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "population_rows",
+   "check": "numeric_tolerance",
+   "expected": 722255,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unique_application_ids",
+   "check": "numeric_tolerance",
+   "expected": 722255,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.replicated_application_union_count",
+   "ku_id": "us_mortgage.replicated_application_tables",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "application_count",
+    "value": 8505078,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.replicated_application_union_amount",
+   "ku_id": "us_mortgage.replicated_application_tables",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "loan_amount_total",
+    "value": 4305238080000,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "application_count": 722255,
+   "loan_amount_total": 288196285000,
+   "population_rows": 722255,
+   "unique_application_ids": 722255
+  },
+  "cross_check": "agree:fact_applications replica",
+  "fingerprints": {
+   "duplicate_application_ids": {
+    "context": "duplicate application IDs",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   },
+   "population_application_ids": {
+    "context": "application IDs",
+    "correct": 722255,
+    "naive": null,
+    "tol": 0
+   },
+   "population_loan_amount_dollars": {
+    "context": "dollars",
+    "correct": 288196285000,
+    "naive": 864588855000,
+    "tol": 0
+   },
+   "population_rows": {
+    "context": "rows",
+    "correct": 722255,
+    "naive": 2166765,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

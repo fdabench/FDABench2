@@ -1,0 +1,82 @@
+{
+ "task_id": "ny_labor_market.23",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports retained payroll share percent.",
+   "fails_when": "Fails when the response does not reports retained payroll share percent."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports unmapped row count.",
+   "fails_when": "Fails when the response does not reports unmapped row count."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Counts ces s and u separately.",
+   "fails_when": "Fails when the response does not counts CES S and U separately."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Uses all fact rows denominator.",
+   "fails_when": "Fails when the response does not uses all fact rows denominator."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Applies industry crosswalk.",
+   "fails_when": "Fails when the response does not applies industry crosswalk."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Includes supporting totals.",
+   "fails_when": "Fails when the response does not includes supporting totals."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Counts each observation once.",
+   "fails_when": "Fails when the response does not counts each observation once."
+  }
+ ]
+}

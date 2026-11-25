@@ -1,0 +1,52 @@
+{
+ "task_id": "ofac_sanctions.g11w_05",
+ "title": "Reconstruct the March license revision history",
+ "type": "report",
+ "persona_context": "You support legal operations in reconciling general-license documents with lifecycle data.",
+ "question": "Legal operations is closing the March 2026 review. Prepare the general-license revision-family summary through 31 March 2026, organized by program with revisions in effective-date order and their governing or superseded status, so counsel can compare it with the later review.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "revision_chains": {
+     "type": "list",
+     "desc": "Revision history grouped by license family and program, in numeric-then-alphabetic family order. Within each program, include the represented revisions through the cutoff, including undated records, in effective-date and event-sequence order. Show authorization identifiers, revision labels, effective dates, governing status and predecessor or replacement references; use null for unavailable references. Each item carries the keys base, contexts.",
+     "unit": "licenses",
+     "rounding": "none",
+     "item_fields": {
+      "base": {
+       "type": "string",
+       "desc": "Base of the item."
+      },
+      "contexts": {
+       "type": "list",
+       "desc": "Contexts of the item."
+      }
+     }
+    },
+    "multi_program_families": {
+     "type": "number",
+     "desc": "Count of license families having events under more than one distinct program by the as-of date.",
+     "unit": "bases",
+     "rounding": "integer"
+    },
+    "event_rows_asof": {
+     "type": "number",
+     "desc": "Number of lifecycle records represented in the revision summary.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "program_contexts": {
+     "type": "number",
+     "desc": "Number of family and program combinations represented in the summary.",
+     "unit": "contexts",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

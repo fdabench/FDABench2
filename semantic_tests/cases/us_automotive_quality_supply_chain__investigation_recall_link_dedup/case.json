@@ -1,0 +1,20 @@
+{
+ "case_id": "us_automotive_quality_supply_chain__investigation_recall_link_dedup",
+ "space": "us_automotive_quality_supply_chain",
+ "def_id": "us_automotive_quality_supply_chain.doc.investigation_recall_link_dedup",
+ "rule": "Investigation-to-recall links are counted as distinct non-empty recall campaign numbers (CAMPNO), not as denormalized investigation rows.",
+ "quote": "Note: The CAMPNO field (NHTSA Recall Campaign Number), if present,",
+ "doc_path": "output/documents/nhtsa_investigations_flat/investigation_dictionary.txt",
+ "db": "${DATA_ROOT}/us_automotive_quality_supply_chain/output/duckdb/us_automotive_quality_supply_chain.duckdb",
+ "tables": [
+  "fact_defect_investigation"
+ ],
+ "key_cols": [
+  "opened_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The investigation file is denormalized (one row per action x make/model/year/component), so a campaign repeats across many rows; the dictionary defines CAMPNO as the link key to recalls, so link counts must be distinct campaigns. Counting rows inflates links ~45x, an easy analyst mistake."
+ },
+ "definition": "An investigation's CAMPNO is the recall campaign identifier used to link to the recalls database, so linked campaigns are counted distinctly."
+}

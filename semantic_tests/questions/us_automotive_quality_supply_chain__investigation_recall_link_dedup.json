@@ -1,0 +1,56 @@
+{
+ "case": "us_automotive_quality_supply_chain__investigation_recall_link_dedup",
+ "questions": [
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For NHTSA Audit Query defect investigations (investigation type 'AQ') opened in 2009, what is the difference between the number of investigation-to-recall links for make 'APEXCONE' and the number of investigation-to-recall links for all other makes combined?",
+   "gold": "SELECT \n    COUNT(DISTINCT CASE WHEN UPPER(make) = 'APEXCONE' AND TRIM(recall_campaign_number) <> '' THEN recall_campaign_number END)\n    - COUNT(DISTINCT CASE WHEN UPPER(make) <> 'APEXCONE' AND TRIM(recall_campaign_number) <> '' THEN recall_campaign_number END) AS link_diff\nFROM fact_defect_investigation\nWHERE investigation_row_id IS NOT NULL\n  AND investigation_type = 'AQ'\n  AND SUBSTR(opened_month, 1, 4) = '2009'",
+   "gold_base": 0.0,
+   "naive": "SELECT \n    COUNT(CASE WHEN UPPER(make) = 'APEXCONE' AND TRIM(recall_campaign_number) <> '' THEN 1 END)\n    - COUNT(CASE WHEN UPPER(make) <> 'APEXCONE' AND TRIM(recall_campaign_number) <> '' THEN 1 END) AS link_diff\nFROM fact_defect_investigation\nWHERE investigation_row_id IS NOT NULL\n  AND investigation_type = 'AQ'\n  AND SUBSTR(opened_month, 1, 4) = '2009'",
+   "naive_reason": "The analyst counts denormalized investigation rows with a non-empty recall_campaign_number rather than distinct recall campaign numbers (CAMPNO).",
+   "naive_base": -800.0,
+   "heldout": {
+    "description": "Additional Audit Query rows for 2009 are ingested covering multiple models under the same recall campaign number.",
+    "sql": [
+     "INSERT INTO fact_defect_investigation SELECT * REPLACE ('inv_heldout_adhoc2_1' AS investigation_row_id, '23V838' AS recall_campaign_number) FROM fact_defect_investigation WHERE action_number = 'AQ09001' AND make = 'APEXCONE' LIMIT 1",
+     "INSERT INTO fact_defect_investigation SELECT * REPLACE ('inv_heldout_adhoc2_2' AS investigation_row_id, '23V838' AS recall_campaign_number) FROM fact_defect_investigation WHERE action_number = 'AQ09001' AND make = 'APEXCONE' LIMIT 1"
+    ]
+   },
+   "gold_held": 1.0,
+   "naive_held": -798.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For NHTSA defect investigation action number 'AQ08001' (make 'PACE AMERICAN'), what is the total number of investigation-to-recall links plus the number of distinct starting vehicle model years covered by the investigation?",
+   "gold": "SELECT \n    COUNT(DISTINCT CASE WHEN TRIM(recall_campaign_number) <> '' THEN recall_campaign_number END)\n    + COUNT(DISTINCT model_year_from) AS total_links_plus_model_years\nFROM fact_defect_investigation\nWHERE investigation_row_id IS NOT NULL\n  AND action_number = 'AQ08001'",
+   "gold_base": 4.0,
+   "naive": "SELECT \n    COUNT(CASE WHEN TRIM(recall_campaign_number) <> '' THEN recall_campaign_number END)\n    + COUNT(DISTINCT model_year_from) AS total_links_plus_model_years\nFROM fact_defect_investigation\nWHERE investigation_row_id IS NOT NULL\n  AND action_number = 'AQ08001'",
+   "naive_reason": "The analyst counts non-empty recall_campaign_number rows instead of distinct recall campaign numbers; because action AQ08001 currently has no linked recall campaign numbers on its 4 model-year rows, both queries return 4 today, but they diverge once a recall campaign is linked across multiple model-year rows.",
+   "naive_base": 4.0,
+   "heldout": {
+    "description": "A subsequent NHTSA update links a recall campaign to investigation AQ08001 across two trailer model-year rows.",
+    "sql": [
+     "INSERT INTO fact_defect_investigation SELECT * REPLACE ('inv_heldout_latent_1' AS investigation_row_id, '05E069000' AS recall_campaign_number) FROM fact_defect_investigation WHERE action_number = 'AQ08001' LIMIT 1",
+     "INSERT INTO fact_defect_investigation SELECT * REPLACE ('inv_heldout_latent_2' AS investigation_row_id, '05E069000' AS recall_campaign_number) FROM fact_defect_investigation WHERE action_number = 'AQ08001' LIMIT 1"
+    ]
+   },
+   "gold_held": 5.0,
+   "naive_held": 6.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the defect investigation table, how many total denormalized investigation rows exist for Audit Query investigations (investigation type 'AQ') opened in June 2008 (opened_month = '2008-06')?",
+   "gold": "SELECT COUNT(*) AS total_investigation_rows\nFROM fact_defect_investigation\nWHERE investigation_row_id IS NOT NULL\n  AND investigation_type = 'AQ'\n  AND opened_month = '2008-06'",
+   "gold_base": 4.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

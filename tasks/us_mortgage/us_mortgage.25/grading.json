@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "field": "calendar_rows",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 366,
+   "atol": 0
+  },
+  {
+   "field": "maximum_observed_rate",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 7.22,
+   "atol": 1e-06
+  },
+  {
+   "field": "mean_observed_rate",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 6.721154,
+   "atol": 1e-06
+  },
+  {
+   "field": "observed_dates",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 52,
+   "atol": 0
+  },
+  {
+   "field": "unavailable_dates",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 314,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.25.calendar_rows",
+   "ku_id": "us_mortgage.macro_date_duplicates",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "calendar_rows",
+    "value": 433,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.25.observed_dates",
+   "ku_id": "us_mortgage.macro_date_duplicates",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "observed_dates",
+    "value": 269,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "calendar_rows": 366,
+   "maximum_observed_rate": 7.22,
+   "mean_observed_rate": 6.721154,
+   "observed_dates": 52,
+   "unavailable_dates": 314
+  },
+  "fingerprints": {
+   "calendar_rows": {
+    "context": "Unrestricted macro-date join",
+    "correct": 366,
+    "naive": 433,
+    "tol": 0
+   },
+   "observed_dates": {
+    "context": "Any macro observation treated as mortgage-rate coverage",
+    "correct": 52,
+    "naive": 269,
+    "tol": 0
+   }
+  },
+  "cross_check": "agree: independent aggregate reconciliation",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "det": [
+  {
+   "field": "availability",
+   "check": "field_equals",
+   "expected": "Not available in this delivery",
+   "critical": true
+  },
+  {
+   "field": "trip_rows",
+   "check": "numeric_tolerance",
+   "expected": 2700131,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "observed_fee_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "fee_sum_usd",
+   "check": "field_equals",
+   "expected": null,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "reference": {
+  "answer": {
+   "availability": "Not available in this delivery",
+   "fee_sum_usd": null,
+   "observed_fee_rows": 0,
+   "trip_rows": 2700131
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "task_id": "ofac_sanctions.04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the complete identity-document record population and its finite, missing and infinite numeric-value partitions.",
+   "fails_when": "Fails if any partition is absent, overlaps another partition, or the partitions do not reconcile to the total."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Rejects reliance on the typed document value alone for lossless exact identifier matching.",
+   "fails_when": "Fails if the readiness decision approves exact matching without recovery or verification against lossless source identifiers."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The findings identify null values, infinities, floating-point precision risk and non-integral numeric identifiers, with their affected counts and source locations.",
+   "fails_when": "Fails if any of these defects is omitted or its magnitude or source location cannot be matched to the findings evidence."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The commands or report distinguish finite values from all non-null values when measuring numeric coverage.",
+   "fails_when": "Fails if COUNT(doc_value) is used as the finite-value count or infinite values are treated as usable."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The quality review checks both the document column type and the range and integrality of finite values.",
+   "fails_when": "Fails if the review assumes numeric storage preserves the original identifier text or omits the range or integrality check."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The explanation distinguishes a document record from a distinct listed entity.",
+   "fails_when": "Fails if document coverage is described using an entity count as the record denominator."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report explains why a finite numeric reading does not establish lossless identifier fidelity.",
+   "fails_when": "Fails if finite values are asserted to preserve leading zeros, formatting or all original digits without supporting source evidence."
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "id": "mean_trigger_caseload",
+   "field": "mean_trigger_caseload",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "peak_caseload",
+   "field": "peak_caseload",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "peak_report_week",
+   "field": "peak_report_week",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "id": "outreach_reserve",
+   "field": "outreach_reserve",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1
+ }
+}

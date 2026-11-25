@@ -1,0 +1,45 @@
+{
+ "task_id": "ny_labor_market.g9s_13",
+ "title": "Choose one ownership total for the wage brief",
+ "type": "reconcile",
+ "persona_context": "You are the labor-market analyst checking a recurring statewide wage brief.",
+ "question": "Finance is closing the first-quarter 2024 statewide wage brief and needs a defensible headline. Identify the headline wage total, quantify the difference created by combining the other ownership views, and state how the ownership records were handled in the publication note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "selected_wages": {
+     "type": "number",
+     "desc": "Headline wages for the selected statewide ownership view.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "alternative_sum": {
+     "type": "number",
+     "desc": "Wages obtained by adding the alternative ownership views.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "sum_minus_selected": {
+     "type": "number",
+     "desc": "Alternative sum minus the selected headline.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "ownership_treatment": {
+     "type": "string",
+     "desc": "How ownership rows are treated in the headline.",
+     "allowed_values": [
+      "Total-covered view",
+      "Combined ownership views",
+      "Private-only view"
+     ]
+    }
+   }
+  }
+ }
+}

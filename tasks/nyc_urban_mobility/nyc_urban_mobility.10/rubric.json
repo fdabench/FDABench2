@@ -1,0 +1,79 @@
+{
+ "task_id": "nyc_urban_mobility.10",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The yellow TLC dictionary is cited for tip_amount being automatically populated for credit-card tips while cash tips are absent.",
+   "fails_when": "Fails when tip_amount is described as a cash-inclusive measure or no source definition is given."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The mean is calculated after restricting yellow rows to payment_type 1, with tip_amount as the numerator measure.",
+   "fails_when": "Fails when eligibility is inferred from positive tip values or payment types are ignored."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "credit_card_rows, tip_sum, and average_tip describe one consistent credit-card population rather than mixing an all-payment denominator with a card-only sum.",
+   "fails_when": "Fails when the tip sum is divided by all yellow rows."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "all_yellow_rows and non_credit_rows reconcile with credit_card_rows to the complete 2024 yellow partition.",
+   "fails_when": "Fails when the population components do not conserve the all-yellow row count."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The calculation uses the 2024 yellow report partitions and rounds the dollar sum to cents and the mean to four decimal places only after aggregation.",
+   "fails_when": "Fails when a different year, partition scope, or pre-aggregation rounding is used."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The later appearance of cbd_congestion_fee is treated as a schema change separate from the stable credit-card meaning of tip_amount.",
+   "fails_when": "Fails when the CBD fee column is used to claim cash tips became represented."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "COUNT(tip_amount) is compared with COUNT(*) as a completeness check, while payment_type still defines the analytic tip population.",
+   "fails_when": "Fails when non-null tip coverage is treated as proof that every payment outcome is eligible."
+  }
+ ]
+}

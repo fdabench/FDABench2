@@ -1,0 +1,7 @@
+{
+ "description": "EPA publishes two additional 2013 battery-electric variants (cloned from the 2013 Tesla Model S and Honda Fit EV rows, phev_blended=false, fuel_type 'Electricity'). The naive text match counts them as blended PHEVs; the documented flag does not.",
+ "sql": [
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33413' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"33367\"', '\"id\": \"33413\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33367'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33414' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"33265\"', '\"id\": \"33414\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33265'"
+ ]
+}

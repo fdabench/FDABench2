@@ -1,0 +1,71 @@
+{
+ "task_id": "ipeds.05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer concludes whether the reference creates one or several matches per institution and keeps the matched population separate from the directory population.",
+   "fails_when": "fails when no cardinality conclusion is given or matched rows are folded into the directory count."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported match total and excess total reflect every reference row that qualifies for an institution, including repeated service-school mappings.",
+   "fails_when": "fails when the reference is reduced to one row per state before the totals are computed."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The audit profiles repeated keys in the state reference before interpreting the institution-level match totals.",
+   "fails_when": "fails when repeated reference keys are hidden by a uniqueness assumption."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The excess measure is defined as joined rows minus institution_rows, so it exposes multiplicity introduced by the reference.",
+   "fails_when": "fails when excess rows are reported as zero by construction."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The analysis separates duplicate state-reference mappings from duplicate UNITID rows in the 2024 HD directory.",
+   "fails_when": "fails when the extra rows are blamed on a duplicated institution spine."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report explains that the repeated matches are service-school mappings attached to state codes in the reference.",
+   "fails_when": "fails when every repeated match is interpreted as a second institution."
+  }
+ ]
+}

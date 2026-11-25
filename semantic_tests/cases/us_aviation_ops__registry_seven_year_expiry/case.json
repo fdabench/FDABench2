@@ -1,0 +1,20 @@
+{
+ "case_id": "us_aviation_ops__registry_seven_year_expiry",
+ "space": "us_aviation_ops",
+ "def_id": "us_aviation_ops.doc.registry_seven_year_expiry",
+ "rule": "An aircraft registration is current only if its recorded expiration_date (seven years after the last day of the issue month) is on or after the snapshot date; registration_date plus seven years is not the validity test, and records without an expiration date are not current.",
+ "quote": "expires seven years after the last day of the month in which it is issued.",
+ "doc_path": "output/documents/data_access_policy/faa_14cfr47_registry.html",
+ "db": "${DATA_ROOT}/us_aviation_ops/output/duckdb/us_aviation_ops.duckdb",
+ "tables": [
+  "dim_aircraft_registry"
+ ],
+ "key_cols": [
+  "registrant_state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Registration validity drives fleet-status and compliance figures; the registry carries both registration_date and expiration_date, and an analyst can easily compute validity as registration_date + 7 years, which misses renewals, month-end expiry and early lapses (0.58 vs 0.98 for Texas). dim_aircraft_registry is a DB view over parquet, which is allowed."
+ },
+ "definition": "An initial FAA aircraft registration expires seven years after the last day of its issue month, so current validity is determined from expiration_date."
+}

@@ -1,0 +1,5 @@
+erDiagram
+  XW_NY_COUNTY_FIPS                 ||--o{ DIM_GEOGRAPHY                         : "county_code=county_code"
+  ORIGINATION_HMDA                  ||--o{ XW_NY_COUNTY_FIPS                     : "county_fips=county_fips"
+  XW_NY_COUNTY_FIPS                 ||--o{ ORIGINATION_HMDA                      : "county_name=county_name"
+  DIM_GEOGRAPHY                     ||--o{ XW_NY_COUNTY_FIPS                     : "county_code=county_code"

@@ -1,0 +1,71 @@
+{
+ "task_id": "us_agriculture_commodities.g8r_agr-jit-01_h9",
+ "persona_context": "You are preparing the weekly commodity conditions monitor for the US agriculture commodities analytics desk.",
+ "question": "For the July 20, 2025 monitor, prepare Virginia’s corn observation for the share of the crop that was dented. Include the source statistic and unit label with the percentage-point reading.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "state": {
+     "type": "string",
+     "desc": "State for the scope stated in the request.",
+     "enum": {
+      "allowed_values": [
+       "VIRGINIA"
+      ]
+     }
+    },
+    "week": {
+     "type": "string",
+     "desc": "Week-ending date for the scope stated in the request.",
+     "enum": {
+      "allowed_values": [
+       "2025-07-20"
+      ]
+     }
+    },
+    "commodity": {
+     "type": "string",
+     "desc": "Commodity for the scope stated in the request.",
+     "enum": {
+      "allowed_values": [
+       "CORN"
+      ]
+     }
+    },
+    "measure": {
+     "type": "number",
+     "critical": true,
+     "description": "Percentage-point reading for the share of the corn crop that was dented.",
+     "rounding": "integer",
+     "desc": "Percentage-point reading for the share of the corn crop that was dented."
+    },
+    "statistic": {
+     "type": "string",
+     "description": "Source statistic category for the requested weekly progress observation.",
+     "desc": "Source statistic category recorded for the requested weekly progress observation.",
+     "enum": {
+      "allowed_values": [
+       "PROGRESS"
+      ]
+     }
+    },
+    "unit": {
+     "type": "string",
+     "description": "Source unit label for the requested weekly progress observation.",
+     "desc": "Source unit label recorded for the requested weekly progress observation.",
+     "enum": {
+      "allowed_values": [
+       "PCT DENTED"
+      ]
+     }
+    }
+   }
+  },
+  "contract": "Weekly crop conditions observation for the requested briefing."
+ }
+}

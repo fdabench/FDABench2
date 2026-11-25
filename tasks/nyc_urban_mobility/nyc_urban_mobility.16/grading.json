@@ -1,0 +1,299 @@
+{
+ "det": [
+  {
+   "field": "annual_nys_surcharge_usd",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 81018423.0,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "annual_observed_fee_rows",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 48722602,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "annual_signed_usd",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 25796722.0,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "borough_breakdown",
+   "critical": true,
+   "check": "field_equals",
+   "expected": [
+    {
+     "borough": "Bronx",
+     "negative_adjustments_usd": -72.0,
+     "nys_surcharge_usd": 6047.5,
+     "observed_fee_rows": 377903,
+     "signed_cbd_usd": 20577.0,
+     "trip_rows": 377903
+    },
+    {
+     "borough": "Brooklyn",
+     "negative_adjustments_usd": -1067.25,
+     "nys_surcharge_usd": 125715.0,
+     "observed_fee_rows": 1767304,
+     "signed_cbd_usd": 297030.5,
+     "trip_rows": 1767304
+    },
+    {
+     "borough": "EWR",
+     "negative_adjustments_usd": -1.5,
+     "nys_surcharge_usd": 137.5,
+     "observed_fee_rows": 6056,
+     "signed_cbd_usd": 139.5,
+     "trip_rows": 6056
+    },
+    {
+     "borough": "Manhattan",
+     "negative_adjustments_usd": -345103.5,
+     "nys_surcharge_usd": 76198332.0,
+     "observed_fee_rows": 41820207,
+     "signed_cbd_usd": 24228426.0,
+     "trip_rows": 41820207
+    },
+    {
+     "borough": "Queens",
+     "negative_adjustments_usd": -35675.25,
+     "nys_surcharge_usd": 4532362.5,
+     "observed_fee_rows": 4643358,
+     "signed_cbd_usd": 1213432.25,
+     "trip_rows": 4643358
+    },
+    {
+     "borough": "Staten Island",
+     "negative_adjustments_usd": -2.25,
+     "nys_surcharge_usd": 147.5,
+     "observed_fee_rows": 4731,
+     "signed_cbd_usd": 474.75,
+     "trip_rows": 4731
+    },
+    {
+     "borough": "Unknown",
+     "negative_adjustments_usd": -281.25,
+     "nys_surcharge_usd": 153481.0,
+     "observed_fee_rows": 80873,
+     "signed_cbd_usd": 35883.0,
+     "trip_rows": 80873
+    },
+    {
+     "borough": "unmatched",
+     "negative_adjustments_usd": -44.25,
+     "nys_surcharge_usd": 2200.0,
+     "observed_fee_rows": 22170,
+     "signed_cbd_usd": 759.0,
+     "trip_rows": 22170
+    }
+   ]
+  },
+  {
+   "field": "borough_share_sum",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 1.0,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "cbd_nys_overlap_rows",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 26969349,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "negative_adjustment_share_pct",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 1.481767,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "unobserved_historical_rows",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 79479946,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.16.naive_borough_share_sum",
+   "ku_id": "nyc_urban_mobility.doc.yellow_congestion_surcharge_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "borough_share_sum",
+    "value": 0.0,
+    "atol": 1e-09
+   },
+   "fingerprint_ref": "borough_share_sum",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "annual_nys_surcharge_usd": 81018423.0,
+   "annual_observed_fee_rows": 48722602,
+   "annual_signed_usd": 25796722.0,
+   "borough_breakdown": [
+    {
+     "borough": "Bronx",
+     "negative_adjustments_usd": -72.0,
+     "nys_surcharge_usd": 6047.5,
+     "observed_fee_rows": 377903,
+     "signed_cbd_usd": 20577.0,
+     "trip_rows": 377903
+    },
+    {
+     "borough": "Brooklyn",
+     "negative_adjustments_usd": -1067.25,
+     "nys_surcharge_usd": 125715.0,
+     "observed_fee_rows": 1767304,
+     "signed_cbd_usd": 297030.5,
+     "trip_rows": 1767304
+    },
+    {
+     "borough": "EWR",
+     "negative_adjustments_usd": -1.5,
+     "nys_surcharge_usd": 137.5,
+     "observed_fee_rows": 6056,
+     "signed_cbd_usd": 139.5,
+     "trip_rows": 6056
+    },
+    {
+     "borough": "Manhattan",
+     "negative_adjustments_usd": -345103.5,
+     "nys_surcharge_usd": 76198332.0,
+     "observed_fee_rows": 41820207,
+     "signed_cbd_usd": 24228426.0,
+     "trip_rows": 41820207
+    },
+    {
+     "borough": "Queens",
+     "negative_adjustments_usd": -35675.25,
+     "nys_surcharge_usd": 4532362.5,
+     "observed_fee_rows": 4643358,
+     "signed_cbd_usd": 1213432.25,
+     "trip_rows": 4643358
+    },
+    {
+     "borough": "Staten Island",
+     "negative_adjustments_usd": -2.25,
+     "nys_surcharge_usd": 147.5,
+     "observed_fee_rows": 4731,
+     "signed_cbd_usd": 474.75,
+     "trip_rows": 4731
+    },
+    {
+     "borough": "Unknown",
+     "negative_adjustments_usd": -281.25,
+     "nys_surcharge_usd": 153481.0,
+     "observed_fee_rows": 80873,
+     "signed_cbd_usd": 35883.0,
+     "trip_rows": 80873
+    },
+    {
+     "borough": "unmatched",
+     "negative_adjustments_usd": -44.25,
+     "nys_surcharge_usd": 2200.0,
+     "observed_fee_rows": 22170,
+     "signed_cbd_usd": 759.0,
+     "trip_rows": 22170
+    }
+   ],
+   "borough_share_sum": 1.0,
+   "cbd_nys_overlap_rows": 26969349,
+   "negative_adjustment_share_pct": 1.481767,
+   "unobserved_historical_rows": 79479946
+  },
+  "cross_check": "agree:borough CBD/NYS aggregation reconciles signed ledger; historical physical absence measured",
+  "fingerprints": {
+   "annual_nys_surcharge_usd": {
+    "context": "USD",
+    "correct": 81018423.0,
+    "naive": null,
+    "tol": 0
+   },
+   "annual_observed_fee_rows": {
+    "context": "rows",
+    "correct": 48722602,
+    "naive": null,
+    "tol": 0
+   },
+   "annual_signed_usd": {
+    "context": "USD",
+    "correct": 25796722.0,
+    "naive": null,
+    "tol": 0
+   },
+   "borough_count": {
+    "context": "groups",
+    "correct": 8,
+    "naive": 1,
+    "tol": 0
+   },
+   "borough_share_sum": {
+    "context": "ratio",
+    "correct": 1.0,
+    "naive": 0.0,
+    "tol": 1e-09
+   },
+   "cbd_nys_overlap_rows": {
+    "context": "rows",
+    "correct": 26969349,
+    "naive": null,
+    "tol": 0
+   },
+   "historical_rows_as_observed": {
+    "context": "rows",
+    "correct": 79479946,
+    "naive": 0,
+    "tol": 0
+   },
+   "merged_charge_total": {
+    "context": "USD",
+    "correct": 106815145.0,
+    "naive": 25796722.0,
+    "tol": 0.01
+   },
+   "negative_adjustment_share_pct": {
+    "context": "percent",
+    "correct": 1.481767,
+    "naive": null,
+    "tol": 0
+   },
+   "unobserved_historical_rows": {
+    "context": "rows",
+    "correct": 79479946,
+    "naive": null,
+    "tol": 0
+   },
+   "unsigned_negative_total": {
+    "context": "USD",
+    "correct": -382247.25,
+    "naive": 382247.25,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

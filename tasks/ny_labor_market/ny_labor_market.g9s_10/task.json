@@ -1,0 +1,41 @@
+{
+ "task_id": "ny_labor_market.g9s_10",
+ "title": "Remove child industries from a hierarchy audit",
+ "type": "prepare",
+ "question": "Please prepare a first-quarter 2024 NYS QCEW hierarchy audit across the full geography and ownership scope. Compare the industry-wide summary with the complete extract, report the records outside that summary, and give the record counts and wage amounts for the release-quality note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "top_level_rows": {
+     "type": "number",
+     "desc": "Records in the industry-wide summary.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "detail_record_count": {
+     "type": "number",
+     "desc": "Industry-detail records outside the summary.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "top_level_wage_mass": {
+     "type": "number",
+     "desc": "Wage amount in the industry-wide summary.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "all_level_wage_mass": {
+     "type": "number",
+     "desc": "Wage amount across the complete extract.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    }
+   }
+  }
+ }
+}

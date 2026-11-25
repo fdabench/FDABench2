@@ -1,0 +1,192 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "effective_snapshot_date",
+   "expected": "2018-01-01",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "section_count",
+   "expected": 16,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "list_exact",
+   "field": "section_ids",
+   "expected": [
+    "1002.1",
+    "1002.2",
+    "1002.3",
+    "1002.4",
+    "1002.5",
+    "1002.6",
+    "1002.7",
+    "1002.8",
+    "1002.9",
+    "1002.10",
+    "1002.11",
+    "1002.12",
+    "1002.13",
+    "1002.14",
+    "1002.15",
+    "1002.16"
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "eligible_snapshot_count",
+   "expected": 1,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "historical_snapshot_year",
+   "expected": 2018,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "effective_reference_rows",
+   "expected": 16,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.trap.current_regulation_text",
+   "ku_id": "us_retail_banking_supervision.regulation_part_version_multiplier",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "effective_snapshot_date",
+    "value": "2026-04-22",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.trap.part_only_version_join",
+   "ku_id": "us_retail_banking_supervision.regulation_part_version_multiplier",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "section_count",
+    "value": 224,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "effective_boundary",
+    "weight": 0.4,
+    "desc": "submission/analysis.md states that the latest effective_from date on or before 2018-12-31 is selected and identifies 2018-01-01 as that boundary.",
+    "anchors": {
+     "1.0": "Both the as-of rule and the 2018-01-01 boundary are explicit.",
+     "0.5": "The boundary or the as-of rule is stated but one element is incomplete.",
+     "0.0": "The date rule is absent or selects a later/current snapshot."
+    }
+   },
+   {
+    "id": "section_inventory",
+    "weight": 0.35,
+    "desc": "submission/analysis.md reports the 16-section historical inventory and explains that identifiers come from numbered Regulation B sections.",
+    "anchors": {
+     "1.0": "It states the count of 16 and describes the numbered-section inventory accurately.",
+     "0.5": "The count or the inventory rule is present but incomplete.",
+     "0.0": "The count is materially wrong or the inventory is missing."
+    }
+   },
+   {
+    "id": "drift_contrast",
+    "weight": 0.25,
+    "desc": "submission/analysis.md contrasts the 16 sections before the 2023 drift with the 30 sections in the later snapshot and explains why part-only/current joins are unsafe.",
+    "anchors": {
+     "1.0": "Both counts and the effective-version reason are clearly contrasted.",
+     "0.5": "The contrast or the reason is mentioned but incomplete.",
+     "0.0": "No valid drift contrast or a claim that all snapshots are interchangeable."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "effective_snapshot_date": "2018-01-01",
+   "section_count": 16,
+   "section_ids": [
+    "1002.1",
+    "1002.2",
+    "1002.3",
+    "1002.4",
+    "1002.5",
+    "1002.6",
+    "1002.7",
+    "1002.8",
+    "1002.9",
+    "1002.10",
+    "1002.11",
+    "1002.12",
+    "1002.13",
+    "1002.14",
+    "1002.15",
+    "1002.16"
+   ],
+   "eligible_snapshot_count": 1,
+   "historical_snapshot_year": 2018,
+   "effective_reference_rows": 16
+  },
+  "cross_check": "agree:ElementTree and independent XML section scan",
+  "fingerprints": {
+   "eligible_snapshot_count": {
+    "correct": 1,
+    "naive": 14,
+    "tol": 0,
+    "context": "snapshots"
+   },
+   "historical_snapshot_year": {
+    "correct": 2018,
+    "naive": 2026,
+    "tol": 0,
+    "context": "year"
+   },
+   "historical_section_count": {
+    "correct": 16,
+    "naive": 30,
+    "tol": 0,
+    "context": "sections"
+   },
+   "historical_distinct_section_count": {
+    "correct": 16,
+    "naive": 30,
+    "tol": 0,
+    "context": "section IDs"
+   },
+   "post_drift_section_count": {
+    "correct": 30,
+    "naive": 16,
+    "tol": 0,
+    "context": "sections"
+   },
+   "effective_reference_rows": {
+    "correct": 16,
+    "naive": 224,
+    "tol": 0,
+    "context": "rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

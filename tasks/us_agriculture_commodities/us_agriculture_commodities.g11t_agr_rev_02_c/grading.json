@@ -1,0 +1,147 @@
+{
+ "det": [
+  {
+   "field": "advanced_rins",
+   "check": "numeric_tolerance",
+   "expected": 4310000,
+   "critical": true,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "field": "biomass_diesel_rins",
+   "check": "numeric_tolerance",
+   "expected": 3150000,
+   "critical": false,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "field": "cellulosic_rins",
+   "check": "numeric_tolerance",
+   "expected": 810000,
+   "critical": true,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "field": "renewable_rins",
+   "check": "numeric_tolerance",
+   "expected": 13130000,
+   "critical": false,
+   "atol": 1,
+   "rtol": 0
+  },
+  {
+   "field": "renewable_standard_pct",
+   "check": "numeric_tolerance",
+   "expected": 13.13,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11t_agr_rev_02_c.trap.other_annual_schedule_advanced_rins",
+   "kind": "naive",
+   "tag": "other_annual_rate_schedule",
+   "field": "advanced_rins",
+   "naive": 3790000,
+   "detect": {
+    "field": "advanced_rins",
+    "value": 3790000
+   },
+   "description": "Carry the preceding annual percentages into the current delivery plan."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11t_agr_rev_02_c.trap.other_annual_schedule_biomass_diesel_rins",
+   "kind": "naive",
+   "tag": "other_annual_rate_schedule",
+   "field": "biomass_diesel_rins",
+   "naive": 2820000,
+   "detect": {
+    "field": "biomass_diesel_rins",
+    "value": 2820000
+   },
+   "description": "Carry the preceding annual percentages into the current delivery plan."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11t_agr_rev_02_c.trap.other_annual_schedule_cellulosic_rins",
+   "kind": "naive",
+   "tag": "other_annual_rate_schedule",
+   "field": "cellulosic_rins",
+   "naive": 630000,
+   "detect": {
+    "field": "cellulosic_rins",
+    "value": 630000
+   },
+   "description": "Carry the preceding annual percentages into the current delivery plan."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11t_agr_rev_02_c.trap.other_annual_schedule_renewable_rins",
+   "kind": "naive",
+   "tag": "other_annual_rate_schedule",
+   "field": "renewable_rins",
+   "naive": 12500000,
+   "detect": {
+    "field": "renewable_rins",
+    "value": 12500000
+   },
+   "description": "Carry the preceding annual percentages into the current delivery plan."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11t_agr_rev_02_c.trap.other_annual_schedule_renewable_standard_pct",
+   "kind": "naive",
+   "tag": "other_annual_rate_schedule",
+   "field": "renewable_standard_pct",
+   "naive": 12.5,
+   "detect": {
+    "field": "renewable_standard_pct",
+    "value": 12.5
+   },
+   "description": "Carry the preceding annual percentages into the current delivery plan."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "advanced_rins": 4310000,
+   "biomass_diesel_rins": 3150000,
+   "cellulosic_rins": 810000,
+   "renewable_rins": 13130000,
+   "renewable_standard_pct": 13.13
+  },
+  "fingerprints": {
+   "advanced_rins": {
+    "correct": 4310000,
+    "naive": 3790000,
+    "tol": 1
+   },
+   "biomass_diesel_rins": {
+    "correct": 3150000,
+    "naive": 2820000,
+    "tol": 1
+   },
+   "cellulosic_rins": {
+    "correct": 810000,
+    "naive": 630000,
+    "tol": 1
+   },
+   "renewable_rins": {
+    "correct": 13130000,
+    "naive": 12500000,
+    "tol": 1
+   },
+   "renewable_standard_pct": {
+    "correct": 13.13,
+    "naive": 12.5,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

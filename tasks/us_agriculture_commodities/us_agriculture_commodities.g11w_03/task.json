@@ -1,0 +1,58 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_03",
+ "title": "Corn annual production snapshots",
+ "type": "query",
+ "persona_context": "You are an agricultural market analyst preparing a production benchmark for the commodities desk.",
+ "question": "The commodities risk desk is reviewing the financial significance of the 2022 national corn forecasts for its March 2024 planning meeting. Value each forecast’s production error against the completed harvest at the 2022 marketing-year average price received. Prepare a dollar-error comparison that identifies the worst forecast and summarizes the typical absolute exposure and the latest forecast’s bias.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "forecast_errors": {
+     "type": "array",
+     "desc": "Dollar errors for the forecast releases, in calendar order; positive amounts indicate overestimation.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "forecast_month": {
+        "type": "string",
+        "desc": "Month of the forecast release, using its NASS abbreviation."
+       },
+       "error_dollars": {
+        "type": "number",
+        "desc": "Forecast production less completed production, valued in dollars at the common planning price.",
+        "rounding": "2 decimal places"
+       }
+      },
+      "required": [
+       "forecast_month",
+       "error_dollars"
+      ]
+     }
+    },
+    "mean_absolute_error_dollars": {
+     "type": "number",
+     "desc": "Average absolute financial error across the forecast releases, in dollars.",
+     "rounding": "2 decimal places"
+    },
+    "latest_error_dollars": {
+     "type": "number",
+     "desc": "Signed financial error of the last forecast release in calendar order, in dollars.",
+     "rounding": "2 decimal places"
+    },
+    "worst_forecast_month": {
+     "type": "string",
+     "desc": "Release month with the largest absolute financial error; use the earlier month if tied."
+    },
+    "forecast_count": {
+     "type": "integer",
+     "desc": "Number of forecast releases evaluated."
+    }
+   }
+  }
+ }
+}

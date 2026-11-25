@@ -1,0 +1,132 @@
+{
+ "det": [
+  {
+   "field": "model_link_rows",
+   "check": "numeric_tolerance",
+   "expected": 314545,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "registry_rows",
+   "check": "numeric_tolerance",
+   "expected": 314545,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "snapshot_date",
+   "check": "field_equals",
+   "expected": "2026-07-08",
+   "critical": false
+  },
+  {
+   "field": "state_matched_rows",
+   "check": "numeric_tolerance",
+   "expected": 309192,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "usable_speed_mean_mph",
+   "check": "numeric_tolerance",
+   "expected": 112.065,
+   "atol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "usable_speed_registry_rows",
+   "check": "numeric_tolerance",
+   "expected": 154059,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "unavailable_speed_registry_rows",
+   "check": "numeric_tolerance",
+   "expected": 160486,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "unavailable_speed_share",
+   "check": "numeric_tolerance",
+   "expected": 0.510216,
+   "atol": 1e-06,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g8f_av-r2-10_far.model_grain_mean",
+   "kind": "naive",
+   "tag": "task_specific",
+   "description": "Positive model catalogue average substituted for aircraft-weighted fleet average",
+   "detect": {
+    "field": "usable_speed_mean_mph",
+    "value": 100.9159,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g8f_av-r2-10_far.usable_speed_mean_mph",
+   "kind": "naive",
+   "tag": "task_specific",
+   "description": "Registry-weighted mean with zero sentinels included",
+   "detect": {
+    "field": "usable_speed_mean_mph",
+    "value": 54.8876,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g8f_av-r2-10_far.usable_speed_registry_rows",
+   "kind": "naive",
+   "tag": "task_specific",
+   "description": "Linked models incorrectly treated as usable regardless of zero speed",
+   "detect": {
+    "field": "usable_speed_registry_rows",
+    "value": 314545,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "model_link_rows": 314545,
+   "registry_rows": 314545,
+   "snapshot_date": "2026-07-08",
+   "state_matched_rows": 309192,
+   "usable_speed_mean_mph": 112.065,
+   "usable_speed_registry_rows": 154059,
+   "unavailable_speed_registry_rows": 160486,
+   "unavailable_speed_share": 0.510216
+  },
+  "cross_check": "Left reconciliations preserve the registry census; model keys and state codes cannot multiply aircraft.",
+  "fingerprints": {
+   "model_grain_mean": {
+    "context": "Positive model catalogue average substituted for aircraft-weighted fleet average",
+    "correct": 112.065,
+    "naive": 100.9159,
+    "tol": 0
+   },
+   "usable_speed_mean_mph": {
+    "context": "Registry-weighted mean with zero sentinels included",
+    "correct": 112.065,
+    "naive": 54.8876,
+    "tol": 0
+   },
+   "usable_speed_registry_rows": {
+    "context": "Linked models incorrectly treated as usable regardless of zero speed",
+    "correct": 154059,
+    "naive": 314545,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

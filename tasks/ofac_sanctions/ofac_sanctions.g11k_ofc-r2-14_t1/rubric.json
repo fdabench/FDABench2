@@ -1,0 +1,85 @@
+{
+ "task_id": "ofac_sanctions.g11k_ofc-r2-14_t1",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Combined length of the catalog titles submitted for the requested service. The result agrees with the runtime reference.",
+   "fails_when": "The value is missing or differs from the reference beyond its declared tolerance.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Vendor charge for the requested title work. The result agrees with the runtime reference.",
+   "fails_when": "The value is missing or differs from the reference beyond its declared tolerance.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Allowance remaining after the vendor charge; a negative balance indicates a shortfall. The result agrees with the runtime reference.",
+   "fails_when": "The value is missing or differs from the reference beyond its declared tolerance.",
+   "id": "r3"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Whether the available allowance covers the vendor quote. The result agrees with the runtime reference.",
+   "fails_when": "The value is missing or differs from the reference beyond its declared tolerance.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Eligibility uses dated lifecycle activity in the requested interval and the catalog program assignment.",
+   "fails_when": "Event program assignments replace the catalog program or the date interval is changed.",
+   "id": "r5"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Each eligible catalog license contributes its title once to the quote.",
+   "fails_when": "A join charges repeated lifecycle rows as additional titles.",
+   "id": "r6"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Character volume comes from the catalog short titles, including spaces and punctuation.",
+   "fails_when": "Document bodies, identifiers or an assumed title length replace catalog titles.",
+   "id": "r7"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The quote and funding assessment use the stated per-character charge and allowance.",
+   "fails_when": "The fee uses another rate or the funding decision disagrees with the signed balance.",
+   "id": "r8"
+  }
+ ]
+}

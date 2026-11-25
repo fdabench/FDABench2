@@ -1,0 +1,75 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_02_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The analysis distinguishes recorded gratuities from complete gratuity measurement.",
+   "fails_when": "Cash records are accepted as complete gratuity measurements or their zero entries as confirmed zero gratuities."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The income audit or customer analysis uses the payment-method coverage supported by the dictionary.",
+   "fails_when": "Cash records are accepted as complete gratuity measurements or their zero entries as confirmed zero gratuities."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The computation uses the requested filing and business population.",
+   "fails_when": "Another filing, pickup location, payment population, or tariff population is substituted."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Cash rides in the audited filing.",
+   "fails_when": "The submitted cash_trip_count is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Gratuity amounts recorded against cash rides.",
+   "fails_when": "The submitted cash_tips_recorded_usd is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Cash rides whose complete gratuity is not established.",
+   "fails_when": "The submitted cash_tip_coverage_count is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Completeness of the cash-gratuity income record.",
+   "fails_when": "The submitted income_coverage is absent or differs from the runtime reference beyond the declared tolerance."
+  }
+ ]
+}

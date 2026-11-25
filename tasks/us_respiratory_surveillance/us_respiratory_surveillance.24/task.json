@@ -1,0 +1,66 @@
+{
+ "task_id": "us_respiratory_surveillance.24",
+ "title": "Vaccine-platform composition in the archived ACIP recommendation",
+ "type": "multimodal",
+ "persona_context": "You are a public-health data curator documenting an ACIP recommendation for downstream surveillance users.",
+ "question": "Our vaccine reference sheet may have copied a newer composition into the 2023-24 influenza entry. Recover the composition from that season's ACIP recommendation and show how the egg-based formulation compares with the cell-based and recombinant formulations. Identify which components differ between platforms and cite the printed page of the composition subsection so the medical editor can verify the correction.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/acip_2023_24_extract.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "component_count": {
+     "type": "number",
+     "desc": "Number of virus components in each formulation listed for the target season; count components per formulation rather than distinct strains across platforms.",
+     "unit": "components"
+    },
+    "egg_components": {
+     "type": "list",
+     "desc": "Egg-based strain identifiers in the order of the composition subsection, written as A/name/isolate/year or B/name/isolate/year without the introductory prose or subtype suffix."
+    },
+    "cell_recombinant_components": {
+     "type": "list",
+     "desc": "Strain identifiers for cell culture-based and recombinant formulations in composition-subsection order, using the same identifier format."
+    },
+    "platform_differences": {
+     "type": "list",
+     "desc": "Pairs the egg-based strain with the cell or recombinant strain at each component position where the formulations differ, in the order shown in the composition subsection. Each item carries the keys cell_recombinant, egg.",
+     "item_fields": {
+      "cell_recombinant": {
+       "type": "string",
+       "desc": "Cell recombinant of the item."
+      },
+      "egg": {
+       "type": "string",
+       "desc": "Egg of the item."
+      }
+     }
+    },
+    "printed_page": {
+     "type": "number",
+     "desc": "Printed page number containing the platform composition lists in the ACIP recommendation PDF, rather than the PDF viewer sheet number.",
+     "unit": "printed page"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 30,
+   "basis": "P75 of 6 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(6 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

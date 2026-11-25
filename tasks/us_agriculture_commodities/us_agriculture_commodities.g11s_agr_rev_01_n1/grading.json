@@ -1,0 +1,104 @@
+{
+ "det": [
+  {
+   "field": "purchase_share_of_crop_pct",
+   "check": "numeric_tolerance",
+   "expected": 0.58751,
+   "critical": true,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "purchase_share_of_exports_pct",
+   "check": "numeric_tolerance",
+   "expected": 3.125,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "exports_share_of_crop_pct",
+   "check": "numeric_tolerance",
+   "expected": 18.800306,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "crop_after_exports_mbu",
+   "check": "numeric_tolerance",
+   "expected": 13821,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_n1.trap.other_rule_purchase_share_of_crop_pct",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "purchase_share_of_crop_pct",
+   "naive": 0.596944,
+   "detect": {
+    "field": "purchase_share_of_crop_pct",
+    "value": 0.596944
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_n1.trap.other_rule_exports_share_of_crop_pct",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "exports_share_of_crop_pct",
+   "naive": 19.102197,
+   "detect": {
+    "field": "exports_share_of_crop_pct",
+    "value": 19.102197
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_n1.trap.other_rule_crop_after_exports_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "crop_after_exports_mbu",
+   "naive": 13552,
+   "detect": {
+    "field": "crop_after_exports_mbu",
+    "value": 13552
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "purchase_share_of_crop_pct": 0.58751,
+   "purchase_share_of_exports_pct": 3.125,
+   "exports_share_of_crop_pct": 18.800306,
+   "crop_after_exports_mbu": 13821
+  },
+  "fingerprints": {
+   "purchase_share_of_crop_pct": {
+    "correct": 0.58751,
+    "naive": 0.596944,
+    "tol": 1e-06
+   },
+   "exports_share_of_crop_pct": {
+    "correct": 18.800306,
+    "naive": 19.102197,
+    "tol": 1e-06
+   },
+   "crop_after_exports_mbu": {
+    "correct": 13821,
+    "naive": 13552,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

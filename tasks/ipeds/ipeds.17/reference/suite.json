@@ -1,0 +1,16 @@
+{
+  "entrypoint": "metric",
+  "cases": [
+    {"id": "module_smoke", "call": {"operation": "module_smoke"}, "expected": 1},
+    {"id": "build_all_directory_counts", "call": {"operation": "all_directory_counts"}, "expected": {"2019": 6559, "2020": 6440, "2021": 6289, "2022": 6256, "2023": 6163, "2024": 6072}},
+    {"id": "silent_broken_2023_slice", "call": {"operation": "directory_count", "year": 2023}, "expected": 6163},
+    {"id": "bom_header_normalized_2023", "call": {"operation": "header_status", "year": 2023}, "expected": {"raw_header": "ï»¿UNITID", "normalized_header": "UNITID"}},
+    {"id": "schema_2023_regression", "call": {"operation": "schema_columns", "year": 2023}, "expected": {"column_count": 74, "has_unitid": true, "has_bom_unitid": false}},
+    {"id": "nonregression_2019", "call": {"operation": "directory_count", "year": 2019}, "expected": 6559},
+    {"id": "nonregression_2020", "call": {"operation": "directory_count", "year": 2020}, "expected": 6440},
+    {"id": "nonregression_2021", "call": {"operation": "directory_count", "year": 2021}, "expected": 6289},
+    {"id": "nonregression_2022", "call": {"operation": "directory_count", "year": 2022}, "expected": 6256},
+    {"id": "nonregression_2024", "call": {"operation": "directory_count", "year": 2024}, "expected": 6072},
+    {"id": "schema_2024_regression", "call": {"operation": "schema_columns", "year": 2024}, "expected": {"column_count": 73, "has_unitid": true, "has_bom_unitid": false}}
+  ]
+}

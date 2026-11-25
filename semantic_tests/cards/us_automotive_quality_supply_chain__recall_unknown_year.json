@@ -1,0 +1,178 @@
+{
+ "card_id": "us_automotive_quality_supply_chain__recall_unknown_year",
+ "space": "us_automotive_quality_supply_chain",
+ "key_cols": [
+  "campaign_year",
+  "recall_category"
+ ],
+ "metric": {
+  "name": "Recall campaigns by campaign year and recall category (known model year)",
+  "description": "Each value is the number of recall campaigns — rows read from the single table fact_recall_campaign with no joins — that have a known, real model year, for one combination of campaign year and recall category. Every qualifying row contributes exactly 1 to exactly one group (a plain row count), returned as a decimal (DOUBLE) number. The only row filter is the model-year eligibility rule r1; there is no deduplication, date filtering, or weighting (recall_row_id is selected but unused). Output rows are sorted by campaign_year, then recall_category.",
+  "unit": "campaigns (row count, emitted as DOUBLE)",
+  "grain": [
+   {
+    "column": "campaign_year",
+    "meaning": "The calendar year of the recall campaign, derived from the campaign number rather than stored directly: remove surrounding whitespace from nhtsa_campaign_number, take its first two characters, read them as an integer, and add 2000 (a campaign number beginning '23' gives 2023). The first two characters are assumed to be digits; a missing campaign number yields a missing campaign_year."
+   },
+   {
+    "column": "recall_category",
+    "meaning": "The kind of recall, derived only from the last character of recall_type after removing surrounding whitespace, via the fixed mapping in rule r2; no other column or table supplies the category."
+   }
+  ],
+  "tables": [
+   "fact_recall_campaign"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only campaigns with a known, real model year are counted. model_year is cleaned by removing surrounding whitespace, and a result that is empty (or all whitespace) is treated as missing. A record is excluded entirely — it appears in no group — if its cleaned model_year is missing or equals the literal text '9999': per the data dictionary, 9999 is the sentinel for 'Vehicle/Equipment Model Year, 9999 If Unknown Or N/A', not an actual year. Any other model_year value is kept. The check is against the exact text '9999', not the number 9999, so values like '09999' or '999' would still be kept.",
+   "misreading": "An analyst would likely count every campaign regardless of model year, inflating totals with campaigns whose model year is unknown; or would filter only blanks and keep 9999, or even report a year-9999 cohort as if it were a real model year.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A campaign's recall category is decided solely by the final character of recall_type after removing surrounding whitespace, using a fixed mapping: V gives VEHICLE, E gives EQUIPMENT, T gives TIRE, C gives CHILD_SEAT, and every other final character — a different letter or digit, or a missing/blank recall_type — gives OTHER. The remainder of the recall_type text is ignored.",
+   "misreading": "An analyst would plausibly group on the raw recall_type value (its full text or its first character), producing different or extra categories, and would tend to discard records with unrecognized or blank codes rather than bucketing them into OTHER.",
+   "sites": [
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT model_year_raw IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m06"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "model_year_raw <> '9999'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "CASE WHEN 'V' THEN 'VEHICLE' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "CASE WHEN 'E' THEN 'EQUIPMENT' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "CASE WHEN 'T' THEN 'TIRE' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": [
+    "t06"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "CASE WHEN 'C' THEN 'CHILD_SEAT' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_recall_campaign.recall_type",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t06"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 8,
+  "tests_run": 8
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Two additional Top-25 unsecured card plans whose foreign-fee disclosure selects both the percentage option and the minimum-dollar option (cloned from existing Top-25 unsecured plans). Product names reused, as plans are re-reported in the survey.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('2. If fee is percentage of transaction amount, what is it?; 3. If there''s a minimum dollar amount, what is it?' AS \"Foreign Transaction Fees Types\") FROM fact_cc_terms_survey WHERE \"Issued by Top 25 Institution\" = 'True' AND \"Secured Card\" = 'No' AND \"Foreign Transaction Fees Types\" = '2. If fee is percentage of transaction amount, what is it?' ORDER BY \"Institution Name\", \"Product Name\" LIMIT 2"
+ ]
+}

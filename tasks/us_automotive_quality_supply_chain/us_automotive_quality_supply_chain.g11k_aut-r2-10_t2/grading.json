@@ -1,0 +1,129 @@
+{
+ "det": [
+  {
+   "id": "source_rows",
+   "check": "numeric_tolerance",
+   "field": "source_rows",
+   "expected": 19642,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "id": "matched_rows",
+   "check": "numeric_tolerance",
+   "field": "matched_rows",
+   "expected": 8353,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "id": "unmatched_rows",
+   "check": "numeric_tolerance",
+   "field": "unmatched_rows",
+   "expected": 11289,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "id": "observed_makes",
+   "check": "numeric_tolerance",
+   "field": "observed_makes",
+   "expected": 194,
+   "critical": false,
+   "atol": 0.001
+  },
+  {
+   "id": "matched_share_pct",
+   "check": "numeric_tolerance",
+   "field": "matched_share_pct",
+   "expected": 42.526,
+   "critical": false,
+   "atol": 0.001
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11k_aut-r2-10_t2.trap.matched_share_pct",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "matched_share_pct",
+    "value": 100,
+    "atol": 0.001
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11k_aut-r2-10_t2.trap.observed_makes",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "observed_makes",
+    "value": 14,
+    "atol": 0.001
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11k_aut-r2-10_t2.trap.unmatched_rows",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "unmatched_rows",
+    "value": 0,
+    "atol": 0.001
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "matched_rows": 8353,
+   "matched_share_pct": 42.526,
+   "observed_makes": 194,
+   "source_rows": 19642,
+   "unmatched_rows": 11289
+  },
+  "fingerprints": {
+   "matched_share_pct": {
+    "context": "percent",
+    "correct": 42.526,
+    "naive": 100,
+    "tol": 0.001
+   },
+   "observed_makes": {
+    "context": "makes",
+    "correct": 194,
+    "naive": 14,
+    "tol": 0.001
+   },
+   "unmatched_rows": {
+    "context": "rows",
+    "correct": 11289,
+    "naive": 0,
+    "tol": 0.001
+   }
+  },
+  "cross_check": "Runtime gold computes the K-aware aggregate and its naive counterpart from the mounted scenario.",
+  "program": "reference/gold.py"
+ }
+}

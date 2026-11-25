@@ -1,0 +1,446 @@
+{
+ "card_id": "us_respiratory_surveillance__rsv_nowcast",
+ "space": "us_respiratory_surveillance",
+ "key_cols": [
+  "season"
+ ],
+ "metric": {
+  "name": "RSV-NET seasonal hospitalization rate, US overall",
+  "description": "Cumulative RSV hospitalization rate for a season: the sum, across the MMWR weeks of that season, of one weekly crude hospitalization rate per week. The series is the US total for all ages, both sexes and all races in the RSV-NET surveillance network. For each week the CDC Nowcast ('Estimated') value is used when one exists, otherwise the 'Observed' value. The row with season 'ALL' is the same sum across all seasons in the data.",
+  "unit": "per 100,000 population, summed over weeks. The unit is inferred from the RSV-NET convention, not from the code; the code applies no unit conversion.",
+  "grain": [
+   {
+    "column": "season",
+    "meaning": "Season label copied from the source column season (text). There is one row per distinct season that survives the filters, plus one extra row whose season is the literal 'ALL'."
+   }
+  ],
+  "tables": [
+   "fact_hospitalization_weekly"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Use only rows whose source_id is 'cdc_resp_net_rsv', pathogen_code is 'RSV' and surveillance_network is 'RSV-NET'. All other sources, pathogens and networks are excluded.",
+   "misreading": "An analyst pools RSV rows from any source or network, or filters only on pathogen, which can double count the same hospitalizations reported by other surveillance systems.",
+   "sites": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "tests": [
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Use only the national total, where state_code is 'US'. State-level rows are excluded, so the result is never a sum over states.",
+   "misreading": "An analyst sums state rows to build a national figure, or takes a state value as the national one.",
+   "sites": [
+    "s4",
+    "s19"
+   ],
+   "tests": [
+    "t00",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Use only the all-ages, both-sexes, all-races totals: age_group_code is 'Overall', sex is 'Overall' and race_eth is 'Overall'. Breakdown rows such as age bands, male or female, and race/ethnicity groups are excluded, because summing them with the total would count the same cases several times.",
+   "misreading": "An analyst sums all demographic rows, or selects one subgroup (for example ages 0-4 or a single race group) instead of the 'Overall' rows.",
+   "sites": [
+    "s5",
+    "s6",
+    "s7",
+    "s14",
+    "s16",
+    "s18"
+   ],
+   "tests": [
+    "t01",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The rate_type text is trimmed of surrounding spaces first. Only rows whose trimmed rate_type is 'Observed' or 'Estimated' are kept; any other value is dropped.",
+   "misreading": "An analyst keeps every rate_type, or matches the raw text without trimming, so padded values such as 'Observed ' are missed, or they keep only 'Observed' and lose the Nowcast weeks.",
+   "sites": [
+    "s8",
+    "s17"
+   ],
+   "tests": [
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "weekly_rate is stored as text and is converted to a number. Text that cannot be read as a number becomes missing. Rows with a missing rate are dropped before any week is chosen, so a week with no usable rate contributes nothing; it is not counted as zero.",
+   "misreading": "An analyst uses a strict conversion that fails on bad text, or replaces missing rates with zero, which changes the count of contributing weeks.",
+   "sites": [
+    "s9",
+    "s11"
+   ],
+   "tests": [
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Each MMWR week is identified by season, mmwr_year and mmwr_week, where mmwr_year is the MMWR epidemiological year and not the calendar year. Each week is counted once. If the week has an 'Estimated' row, that row is used and the 'Observed' row for the same week is ignored; if the week has only 'Observed', that value is used. The code does not limit the Nowcast substitution to recent weeks; it applies to any week that has an 'Estimated' row. If a week has more than one row with the same rate_type, the code does not define which one is kept.",
+   "misreading": "An analyst adds Observed and Estimated for the same week (double counting), always uses Observed, uses calendar year instead of mmwr_year, or takes the newest revision by date instead of the Estimated row.",
+   "sites": [
+    "s10",
+    "s13",
+    "s15",
+    "s17"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The season value is the plain sum of the chosen weekly rates over the weeks of that season. There is no averaging, no population weighting and no scaling for partial seasons, so a season with fewer reported weeks has a smaller value.",
+   "misreading": "An analyst averages the weekly rates, annualizes a partial season, or compares a partial season with a complete one as if they were equal.",
+   "sites": [
+    "s12"
+   ],
+   "tests": [
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r8",
+   "statement": "The row with season 'ALL' is the sum of all chosen weekly rates across every season in the data. It equals the sum of the individual season rows. It is not an average across seasons.",
+   "misreading": "An analyst reads 'ALL' as a mean of season values, or as a separate source, rather than the total across seasons.",
+   "sites": [
+    "s12"
+   ],
+   "tests": [
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "source_id = 'cdc_resp_net_rsv'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m30"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "pathogen_code = 'RSV'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m01",
+    "m31"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "surveillance_network = 'RSV-NET'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m02",
+    "m29"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "state_code = 'US'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m03",
+    "m27"
+   ],
+   "tids": [
+    "t00",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "age_group_code = 'Overall'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m04",
+    "m26"
+   ],
+   "tids": [
+    "t01",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "sex = 'Overall'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m25"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "race_eth = 'Overall'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m06",
+    "m21"
+   ],
+   "tids": [
+    "t01",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "rate_type IN ('Observed', 'Estimated')",
+   "ops": [
+    "drop_conjunct",
+    "drop_in_item"
+   ],
+   "mids": [
+    "m07",
+    "m22",
+    "m23"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "NOT weekly_rate IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m08",
+    "m24"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "ROW_NUMBER() OVER (PARTITION BY season, mmwr_year, mmwr_week ORDER BY CASE rate_",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "TRY_CAST(weekly_rate AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "SUM(weekly_rate)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m16",
+    "m17",
+    "m18",
+    "m19",
+    "m20"
+   ],
+   "tids": [
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s13",
+   "fragment": "CASE WHEN 'Estimated' THEN 0 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m28"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s14",
+   "fragment": "fact_hospitalization_weekly.age_group_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s15",
+   "fragment": "fact_hospitalization_weekly.mmwr_week",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s16",
+   "fragment": "fact_hospitalization_weekly.race_eth",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s17",
+   "fragment": "fact_hospitalization_weekly.rate_type",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s03"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s18",
+   "fragment": "fact_hospitalization_weekly.sex",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s19",
+   "fragment": "fact_hospitalization_weekly.state_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s05"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

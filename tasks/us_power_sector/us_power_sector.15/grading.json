@@ -1,0 +1,95 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "operating_expense_dollars",
+   "expected": 628927633056.0,
+   "atol": 0.1,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "expense_rows",
+   "expected": 518,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "expense_utilities",
+   "expected": 222,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "check": "field_equals",
+   "field": "scale_statement",
+   "expected": "whole_dollars",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.trap.ferc_thousands_scale",
+   "ku_id": "us_power_sector.doc.ferc_dollar_units",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "operating_expense_dollars",
+    "value": 628927633056000.0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_power_sector.trap.ferc_wrong_income_line",
+   "ku_id": "us_power_sector.doc.ferc_dollar_units",
+   "kind": "overgeneralization",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "operating_expense_dollars",
+    "value": 403309663335.0,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "expense_rows": 518,
+   "expense_utilities": 222,
+   "operating_expense_dollars": 628927633056,
+   "scale_statement": "whole_dollars"
+  },
+  "cross_check": "direct line sum and per-utility grouped sum",
+  "fingerprints": {
+   "expense_rows": {
+    "context": "rows",
+    "correct": 518,
+    "naive": 0,
+    "tol": 0
+   },
+   "expense_utilities": {
+    "context": "utilities",
+    "correct": 222,
+    "naive": 0,
+    "tol": 0
+   },
+   "operating_expense_dollars": {
+    "context": "dollars",
+    "correct": 628927633056.0,
+    "naive": 628927633056000.0,
+    "tol": 0.1
+   },
+   "wrong_income_line_dollars": {
+    "context": "dollars",
+    "correct": 628927633056.0,
+    "naive": 403309663335.0,
+    "tol": 0.1
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

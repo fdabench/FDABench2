@@ -1,0 +1,6 @@
+{
+ "description": "Duplicate republication of DE->AT rows for 2024-11-20 00:00-03:00 UTC (identical values appended again); hourly netting must keep one value per hour so the average is unchanged.",
+ "sql": [
+  "INSERT INTO energycharts_de_3 SELECT * FROM energycharts_de_3 WHERE country_from_iso2 = 'DE' AND country_to_iso2 = 'AT' AND ts_utc BETWEEN '2024-11-20T00:00:00Z' AND '2024-11-20T03:00:00Z'"
+ ]
+}

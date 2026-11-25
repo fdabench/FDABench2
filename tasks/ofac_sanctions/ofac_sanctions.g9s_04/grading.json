@@ -1,0 +1,53 @@
+{
+ "det": [
+  {
+   "field": "nonlatin_alias_rows",
+   "check": "field_equals",
+   "expected": 1346,
+   "critical": false
+  },
+  {
+   "field": "nonlatin_entities",
+   "check": "field_equals",
+   "expected": 1053,
+   "critical": true
+  },
+  {
+   "field": "nonlatin_script_count",
+   "check": "field_equals",
+   "expected": 7,
+   "critical": false
+  },
+  {
+   "field": "counting_rule",
+   "check": "field_equals",
+   "expected": "Party-level view",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g9s04.row_as_entity",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "nonlatin_entities",
+    "value": 1346,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "nonlatin_alias_rows": 1346,
+   "nonlatin_entities": 1053,
+   "nonlatin_script_count": 7,
+   "counting_rule": "Party-level view"
+  },
+  "program": "reference/gold.py"
+ }
+}

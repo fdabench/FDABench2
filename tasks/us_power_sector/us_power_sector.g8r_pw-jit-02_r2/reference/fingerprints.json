@@ -1,0 +1,37 @@
+{
+  "coerce_missing": {
+    "context": "Count missing values after coalescing failed numeric parses to zero.",
+    "correct": 1,
+    "field": "exception_rows",
+    "naive": 0,
+    "tol": 0
+  },
+  "discard_missing_records": {
+    "context": "Remove exception rows before counting source coverage.",
+    "correct": 5,
+    "field": "source_rows",
+    "naive": 4,
+    "tol": 0
+  },
+  "plant_history_heat": {
+    "context": "Sum plant history instead of the monthly population.",
+    "correct": 0,
+    "field": "total_fuel_consumption_mmbtu",
+    "naive": 33571951.0,
+    "tol": 0
+  },
+  "plant_history_rows": {
+    "context": "Count all years for the plant identifier.",
+    "correct": 5,
+    "field": "source_rows",
+    "naive": 252,
+    "tol": 0
+  },
+  "whole_year_rows": {
+    "context": "Omit the requested reporting month.",
+    "correct": 5,
+    "field": "source_rows",
+    "naive": 60,
+    "tol": 0
+  }
+}

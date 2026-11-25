@@ -1,0 +1,21 @@
+{
+ "case_id": "us_automotive_quality_supply_chain__complaint_blank_yn",
+ "space": "us_automotive_quality_supply_chain",
+ "def_id": "us_automotive_quality_supply_chain.doc.complaint_blank_yn",
+ "rule": "A blank crash indicator on a consumer complaint means the complaint did not involve a crash (N), so it counts toward no-crash complaint totals rather than being dropped as missing.",
+ "quote": "Previously blank Y/N fields (such as crash or fire) will now show as N.",
+ "doc_path": "output/documents/nhtsa_complaints_api/complaint_dictionary.txt",
+ "db": "${DATA_ROOT}/us_automotive_quality_supply_chain/output/duckdb/us_automotive_quality_supply_chain.duckdb",
+ "tables": [
+  "fact_consumer_complaint"
+ ],
+ "key_cols": [
+  "make",
+  "received_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The NHTSA complaint dictionary states blank crash/fire Y/N fields mean N; in this data 812 of 849 complaints have a blank crash field and none an explicit False, so an analyst treating the column as a nullable boolean and filtering crash = false silently undercounts no-crash complaints to zero."
+ },
+ "definition": "Blank crash/fire Y/N fields are interpreted as N (not involved), rather than as missing and silently excluded."
+}

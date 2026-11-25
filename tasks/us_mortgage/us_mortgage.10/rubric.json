@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.10",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Source observation volume and distinct calendar-date coverage match the reference for 2020–2024.",
+   "fails_when": "Either reported count differs from the reference for the requested window."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The date-key assessment and excess observation count agree with the observed date multiplicities.",
+   "fails_when": "The verdict claims uniqueness despite repeated dates, or the excess count differs from the reference."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The audit retains the macro source rows while measuring calendar-date coverage.",
+   "fails_when": "The calculation first drops repeated dates and then uses that reduced table as raw source volume."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The commands or report apply both inclusive calendar boundaries to the macro history.",
+   "fails_when": "Observations outside 2020–2024 enter any reported audit count."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Excess observations reconcile source volume to represented dates.",
+   "fails_when": "The source count minus the date count differs from the reported excess."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report distinguishes observation rows from calendar dates when explaining the join-key assessment.",
+   "fails_when": "The report conflates dates and observations or does not connect their relationship to the key verdict."
+  }
+ ]
+}

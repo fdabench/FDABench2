@@ -1,0 +1,66 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-07_near",
+ "title": "Refresh the pediatric mortality panel for the second quarter",
+ "type": "audit",
+ "question": "Please prepare the April–June 2024 edition of our countrywide pediatric COVID mortality panel from the national weekly age 0–17 series and its all-cause denominator. Report monthly death-share intervals and a quarter summary, with a short explanation of available geographic detail and remaining provisional uncertainty.",
+ "inputs": [
+  "inbox/chart_handoff.md"
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "monthly_intervals": {
+     "type": "list",
+     "desc": "Monthly ranges for the pediatric COVID mortality share during the requested quarter. Each item carries the keys lower_pct, month, upper_pct.",
+     "item_fields": {
+      "lower_pct": {
+       "type": "number",
+       "desc": "Lower percent of the item."
+      },
+      "month": {
+       "type": "string",
+       "desc": "Month of the item."
+      },
+      "upper_pct": {
+       "type": "number",
+       "desc": "Upper percent of the item."
+      }
+     }
+    },
+    "quarter_lower_pct": {
+     "type": "number",
+     "unit": "percent",
+     "desc": "Lower supported pediatric COVID mortality share for the quarter."
+    },
+    "quarter_upper_pct": {
+     "type": "number",
+     "unit": "percent",
+     "desc": "Upper supported pediatric COVID mortality share for the quarter."
+    },
+    "all_cause_deaths": {
+     "type": "number",
+     "unit": "deaths",
+     "desc": "All-cause death total used for the pediatric panel."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

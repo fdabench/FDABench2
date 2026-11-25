@@ -1,0 +1,21 @@
+{
+ "case_id": "eu_electricity_market__energycharts_public_load_scope",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.energycharts_public_load_scope",
+ "rule": "Germany's public-grid load is the published hourly load series (grid consumption plus grid losses, excluding pumped-storage consumption and plant/solar self-consumption), one observation per hour, not the total of published generation across production types.",
+ "quote": "This includes electricity consumption from the grid and grid losses but does not include pumped storage consumption, the internal consumption of conventional power plants and of solar installations.",
+ "doc_path": "output/documents/methodology/eu_data_methodology/raw/energycharts_help_landing.html",
+ "doc_url": "https://www.energy-charts.info/?l=en",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "energycharts_de_2"
+ ],
+ "key_cols": [
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Energy-Charts documents load as a scoped quantity (grid consumption + losses, minus storage and self-consumption) that differs from total published generation by ~5.8% over the archive; an analyst asked for 'German load' can plausibly sum the generation mix instead and get a wrong, plausible number from the same database."
+ },
+ "definition": "Energy-Charts public-grid load includes electricity drawn from the grid and grid losses, but excludes pumped-storage consumption and internal plant and solar consumption."
+}

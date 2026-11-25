@@ -1,0 +1,48 @@
+{
+ "task_id": "us_respiratory_surveillance.g11t_rs_rev_02_c",
+ "title": "Clinical sign-off for outreach",
+ "type": "audit",
+ "persona_context": "You support a U.S. community clinic planning outreach to adult patients.",
+ "question": "The clinical lead needs RSV outreach sign-off on August 20, 2024. The roster has 10 people at each whole-year age from 55 through 89, all community-dwelling, never vaccinated against RSV, and without increased-risk conditions. Review the governing ACIP recommendation and explain the basis for the pool, including its youngest age. How many people belong in that pool, how many do not, and how much staff time should we reserve at 6 minutes per invitation?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "youngest_age": {
+     "type": "number",
+     "desc": "Age of the youngest person in the outreach pool.",
+     "unit": "years",
+     "rounding": "integer",
+     "critical": false
+    },
+    "invitees": {
+     "type": "number",
+     "desc": "People to invite for a discussion about RSV vaccination.",
+     "unit": "people",
+     "rounding": "integer",
+     "critical": true
+    },
+    "outside_pool": {
+     "type": "number",
+     "desc": "People on the roster outside the outreach pool.",
+     "unit": "people",
+     "rounding": "integer",
+     "critical": false
+    },
+    "staff_minutes": {
+     "type": "number",
+     "desc": "Total staff time to handle the invitations.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

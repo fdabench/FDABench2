@@ -1,0 +1,91 @@
+{
+ "task_id": "us_retail_banking_supervision.g11r_04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The macro coverage inventory retains CORCCACBS, DRCCLACBS, DRCLACBS, REVOLSL, TDSP, and TOTALSL as separate series_id labels, each with its own observed endpoints and observation count.",
+   "fails_when": "The note replaces the source identifiers with invented labels or merges the individual series into a single coverage record."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Per-series first and last dates and row counts are computed from the unrestricted fact_bank_macro_series history before applying an all-series date intersection.",
+   "fails_when": "The analyst builds an inner panel first and reports its shortened windows as the original series histories."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A date contributes to common_dates only when its distinct series_id membership includes every macro series in fact_bank_macro_series.",
+   "fails_when": "The common-date calculation counts the union of available dates or accepts repeated rows of one series as evidence of other series."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The coverage note separates common calendar dates from common-panel observations by recognizing that every shared date contributes an observation for each macro series.",
+   "fails_when": "The note uses the shared-date count as the number of series-date observations in the synchronized panel."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The stated macro-panel retention percentage divides observations on all-series common dates by all observations in the original long-format table.",
+   "fails_when": "Retention is measured against the already filtered panel, against unique dates, or against only the TDSP series."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "For preserving macro-series coverage, the note recommends the long-format observation basis and explains that imposing the common-date panel would discard earlier series-specific history.",
+   "fails_when": "The note presents the synchronized inner panel as preserving the complete histories of REVOLSL and TOTALSL."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The synchronized-comparison recommendation uses dates shared by all macro series and explicitly accepts losing observations outside that overlap.",
+   "fails_when": "The analyst recommends pooling unsynchronized observations for a simultaneous comparison without acknowledging the different available dates."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Observation counts for the macro inventory count recorded series-date rows rather than summing the VARCHAR value column or inferring counts from elapsed months.",
+   "fails_when": "The analyst treats the calendar span as a fully populated monthly sample or totals measurement values to obtain observation counts."
+  }
+ ]
+}

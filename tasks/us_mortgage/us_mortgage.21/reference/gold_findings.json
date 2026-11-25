@@ -1,0 +1,24 @@
+[
+  {
+    "defect_kind": "out_of_range_ltv",
+    "location": "fact_hmda_applications.loan_to_value_ratio",
+    "magnitude": 31746,
+    "naive_mean_ltv": 202.742356,
+    "valid_mean_ltv": 68.714196,
+    "expected_treatment": "range_policy"
+  },
+  {
+    "defect_kind": "missing_interest_rate_by_action",
+    "location": "fact_hmda_applications.interest_rate[action_taken in 3,4,5,7]",
+    "magnitude": 897297,
+    "expected_treatment": "rate_coverage_policy"
+  },
+  {
+    "defect_kind": "income_thousands_unit",
+    "location": "fact_hmda_applications.income",
+    "magnitude": 2495217,
+    "naive_total_dollars": 909992542.0,
+    "correct_total_dollars": 909992542000.0,
+    "expected_treatment": "income_scale_policy"
+  }
+]

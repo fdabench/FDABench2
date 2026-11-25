@@ -1,0 +1,305 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "artifact_path",
+   "expected": "submission/review_sample_note.csv",
+   "critical": true
+  },
+  {
+   "check": "list_exact",
+   "field": "schema",
+   "expected": [
+    {
+     "name": "minimum_per_title",
+     "type": "integer"
+    },
+    {
+     "name": "maximum_per_title",
+     "type": "integer"
+    },
+    {
+     "name": "captured_row_count",
+     "type": "integer"
+    },
+    {
+     "name": "captured_title_count",
+     "type": "integer"
+    },
+    {
+     "name": "observed_months",
+     "type": "string"
+    },
+    {
+     "name": "limitation_code",
+     "type": "string"
+    },
+    {
+     "name": "limitation_note",
+     "type": "string"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "minimum_per_title",
+   "expected": 799,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "maximum_per_title",
+   "expected": 800,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "captured_row_count",
+   "expected": 15999,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "captured_title_count",
+   "expected": 20,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "list_exact",
+   "field": "observed_months",
+   "expected": [
+    "2026-04",
+    "2026-05"
+   ],
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "limitation_code",
+   "expected": "capped_recent_sample_not_population_census",
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/review_sample_note.csv",
+   "format": "csv",
+   "schema": {
+    "minimum_per_title": "number",
+    "maximum_per_title": "number",
+    "captured_row_count": "number",
+    "captured_title_count": "number",
+    "observed_months": "string",
+    "limitation_code": "string",
+    "limitation_note": "string"
+   },
+   "row_count": 1,
+   "key_cols": [
+    "minimum_per_title",
+    "maximum_per_title"
+   ],
+   "float_round": 0,
+   "canonical_sha256": "11185976736915664d9bf987eee0fc1332b74e7833b958b184862aa1c4180832",
+   "cell_probes": [
+    {
+     "key": {
+      "minimum_per_title": 799,
+      "maximum_per_title": 800
+     },
+     "column": "minimum_per_title",
+     "expected": 799,
+     "atol": 0
+    },
+    {
+     "key": {
+      "minimum_per_title": 799,
+      "maximum_per_title": 800
+     },
+     "column": "maximum_per_title",
+     "expected": 800,
+     "atol": 0
+    },
+    {
+     "key": {
+      "minimum_per_title": 799,
+      "maximum_per_title": 800
+     },
+     "column": "captured_row_count",
+     "expected": 15999,
+     "atol": 0
+    },
+    {
+     "key": {
+      "minimum_per_title": 799,
+      "maximum_per_title": 800
+     },
+     "column": "captured_title_count",
+     "expected": 20,
+     "atol": 0
+    },
+    {
+     "key": {
+      "minimum_per_title": 799,
+      "maximum_per_title": 800
+     },
+     "column": "observed_months",
+     "expected": "2026-04,2026-05"
+    },
+    {
+     "key": {
+      "minimum_per_title": 799,
+      "maximum_per_title": 800
+     },
+     "column": "limitation_code",
+     "expected": "capped_recent_sample_not_population_census"
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact",
+     "expected": 1,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT min(minimum_per_title) FROM artifact",
+     "expected": 799,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT max(maximum_per_title) FROM artifact",
+     "expected": 800,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT sum(captured_row_count) FROM artifact",
+     "expected": 15999,
+     "atol": 0
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.review_sample_global_count",
+   "ku_id": "steam_public_user_behavior_foundation.review_sample_cap",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "minimum_per_title",
+    "value": 15999,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.review_sample_latest_month_only",
+   "ku_id": "steam_public_user_behavior_foundation.review_sample_cap",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "observed_months",
+    "value": [
+     "2026-05"
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.review_sample_global_max",
+   "ku_id": "steam_public_user_behavior_foundation.review_sample_cap",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "maximum_per_title",
+    "value": 15999,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "artifact_path": "submission/review_sample_note.csv",
+   "schema": [
+    {
+     "name": "minimum_per_title",
+     "type": "integer"
+    },
+    {
+     "name": "maximum_per_title",
+     "type": "integer"
+    },
+    {
+     "name": "captured_row_count",
+     "type": "integer"
+    },
+    {
+     "name": "captured_title_count",
+     "type": "integer"
+    },
+    {
+     "name": "observed_months",
+     "type": "string"
+    },
+    {
+     "name": "limitation_code",
+     "type": "string"
+    },
+    {
+     "name": "limitation_note",
+     "type": "string"
+    }
+   ],
+   "captured_row_count": 15999,
+   "captured_title_count": 20,
+   "minimum_per_title": 799,
+   "maximum_per_title": 800,
+   "observed_months": [
+    "2026-04",
+    "2026-05"
+   ],
+   "limitation_code": "capped_recent_sample_not_population_census"
+  },
+  "cross_check": "agree:grouped per-title counts and independent fetched-row counts",
+  "fingerprints": {
+   "review_row_count": {
+    "correct": 15999,
+    "naive": null,
+    "tol": 0
+   },
+   "title_count": {
+    "correct": 20,
+    "naive": null,
+    "tol": 0
+   },
+   "per_title_minimum": {
+    "correct": 799,
+    "naive": 15999,
+    "tol": 0
+   },
+   "per_title_maximum": {
+    "correct": 800,
+    "naive": 15999,
+    "tol": 0
+   },
+   "observed_month_count": {
+    "correct": 2,
+    "naive": 1,
+    "tol": 0
+   },
+   "latest_month_row_count": {
+    "correct": 15007,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

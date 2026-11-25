@@ -1,0 +1,41 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_src",
+ "title": "Estimate multilingual translation reuse",
+ "type": "analyze",
+ "question": "Localization is estimating translation reuse in the Amazon training split. For search phrases appearing in more than one storefront, how many shared phrases and local query cases are involved? How many translations would one translation per phrase save against one per case, and how many judgments sit behind this workload?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reusable_phrases": {
+     "type": "number",
+     "desc": "Search phrases appearing in several storefronts in the training split.",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "localized_queries": {
+     "type": "number",
+     "desc": "Local query cases represented by those shared phrases.",
+     "critical": true,
+     "rounding": "integer"
+    },
+    "translations_saved": {
+     "type": "number",
+     "desc": "Translations saved when each shared phrase is translated once.",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "training_judgments": {
+     "type": "number",
+     "desc": "Training judgments attached to the shared phrases.",
+     "critical": false,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

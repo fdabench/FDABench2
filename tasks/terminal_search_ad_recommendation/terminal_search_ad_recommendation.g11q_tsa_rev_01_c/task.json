@@ -1,0 +1,53 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11q_tsa_rev_01_c",
+ "title": "Taxonomy release migration sign-off",
+ "type": "report",
+ "persona_context": "You manage taxonomy operations and release planning for business stakeholders.",
+ "question": "Campaign Operations is preparing the Attractions picker for a current release. Please reconcile the launch menu with an earlier archived menu and give the migration team the choice counts and publisher compatibility status for sign-off.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "selectable_choices": {
+     "type": "number",
+     "unit": "choices",
+     "rounding": "integer",
+     "desc": "Number of terminal choices in the delivered launch picker.",
+     "critical": true
+    },
+    "retained_choices": {
+     "type": "number",
+     "unit": "choices",
+     "rounding": "integer",
+     "desc": "Legacy terminal choices retained in the launch picker."
+    },
+    "removed_choices": {
+     "type": "number",
+     "unit": "choices",
+     "rounding": "integer",
+     "desc": "Legacy terminal choices absent from the delivered release."
+    },
+    "relocated_choices": {
+     "type": "number",
+     "unit": "choices",
+     "rounding": "integer",
+     "desc": "Legacy terminal choices still present but outside the launch branch."
+    },
+    "publisher_compatibility": {
+     "type": "string",
+     "unit": "status",
+     "desc": "Publisher compatibility status reported for the launch release.",
+     "allowed_values": [
+      "Incompatible",
+      "Compatible",
+      "Undetermined"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "task_id": "us_mortgage.13",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Completed refinance volume includes both regular and cash-out originations filed in 2024.",
+   "fails_when": "The total includes approved-but-unaccepted applications or omits either refinancing purpose."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Approved-but-unaccepted refinance volume is reported separately from completed loans.",
+   "fails_when": "The comparison count is absent or includes originated loans."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Regular and cash-out completed-loan counts sum to the reported refinance origination total.",
+   "fails_when": "Either component is absent or their sum differs from the completed total."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The definition or query maps refinancing purposes to loan_purpose 31 and 32 and distinguishes action_taken 1 from 2.",
+   "fails_when": "The purpose mapping includes home purchase or combines the two action outcomes."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The calculation joins application loan_feature_id to the matching feature identifier and restricts filings to 2024.",
+   "fails_when": "The join multiplies application records or applications from other filing years enter the counts."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The JSON definition and CSV handoff agree on the two refinance purposes, outcome definitions and supporting counts.",
+   "fails_when": "An export is absent or its population definition or counts conflict with the other export."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The audit definition identifies filing-guide sections supporting the refinancing-purpose and action-outcome mappings.",
+   "fails_when": "Either mapping has no identifiable guide section or contradicts the cited guidance."
+  }
+ ]
+}

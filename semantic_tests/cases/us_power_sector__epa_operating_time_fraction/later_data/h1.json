@@ -1,0 +1,6 @@
+{
+ "description": "Plant 3612 (TX) registers a new unit CT03 (unit id already used at other plants) in 2023: 24 cloned hourly records with operating_time_hours = 0 (monitored standby hours, not operated).",
+ "sql": [
+  "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE ('CT03' AS emissions_unit_id_epa, 0.0 AS operating_time_hours, 0.0 AS gross_load_mw, 0.0 AS co2_mass_tons, 0.0 AS so2_mass_lbs, 0.0 AS nox_mass_lbs, 0.0 AS heat_content_mmbtu) FROM fact_cems_hourly_emissions WHERE year = 2023 AND state = 'TX' AND plant_id_epa = 3612 AND emissions_unit_id_epa = 'CT01' ORDER BY operating_datetime_utc LIMIT 24"
+ ]
+}

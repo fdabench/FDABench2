@@ -1,0 +1,66 @@
+{
+  "suite_id": "steam_paid_review_definition_cross_year",
+  "definition": "The historical 2018–2019 Zenodo review source has no Steam Reviews API purchase flag, while the 2026 API capture exposes steam_purchase; cases therefore cover the legacy unscoped side and the documented true-flag paid side, plus the all-captured opposite interpretation.",
+  "cases": [
+    {
+      "case_id": "steam_public_user_behavior_foundation.10.2018_legacy_unscoped",
+      "year": 2018,
+      "source": "fact_zenodo_historical_steam_review",
+      "definition_side": "legacy_unscoped_review_source",
+      "expected": {"review_count": 127064, "population_rule": "historical_reviews_without_steam_purchase_flag"}
+    },
+    {
+      "case_id": "steam_public_user_behavior_foundation.10.2019_legacy_unscoped",
+      "year": 2019,
+      "source": "fact_zenodo_historical_steam_review",
+      "definition_side": "legacy_unscoped_review_source",
+      "expected": {"review_count": 10194, "population_rule": "historical_reviews_without_steam_purchase_flag"}
+    },
+    {
+      "case_id": "steam_public_user_behavior_foundation.10.2026_documented_paid",
+      "year": 2026,
+      "source": "fact_steam_review",
+      "definition_side": "documented_paid_purchaser",
+      "expected": {"review_count": 14006, "population_rule": "steam_purchase_true"}
+    },
+    {
+      "case_id": "steam_public_user_behavior_foundation.10.2026_opposite_all_captured",
+      "year": 2026,
+      "source": "fact_steam_review",
+      "definition_side": "opposite_all_captured",
+      "expected": {"review_count": 15999, "population_rule": "all_captured_reviews"}
+    },
+    {
+      "case_id": "steam_public_user_behavior_foundation.10.2026_april_documented_paid",
+      "year": 2026,
+      "month": "2026-04",
+      "source": "fact_steam_review",
+      "definition_side": "documented_paid_purchaser",
+      "expected": {"review_count": 792, "population_rule": "steam_purchase_true"}
+    },
+    {
+      "case_id": "steam_public_user_behavior_foundation.10.2026_april_opposite_all_captured",
+      "year": 2026,
+      "month": "2026-04",
+      "source": "fact_steam_review",
+      "definition_side": "opposite_all_captured",
+      "expected": {"review_count": 992, "population_rule": "all_captured_reviews"}
+    },
+    {
+      "case_id": "steam_public_user_behavior_foundation.10.2026_may_documented_paid",
+      "year": 2026,
+      "month": "2026-05",
+      "source": "fact_steam_review",
+      "definition_side": "documented_paid_purchaser",
+      "expected": {"review_count": 13214, "population_rule": "steam_purchase_true"}
+    },
+    {
+      "case_id": "steam_public_user_behavior_foundation.10.2026_may_opposite_all_captured",
+      "year": 2026,
+      "month": "2026-05",
+      "source": "fact_steam_review",
+      "definition_side": "opposite_all_captured",
+      "expected": {"review_count": 15007, "population_rule": "all_captured_reviews"}
+    }
+  ]
+}

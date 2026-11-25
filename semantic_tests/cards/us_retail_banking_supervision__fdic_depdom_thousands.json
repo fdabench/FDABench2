@@ -1,0 +1,201 @@
+{
+ "card_id": "us_retail_banking_supervision__fdic_depdom_thousands",
+ "space": "us_retail_banking_supervision",
+ "key_cols": [
+  "report_date",
+  "state"
+ ],
+ "metric": {
+  "name": "FDIC domestic deposits (USD)",
+  "description": "Total domestic deposits, in US dollars, reported by FDIC-insured institutions in the fact_fdic_financials_quarterly table, summed for each quarterly report date and each state label. Each output row is the total of all qualifying institution records for that report date and state.",
+  "unit": "USD",
+  "grain": [
+   {
+    "column": "report_date",
+    "meaning": "REPDTE of the source row, passed through unchanged with no date parsing or conversion. Every report date present in the table with qualifying rows appears."
+   },
+   {
+    "column": "state",
+    "meaning": "STALP of the source row, used exactly as stored (no trimming or case change). Where STALP is missing, the literal text 'UNKNOWN' is used. Empty text is not replaced and forms its own state group."
+   }
+  ],
+  "tables": [
+   "fact_fdic_financials_quarterly"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "DEPDOM is reported in thousands of US dollars. Each numeric DEPDOM value is multiplied by 1000.0 to convert it to dollars before any summing, so a DEPDOM of 1500 is counted as $1,500,000. No rounding is applied to the result.",
+   "misreading": "Using the raw DEPDOM figure as dollars, which understates the total by a factor of 1,000, or treating it as millions.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A record whose DEPDOM is missing (no value at all) is excluded from the metric entirely. It is not treated as zero and does not change the count or total for its report date and state.",
+   "misreading": "Treating a missing DEPDOM as 0 and keeping the record, or filling the gap from a prior quarter or another source.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "DEPDOM is counted only when its value can be read as a number. Text that cannot be read as a number (for example 'N/A', '-', or other non-numeric text) is excluded in the same way as a missing value, silently and without an error. If DEPDOM is already stored as a number, this step changes nothing.",
+   "misreading": "Counting unreadable entries as zero, failing the whole run on a bad value, or parsing them leniently (for example stripping commas or percent signs) so they are included.",
+   "sites": [
+    "s3",
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Each record is grouped by the STALP value on its row, as stored. Where STALP is missing, the record is grouped under the literal label 'UNKNOWN', so its dollars still appear in the output under that label rather than being dropped. The label is not translated to any real state.",
+   "misreading": "Dropping records with no state, reassigning them to a state inferred from another column such as the institution's address, or re-labelling 'UNKNOWN' as a real state.",
+   "sites": [
+    "s4",
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "For each report date and state label, the value is the sum of the dollar amounts of all qualifying records in that group, across all institutions. Institution rows are summed as they appear: there is no removal of duplicate institution-quarter rows and no averaging. The institution identifier CERT is not part of the output grouping, so it does not appear in the result. There is no filter on report date or state beyond the exclusions in the other rules, so every report date and state label is output.",
+   "misreading": "Averaging across institutions, counting institutions instead of summing dollars, removing duplicates by institution and report date, or keeping only the largest institutions.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(depdom_usd)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT DEPDOM IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT depdom_thousands IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m06",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "COALESCE(STALP, 'UNKNOWN')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "TRY_CAST(DEPDOM AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "depdom_thousands * 1000.0",
+   "ops": [
+    "drop_unit_constant"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_fdic_financials_quarterly.STALP",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

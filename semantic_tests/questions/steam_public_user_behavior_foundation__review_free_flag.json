@@ -1,0 +1,75 @@
+{
+ "case": "steam_public_user_behavior_foundation__review_free_flag",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "How many games in our catalog have more than 20 free-acquisition reviews in total?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT steam_appid\n    FROM fact_steam_review\n    WHERE received_for_free = 'True'\n    GROUP BY steam_appid\n    HAVING COUNT(*) > 20\n) t",
+   "gold_base": 4.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT steam_appid\n    FROM fact_steam_review\n    WHERE received_for_free = 'True' OR steam_purchase = 'False'\n    GROUP BY steam_appid\n    HAVING COUNT(*) > 20\n) t",
+   "naive_reason": "An analyst who does not know the rule assumes that reviews where steam_purchase is False (such as retail key activations or third-party store purchases) also count as free-acquisition reviews alongside reviews where received_for_free is True.",
+   "naive_base": 13.0,
+   "heldout": {
+    "description": "Late review batch adds two free-acquisition reviews for Terraria, pushing its free-acquisition review count over 20.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('999000001' AS recommendationid, 'True' AS received_for_free, 'True' AS steam_purchase) FROM fact_steam_review WHERE steam_appid = '105600' LIMIT 1",
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('999000002' AS recommendationid, 'True' AS received_for_free, 'True' AS steam_purchase) FROM fact_steam_review WHERE steam_appid = '105600' LIMIT 1 OFFSET 1"
+    ]
+   },
+   "gold_held": 5.0,
+   "naive_held": 13.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Among reviews created in May 2026 for games in the RPG genre, what percentage of free-acquisition reviews were positive (voted up)?",
+   "gold": "SELECT SUM(CASE WHEN r.voted_up = 'True' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)\nFROM fact_steam_review r\nJOIN bridge_game_genre gen ON r.steam_appid = gen.steam_appid\nWHERE gen.genre_description = 'RPG'\n  AND r.review_created_month = '2026-05'\n  AND r.received_for_free = 'True'",
+   "gold_base": 90.47619047619048,
+   "naive": "SELECT SUM(CASE WHEN r.voted_up = 'True' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)\nFROM fact_steam_review r\nJOIN bridge_game_genre gen ON r.steam_appid = gen.steam_appid\nWHERE gen.genre_description = 'RPG'\n  AND r.review_created_month = '2026-05'\n  AND (r.received_for_free = 'True' OR r.steam_purchase = 'False')",
+   "naive_reason": "Without knowing the rule, the analyst includes non-Steam purchases (steam_purchase = 'False') in the denominator and numerator of free-acquisition reviews instead of restricting exclusively to received_for_free = 'True'.",
+   "naive_base": 89.89690721649484,
+   "heldout": {
+    "description": "Additional May 2026 reviews arrive for Baldur's Gate 3 (an RPG title) from third-party key buyers who did not receive the game for free.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('999000003' AS recommendationid, 'False' AS steam_purchase, 'False' AS received_for_free, 'False' AS voted_up, '2026-05' AS review_created_month) FROM fact_steam_review WHERE steam_appid = '1086940' LIMIT 1",
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('999000004' AS recommendationid, 'False' AS steam_purchase, 'False' AS received_for_free, 'False' AS voted_up, '2026-05' AS review_created_month) FROM fact_steam_review WHERE steam_appid = '1086940' LIMIT 1 OFFSET 1"
+    ]
+   },
+   "gold_held": 90.47619047619048,
+   "naive_held": 89.7119341563786
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For Call of Duty® and Grand Theft Auto V Legacy combined, what percentage of reviews that have at least one comment are free-acquisition reviews?",
+   "gold": "SELECT SUM(CASE WHEN r.received_for_free = 'True' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name IN ('Call of Duty®', 'Grand Theft Auto V Legacy')\n  AND CAST(r.comment_count AS INTEGER) > 0",
+   "gold_base": 40.0,
+   "naive": "SELECT SUM(CASE WHEN r.received_for_free = 'True' OR r.steam_purchase = 'False' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name IN ('Call of Duty®', 'Grand Theft Auto V Legacy')\n  AND CAST(r.comment_count AS INTEGER) > 0",
+   "naive_reason": "The analyst treats non-Steam purchases (steam_purchase = 'False') as free-acquisition reviews alongside received_for_free = 'True'; currently, among commented reviews for these two games, every non-Steam purchase row also has received_for_free = 'True', so both queries return the same percentage today.",
+   "naive_base": 40.0,
+   "heldout": {
+    "description": "New commented reviews for Call of Duty® and Grand Theft Auto V Legacy arrive from users who activated retail keys (non-Steam purchases) rather than receiving free copies.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('999000005' AS recommendationid, 'False' AS steam_purchase, 'False' AS received_for_free, '2' AS comment_count) FROM fact_steam_review WHERE steam_appid = '1938090' LIMIT 1",
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('999000006' AS recommendationid, 'False' AS steam_purchase, 'False' AS received_for_free, '1' AS comment_count) FROM fact_steam_review WHERE steam_appid = '271590' LIMIT 1"
+    ]
+   },
+   "gold_held": 36.36363636363637,
+   "naive_held": 45.45454545454545
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across all reviews for paid games (games that are not free-to-play) that have at least one comment, what percentage were written by users who purchased the game directly on Steam?",
+   "gold": "SELECT SUM(CASE WHEN r.steam_purchase = 'True' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.is_free = 'False'\n  AND CAST(r.comment_count AS INTEGER) > 0",
+   "gold_base": 76.16580310880829,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

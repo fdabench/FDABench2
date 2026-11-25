@@ -1,0 +1,57 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-07_generalized",
+ "title": "Separate explicit and suppressed national mortality counts",
+ "type": "audit",
+ "question": "The mortality team is checking a national weekly table before a surveillance bulletin is signed. For the 2023 week-40 slice, report the recorded rows, provide an uncertainty bound for unavailable death values, and explain the effect of the missing-value treatment. The handoff needs a compact audit of the reported figures and source guidance.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reported_row_total": {
+     "type": "number",
+     "desc": "Number of rows in the requested mortality table."
+    },
+    "withheld_row_total": {
+     "type": "number",
+     "desc": "Number of rows without an available death value."
+    },
+    "reported_death_total": {
+     "type": "number",
+     "desc": "Total of the available death values."
+    },
+    "lower_bound_deaths": {
+     "type": "number",
+     "desc": "Lower supported death count for unavailable values."
+    },
+    "missing_value_gap": {
+     "type": "number",
+     "desc": "Difference caused by treating unavailable values as missing."
+    },
+    "suppression_interpretation": {
+     "type": "string",
+     "desc": "Business category for unavailable death values.",
+     "allowed_values": [
+      "Lower-count withholding",
+      "Mid-range withholding",
+      "Higher-count withholding"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

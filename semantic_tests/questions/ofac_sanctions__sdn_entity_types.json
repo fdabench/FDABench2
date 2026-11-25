@@ -1,0 +1,72 @@
+{
+ "case": "ofac_sanctions__sdn_entity_types",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What is the difference between the distinct SDN population designated under programs mapped to the counter_terrorism CFR program family and the distinct SDN population designated under programs mapped to the human_rights CFR program family (counter_terrorism minus human_rights)?",
+   "gold": "SELECT\n    (SELECT COUNT(DISTINCT e.entity_uid)\n     FROM dim_cfr_part c\n     JOIN bridge_cfr_part_program b ON c.cfr_part = b.cfr_part\n     JOIN fact_sdn_program_designation p ON b.program_code = p.program_code\n     JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n     WHERE c.program_family = 'counter_terrorism')\n    -\n    (SELECT COUNT(DISTINCT e.entity_uid)\n     FROM dim_cfr_part c\n     JOIN bridge_cfr_part_program b ON c.cfr_part = b.cfr_part\n     JOIN fact_sdn_program_designation p ON b.program_code = p.program_code\n     JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n     WHERE c.program_family = 'human_rights') AS sdn_population_diff",
+   "gold_base": 1623.0,
+   "naive": "SELECT\n    (SELECT COUNT(DISTINCT e.entity_uid)\n     FROM dim_cfr_part c\n     JOIN bridge_cfr_part_program b ON c.cfr_part = b.cfr_part\n     JOIN fact_sdn_program_designation p ON b.program_code = p.program_code\n     JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n     WHERE c.program_family = 'counter_terrorism'\n       AND e.entity_type = 'entity')\n    -\n    (SELECT COUNT(DISTINCT e.entity_uid)\n     FROM dim_cfr_part c\n     JOIN bridge_cfr_part_program b ON c.cfr_part = b.cfr_part\n     JOIN fact_sdn_program_designation p ON b.program_code = p.program_code\n     JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n     WHERE c.program_family = 'human_rights'\n       AND e.entity_type = 'entity') AS sdn_population_diff",
+   "naive_reason": "Because the table is named fact_sdn_entity and the primary key is entity_uid, an analyst unfamiliar with the rule filters entity_type = 'entity' (corporate entities/groups only) and excludes individuals, vessels, and aircraft when counting the SDN population.",
+   "naive_base": 541.0,
+   "heldout": {
+    "description": "Additional SDGT program cross-designations arrive for existing listed individuals in a subsequent OFAC list update.",
+    "sql": [
+     "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('SDGT' AS program_code) FROM fact_sdn_program_designation WHERE entity_uid IN ('4107', '4108') LIMIT 2"
+    ]
+   },
+   "gold_held": 1625.0,
+   "naive_held": 541.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many distinct OFAC sanctions programs have an SDN population of at least 500 distinct listed subjects?",
+   "gold": "SELECT COUNT(*) AS program_count\nFROM (\n    SELECT p.program_code\n    FROM fact_sdn_program_designation p\n    JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n    GROUP BY p.program_code\n    HAVING COUNT(DISTINCT e.entity_uid) >= 500\n) t",
+   "gold_base": 10.0,
+   "naive": "SELECT COUNT(*) AS program_count\nFROM (\n    SELECT p.program_code\n    FROM fact_sdn_program_designation p\n    JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n    WHERE e.entity_type = 'entity'\n    GROUP BY p.program_code\n    HAVING COUNT(DISTINCT e.entity_uid) >= 500\n) t",
+   "naive_reason": "An analyst who assumes the SDN population in fact_sdn_entity refers only to corporate entities filters to entity_type = 'entity', missing five major programs (such as GLOMAG, IRAN-EO13902, IRAN, ILLICIT-DRUGS-EO14059, and UKRAINE-EO13662) whose total SDN population exceeds 500 only when individuals, vessels, and aircraft are included.",
+   "naive_base": 5.0,
+   "heldout": {
+    "description": "A batch of 60 additional individual cross-designations is added under the IRAN-EO13846 program, bringing its total SDN population above 500 while its corporate entity count remains below 500.",
+    "sql": [
+     "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('IRAN-EO13846' AS program_code) FROM fact_sdn_program_designation p WHERE p.program_code = 'SDGT' AND EXISTS (SELECT 1 FROM fact_sdn_entity e WHERE e.entity_uid = p.entity_uid AND e.entity_type = 'individual') AND NOT EXISTS (SELECT 1 FROM fact_sdn_program_designation p2 WHERE p2.entity_uid = p.entity_uid AND p2.program_code = 'IRAN-EO13846') LIMIT 60"
+    ]
+   },
+   "gold_held": 11.0,
+   "naive_held": 5.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "How many distinct strong aliases are associated with the SDN population designated under the FTO sanctions program?",
+   "gold": "SELECT COUNT(DISTINCT al.alias_uid) AS strong_alias_count\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nJOIN fact_sdn_alias al ON e.entity_uid = al.entity_uid\nWHERE p.program_code = 'FTO'\n  AND al.alias_strength = 'strong'",
+   "gold_base": 593.0,
+   "naive": "SELECT COUNT(DISTINCT al.alias_uid) AS strong_alias_count\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nJOIN fact_sdn_alias al ON e.entity_uid = al.entity_uid\nWHERE p.program_code = 'FTO'\n  AND al.alias_strength = 'strong'\n  AND e.entity_type = 'entity'",
+   "naive_reason": "An analyst who restricts the SDN population to entity_type = 'entity' gets the exact same count on current data because all 98 currently listed subjects under the FTO program happen to have entity_type = 'entity'.",
+   "naive_base": 593.0,
+   "heldout": {
+    "description": "Late-arriving FTO program cross-designations link existing counter-terrorism individuals who have strong aliases to the FTO program.",
+    "sql": [
+     "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('FTO' AS program_code) FROM fact_sdn_program_designation WHERE entity_uid IN ('2674', '2676', '2681') AND program_code = 'SDGT'"
+    ]
+   },
+   "gold_held": 600.0,
+   "naive_held": 593.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What is the difference between the number of distinct blocked vessels designated under the RUSSIA-EO14024 program and the number of distinct blocked vessels designated under the IRAN-EO13902 program (RUSSIA-EO14024 minus IRAN-EO13902)?",
+   "gold": "SELECT\n    COUNT(DISTINCT CASE WHEN p.program_code = 'RUSSIA-EO14024' THEN e.entity_uid END)\n    -\n    COUNT(DISTINCT CASE WHEN p.program_code = 'IRAN-EO13902' THEN e.entity_uid END) AS vessel_diff\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nWHERE e.entity_type = 'vessel'",
+   "gold_base": 179.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r1-01_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Every France monthly row contains the two pumped-storage series with their source signs, and its net is the arithmetic sum of those signed energies.",
+   "fails_when": "Fails when a month is collapsed into an annual row, the consumption series is made positive, or the reported net cannot be recomputed from the two series."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The ledger reports a distinct consumption-observation hour count for each month and a separate year-level coverage total derived from those rows.",
+   "fails_when": "Fails when one hour count is copied into all months, hours are omitted from the monthly rows, or the annual total is absent."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Before summing energy, the France feed is reduced to one observation at each UTC timestamp and production-type pair, using the logical observation value rather than adding repeated physical rows.",
+   "fails_when": "Fails when repeated rows at one timestamp/type are summed, or when local calendar dates replace the UTC timestamp used for the month."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The physical count, logical timestamp/type count, and their ratio are all computed for the same France 2025 partition, so the duplication diagnostic is auditable.",
+   "fails_when": "Fails when either count comes from a different slice, a logical count is guessed from the physical count, or the ratio uses unrelated rows."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation treats Hydro pumped storage consumption as a signed load throughout aggregation; generation and consumption are not both interpreted as positive output.",
+   "fails_when": "Fails when the consumption magnitude is negated before the monthly net or when the report calls the load positive generation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report uses the signed monthly net to identify which months are net storage injection and which are net pumping, without assigning one status to every month.",
+   "fails_when": "Fails when the operational interpretation ignores the sign of each month’s net or labels all months identically."
+  }
+ ]
+}

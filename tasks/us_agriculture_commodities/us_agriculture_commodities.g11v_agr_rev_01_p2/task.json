@@ -1,0 +1,46 @@
+{
+ "task_id": "us_agriculture_commodities.g11v_agr_rev_01_p2",
+ "title": "December corn inventory coverage plan",
+ "type": "analyze",
+ "persona_context": "U.S. agriculture commodities analyst supporting december corn inventory coverage plan.",
+ "question": "For the inventory planning team’s December 2025 review, use the December USDA WASDE outlook to assess U.S. corn availability in marketing year 2025/26. Show projected total supply and total use in million bushels, then quantify the expected carryout and its size relative to annual use as a percentage. Include a brief calculation note to support the team’s storage planning.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "total_supply_mbu": {
+     "type": "number",
+     "desc": "Total corn supply available during the marketing year.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": false
+    },
+    "total_use_mbu": {
+     "type": "number",
+     "desc": "Projected corn use during the marketing year.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": false
+    },
+    "ending_stocks_mbu": {
+     "type": "number",
+     "desc": "Corn expected to remain at the end of the marketing year.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": true
+    },
+    "stocks_to_use_pct": {
+     "type": "number",
+     "desc": "Expected carryout as a percentage of annual corn use.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

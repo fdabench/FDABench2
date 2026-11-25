@@ -1,0 +1,117 @@
+{
+ "det": [
+  {
+   "id": "community_population",
+   "field": "community_population",
+   "check": "numeric_tolerance",
+   "expected": 19789119,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "poverty_population",
+   "field": "poverty_population",
+   "check": "numeric_tolerance",
+   "expected": 2648948,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "poverty_rate_pct",
+   "field": "poverty_rate_pct",
+   "check": "numeric_tolerance",
+   "expected": 13.72,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "poverty_universe",
+   "field": "poverty_universe",
+   "check": "numeric_tolerance",
+   "expected": 19310481,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_32.trap.community_population",
+   "kind": "naive",
+   "tag": "community_population",
+   "detect": {
+    "field": "community_population",
+    "value": 24175928,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_32.trap.poverty_population",
+   "kind": "naive",
+   "tag": "poverty_population",
+   "detect": {
+    "field": "poverty_population",
+    "value": 3985578,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_32.trap.poverty_rate_pct",
+   "kind": "naive",
+   "tag": "poverty_rate_pct",
+   "detect": {
+    "field": "poverty_rate_pct",
+    "value": 16.91,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_32.trap.poverty_universe",
+   "kind": "naive",
+   "tag": "poverty_universe",
+   "detect": {
+    "field": "poverty_universe",
+    "value": 23564324,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "community_population": 19789119,
+   "poverty_population": 2648948,
+   "poverty_rate_pct": 13.72,
+   "poverty_universe": 19310481
+  },
+  "fingerprints": {
+   "community_population": {
+    "context": "community_population",
+    "correct": 19789119,
+    "naive": 24175928,
+    "tol": 0
+   },
+   "poverty_population": {
+    "context": "poverty_population",
+    "correct": 2648948,
+    "naive": 3985578,
+    "tol": 0
+   },
+   "poverty_rate_pct": {
+    "context": "poverty_rate_pct",
+    "correct": 13.72,
+    "naive": 16.91,
+    "tol": 0.01
+   },
+   "poverty_universe": {
+    "context": "poverty_universe",
+    "correct": 19310481,
+    "naive": 23564324,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

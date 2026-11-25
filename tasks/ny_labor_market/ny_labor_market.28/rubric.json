@@ -1,0 +1,82 @@
+{
+ "task_id": "ny_labor_market.28",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the share of 2025 CES fact observations covered by the industry bridge, rounded to four decimal places.",
+   "fails_when": "Fails if retained_percent does not equal the covered fact-row count divided by the full requested fact-row population, expressed as a percentage."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the 2025 payroll observations with no quarterly-industry crosswalk match.",
+   "fails_when": "Fails if unmapped_rows counts industry codes instead of observations or excludes unmatched observations before counting."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provides covered and total observation counts that reconcile with the uncovered count.",
+   "fails_when": "Fails if mapped_rows plus unmapped_rows differs from total_rows or any count disagrees with the scoped source rows."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Restricts payroll observations to calendar 2025 and connects their series industry to the CES-to-QCEW industry bridge.",
+   "fails_when": "Fails if the query or report uses a different period, skips the series dimension, or joins unrelated industry identifiers."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Verifies that the industry bridge preserves the payroll observation population.",
+   "fails_when": "Fails if duplicate bridge matches inflate counts or an inner join removes uncovered observations from the denominator."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Treats seasonal variants as separately published observations in this row-coverage audit.",
+   "fails_when": "Fails if seasonal observations are collapsed into logical months or a seasonal subset is presented as the full published population."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Distinguishes crosswalk observation coverage from employment-level coverage.",
+   "fails_when": "Fails if employment values are summed or weighted to calculate the reported observation percentage."
+  }
+ ]
+}

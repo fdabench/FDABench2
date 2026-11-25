@@ -1,0 +1,66 @@
+{
+ "task_id": "uk_gcloud_saas.14",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The G-Cloud 14 duration assessment incorporates the optional extension into the total call-off horizon.",
+   "fails_when": "Fails when the initial term alone defines compliance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Duration exceptions contain only observations with a numeric duration above the full horizon.",
+   "fails_when": "Fails when unavailable durations are classified as over-term awards."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The total cap is sourced from the G-Cloud 14 How to Buy guidance.",
+   "fails_when": "Fails when a framework appointment term is used in place of the call-off limit."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Numeric duration_months values are identified before counting the compliant population.",
+   "fails_when": "Fails when text or null durations are silently coerced to zero."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The compliant fraction excludes missing durations from its denominator.",
+   "fails_when": "Fails when every award row is included in the fraction regardless of duration availability."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Permitted value is a sum of published award amounts for compliant observations, not an annualised proxy.",
+   "fails_when": "Fails when annualized_value_gbp_proxy is summed instead of award_value_gbp."
+  }
+ ]
+}

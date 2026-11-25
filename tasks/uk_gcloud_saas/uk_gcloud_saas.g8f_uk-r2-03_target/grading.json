@@ -1,0 +1,211 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "all_rows",
+   "expected": 4552,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "all_value_gbp",
+   "expected": 296674287.07,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "central_line_share_pct",
+   "expected": 64.9385,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "central_supplier_count",
+   "expected": 256,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "central_value_gbp",
+   "expected": 242816525.93,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "central_value_share_pct",
+   "expected": 81.8462,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "field_equals",
+   "field": "denominator_rule",
+   "expected": "value_share_with_separate_volume",
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "directory_matched_rows",
+   "expected": 4340,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "supplier_count",
+   "expected": 351,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "top_central_suppliers",
+   "expected": [
+    {
+     "rows": 12,
+     "share_pct": 6.2357,
+     "supplier": "ENTSERV UK LIMITED",
+     "value_gbp": 15141285.65
+    },
+    {
+     "rows": 115,
+     "share_pct": 6.2327,
+     "supplier": "Amazon Web Services Inc",
+     "value_gbp": 15133925.57
+    },
+    {
+     "rows": 23,
+     "share_pct": 5.7419,
+     "supplier": "Capgemini Uk Plc",
+     "value_gbp": 13942362.15
+    },
+    {
+     "rows": 25,
+     "share_pct": 4.0755,
+     "supplier": "People Source Consulting Ltd",
+     "value_gbp": 9895966.25
+    },
+    {
+     "rows": 12,
+     "share_pct": 3.3464,
+     "supplier": "Redrock Consulting Ltd",
+     "value_gbp": 8125672.03
+    }
+   ],
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "wider_customer_count",
+   "expected": 1,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "wider_value_gbp",
+   "expected": 328225.0,
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r2-03_target.trap.central_supplier_count",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "central_supplier_count",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r2-03_target.trap.central_value_share_pct",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "central_value_share_pct",
+    "value": 64.9385,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r2-03_target.trap.directory_matched_rows",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "directory_matched_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r2-03_target.trap.wider_customer_count",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "wider_customer_count",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "all_rows": 4552,
+   "all_value_gbp": 296674287.07,
+   "central_line_share_pct": 64.9385,
+   "central_supplier_count": 256,
+   "central_value_gbp": 242816525.93,
+   "central_value_share_pct": 81.8462,
+   "denominator_rule": "value_share_with_separate_volume",
+   "directory_matched_rows": 4340,
+   "supplier_count": 351,
+   "top_central_suppliers": [
+    {
+     "rows": 12,
+     "share_pct": 6.2357,
+     "supplier": "ENTSERV UK LIMITED",
+     "value_gbp": 15141285.65
+    },
+    {
+     "rows": 115,
+     "share_pct": 6.2327,
+     "supplier": "Amazon Web Services Inc",
+     "value_gbp": 15133925.57
+    },
+    {
+     "rows": 23,
+     "share_pct": 5.7419,
+     "supplier": "Capgemini Uk Plc",
+     "value_gbp": 13942362.15
+    },
+    {
+     "rows": 25,
+     "share_pct": 4.0755,
+     "supplier": "People Source Consulting Ltd",
+     "value_gbp": 9895966.25
+    },
+    {
+     "rows": 12,
+     "share_pct": 3.3464,
+     "supplier": "Redrock Consulting Ltd",
+     "value_gbp": 8125672.03
+    }
+   ],
+   "wider_customer_count": 1,
+   "wider_value_gbp": 328225.0
+  },
+  "script": "reference/gold.py"
+ }
+}

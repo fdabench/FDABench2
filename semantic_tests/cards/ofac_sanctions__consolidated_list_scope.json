@@ -1,0 +1,132 @@
+{
+ "card_id": "ofac_sanctions__consolidated_list_scope",
+ "space": "ofac_sanctions",
+ "key_cols": [
+  "entity_type"
+ ],
+ "metric": {
+  "name": "Distinct listed subjects on the OFAC Consolidated (non-SDN) Sanctions List by entity type (latest snapshot)",
+  "description": "For one entity type — or for the added 'ALL' row, across all types — the value is the number of distinct listed subjects (entity_uid) on OFAC's Consolidated (non-SDN) Sanctions List in the single most recent published snapshot; subjects that appear only in older snapshots (e.g., since delisted) are not counted. Exact computation, reading only fact_consolidated_entity: entity_uid is cast to VARCHAR and rows with a NULL entity_uid are dropped; snapshot_date is cast to DATE and only rows whose snapshot_date equals the maximum snapshot_date among the remaining rows are kept (an inner join on that one date — the maximum is taken once over the whole table, across all list families together, not per family — which also discards older snapshots and rows with a NULL snapshot_date); rows with a NULL list_code are dropped; entity_type is trimmed and lowercased for grouping, and list_code is trimmed and uppercased; the value is the count of distinct entity_uid within each entity_type group, plus one 'ALL' row counting distinct entity_uid across all kept rows; the count is returned cast to DOUBLE.",
+  "unit": "count of distinct subjects (distinct entity_uid), emitted as DOUBLE",
+  "grain": [
+   {
+    "column": "entity_type",
+    "meaning": "One output row per entity type, plus one total row. The type value is fact_consolidated_entity.entity_type after trimming and lowercasing, so casing/spacing variants collapse into a single group, and a NULL entity_type forms its own NULL group (such rows are not dropped). The total row carries the literal uppercase string 'ALL', appended after the type rows, so it never collides with a real (lowercased) type value and holds the distinct-subject count across every entity type."
+   }
+  ],
+  "tables": [
+   "fact_consolidated_entity"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "A counted subject must have a non-NULL entity_uid: rows of fact_consolidated_entity where entity_uid is NULL are dropped before the latest snapshot is chosen and before any counting. The test is NULL-only, so an entity_uid that is an empty string would still count as a subject.",
+   "misreading": "An analyst might keep NULL entity_uid rows (treating them as an 'unknown subject' bucket, or assuming entity_uid is never NULL in a sanctions file), silently inflating the count with unnamed records.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The scope is the entire content of the Consolidated (non-SDN) Sanctions List files: every list family present in fact_consolidated_entity is kept — the named non-SDN programs (list_code values such as 'SSI', 'NS-PLC', 'NS-CMIC', 'NS-MBS') as well as the generic 'CONSOLIDATED' code. No filter on the value of list_code is applied; the files themselves define the population, not a condition restricting list_code to 'CONSOLIDATED'.",
+   "misreading": "An analyst would plausibly filter to the single list_code value 'CONSOLIDATED' to match the metric's name, losing every subject carried under the named non-SDN programs (SSI, NS-PLC, NS-CMIC, NS-MBS) and severely undercounting.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "A subject must belong to some list family: rows whose list_code is NULL are dropped, even in the latest snapshot (list_code is trimmed and uppercased first, which leaves NULL as NULL). The check is NULL-only, so a non-NULL but blank list_code string would still count.",
+   "misreading": "An analyst might assume every row in the consolidated files carries a list family and count NULL list_code rows as generic consolidated entries, or overlook that subjects with a missing list_code are excluded from both the per-type counts and the 'ALL' total.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The value counts distinct subjects, not records: it is the number of distinct entity_uid values (entity_uid cast to VARCHAR before deduplication), computed within each entity_type group and again over all kept rows for the 'ALL' row. A subject appearing in several rows or under several list families counts once in its type row; a subject listed under two different entity types counts once in each of those type rows but still only once in 'ALL', so 'ALL' can be smaller than the sum of the type rows.",
+   "misreading": "An analyst would plausibly use a row count instead of distinct subjects, or derive the total by summing the per-type rows, overcounting subjects that appear multiple times (for example under both SSI and NS-PLC, or via duplicate entries), or might deduplicate on subject name instead of entity_uid.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT entity_uid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT s.list_code IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "COUNT(DISTINCT entity_uid)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m04",
+    "m05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "fact_consolidated_entity.list_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

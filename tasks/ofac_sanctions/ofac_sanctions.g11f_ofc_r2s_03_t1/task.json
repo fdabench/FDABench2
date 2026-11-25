@@ -1,0 +1,49 @@
+{
+ "task_id": "ofac_sanctions.g11f_ofc_r2s_03_t1",
+ "title": "Compare third-quarter enforcement costs with an allowance",
+ "type": "query",
+ "persona_context": "You support sanctions research and operational planning.",
+ "question": "The risk committee is using all published enforcement cases from July through September 2022 as a planning cohort. What was the average OFAC monetary assessment per case, the combined amount, and the number of cases reviewed? Does that average fit within a $350,000 per-case planning allowance?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "avg_disposition_usd": {
+     "type": "number",
+     "desc": "Average OFAC assessment per case in the planning cohort.",
+     "unit": "USD",
+     "tolerance": 0.01,
+     "rounding": "two decimal places",
+     "critical": true
+    },
+    "total_assessments_usd": {
+     "type": "number",
+     "desc": "Combined OFAC assessments for the planning cohort.",
+     "unit": "USD",
+     "tolerance": 0.01,
+     "rounding": "two decimal places"
+    },
+    "dispositions_reviewed": {
+     "type": "number",
+     "desc": "Cases in the planning cohort.",
+     "unit": "cases",
+     "tolerance": 0,
+     "rounding": "integer"
+    },
+    "planning_band": {
+     "type": "string",
+     "desc": "How the average assessment compares with the planning allowance.",
+     "allowed_values": [
+      "Within allowance",
+      "Above allowance"
+     ],
+     "critical": true
+    }
+   }
+  }
+ }
+}

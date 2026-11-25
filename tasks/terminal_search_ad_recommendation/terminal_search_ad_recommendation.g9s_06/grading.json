@@ -1,0 +1,79 @@
+{
+ "det": [
+  {
+   "field": "judgment_rows",
+   "check": "numeric_tolerance",
+   "expected": 2621288,
+   "atol": 0
+  },
+  {
+   "field": "substitute_rows",
+   "check": "numeric_tolerance",
+   "expected": 574313,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "substitute_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 21.9096,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "field": "substitute_rule",
+   "check": "field_equals",
+   "expected": "Substitute judgments only",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g9s_06.trap.all_relevant_substitutes",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "substitute_rows",
+    "value": 2358123,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g9s_06.trap.relevance_share",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "substitute_share_pct",
+    "value": 89.9605,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "judgment_rows": 2621288,
+   "substitute_rows": 574313,
+   "substitute_share_pct": 21.9096,
+   "substitute_rule": "Substitute judgments only"
+  },
+  "fingerprints": {
+   "substitute_share": {
+    "correct": 21.9096,
+    "naive": 89.9605,
+    "tol": 0.0001,
+    "context": "percent"
+   },
+   "substitute_rows": {
+    "correct": 574313,
+    "naive": 2358123,
+    "tol": 0,
+    "context": "rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

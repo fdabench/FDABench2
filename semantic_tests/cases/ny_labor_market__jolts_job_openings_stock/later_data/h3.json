@@ -1,0 +1,7 @@
+{
+ "description": "Revised 2024 NSA job-openings levels for April and September arrive as extra rows from the JobOpenings file; year-end (December) stocks are unchanged.",
+ "sql": [
+  "INSERT INTO fact_jolts_state_monthly_ny SELECT * REPLACE (610.0 AS value) FROM fact_jolts_state_monthly_ny WHERE trim(series_id) = 'JTU000000360000000JOL' AND report_month = '2024-04' AND src_file = 'jt.data.2.JobOpenings' LIMIT 1",
+  "INSERT INTO fact_jolts_state_monthly_ny SELECT * REPLACE (480.0 AS value) FROM fact_jolts_state_monthly_ny WHERE trim(series_id) = 'JTU000000360000000JOL' AND report_month = '2024-09' AND src_file = 'jt.data.2.JobOpenings' LIMIT 1"
+ ]
+}

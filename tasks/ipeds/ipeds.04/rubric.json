@@ -1,0 +1,69 @@
+{
+ "task_id": "ipeds.04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The submitted reference retains one row for every category present in xw_award_degree, including certificate and total categories whose degree_name is absent.",
+   "fails_when": "fails when the CSV is limited to mapped categories or drops rows with a blank degree mapping."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported coverage uses the complete C_A year 2022 completion population as its denominator and counts mapped rows after award-code normalization.",
+   "fails_when": "fails when the denominator is only rows that join, or when padded AWLEVEL text is used as an exact join key."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Every CSV row exposes the original zero-padded award code, the trimmed join key, the authoritative award label, the mapped degree when present, and an explicit unmapped indicator.",
+   "fails_when": "fails when a reviewer cannot trace a row from its source code through the normalized key to the crosswalk label and mapping status."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis performs a left join from normalized C_A award codes to xw_award_degree before calculating mapped and unmapped coverage counts.",
+   "fails_when": "fails when an inner join, pre-filter, or post-join row drop removes unmatched completion rows before coverage is calculated."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analyst checks reference completeness and duplicate normalized keys against the crosswalk itself, rather than inferring the reference schema from the completion extract.",
+   "fails_when": "fails when the artifact is generated only from AWLEVEL values found in C_A or duplicate normalized keys are left unchecked."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation distinguishes an intentional crosswalk status of unmapped from a missing crosswalk match caused by a malformed or unnormalized award code.",
+   "fails_when": "fails when every null degree is labeled a join error, or certificate and total categories are forced into a degree bucket."
+  }
+ ]
+}

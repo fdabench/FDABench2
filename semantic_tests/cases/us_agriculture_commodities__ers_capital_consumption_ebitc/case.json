@@ -1,0 +1,21 @@
+{
+ "case_id": "us_agriculture_commodities__ers_capital_consumption_ebitc",
+ "space": "us_agriculture_commodities",
+ "def_id": "us_agriculture_commodities.doc.ers_capital_consumption_ebitc",
+ "rule": "EBITC is net farm income plus interest expense plus ERS capital consumption (not tax depreciation, and not omitted as in EBITDA), counted only for years where all three are reported.",
+ "quote": "Farm income and wealth statistics report capital consumption instead of depreciation allowed in the tax code. For this reason, capital consumption is used rather than depreciation as is recommended in the FFSC guidelines.",
+ "doc_path": "output/documents/farm_income/ers_farm_income_annual/schema/documentation-for-the-farm-sector-financial-ratios.html",
+ "db": "${DATA_ROOT}/us_agriculture_commodities/output/duckdb/us_agriculture_commodities.duckdb",
+ "tables": [
+  "fact_farm_income_annual"
+ ],
+ "key_cols": [
+  "State",
+  "Year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "EBITC is a computed ratio input over the ERS farm income table; an analyst following generic EBITDA conventions would omit capital consumption (or substitute another depreciation series), materially understating the measure (~15% for Iowa)."
+ },
+ "definition": "ERS reports EBITC by adding capital consumption (rather than tax depreciation) to net farm income and interest expense."
+}

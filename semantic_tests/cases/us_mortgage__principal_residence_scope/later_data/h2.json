@@ -1,0 +1,6 @@
+{
+ "description": "Resubmission adds 20 2024 originated applications on principal-residence properties (cloned from real rows, new ids); both gold and naive rise by 20.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(3100000 + ROW_NUMBER() OVER (ORDER BY f.application_id) AS VARCHAR) AS application_id) FROM fact_hmda_applications f WHERE f.activity_year = '2024' AND f.action_taken = '1' AND f.property_id IN (SELECT property_id FROM dim_property WHERE occupancy_type = '1') ORDER BY f.application_id LIMIT 20"
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "task_id": "us_power_sector.g8f_pw-r1-04_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The FERC fact is filtered to utility_id_ferc1 286 and report_year 2024 before the identity rollup is calculated.",
+   "fails_when": "Fails when another utility or reporting year enters the source population."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Each identity is grouped by plant_id_pudl together with its utility and reporting year, then represented by the maximum capacity_mw.",
+   "fails_when": "Fails when repeated capacities are summed, averaged, or grouped by a source-row identifier."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "capacity_mw is the sum of retained per-identity maxima for this utility-year filing slice.",
+   "fails_when": "Fails when the retained total equals the unreconciled source sum or an average of duplicate records."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "raw_capacity_mw and source_row_count describe the same unreduced utility-year population used for comparison.",
+   "fails_when": "Fails when the raw baseline is deduplicated, uses another year, or omits source rows."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "records_requiring_review counts identity groups with multiple source rows, while capacity_difference_mw measures the raw-minus-retained capacity gap.",
+   "fails_when": "Fails when duplicate groups are reported as excess rows or the capacity gap is omitted or confused with the group count."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "release_verdict keeps the utility-year rollup under review while repeated identity groups remain unresolved.",
+   "fails_when": "Fails when the slice is marked ready despite duplicate identity groups."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The FERC capacity measure remains in MW and is aggregated only after the plant identity grain is established.",
+   "fails_when": "Fails when another capacity measure is substituted or values are combined before identity reconciliation."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "release_verdict keeps the utility-year rollup under review while repeated identity groups remain unresolved.",
+   "fails_when": "Fails when the slice is marked ready despite duplicate identity groups."
+  }
+ ]
+}

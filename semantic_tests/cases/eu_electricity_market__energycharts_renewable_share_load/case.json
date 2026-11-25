@@ -1,0 +1,23 @@
+{
+ "case_id": "eu_electricity_market__energycharts_renewable_share_load",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.energycharts_renewable_share_load",
+ "rule": "Germany's renewable share is renewable electricity (production types with renewable_flag '1', one logical observation per type and hour) divided by public-grid load (one observation per hour), in percent, not divided by total generation.",
+ "quote": "Returns the renewable share of load in percent from today until prediction is currently available and the corresponding traffic light.",
+ "doc_path": "output/documents/methodology/eu_data_methodology/raw/energycharts_openapi_spec.json",
+ "doc_url": "https://api.energy-charts.info/openapi.json",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "energycharts_de",
+  "energycharts_de_2",
+  "dim_production_type"
+ ],
+ "key_cols": [
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The denominator choice (load vs. generation) is a documented definition that changes the reported KPI by about 3.4 points for Germany 2024; an analyst who reads 'renewable share' as the generation mix computes a plausible but wrong number from the same tables."
+ },
+ "definition": "Energy-Charts defines renewable share as renewable electricity divided by load, expressed as a percent, rather than renewable electricity divided by total generation."
+}

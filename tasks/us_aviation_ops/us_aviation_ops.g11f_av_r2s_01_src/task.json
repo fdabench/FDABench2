@@ -1,0 +1,44 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_01_src",
+ "title": "Atlanta weather archive clock audit",
+ "type": "query",
+ "question": "Our weather-feed team is auditing the January 2024 Atlanta archive against the hourly weather table. For observations that reconcile with the retained NOAA archive, give the first and last observation times in UTC, the elapsed hours between them, and the number of reconciled observations.",
+ "deliverable": {
+  "kind": "answer",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "archive_start_utc": {
+     "type": "string",
+     "desc": "First reconciled observation, expressed as an ISO timestamp in UTC.",
+     "unit": "",
+     "rounding": "none",
+     "critical": true
+    },
+    "archive_end_utc": {
+     "type": "string",
+     "desc": "Last reconciled observation, expressed as an ISO timestamp in UTC.",
+     "unit": "",
+     "rounding": "none",
+     "critical": false
+    },
+    "elapsed_coverage_hours": {
+     "type": "number",
+     "desc": "Elapsed time between the first and last reconciled observations.",
+     "unit": "hours",
+     "rounding": "four decimal places",
+     "critical": false
+    },
+    "reconciled_observations": {
+     "type": "number",
+     "desc": "Number of hourly-table observations reconciled with the January Atlanta archive.",
+     "unit": "observations",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "task_id": "us_mortgage.20",
+ "title": "Materialize the HPI observations",
+ "type": "repair",
+ "persona_context": "You maintain the housing-index refresh used by mortgage portfolio analysts.",
+ "question": "Repair the housing-index load so the New York, national, and New York repeat-sales series are complete while the PMMS and daily-rate outputs remain unchanged. Report the resulting observation total.",
+ "inputs": [
+  "inbox/hpi_materialization_patch.py"
+ ],
+ "deliverable": {
+  "kind": "patched_file",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/hpi_materialization_patch.py"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "observation_count": {
+     "type": "number",
+     "desc": "Number of observations represented by the three published FHFA housing series after the load is repaired",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "new_york_observations": {
+     "type": "number",
+     "desc": "Observations in the New York housing index after repair.",
+     "rounding": "integer"
+    },
+    "national_observations": {
+     "type": "number",
+     "desc": "Observations in the national housing index after repair.",
+     "rounding": "integer"
+    },
+    "repeat_sales_observations": {
+     "type": "number",
+     "desc": "Observations in the New York repeat-sales index after repair.",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 31,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 27,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 27
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

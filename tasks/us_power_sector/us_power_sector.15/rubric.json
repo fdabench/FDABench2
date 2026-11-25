@@ -1,0 +1,68 @@
+{
+ "task_id": "us_power_sector.15",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The total is the 2023 utility_operating_expenses line summed in the filing native financial scale.",
+   "fails_when": "fails when operation_expense or another income line supplies the total."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The scale statement identifies FERC Form 1 amounts as whole dollars unless a filing instruction says otherwise.",
+   "fails_when": "fails when the total is multiplied by one thousand or described as dollars in thousands."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports the number of source rows and distinct utilities contributing to the line.",
+   "fails_when": "fails when counts are absent or taken across all income types."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The query filters report_year 2023 and income_type utility_operating_expenses before summing dollar_value.",
+   "fails_when": "fails when all years or a similarly named line are included."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The direct sum is reconciled to a deterministic per-utility aggregation.",
+   "fails_when": "fails when a grouped cross-check is missing or uses a different line."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The executive note distinguishes the filing scale from the common $000 presentation used in other financial datasets.",
+   "fails_when": "fails when the note treats the source values as thousands."
+  }
+ ]
+}

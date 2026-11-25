@@ -1,0 +1,109 @@
+{
+ "det": [
+  {
+   "field": "reconciled_capacity_mw",
+   "check": "numeric_tolerance",
+   "expected": 11823.76,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "identity_year_count",
+   "check": "numeric_tolerance",
+   "expected": 72,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "duplicate_identity_years",
+   "check": "numeric_tolerance",
+   "expected": 10,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "raw_source_rows",
+   "check": "numeric_tolerance",
+   "expected": 84,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "raw_capacity_mw",
+   "check": "numeric_tolerance",
+   "expected": 14066.13,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "additional_source_rows",
+   "check": "numeric_tolerance",
+   "expected": 12,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g8f_pw-r1-04_near.naive_sum_duplicates",
+   "ku_id": "us_power_sector.ferc1_all_plants_duplicate_keys",
+   "kind": "naive",
+   "tag": "raw_sum",
+   "detect": {
+    "field": "reconciled_capacity_mw",
+    "value": 14066.13,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g8f_pw-r1-04_near.naive_average_duplicates",
+   "ku_id": "us_power_sector.ferc1_all_plants_duplicate_keys",
+   "kind": "naive",
+   "tag": "average_duplicate",
+   "detect": {
+    "field": "reconciled_capacity_mw",
+    "value": 10983.295,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g8f_pw-r1-04_near.naive_group_count",
+   "ku_id": "us_power_sector.ferc1_all_plants_duplicate_keys",
+   "kind": "naive",
+   "tag": "wrong_identity_grain",
+   "detect": {
+    "field": "additional_source_rows",
+    "value": 10,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g8f_pw-r1-04_near.naive_history_scope",
+   "ku_id": "us_power_sector.ferc1_all_plants_duplicate_keys",
+   "kind": "naive",
+   "tag": "wrong_year",
+   "detect": {
+    "field": "raw_source_rows",
+    "value": "all-history utility rows"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "reconciled_capacity_mw": 11823.76,
+   "duplicate_identity_years": 10,
+   "additional_source_rows": 12,
+   "identity_year_count": 72,
+   "raw_capacity_mw": 14066.13,
+   "raw_source_rows": 84
+  },
+  "cross_check": "agree:max-per-utility-plant-year reduction and raw reconciliation",
+  "program": "reference/gold.py"
+ }
+}

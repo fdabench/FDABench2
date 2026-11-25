@@ -1,0 +1,71 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r2-04_exposure",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The January 2023 NOAA LCD summary lists FM-12, FM-15, FM-16, SOD, and SOM separately.",
+   "fails_when": "Fails when report types are collapsed or labels omitted."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "For every report type, rows, distinct station-hour keys, and duplicate rows beyond the first within that type are separate measures.",
+   "fails_when": "Fails when duplicates are calculated across report types."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The all-report-type station-hour universe is computed before evaluating the FM-15 subset.",
+   "fails_when": "Fails when FM-15 filtering precedes overall coverage reporting."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "FM-15 duplicate rows are counted within FM-15 station-hour groups, excluding FM-16 repetitions.",
+   "fails_when": "Fails when FM-16 repetitions enter the FM-15 count."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The recommendation on filtering before weather joins uses report-type-specific duplication and coverage differences.",
+   "fails_when": "Fails when recommendation ignores report-type grain."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "A station-hour key is a station-and-hour pair used consistently across report types.",
+   "fails_when": "Fails when station, date, or report type alone is used as key."
+  }
+ ]
+}

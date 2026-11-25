@@ -1,0 +1,47 @@
+{
+ "task_id": "us_mortgage.g11w_37",
+ "title": "Measure enforcement process timing",
+ "type": "analyze",
+ "persona_context": "You are an operations analyst assessing process timing from the current enforcement extract.",
+ "question": "As the enforcement operations analyst, prepare a process-improvement memo from the latest CFPB enforcement extract. Report the number of recorded actions, the elapsed days between the first and last dated action, the median action year, and the calendar year with the most actions.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "action_records": {
+     "type": "number",
+     "desc": "Dated CFPB enforcement actions in the latest extract.",
+     "unit": "actions",
+     "rounding": "integer"
+    },
+    "date_span_days": {
+     "type": "number",
+     "desc": "Days between the earliest and latest action dates.",
+     "unit": "days",
+     "rounding": "integer"
+    },
+    "median_action_year": {
+     "type": "number",
+     "desc": "Median calendar year of the dated actions.",
+     "unit": "year",
+     "rounding": "integer"
+    },
+    "peak_action_year": {
+     "type": "string",
+     "desc": "Calendar year with the most actions.",
+     "unit": "year"
+    },
+    "dated_years": {
+     "type": "number",
+     "desc": "Distinct calendar years represented.",
+     "unit": "years",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

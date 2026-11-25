@@ -1,0 +1,376 @@
+{
+ "card_id": "us_agriculture_commodities__ers_gross_revenue_denominator",
+ "space": "us_agriculture_commodities",
+ "key_cols": [
+  "State",
+  "Year"
+ ],
+ "metric": {
+  "name": "ERS net-farm-income-to-gross-revenue ratio",
+  "description": "For one state in one year (or pooled across all of that state's qualifying years), the share of gross farm revenue that remains as net farm income: net farm income divided by gross revenue, where gross revenue = value of agricultural sector production + total direct government payments (ERS farm sector financial ratios definition). A value of 0.15 means 15 cents of every gross-revenue dollar is net farm income; the value can be negative in years when a state's farm sector records a net loss. The output has one row per state-year plus one pooled row per state labeled Year = 'ALL'.",
+  "unit": "ratio (unitless, dollars over dollars; multiply by 100 for percent). Source Amount values are in thousands of current US dollars, but numerator and denominator share that unit so it cancels; no unit conversion is applied to the ratio.",
+  "grain": [
+   {
+    "column": "State",
+    "meaning": "State name taken from fact_farm_income_annual.State with leading/trailing whitespace removed; one output row per distinct trimmed state value that appears in the source (no national roll-up is computed by the metric itself)."
+   },
+   {
+    "column": "Year",
+    "meaning": "Calendar year taken from fact_farm_income_annual.Year, cast to INTEGER for grouping and emitted as text; one row per state-year that passes the completeness filter, plus one added row per state with the literal Year = 'ALL' pooling that state's qualifying years. Rows are ordered by State then Year as text, so 'ALL' sorts after the numeric years."
+   }
+  ],
+  "tables": [
+   "fact_farm_income_annual"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Input completeness: only rows of fact_farm_income_annual with a non-NULL Amount enter the metric; rows where Amount is NULL are discarded before any component is looked up. Amount is read as a number (cast to DOUBLE) and is expressed in thousands of US dollars.",
+   "misreading": "An analyst would plausibly treat an unpublished Amount as zero (or impute it), so a state-year with a missing government-payments figure would look like $0 in payments instead of an incomplete state-year, changing both the denominator and which state-years qualify.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Numerator selection: net farm income for a state-year is the Amount of the row whose trimmed VariableDescriptionPart1 is exactly 'Net income' and whose trimmed VariableDescriptionPart2 is exactly 'Farm income' (exact, case-sensitive text match after removing leading/trailing spaces). Rows with NULL description parts match nothing. If several rows match this pair for the same state and year, the largest Amount is kept (MAX).",
+   "misreading": "An analyst would plausibly take every row mentioning 'net income' regardless of Part2 (pulling in farm-household or off-farm income lines), search for a description literally reading 'Net farm income', or match untrimmed text so padded labels fail to match.",
+   "sites": [
+    "s7",
+    "s10",
+    "s11"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Denominator definition (ERS rule): gross revenue = value of agricultural sector production + total direct government payments, both in the same thousands-of-dollars units. Value of production is the row with trimmed VariableDescriptionPart1 exactly 'Value of production' and trimmed VariableDescriptionPart2 exactly 'Total agricultural sector'; direct government payments is the row with trimmed VariableDescriptionPart1 exactly 'Government payments' and trimmed VariableDescriptionPart2 exactly 'Total'. Matching is exact and case-sensitive on trimmed text, NULL description parts match nothing, and duplicate matches within a state-year resolve to the largest Amount (MAX).",
+   "misreading": "An analyst would plausibly use value of production alone as the denominator, pick a narrower government-payments line (a specific program rather than 'Total'), or use a different production aggregate (crop-only, or 'Value of production' with another Part2), silently computing a different ERS ratio.",
+   "sites": [
+    "s8",
+    "s12",
+    "s13",
+    "s9",
+    "s14",
+    "s15"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "State-year completeness: a state-year is reported only when all three components — net farm income, value of production, and direct government payments — are present (non-NULL after selection). If any one is missing, the entire state-year is dropped: no partial ratio is computed, no component is zero-filled, and that year is also excluded from the state's pooled 'ALL' row.",
+   "misreading": "An analyst would plausibly compute the ratio whenever net income and production exist, treating missing government payments as $0 — which shrinks gross revenue and overstates the ratio — and would still count that year in pooled figures.",
+   "sites": [
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Ratio of sums: the reported value is (sum of net farm income) / (sum of gross revenue) over the rows in scope. For a single state-year the sums cover exactly one component row each, so they pass the values through; for a state's pooled 'ALL' row, dollars are summed across all qualifying years first and one ratio is computed from the pooled sums. It is never an average of the per-year ratios, and numerator and denominator are always pooled consistently.",
+   "misreading": "An analyst would plausibly average the yearly ratios for the pooled figure (equal-weighting low-revenue years) or pool the numerator while averaging the denominator, yielding a different pooled value.",
+   "sites": [
+    "s5",
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Year grain and pooled row: years come from fact_farm_income_annual.Year, read as integers and emitted as text, with no year range imposed — every year present in the source is reported per state. Additionally, each state gets one extra row labeled Year = 'ALL' that pools exactly the state-years that passed the completeness filter; years dropped by that filter contribute nothing to 'ALL'.",
+   "misreading": "An analyst would plausibly restrict the output to a recent window (e.g., the latest year or last ten years), build the 'ALL' row from all raw years including incomplete ones, or omit the pooled row entirely.",
+   "sites": [
+    "s16"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT Amount IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT net_farm_income IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m29"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT value_of_production IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m30"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT direct_govt_payments IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m28"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "SUM(net_farm_income)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m15",
+    "m16",
+    "m17",
+    "m18",
+    "m19"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "SUM(gross_revenue)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m20",
+    "m21",
+    "m22",
+    "m23",
+    "m24"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "CASE WHEN part1 = 'Net income' AND part2 = 'Farm income' THEN amount_k_usd END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m25"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "CASE WHEN part1 = 'Value of production' AND part2 = 'Total agricultural sector' ",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m26"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "CASE WHEN part1 = 'Government payments' AND part2 = 'Total' THEN amount_k_usd EN",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m27"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "part1 = 'Net income'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m31"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s11",
+   "fragment": "part2 = 'Farm income'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m32"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s12",
+   "fragment": "part1 = 'Value of production'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m33"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s13",
+   "fragment": "part2 = 'Total agricultural sector'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m34"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s14",
+   "fragment": "part1 = 'Government payments'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m35"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s15",
+   "fragment": "part2 = 'Total'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m36"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s16",
+   "fragment": "fact_farm_income_annual.Year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

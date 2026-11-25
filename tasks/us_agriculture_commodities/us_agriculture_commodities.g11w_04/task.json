@@ -1,0 +1,69 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_04",
+ "title": "Establish domain-aware planting summary",
+ "type": "query",
+ "persona_context": "requester: analyst when: 2024-04",
+ "question": "For the April state acreage review, analyze Minnesota corn planting percentages for 2023. Identify the domain categories represented, report the highest percentage within each domain, and include enough source detail for the market team to verify the summary.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "domain_category_highlights": {
+     "type": "array",
+     "desc": "Domain name, category name, and percentage for each stratum. Each item carries the keys category, domain, percentage.",
+     "item_fields": {
+      "category": {
+       "type": "string",
+       "desc": "Category of the item."
+      },
+      "domain": {
+       "type": "string",
+       "desc": "Domain of the item."
+      },
+      "percentage": {
+       "type": "number",
+       "desc": "Percentage of the item."
+      }
+     }
+    },
+    "highest_percentage_by_domain": {
+     "type": "array",
+     "desc": "Maximum percentage observed within each domain. Each item carries the keys domain, percentage.",
+     "item_fields": {
+      "domain": {
+       "type": "string",
+       "desc": "Domain of the item."
+      },
+      "percentage": {
+       "type": "number",
+       "desc": "Percentage of the item."
+      }
+     }
+    },
+    "domain_count": {
+     "type": "number",
+     "desc": "Domain count for the scope stated in the request.",
+     "rounding": "integer"
+    },
+    "source_row_count": {
+     "type": "number",
+     "desc": "Source row count for the scope stated in the request.",
+     "rounding": "integer"
+    },
+    "unit": {
+     "type": "string",
+     "allowed_values": [
+      "PCT BY SIZE GROUP",
+      "ACRES",
+      "BU"
+     ],
+     "desc": "Unit for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

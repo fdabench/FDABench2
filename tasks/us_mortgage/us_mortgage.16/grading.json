@@ -1,0 +1,112 @@
+{
+ "det": [
+  {
+   "field": "consumer_scope",
+   "check": "field_equals",
+   "expected": "consumer purpose",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "lien_scope",
+   "check": "field_equals",
+   "expected": "first lien",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "occupancy_scope",
+   "check": "field_equals",
+   "expected": "principal residence",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "open_end_scope",
+   "check": "field_equals",
+   "expected": "closed end",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "segment_count",
+   "check": "numeric_tolerance",
+   "expected": 189000,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "unit_scope",
+   "check": "field_equals",
+   "expected": "one unit",
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.16.segment_count",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "segment_count",
+    "value": 189465,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "consumer_scope": "consumer purpose",
+   "lien_scope": "first lien",
+   "occupancy_scope": "principal residence",
+   "open_end_scope": "closed end",
+   "segment_count": 189000,
+   "unit_scope": "one unit"
+  },
+  "cross_check": "agree:dimension joins and independent dimension-key semi-joins",
+  "fingerprints": {
+   "consumer_scope": {
+    "context": "consumer scope",
+    "correct": "consumer purpose",
+    "naive": null,
+    "tol": 0
+   },
+   "lien_scope": {
+    "context": "lien scope",
+    "correct": "first lien",
+    "naive": null,
+    "tol": 0
+   },
+   "occupancy_scope": {
+    "context": "occupancy scope",
+    "correct": "principal residence",
+    "naive": null,
+    "tol": 0
+   },
+   "open_end_scope": {
+    "context": "open end scope",
+    "correct": "closed end",
+    "naive": null,
+    "tol": 0
+   },
+   "segment_count": {
+    "context": "segment count",
+    "correct": 189000,
+    "naive": 189465,
+    "tol": 0
+   },
+   "unit_scope": {
+    "context": "unit scope",
+    "correct": "one unit",
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

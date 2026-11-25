@@ -1,0 +1,6 @@
+{
+ "description": "Two new nationally available plans (no State (Multiple) list) are cloned from existing National rows under the common product name 'Visa Classic'; no state offerings are added, so neither gold nor naive change.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Classic' AS \"Product Name\") FROM fact_cc_terms_survey WHERE \"Availability of Credit Card Plan\" = 'National' AND \"State (Multiple)\" IS NULL AND \"Product Name\" <> 'Visa Classic' ORDER BY \"Institution Name\", \"Product Name\" LIMIT 2"
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "task_id": "nyc_urban_mobility.09",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The green TLC dictionary is cited for trip_type code 1 as street hail and code 2 as dispatch.",
+   "fails_when": "Fails when every green row is called street hail or dispatch rows are included."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The population uses the delivered green report_year_month partitions for January through December 2024 rather than a replacement meter-timestamp window.",
+   "fails_when": "Fails when lpep_pickup_datetime changes the reporting-set membership."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "reporting_rows is reconciled into street_hail_trips, dispatch_trips, and unclassified_rows without imputing a null trip_type.",
+   "fails_when": "Fails when null classifications are filled as hail or the components do not conserve reporting_rows."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "classified_trip_rows equals the rows with a non-null trip_type and is kept separate from the total reporting population.",
+   "fails_when": "Fails when unclassified rows are silently included in the classified count."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Monthly street-hail subtotals are grouped by report_year_month and summed to the annual street-hail result.",
+   "fails_when": "Fails when monthly values are averaged or no monthly reconciliation is shown."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The volume is a count of trip records, not a sum of passenger_count, which measures people carried.",
+   "fails_when": "Fails when passenger totals are reported as trip volume."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation rejects RatecodeID as a substitute because the dictionary says trip_type is assigned from the metered rate but may be changed by the driver.",
+   "fails_when": "Fails when street-hail status is reconstructed solely from RatecodeID."
+  }
+ ]
+}

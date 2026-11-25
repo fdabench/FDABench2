@@ -1,0 +1,45 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_18",
+ "title": "Wheat WASDE release snapshot review",
+ "type": "analyze",
+ "persona_context": "US agriculture commodities analytics desk analyst preparing a WASDE outlook review.",
+ "question": "For the planning meeting, identify the wheat balance-sheet line that moved the most across the six US marketing-year 2025 releases. Report its label, the release dates spanning its low and high values, the low and high figures, and the size of that range.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "most_volatile_line": {
+     "type": "string",
+     "desc": "Balance-sheet line with the largest range across releases."
+    },
+    "low_release_date": {
+     "type": "string",
+     "desc": "Release date on which the selected line had its lowest value."
+    },
+    "high_release_date": {
+     "type": "string",
+     "desc": "Release date on which the selected line had its highest value."
+    },
+    "low_value": {
+     "type": "number",
+     "desc": "Lowest reported value for that line.",
+     "rounding": "2 decimal places"
+    },
+    "high_value": {
+     "type": "number",
+     "desc": "Highest reported value for that line.",
+     "rounding": "2 decimal places"
+    },
+    "range": {
+     "type": "number",
+     "desc": "Difference between the selected line’s highest and lowest values across the six releases.",
+     "unit": "source units",
+     "rounding": "2 decimal places"
+    }
+   }
+  }
+ }
+}

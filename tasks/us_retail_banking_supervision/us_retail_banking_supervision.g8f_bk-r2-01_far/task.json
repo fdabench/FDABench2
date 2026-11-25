@@ -1,0 +1,66 @@
+{
+ "task_id": "us_retail_banking_supervision.g8f_bk-r2-01_far",
+ "title": "Triage the Midwestern quarterly institution cut",
+ "type": "report",
+ "persona_context": "You are a US retail banking supervision analyst preparing a quarterly exception brief.",
+ "question": "For a supervisory comparison using the historical Regulation C asset-size exemption policy, review the September 30, 2021 FDIC quarterly snapshot for Minnesota and Wisconsin. Assess institutions using their assets reported in that snapshot, identify those within the historical cutoff, total their domestic deposits, and show a state-by-state breakdown. Reconcile the selected institutions to the bank registry and state the basis used for inclusion.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "institution_count": {
+     "type": "number",
+     "desc": "Number of selected institutions in the September 2021 snapshot.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "domestic_deposits_thousands": {
+     "type": "number",
+     "desc": "Sum of DEP for selected institutions, in thousands of dollars.",
+     "unit": "USD thousands",
+     "rounding": "six decimals"
+    },
+    "state_breakdown": {
+     "type": "list",
+     "desc": "Objects ordered by state with state, institution_count, and domestic_deposits_thousands. Each item carries the keys state, institution_count, domestic_deposits_thousands.",
+     "unit": "rows",
+     "rounding": "counts and six decimals",
+     "item_fields": {
+      "state": {
+       "type": "string",
+       "desc": "State of the item."
+      },
+      "institution_count": {
+       "type": "number",
+       "desc": "Institution count of the item."
+      },
+      "domestic_deposits_thousands": {
+       "type": "number",
+       "desc": "Domestic deposits thousands of the item."
+      }
+     }
+    },
+    "registry_matches": {
+     "type": "number",
+     "desc": "Selected institutions matched to dim_bank_institution by FDIC certificate.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "cutoff_basis": {
+     "type": "string",
+     "desc": "Inclusion basis used for the historical rule review.",
+     "unit": "classification",
+     "allowed_values": [
+      "Rule-based inclusion",
+      "Full scoped population"
+     ],
+     "rounding": "none"
+    }
+   }
+  }
+ }
+}

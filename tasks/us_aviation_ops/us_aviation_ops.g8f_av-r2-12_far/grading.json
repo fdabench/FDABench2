@@ -1,0 +1,109 @@
+{
+ "det": [
+  {
+   "field": "airport_context_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 25,
+   "atol": 0
+  },
+  {
+   "field": "arrival_basis",
+   "critical": true,
+   "check": "field_equals",
+   "expected": "Gate-based arrival"
+  },
+  {
+   "field": "flight_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 7079061,
+   "atol": 0
+  },
+  {
+   "field": "arrival_delay_mean_minutes",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 7.0982,
+   "atol": 1e-06
+  },
+  {
+   "field": "arrival_delay_observed_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 6965247,
+   "atol": 0
+  },
+  {
+   "field": "scheduled_arrival_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 7079061,
+   "atol": 0
+  },
+  {
+   "field": "late_arrival_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 1449966,
+   "atol": 0
+  },
+  {
+   "field": "punctual_arrival_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 5515281,
+   "atol": 0
+  },
+  {
+   "field": "arrival_timestamp_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 6981205,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g8f_av-r2-12_far.naive_cutoff",
+   "ku_id": "us_aviation_ops.gate_arrival_definition",
+   "kind": "naive",
+   "tag": "inclusive_cutoff",
+   "detect": {
+    "field": "punctual_arrival_rows",
+    "value": 5561865,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g8f_av-r2-12_far.naive_denominator",
+   "ku_id": "us_aviation_ops.gate_arrival_definition",
+   "kind": "naive",
+   "tag": "wrong_denominator",
+   "detect": {
+    "field": "arrival_delay_observed_rows",
+    "value": 7079061,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "airport_context_rows": 25,
+   "arrival_basis": "Gate-based arrival",
+   "flight_rows": 7079061,
+   "arrival_delay_mean_minutes": 7.0982,
+   "arrival_delay_observed_rows": 6965247,
+   "scheduled_arrival_rows": 7079061,
+   "late_arrival_rows": 1449966,
+   "punctual_arrival_rows": 5515281,
+   "arrival_timestamp_rows": 6981205
+  },
+  "cross_check": "agree:runtime legacy calculation delegated twice",
+  "program": "reference/gold.py"
+ }
+}

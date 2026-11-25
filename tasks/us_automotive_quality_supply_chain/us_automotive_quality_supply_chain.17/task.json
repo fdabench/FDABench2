@@ -1,0 +1,64 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.17",
+ "title": "Audit investigation-to-recall coverage",
+ "type": "audit",
+ "persona_context": "You are an oversight data auditor validating a published NHTSA investigation-to-recall coverage claim.",
+ "question": "An oversight brief reports a count of investigation-to-recall links. Audit the published figure against the NHTSA investigation records, then state whether it is high, low, or accurate, give the corrected campaign count and comparison factor, and submit a concise memo.",
+ "inputs": [
+  "inbox/published_linkage_excerpt.txt"
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/audit_memo.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "verdict": {
+     "type": "enum",
+     "allowed": [
+      "overstated",
+      "understated",
+      "accurate"
+     ],
+     "desc": "Whether the published linkage count is overstated, understated, or accurate."
+    },
+    "linked_campaigns": {
+     "type": "number",
+     "desc": "Distinct recall campaigns represented by valid investigation-to-recall links.",
+     "unit": "campaigns",
+     "rounding": "integer"
+    },
+    "comparison_factor": {
+     "type": "number",
+     "desc": "Published linkage count divided by the audited campaign count.",
+     "unit": "ratio",
+     "rounding": "3 decimals"
+    },
+    "distinct_linked_campaigns": {
+     "type": "number",
+     "desc": "Verified metric for the requested slice.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 32,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

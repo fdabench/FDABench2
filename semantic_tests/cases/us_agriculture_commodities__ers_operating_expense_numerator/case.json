@@ -1,0 +1,21 @@
+{
+ "case_id": "us_agriculture_commodities__ers_operating_expense_numerator",
+ "space": "us_agriculture_commodities",
+ "def_id": "us_agriculture_commodities.doc.ers_operating_expense_numerator",
+ "rule": "The ERS operating-expense ratio's numerator is total production expenses minus interest expenses minus capital consumption (not the published Operating expenses line), divided by value of production plus Government payments.",
+ "quote": "(Total production expenses –interest expenses – capital consumption)/(value of production + Government payments)",
+ "doc_path": "output/documents/farm_income/ers_farm_income_annual/schema/general-documentation.html",
+ "db": "${DATA_ROOT}/us_agriculture_commodities/output/duckdb/us_agriculture_commodities.duckdb",
+ "tables": [
+  "fact_farm_income_annual"
+ ],
+ "key_cols": [
+  "state",
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The farm income table carries a labeled 'Operating expenses' series that an analyst would naturally take as the ratio's numerator, but ERS defines the operating-expense ratio with a different numerator (total expenses net of interest and capital consumption, which still includes e.g. rent and labor). Using the labeled line understates the ratio by about 5 percentage points, and every state-year ratio, ranking and trend depends on picking the documented components."
+ },
+ "definition": "ERS operating-expense ratio uses total production expenses less interest expense and capital consumption in the numerator."
+}

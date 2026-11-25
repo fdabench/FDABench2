@@ -1,0 +1,44 @@
+{
+ "task_id": "us_respiratory_surveillance.g11f_rs_r2s_02_t1",
+ "title": "Compare New York mortality with national and Florida totals",
+ "type": "analyze",
+ "question": "The regional planning brief needs New York's statewide all-cause mortality for MMWR weeks 14–26 of 2023. Please give the total, its share of all US deaths, the average per week, and the ratio to Florida's total over the same weeks. These numbers will size the next quarter's records-processing allocation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "new_york_total": {
+     "type": "number",
+     "desc": "Deaths across New York State during the planning period.",
+     "unit": "deaths",
+     "critical": true,
+     "rounding": "integer"
+    },
+    "national_share_pct": {
+     "type": "number",
+     "desc": "New York’s percentage of US deaths.",
+     "unit": "percent",
+     "critical": false,
+     "rounding": "6 decimal places"
+    },
+    "weekly_average": {
+     "type": "number",
+     "desc": "Average weekly deaths across New York State.",
+     "unit": "deaths per week",
+     "critical": false,
+     "rounding": "6 decimal places"
+    },
+    "new_york_to_florida_ratio": {
+     "type": "number",
+     "desc": "New York deaths divided by Florida deaths.",
+     "unit": "ratio",
+     "critical": false,
+     "rounding": "6 decimal places"
+    }
+   }
+  }
+ }
+}

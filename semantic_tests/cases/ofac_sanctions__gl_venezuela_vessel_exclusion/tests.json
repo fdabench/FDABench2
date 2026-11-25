@@ -1,0 +1,62 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_sdn_entity",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('tp_513653999', '2026-04-30', 'GAXIOLA GARCIA, Rigoberto', 'individual', '', '', 'ofac_sdn_list')",
+   "INSERT INTO \"fact_sdn_program_designation\" SELECT * REPLACE ('tp_513653999' AS \"entity_uid\") FROM \"fact_sdn_program_designation\" WHERE TRIM(CAST(\"entity_uid\" AS VARCHAR)) = TRIM(CAST('10995' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_sdn_entity",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('tp_551585301', '2026-04-30', 'GAXIOLA GARCIA, Rigoberto', 'individual', '', '', 'ofac_sdn_list')",
+   "INSERT INTO \"fact_sdn_program_designation\" SELECT * REPLACE ('tp_551585301' AS \"entity_uid\") FROM \"fact_sdn_program_designation\" WHERE TRIM(CAST(\"entity_uid\" AS VARCHAR)) = TRIM(CAST('10995' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_sdn_program_designation",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_program_designation\" VALUES ('36', 'VENEZUELA-EO13850', '2026-04-30', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "entity": [
+    94.0,
+    95.0
+   ],
+   "ALL": [
+    121.0,
+    122.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_sdn_program_designation",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_program_designation\" VALUES ('57454', 'VENEZUELA-EO13850', '2026-04-30', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "entity": [
+    94.0,
+    95.0
+   ],
+   "ALL": [
+    121.0,
+    122.0
+   ]
+  }
+ }
+]

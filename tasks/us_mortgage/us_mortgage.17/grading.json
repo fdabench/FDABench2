@@ -1,0 +1,94 @@
+{
+ "det": [
+  {
+   "field": "current_tracts",
+   "check": "numeric_tolerance",
+   "expected": 5396,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "prior_tracts",
+   "check": "numeric_tolerance",
+   "expected": 5411,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "shared_tracts",
+   "check": "numeric_tolerance",
+   "expected": 5396,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "tracts_removed",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.17.shared_tracts",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "shared_tracts",
+    "value": 5411,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.17.tracts_removed",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "tracts_removed",
+    "value": 1197,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "current_tracts": 5396,
+   "prior_tracts": 5411,
+   "shared_tracts": 5396,
+   "tracts_removed": 15
+  },
+  "cross_check": "agree:SQL EXCEPT and independent Python set subtraction",
+  "fingerprints": {
+   "current_tracts": {
+    "context": "current tracts",
+    "correct": 5396,
+    "naive": 5396,
+    "tol": 0
+   },
+   "prior_tracts": {
+    "context": "prior tracts",
+    "correct": 5411,
+    "naive": 5411,
+    "tol": 0
+   },
+   "shared_tracts": {
+    "context": "shared tracts",
+    "correct": 5396,
+    "naive": 5411,
+    "tol": 0
+   },
+   "tracts_removed": {
+    "context": "tracts removed",
+    "correct": 15,
+    "naive": 1197,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

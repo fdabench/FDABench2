@@ -1,0 +1,76 @@
+{
+ "task_id": "us_respiratory_surveillance.g11r_01",
+ "title": "Bound the state P&I quarter and explain the national handoff",
+ "type": "audit",
+ "persona_context": "You are the mortality data auditor preparing a quarterly coverage note for epidemiologists.",
+ "question": "The epidemiology team needs a coverage note for state P&I mortality in weeks 40–52 of 2023. Using the available mortality products, report the latest state and national weeks, bounded state totals for the observed portion, the number of observed weeks, and how later national data should be presented.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "state_last_week": {
+     "type": "string",
+     "desc": "Latest MMWR year-week in the entire state mortality product, formatted YYYY-Www.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "national_last_week": {
+     "type": "string",
+     "desc": "Latest MMWR year-week in the entire national mortality product, formatted YYYY-Www.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "state_pi_lower": {
+     "type": "number",
+     "desc": "Lower bound on P&I deaths across the represented states and District of Columbia and observed weeks within the requested window; bound the recorded cells, not unreported weeks or eventual revisions.",
+     "unit": "deaths",
+     "rounding": "integer"
+    },
+    "state_pi_upper": {
+     "type": "number",
+     "desc": "Upper bound for the same recorded P&I cells and jurisdiction population as the lower bound.",
+     "unit": "deaths",
+     "rounding": "integer"
+    },
+    "state_observed_weeks": {
+     "type": "number",
+     "desc": "Distinct reporting weeks with state observations inside the requested window.",
+     "unit": "weeks",
+     "rounding": "integer"
+    },
+    "handling": {
+     "type": "string",
+     "desc": "Recommended treatment of periods beyond state coverage.",
+     "unit": "",
+     "rounding": "none",
+     "allowed_values": [
+      "Keep later national figures separate",
+      "Fill the state series",
+      "Combine national figures with state figures",
+      "Continue the state series"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 14,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 10,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 10
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

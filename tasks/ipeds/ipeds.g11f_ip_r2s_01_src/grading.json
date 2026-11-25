@@ -1,0 +1,84 @@
+{
+ "det": [
+  {
+   "field": "central_outlets",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "field": "satellite_outlets",
+   "check": "numeric_tolerance",
+   "expected": 29,
+   "critical": false,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "field": "network_outlets",
+   "check": "numeric_tolerance",
+   "expected": 30,
+   "critical": true,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "field": "satellite_percentage",
+   "check": "numeric_tolerance",
+   "expected": 96.666667,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ip-r2s-01_central_outlets",
+   "kind": "naive",
+   "tag": "central_outlet_omitted",
+   "description": "Use the reported branch count as the entire library network, omitting its central outlet.",
+   "detect": {
+    "field": "central_outlets",
+    "value": 0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ip-r2s-01_network_outlets",
+   "kind": "naive",
+   "tag": "central_outlet_omitted",
+   "description": "Use the reported branch count as the entire library network, omitting its central outlet.",
+   "detect": {
+    "field": "network_outlets",
+    "value": 29,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ip-r2s-01_satellite_percentage",
+   "kind": "naive",
+   "tag": "central_outlet_omitted",
+   "description": "Use the reported branch count as the entire library network, omitting its central outlet.",
+   "detect": {
+    "field": "satellite_percentage",
+    "value": 100.0,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "central_outlets": 1,
+   "satellite_outlets": 29,
+   "network_outlets": 30,
+   "satellite_percentage": 96.666667
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "case_id": "nyc_urban_mobility__yellow_tip_credit_card",
+ "space": "nyc_urban_mobility",
+ "def_id": "nyc_urban_mobility.doc.yellow_tip_credit_card",
+ "rule": "Average yellow-taxi tips are computed only over credit-card trips (payment_type = 1), because tip_amount records credit-card tips and excludes cash tips.",
+ "quote": "Tip amount – This field is automatically populated for credit card tips. Cash tips are not included.",
+ "doc_path": "output/documents/regulation/tlc_data_dictionaries/data_dictionary_trip_records_yellow.pdf",
+ "db": "${DATA_ROOT}/nyc_urban_mobility/output/duckdb/nyc_urban_mobility.duckdb",
+ "tables": [
+  "output/datasets/trip_event/raw/yellow/*.parquet"
+ ],
+ "key_cols": [
+  "report_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The TLC data dictionary states tip_amount only captures credit-card tips; averaging it over all yellow trips mixes in cash/no-charge/dispute trips whose tips are structurally zero, understating the tip (about 3.31 vs 4.37 in 2024). An analyst can easily break this by averaging the column over every trip."
+ },
+ "definition": "Yellow tip_amount is a credit-card tip field, so tip-based averages should use credit-card trips; cash tips are absent from the column."
+}

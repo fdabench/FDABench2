@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving standard FHV trip records for June 2025: 12 trips re-delivered with a different pickup zone.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/fhv/*.parquet\" SELECT * REPLACE (CAST(132 AS BIGINT) AS pulocationid) FROM \"output/datasets/trip_event/raw/fhv/*.parquet\" WHERE report_year_month = '2025-06' AND pulocationid IS NOT NULL LIMIT 12"
+ ]
+}

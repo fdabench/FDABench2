@@ -1,0 +1,6 @@
+{
+ "description": "15 additional 2024 closed-end home purchase originations (loan feature 2, not open-end) are loaded, cloned from existing 2024 originations with new application ids. Both the certified metric and an all-loans sum rise by the same amount.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE ('H2_' || application_id AS application_id) FROM fact_hmda_applications WHERE activity_year = '2024' AND action_taken = '1' AND loan_feature_id = '2' ORDER BY application_id LIMIT 15"
+ ]
+}

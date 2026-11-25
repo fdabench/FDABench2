@@ -1,0 +1,6 @@
+{
+ "description": "Late 2021 filing batch: 40 applications cloned from 2021 rows with exact numeric DTI reported as 49 (a value that occurs in the column), new non-colliding application ids.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(9000000 + CAST(application_id AS BIGINT) AS VARCHAR) AS application_id, '49' AS debt_to_income_ratio) FROM fact_hmda_applications WHERE activity_year = '2021' AND TRY_CAST(debt_to_income_ratio AS DOUBLE) IS NOT NULL ORDER BY CAST(application_id AS BIGINT) LIMIT 40"
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "det": [
+  {
+   "field": "covid_conflicting_keys",
+   "check": "numeric_tolerance",
+   "expected": 36,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "covid_distinct_keys",
+   "check": "numeric_tolerance",
+   "expected": 888,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "product_rows",
+   "check": "list_exact",
+   "expected": [
+    {
+     "pathogen_label": "COVID",
+     "row_count": 925,
+     "source_label": "cdc_covid_vax_jurisdiction"
+    },
+    {
+     "pathogen_label": "FLU",
+     "row_count": 703,
+     "source_label": "cdc_fluvaxview"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "standalone_unmatched_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "union_caveat",
+   "check": "field_equals",
+   "expected": "Keep products separate and resolve conflicting observations",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g11x_rs-r1-04_i2.trap.all_repeats_are_conflicts",
+   "kind": "naive",
+   "tag": "all_repeats_are_conflicts",
+   "description": "Equating every repeated COVID key with conflicting measurements",
+   "detect": {
+    "field": "covid_conflicting_keys",
+    "value": 37,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11x_rs-r1-04_i2.trap.pooled_product_keys",
+   "kind": "naive",
+   "tag": "pooled_product_keys",
+   "description": "Counting all source and pathogen rows as COVID observation keys",
+   "detect": {
+    "field": "covid_distinct_keys",
+    "value": 1572,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "covid_conflicting_keys": 36,
+   "covid_distinct_keys": 888,
+   "product_rows": [
+    {
+     "pathogen_label": "COVID",
+     "row_count": 925,
+     "source_label": "cdc_covid_vax_jurisdiction"
+    },
+    {
+     "pathogen_label": "FLU",
+     "row_count": 703,
+     "source_label": "cdc_fluvaxview"
+    }
+   ],
+   "standalone_unmatched_rows": 0,
+   "union_caveat": "Keep products separate and resolve conflicting observations"
+  },
+  "fingerprints": {
+   "covid_conflicting_keys": {
+    "correct": 36,
+    "naive": 37,
+    "tol": 0,
+    "context": "Equating every repeated key with conflicting measures"
+   },
+   "covid_distinct_keys": {
+    "correct": 888,
+    "naive": 1572,
+    "tol": 0,
+    "context": "Counting all union products as COVID keys"
+   }
+  },
+  "cross_check": "Runtime scoped source calculation; independent multiset reconciliation confirms the standalone match.",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "det": [
+  {
+   "field": "airborne_overrun_minutes",
+   "check": "numeric_tolerance",
+   "expected": 109387.0,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "field": "carriers_affected",
+   "check": "numeric_tolerance",
+   "expected": 8,
+   "atol": 0.1,
+   "critical": false
+  },
+  {
+   "field": "late_landings",
+   "check": "numeric_tolerance",
+   "expected": 1703,
+   "atol": 0.1,
+   "critical": true
+  },
+  {
+   "field": "operating_days_affected",
+   "check": "numeric_tolerance",
+   "expected": 28,
+   "atol": 0.1,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r2-12_t2.airborne_overrun_minutes",
+   "kind": "naive",
+   "tag": "landing",
+   "detect": {
+    "field": "airborne_overrun_minutes",
+    "value": 133542.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r2-12_t2.late_landings",
+   "kind": "naive",
+   "tag": "landing",
+   "detect": {
+    "field": "late_landings",
+    "value": 2446,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "airborne_overrun_minutes": 109387.0,
+   "carriers_affected": 8,
+   "late_landings": 1703,
+   "operating_days_affected": 28
+  },
+  "fingerprints": {
+   "airborne_overrun_minutes": {
+    "context": "Subtracting taxi-in time changes the positive landing-overrun population and accumulated airborne lateness.",
+    "correct": 109387.0,
+    "naive": 133542.0,
+    "tol": 0.01
+   },
+   "carriers_affected": {
+    "context": "Subtracting taxi-in time changes the positive landing-overrun population and accumulated airborne lateness.",
+    "correct": 8,
+    "naive": 8,
+    "tol": 0.1
+   },
+   "late_landings": {
+    "context": "Subtracting taxi-in time changes the positive landing-overrun population and accumulated airborne lateness.",
+    "correct": 1703,
+    "naive": 2446,
+    "tol": 0.1
+   },
+   "operating_days_affected": {
+    "context": "Subtracting taxi-in time changes the positive landing-overrun population and accumulated airborne lateness.",
+    "correct": 28,
+    "naive": 28,
+    "tol": 0.1
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "task_id": "us_power_sector.g11r_01",
+ "title": "Validate generation measures before planning",
+ "type": "audit",
+ "persona_context": "You are a generation data-quality analyst preparing a control note for the planning manager.",
+ "question": "The planning manager needs a clean numeric profile of the EIA generation feed before approving a trend release. Audit the reviewed measures, quantify affected rows and cells, report the prevalence, and identify the marker so ingestion handling can be documented.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/03_numeric_quality_profile.json",
+   "files": [
+    "submission/03_numeric_quality_profile.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "generation_row_count": {
+     "type": "number",
+     "desc": "All generation records in the reviewed 2018–2025 archive are included in the population.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "exception_rows": {
+     "type": "number",
+     "desc": "Generation rows with an unavailable measure in at least one reviewed field.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "exception_share_percent": {
+     "type": "number",
+     "desc": "Percentage of reviewed generation rows with an unavailable measure.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    },
+    "exception_occurrences": {
+     "type": "number",
+     "desc": "Total unavailable-measure occurrences counted across all reviewed fields.",
+     "unit": "occurrences",
+     "rounding": "integer"
+    },
+    "exception_token": {
+     "type": "string",
+     "desc": "The literal marker retained by the quality process.",
+     "unit": "text",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "rebuild budget"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "rebuild budget"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

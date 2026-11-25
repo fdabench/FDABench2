@@ -1,0 +1,43 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_02_t1",
+ "title": "Measurable gratuity dashboard",
+ "type": "analysis",
+ "question": "Service Quality needs a tipping dashboard from the February 2024 yellow-taxi filing. How large is the usable sample, what is its average tip, and how many rides had no gratuity, both as a count and a percentage?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "measurable_rides": {
+     "type": "integer",
+     "desc": "Rides in the tipping analysis sample.",
+     "critical": true,
+     "unit": "rides"
+    },
+    "average_gratuity_usd": {
+     "type": "number",
+     "desc": "Mean gratuity across the usable sample.",
+     "critical": false,
+     "unit": "USD per ride",
+     "rounding": "6 decimals"
+    },
+    "no_gratuity_rides": {
+     "type": "integer",
+     "desc": "Usable rides with no gratuity.",
+     "critical": false,
+     "unit": "rides"
+    },
+    "no_gratuity_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the usable sample with no gratuity.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals"
+    }
+   }
+  }
+ }
+}

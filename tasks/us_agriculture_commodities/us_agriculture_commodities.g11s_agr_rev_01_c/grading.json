@@ -1,0 +1,147 @@
+{
+ "det": [
+  {
+   "field": "production_mbu",
+   "check": "numeric_tolerance",
+   "expected": 17021,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "total_supply_mbu",
+   "check": "numeric_tolerance",
+   "expected": 18597,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "ending_stocks_mbu",
+   "check": "numeric_tolerance",
+   "expected": 2227,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "production_change_mbu",
+   "check": "numeric_tolerance",
+   "expected": 269,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "ending_stocks_change_mbu",
+   "check": "numeric_tolerance",
+   "expected": 198,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_c.trap.other_rule_production_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "production_mbu",
+   "naive": 16752,
+   "detect": {
+    "field": "production_mbu",
+    "value": 16752
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_c.trap.other_rule_total_supply_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "total_supply_mbu",
+   "naive": 18328,
+   "detect": {
+    "field": "total_supply_mbu",
+    "value": 18328
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_c.trap.other_rule_ending_stocks_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "ending_stocks_mbu",
+   "naive": 1958,
+   "detect": {
+    "field": "ending_stocks_mbu",
+    "value": 1958
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_c.trap.other_rule_production_change_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "production_change_mbu",
+   "naive": 0,
+   "detect": {
+    "field": "production_change_mbu",
+    "value": 0
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_c.trap.other_rule_ending_stocks_change_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "ending_stocks_change_mbu",
+   "naive": -71,
+   "detect": {
+    "field": "ending_stocks_change_mbu",
+    "value": -71
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "production_mbu": 17021,
+   "total_supply_mbu": 18597,
+   "ending_stocks_mbu": 2227,
+   "production_change_mbu": 269,
+   "ending_stocks_change_mbu": 198
+  },
+  "fingerprints": {
+   "production_mbu": {
+    "correct": 17021,
+    "naive": 16752,
+    "tol": 0.001
+   },
+   "total_supply_mbu": {
+    "correct": 18597,
+    "naive": 18328,
+    "tol": 0.001
+   },
+   "ending_stocks_mbu": {
+    "correct": 2227,
+    "naive": 1958,
+    "tol": 0.001
+   },
+   "production_change_mbu": {
+    "correct": 269,
+    "naive": 0,
+    "tol": 0.001
+   },
+   "ending_stocks_change_mbu": {
+    "correct": 198,
+    "naive": -71,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

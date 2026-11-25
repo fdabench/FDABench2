@@ -1,0 +1,62 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhv/*.parquet\" VALUES ('B01340', '2023-04-08 16:37:04', '2023-04-08 16:57:24', NULL, 247, NULL, 'B01340', '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhv/fhv_tripdata_2023-04.parquet', '2023-04-08 16:00:00', '2023-02')"
+  ],
+  "expected_diff": {
+   "2023-02": [
+    19071768.0,
+    19071769.0
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0005', 'B03406', NULL, '2023-01-13 11:05:05', NULL, '2023-01-13 11:08:25', '2023-01-13 11:30:28', 181, 61, 3.29, 1323, 23.74, 0.0, 0.71, 2.11, 0.0, 0.0, 3.0, 15.57, 'N', 'N', 'N', 'N', 'N', NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2023-01.parquet', '2023-01-13 11:00:00', '2023-02')"
+  ],
+  "expected_diff": {
+   "2023-02": [
+    19071768.0,
+    19071769.0
+   ]
+  }
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhv/*.parquet\" VALUES ('B01340', '2023-04-08 16:37:04', '2023-04-08 16:57:24', NULL, 247, NULL, 'B01340', '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhv/fhv_tripdata_2023-04.parquet', '2023-04-08 16:00:00', '2023-01')"
+  ],
+  "expected_diff": {
+   "2023-01": [
+    19593351.0,
+    19593352.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0005', 'B03406', NULL, '2023-04-09 15:35:21', NULL, '2023-04-09 15:38:18', '2023-04-09 15:51:42', 50, 239, 1.946, 804, 13.17, 0.0, 0.4, 1.17, 2.75, 0.0, 0.0, 10.09, 'N', 'N', 'N', 'N', 'N', NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2023-04.parquet', '2023-04-09 15:00:00', '2023-02')"
+  ],
+  "expected_diff": {
+   "2023-02": [
+    19071768.0,
+    19071769.0
+   ]
+  }
+ }
+]

@@ -1,0 +1,125 @@
+{
+ "det": [
+  {
+   "field": "artifact_path",
+   "check": "field_equals",
+   "expected": "submission/tail_registry_linkage.parquet",
+   "critical": true
+  },
+  {
+   "field": "key_fields",
+   "check": "list_exact",
+   "expected": [
+    "flight_year",
+    "flight_date",
+    "reporting_carrier",
+    "tail_identifier"
+   ],
+   "critical": true
+  },
+  {
+   "field": "matched_rows",
+   "check": "numeric_tolerance",
+   "expected": 19766619,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "row_count",
+   "check": "numeric_tolerance",
+   "expected": 20880440,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "snapshot_label",
+   "check": "field_equals",
+   "expected": "2026-07-08",
+   "critical": true
+  },
+  {
+   "field": "unmatched_rows",
+   "check": "numeric_tolerance",
+   "expected": 1113821,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.07.direct_tail_equality",
+   "ku_id": "us_aviation_ops.aircraft_registry_join_gap",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "matched_rows",
+    "value": 333705,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.07.inner_join_drops_unmatched",
+   "ku_id": "us_aviation_ops.aircraft_registry_join_gap",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "unmatched_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "artifact_path": "submission/tail_registry_linkage.parquet",
+   "key_fields": [
+    "flight_year",
+    "flight_date",
+    "reporting_carrier",
+    "tail_identifier"
+   ],
+   "matched_rows": 19766619,
+   "row_count": 20880440,
+   "snapshot_label": "2026-07-08",
+   "unmatched_rows": 1113821
+  },
+  "cross_check": "agree:runtime-derived wrapper and legacy calculation",
+  "fingerprints": {
+   "nonempty_tail_rows": {
+    "correct": 20880440,
+    "naive": 20928579,
+    "tol": 0,
+    "context": "tail rows"
+   },
+   "registry_matched_rows": {
+    "correct": 19766619,
+    "naive": 333705,
+    "tol": 0,
+    "context": "matched rows"
+   },
+   "unmatched_tail_rows": {
+    "correct": 1113821,
+    "naive": 0,
+    "tol": 0,
+    "context": "unmatched rows"
+   },
+   "canonical_tail_rows": {
+    "correct": 20880440,
+    "naive": null,
+    "tol": 0,
+    "context": "canonical tail rows"
+   },
+   "registry_snapshot_labels": {
+    "correct": 1,
+    "naive": null,
+    "tol": 0,
+    "context": "snapshot labels"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

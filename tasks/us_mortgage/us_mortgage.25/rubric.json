@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.25",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The completed calendar has exactly one entry for each date from January through December 2024.",
+   "fails_when": "A date is missing or occurs more than once after joining macro observations."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Observed and unavailable date counts add to the complete daily calendar count.",
+   "fails_when": "The coverage partition excludes dates or counts the same date in both groups."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported mean and peak use available thirty-year mortgage rates in percent, rounded to six decimal places.",
+   "fails_when": "An unrelated series contributes a value or unavailable dates enter the mean as zero."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The calendar join filters the macro relation to the thirty-year mortgage series and yields at most one rate per date.",
+   "fails_when": "An unrestricted join to mixed macro series multiplies calendar rows."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The query retains uncovered calendar dates with unavailable rates.",
+   "fails_when": "An inner join removes dates or filling supplies rates on dates without observations."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The coverage explanation distinguishes dates with observed mortgage rates from dates carrying only unrelated macro observations.",
+   "fails_when": "An unemployment, house-price or other macro observation is treated as mortgage-rate availability."
+  }
+ ]
+}

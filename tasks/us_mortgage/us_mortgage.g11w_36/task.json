@@ -1,0 +1,47 @@
+{
+ "task_id": "us_mortgage.g11w_36",
+ "title": "Summarize servicing call intake",
+ "type": "analyze",
+ "persona_context": "You are an operations analyst planning servicing capacity from the latest intake extract.",
+ "question": "Operations needs a current view of inbound servicing demand. Use the latest complaint intake extract to summarize mortgage-related contacts, show how many were marked timely, identify the leading issue, and report how many calendar months the extract covers.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "mortgage_contact_events": {
+     "type": "number",
+     "desc": "Mortgage complaint contacts recorded in the latest available year.",
+     "unit": "events",
+     "rounding": "integer"
+    },
+    "timely_contact_events": {
+     "type": "number",
+     "desc": "Mortgage contacts marked as timely in that year.",
+     "unit": "events",
+     "rounding": "integer"
+    },
+    "timely_rate_pct": {
+     "type": "number",
+     "desc": "Share of mortgage contacts marked timely.",
+     "unit": "percent",
+     "rounding": "three decimals"
+    },
+    "leading_issue": {
+     "type": "string",
+     "desc": "Issue with the largest mortgage contact count.",
+     "unit": "label"
+    },
+    "covered_months": {
+     "type": "number",
+     "desc": "Distinct calendar months represented by mortgage contacts.",
+     "unit": "months",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "task_id": "eu_electricity_market.06",
+ "title": "Unit-safe energy balance",
+ "type": "semantic",
+ "persona_context": "You are an energy-statistics engineer supporting Finance’s national-reporting work.",
+ "question": "Finance needs an annual energy-balance figure for national reporting. Calculate each country-year, balance-flow, and product case in the validation set under Eurostat’s standard reporting convention, report the metric’s logical observation count, and provide the implementation and validation result.",
+ "inputs": [
+  "inbox/validation_cases.json"
+ ],
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/06/annual_energy_balance.sql",
+    "submission/06/validation.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "metric_path": {
+     "type": "string",
+     "desc": "Location of the submitted SQL implementation for the annual energy-balance metric."
+    },
+    "unit": {
+     "type": "string",
+     "desc": "Energy unit used for the reported metric under Eurostat’s common reporting convention; choose the reader-facing unit used by the publication.",
+     "allowed_values": [
+      "GWh",
+      "MWh",
+      "TWh"
+     ]
+    },
+    "validation_count": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "Number of annual balance cases in the supplied validation set that pass against the submitted metric."
+    },
+    "logical_observations": {
+     "type": "number",
+     "desc": "Number of distinct country-year-balance-flow-product observations represented by the Eurostat source for the metric.",
+     "unit": "observations",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 25,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

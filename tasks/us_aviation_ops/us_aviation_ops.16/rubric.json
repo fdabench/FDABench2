@@ -1,0 +1,71 @@
+{
+ "task_id": "us_aviation_ops.16",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The baseline reports the signed mean of DepDelay, preserving negative early departures.",
+   "fails_when": "Fails when DepDelayMinutes or another clamped measure is averaged."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The eligible-flight count equals rows with an observed DepDelay in the three-year review window.",
+   "fails_when": "Fails when cancelled rows with missing delay are counted as eligible."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports the complete review-window row count separately from the observed-delay denominator.",
+   "fails_when": "Fails when the total population is replaced by the eligible subset."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports missing departure-delay rows as the difference between review-scope and observed counts.",
+   "fails_when": "Fails when missing delays are zero-filled or omitted from reconciliation."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation filters Year after numeric conversion to the 2023–2025 window before aggregating.",
+   "fails_when": "Fails when years are pooled without the stated window filter."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The report explains that signed early departures and nonnegative delay minutes are different BTS concepts.",
+   "fails_when": "Fails when the two fields are treated as interchangeable."
+  }
+ ]
+}

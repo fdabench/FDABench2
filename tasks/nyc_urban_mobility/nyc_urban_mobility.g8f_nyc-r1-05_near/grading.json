@@ -1,0 +1,176 @@
+{
+ "det": [
+  {
+   "field": "missing_code_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "nonnull_code_count",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 2700131,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "field": "payment_code_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "payment_type_counts",
+   "critical": true,
+   "check": "field_equals",
+   "expected": [
+    {
+     "payment_type": 0,
+     "share": 0.122243,
+     "trip_count": 330073
+    },
+    {
+     "payment_type": 1,
+     "share": 0.718103,
+     "trip_count": 1938973
+    },
+    {
+     "payment_type": 2,
+     "share": 0.132461,
+     "trip_count": 357661
+    },
+    {
+     "payment_type": 3,
+     "share": 0.005458,
+     "trip_count": 14738
+    },
+    {
+     "payment_type": 4,
+     "share": 0.021735,
+     "trip_count": 58686
+    },
+    {
+     "payment_type": 5,
+     "share": 0.0,
+     "trip_count": 0
+    },
+    {
+     "payment_type": null,
+     "share": 0.0,
+     "trip_count": 0
+    }
+   ]
+  },
+  {
+   "field": "share_sum",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 1.0,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "total_trips",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 2700131,
+   "atol": 0.5,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-05_near.naive_flex_fare_rows",
+   "ku_id": "nyc_urban_mobility.yellow_payment_code_semantics",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A plausible shortcut produces a different flex_fare_rows",
+   "detect": {
+    "field": "flex_fare_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-05_near.naive_missing_code_count",
+   "ku_id": "nyc_urban_mobility.yellow_payment_code_semantics",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A plausible shortcut produces a different missing_code_count",
+   "detect": {
+    "field": "missing_code_count",
+    "value": 1,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-05_near.naive_nonnull_code_rows",
+   "ku_id": "nyc_urban_mobility.yellow_payment_code_semantics",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A plausible shortcut produces a different nonnull_code_rows",
+   "detect": {
+    "field": "nonnull_code_rows",
+    "value": 1938973,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "missing_code_count": 0,
+   "nonnull_code_count": 2700131,
+   "payment_code_count": 6,
+   "payment_type_counts": [
+    {
+     "payment_type": 0,
+     "share": 0.122243,
+     "trip_count": 330073
+    },
+    {
+     "payment_type": 1,
+     "share": 0.718103,
+     "trip_count": 1938973
+    },
+    {
+     "payment_type": 2,
+     "share": 0.132461,
+     "trip_count": 357661
+    },
+    {
+     "payment_type": 3,
+     "share": 0.005458,
+     "trip_count": 14738
+    },
+    {
+     "payment_type": 4,
+     "share": 0.021735,
+     "trip_count": 58686
+    },
+    {
+     "payment_type": 5,
+     "share": 0.0,
+     "trip_count": 0
+    },
+    {
+     "payment_type": null,
+     "share": 0.0,
+     "trip_count": 0
+    }
+   ],
+   "share_sum": 1.0,
+   "total_trips": 2700131
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

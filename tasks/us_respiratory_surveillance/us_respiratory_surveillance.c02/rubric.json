@@ -1,0 +1,69 @@
+{
+ "task_id": "us_respiratory_surveillance.c02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The timing classification follows the dated ACIP recommendation for recipients who need one seasonal dose, preserving the complete preferred-window statement.",
+   "fails_when": "Fails when the preferred guidance is shortened to a single calendar point or replaced with a locally inferred schedule."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The late-season classification preserves both conditions attached to vaccination after the preferred window: ongoing influenza circulation and usable vaccine supply.",
+   "fails_when": "Fails when the response imposes an automatic cutoff or drops either qualifying condition."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The extraction records the cited recommendation page and independently checks the two timing clauses across the concatenated cited pages.",
+   "fails_when": "Fails when the evidence comes from an unrelated page or only one side of the recommendation is verified."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported month count and ending month agree with the months actually present in the extracted preferred clause.",
+   "fails_when": "Fails when the two numeric summaries describe different calendar spans."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The section word audit is calculated after whitespace normalization on the cited recommendation page rather than on the entire document.",
+   "fails_when": "Fails when headers or text from uncited pages enter the section count."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The note explains why the preferred timing guidance and the later-season qualification are separate decisions in the ACIP text.",
+   "fails_when": "Fails when the explanation merges them into one unconditional date rule."
+  }
+ ]
+}

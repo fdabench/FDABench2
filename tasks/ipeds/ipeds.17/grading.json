@@ -1,0 +1,124 @@
+{
+ "det": [
+  {
+   "field": "patched",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "directory_rows_2023",
+   "check": "numeric_tolerance",
+   "expected": 6163,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "distinct_unitid_2023",
+   "check": "numeric_tolerance",
+   "expected": 6163,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "duplicate_unitids_2023",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "other_years_row_total",
+   "check": "numeric_tolerance",
+   "expected": 31616,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "other_years_status",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "check": "exec_suite",
+   "entry": "submission/pipelines/normalize_headers.py",
+   "kind": "python_metric",
+   "suite": "reference/suite.json",
+   "cases": 11,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.bom_header_zero_join",
+   "ku_id": "ipeds.effy_schema_drift_flags_removed",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "other_years_row_total",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.no_nonregression_guard",
+   "ku_id": "ipeds.effy_schema_drift_flags_removed",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "other_years_status",
+    "value": false,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "directory_rows_2023": 6163,
+   "distinct_unitid_2023": 6163,
+   "duplicate_unitids_2023": 0,
+   "other_years_row_total": 31616,
+   "other_years_status": true,
+   "patched": true
+  },
+  "cross_check": "agree:quoted-BOM UNITID distinct set and normalized directory count",
+  "fingerprints": {
+   "all_directory_rows": {
+    "context": "directory rows",
+    "correct": 37779,
+    "naive": null,
+    "tol": 0
+   },
+   "directory_rows_2019": {
+    "context": "directory rows",
+    "correct": 6559,
+    "naive": null,
+    "tol": 0
+   },
+   "directory_rows_2023": {
+    "context": "institutions",
+    "correct": 6163,
+    "naive": 0,
+    "tol": 0
+   },
+   "distinct_unitid_2023": {
+    "context": "UNITID institutions",
+    "correct": 6163,
+    "naive": 0,
+    "tol": 0
+   },
+   "duplicate_unitids_2023": {
+    "context": "duplicate UNITID rows",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

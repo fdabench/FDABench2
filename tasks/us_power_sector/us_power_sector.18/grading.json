@@ -1,0 +1,113 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "duration_reconciliation_hours",
+   "expected": -184794924.81,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "weighted_operating_hours",
+   "expected": 97853771.19,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "monitoring_rows",
+   "expected": 282648696,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "missing_duration_rows",
+   "expected": 1196334,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.trap.cems_full_clock_hours",
+   "ku_id": "us_power_sector.doc.epa_operating_time_fraction",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "weighted_operating_hours",
+    "value": 282648696.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_power_sector.trap.cems_raw_bridge_fanout",
+   "ku_id": "us_power_sector.cems_bridge_is_one_to_many",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "weighted_operating_hours",
+    "value": 150599611.51,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_power_sector.trap.cems_mapped_only_denominator",
+   "ku_id": "us_power_sector.cems_bridge_coverage_gap",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "monitoring_rows",
+    "value": 273108360,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "duration_reconciliation_hours": -184794924.81,
+   "missing_duration_rows": 1196334,
+   "monitoring_rows": 282648696,
+   "weighted_operating_hours": 97853771.19
+  },
+  "cross_check": "full-feed duration and row-count reconciliation",
+  "fingerprints": {
+   "bridge_fanout_hours": {
+    "context": "hours",
+    "correct": 97853771.19,
+    "naive": 150599611.51,
+    "tol": 0.01
+   },
+   "duration_reconciliation_hours": {
+    "context": "hours",
+    "correct": -184794924.81,
+    "naive": 0.0,
+    "tol": 0.01
+   },
+   "missing_duration_rows": {
+    "context": "rows",
+    "correct": 1196334,
+    "naive": 0,
+    "tol": 0
+   },
+   "monitoring_rows": {
+    "context": "rows",
+    "correct": 282648696,
+    "naive": 281452362,
+    "tol": 0
+   },
+   "weighted_operating_hours": {
+    "context": "hours",
+    "correct": 97853771.19,
+    "naive": 282648696.0,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

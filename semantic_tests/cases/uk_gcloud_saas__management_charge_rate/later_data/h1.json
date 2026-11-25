@@ -1,0 +1,6 @@
+{
+ "description": "Five new G-Cloud call-off awards published in 2024, cloned from existing 2024 G-Cloud awards with fresh notice ids; raises the 2024 charge base so the 0.75% vs 1% charges diverge further.",
+ "sql": [
+  "INSERT INTO fact_procurement_award SELECT * REPLACE ('h1-' || notice_id AS notice_id) FROM fact_procurement_award WHERE year(awarded_date) = 2024 AND award_value_gbp IS NOT NULL AND matched_terms = 'g_cloud' ORDER BY notice_id LIMIT 5"
+ ]
+}

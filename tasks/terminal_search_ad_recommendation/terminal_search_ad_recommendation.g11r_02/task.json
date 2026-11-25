@@ -1,0 +1,56 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11r_02",
+ "title": "Separate finance article and impression records",
+ "type": "query",
+ "persona_context": "You are a recommendation-data analyst sizing a captured news feed before any click-rate calculation.",
+ "question": "As the recommendation-data analyst, size the finance segment of the captured news feed before click-rate review. Report article records, impression events, total delivered rows, and any rows outside those partitions.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "article_rows": {
+     "type": "number",
+     "desc": "Article records in the delivered news feed.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "impression_rows": {
+     "type": "number",
+     "desc": "Impression events in the delivered news feed.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "total_rows": {
+     "type": "number",
+     "desc": "All records in the delivered news feed.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unclassified_rows": {
+     "type": "number",
+     "desc": "Delivered rows left unaccounted for by the article and impression partitions.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 19,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

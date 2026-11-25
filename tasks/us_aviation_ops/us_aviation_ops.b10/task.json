@@ -1,0 +1,38 @@
+{
+ "task_id": "us_aviation_ops.b10",
+ "title": "Control: count KATL weather rows",
+ "type": "query",
+ "persona_context": "You are an operations analyst checking that a station-specific weather extract has the expected coverage.",
+ "question": "Return the number of KATL weather observations recorded in 2024.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "observation_count": {
+     "type": "number",
+     "desc": "Count of weather observations recorded at KATL during calendar year 2024.",
+     "unit": "observations",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 9,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 9,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 9
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

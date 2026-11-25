@@ -1,0 +1,6 @@
+{
+ "description": "Calm-hour revision for 2024: 30 hourly rows of 2024-07-01..02 re-sent with the minimum 10 m wind reading seen in the archive (an existing value).",
+ "sql": [
+  "INSERT INTO openmeteo_de SELECT * REPLACE ((SELECT MIN(wind_speed_10m) FROM openmeteo_de) AS wind_speed_10m) FROM openmeteo_de WHERE ts_utc >= '2024-07-01' AND ts_utc < '2024-07-03' ORDER BY ts_utc LIMIT 30"
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "case": "ofac_sanctions__alias_strength",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "How many SDN entities designated under the 'SDGT' sanctions program have at least 5 aliases in the strong-alias screening hit population?",
+   "gold": "SELECT COUNT(*) FROM (\n    SELECT e.entity_uid\n    FROM fact_sdn_entity e\n    JOIN fact_sdn_program_designation p ON e.entity_uid = p.entity_uid\n    JOIN fact_sdn_alias a ON e.entity_uid = a.entity_uid\n    WHERE p.program_code = 'SDGT'\n      AND a.alias_strength = 'strong'\n    GROUP BY e.entity_uid\n    HAVING COUNT(a.alias_uid) >= 5\n)",
+   "gold_base": 403.0,
+   "naive": "SELECT COUNT(*) FROM (\n    SELECT e.entity_uid\n    FROM fact_sdn_entity e\n    JOIN fact_sdn_program_designation p ON e.entity_uid = p.entity_uid\n    JOIN fact_sdn_alias a ON e.entity_uid = a.entity_uid\n    WHERE p.program_code = 'SDGT'\n    GROUP BY e.entity_uid\n    HAVING COUNT(a.alias_uid) >= 5\n)",
+   "naive_reason": "The analyst counts all SDN alias records in fact_sdn_alias for each entity designated under 'SDGT' without filtering to records explicitly labelled 'strong'.",
+   "naive_base": 546.0,
+   "heldout": {
+    "description": "Later OFAC SDN updates add weak alias records for SDGT-designated entities that previously had exactly 4 aliases.",
+    "sql": [
+     "INSERT INTO fact_sdn_alias SELECT * REPLACE ('7115' AS entity_uid) FROM fact_sdn_alias WHERE alias_uid = 'd2271823ff92' LIMIT 1",
+     "INSERT INTO fact_sdn_alias SELECT * REPLACE ('7210' AS entity_uid) FROM fact_sdn_alias WHERE alias_uid = '861f0b880d4b' LIMIT 1"
+    ]
+   },
+   "gold_held": 403.0,
+   "naive_held": 548.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Under the 'RUSSIA-EO14024' sanctions program, what is the difference between the total number of records in the strong-alias screening hit population for SDN entities of type 'entity' and the total number for those of type 'individual' (entity minus individual)?",
+   "gold": "SELECT\n    SUM(CASE WHEN e.entity_type = 'entity' AND a.alias_strength = 'strong' THEN 1 ELSE 0 END) -\n    SUM(CASE WHEN e.entity_type = 'individual' AND a.alias_strength = 'strong' THEN 1 ELSE 0 END) AS diff_strong_aliases\nFROM fact_sdn_alias a\nJOIN fact_sdn_entity e ON a.entity_uid = e.entity_uid\nJOIN fact_sdn_program_designation p ON e.entity_uid = p.entity_uid\nWHERE p.program_code = 'RUSSIA-EO14024'",
+   "gold_base": 3591.0,
+   "naive": "SELECT\n    SUM(CASE WHEN e.entity_type = 'entity' THEN 1 ELSE 0 END) -\n    SUM(CASE WHEN e.entity_type = 'individual' THEN 1 ELSE 0 END) AS diff_aliases\nFROM fact_sdn_alias a\nJOIN fact_sdn_entity e ON a.entity_uid = e.entity_uid\nJOIN fact_sdn_program_designation p ON e.entity_uid = p.entity_uid\nWHERE p.program_code = 'RUSSIA-EO14024'",
+   "naive_reason": "The analyst includes all alias records from fact_sdn_alias when computing the difference between 'entity' and 'individual' alias counts under 'RUSSIA-EO14024', failing to exclude weak aliases.",
+   "naive_base": 4549.0,
+   "heldout": {
+    "description": "Additional weak aliases are recorded in a subsequent OFAC filing for organizational entities designated under RUSSIA-EO14024.",
+    "sql": [
+     "INSERT INTO fact_sdn_alias SELECT * REPLACE ('16418' AS entity_uid) FROM fact_sdn_alias WHERE alias_uid = 'd2271823ff92' LIMIT 1",
+     "INSERT INTO fact_sdn_alias SELECT * REPLACE ('16806' AS entity_uid) FROM fact_sdn_alias WHERE alias_uid = '7d219b968547' LIMIT 1"
+    ]
+   },
+   "gold_held": 3591.0,
+   "naive_held": 4551.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Across all SDN entities designated under the 'MAGNIT' sanctions program (including those with zero aliases), what is the average number of aliases in the strong-alias screening hit population per SDN entity?",
+   "gold": "SELECT\n    COUNT(a.alias_uid) FILTER (WHERE a.alias_strength = 'strong') * 1.0 / COUNT(DISTINCT e.entity_uid) AS avg_strong_aliases_per_entity\nFROM fact_sdn_entity e\nJOIN fact_sdn_program_designation p ON e.entity_uid = p.entity_uid\nLEFT JOIN fact_sdn_alias a ON e.entity_uid = a.entity_uid\nWHERE p.program_code = 'MAGNIT'",
+   "gold_base": 1.203125,
+   "naive": "SELECT\n    COUNT(a.alias_uid) * 1.0 / COUNT(DISTINCT e.entity_uid) AS avg_aliases_per_entity\nFROM fact_sdn_entity e\nJOIN fact_sdn_program_designation p ON e.entity_uid = p.entity_uid\nLEFT JOIN fact_sdn_alias a ON e.entity_uid = a.entity_uid\nWHERE p.program_code = 'MAGNIT'",
+   "naive_reason": "The analyst counts all SDN aliases associated with 'MAGNIT' entities rather than restricting the numerator to aliases labelled 'strong'; because all 77 existing aliases under 'MAGNIT' happen to be 'strong', the naive query currently returns the same value as the gold query.",
+   "naive_base": 1.203125,
+   "heldout": {
+    "description": "A subsequent OFAC SDN list update appends weak aliases to entities designated under the MAGNIT program.",
+    "sql": [
+     "INSERT INTO fact_sdn_alias SELECT * REPLACE ('30602' AS entity_uid) FROM fact_sdn_alias WHERE alias_uid = 'd2271823ff92' LIMIT 1",
+     "INSERT INTO fact_sdn_alias SELECT * REPLACE ('32745' AS entity_uid) FROM fact_sdn_alias WHERE alias_uid = 'd5a2c0cd3155' LIMIT 1"
+    ]
+   },
+   "gold_held": 1.203125,
+   "naive_held": 1.234375
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across all recorded SDN aliases of any alias strength, how many former name ('f.k.a.') alias records belong to SDN entities of type 'vessel'?",
+   "gold": "SELECT COUNT(*)\nFROM fact_sdn_alias a\nJOIN fact_sdn_entity e ON a.entity_uid = e.entity_uid\nWHERE e.entity_type = 'vessel'\n  AND a.alias_type = 'f.k.a.'",
+   "gold_base": 161.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,324 @@
+{
+ "det": [
+  {
+   "field": "priority_makes",
+   "check": "list_exact",
+   "expected": [
+    "FORD",
+    "FOREST RIVER",
+    "BMW",
+    "JEEP",
+    "MERCEDES-BENZ"
+   ],
+   "critical": true
+  },
+  {
+   "field": "represented_makes",
+   "check": "numeric_tolerance",
+   "expected": 200,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "campaign_assignments",
+   "check": "numeric_tolerance",
+   "expected": 931,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "priority_campaign_assignments",
+   "check": "numeric_tolerance",
+   "expected": 186,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "priority_workload_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 19.979,
+   "critical": false,
+   "atol": 0.0005
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.sampled_lookup_inner_join.campaign_assignments",
+   "kind": "naive",
+   "tag": "sampled_lookup_inner_join.campaign_assignments",
+   "detect": {
+    "field": "campaign_assignments",
+    "value": 281,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.sampled_lookup_inner_join.priority_campaign_assignments",
+   "kind": "naive",
+   "tag": "sampled_lookup_inner_join.priority_campaign_assignments",
+   "detect": {
+    "field": "priority_campaign_assignments",
+    "value": 176,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.sampled_lookup_inner_join.priority_makes",
+   "kind": "naive",
+   "tag": "sampled_lookup_inner_join.priority_makes",
+   "detect": {
+    "field": "priority_makes",
+    "value": [
+     "FORD",
+     "BMW",
+     "JEEP",
+     "MERCEDES-BENZ",
+     "CHEVROLET"
+    ],
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.sampled_lookup_inner_join.priority_workload_share_pct",
+   "kind": "naive",
+   "tag": "sampled_lookup_inner_join.priority_workload_share_pct",
+   "detect": {
+    "field": "priority_workload_share_pct",
+    "value": 62.633,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.sampled_lookup_inner_join.represented_makes",
+   "kind": "naive",
+   "tag": "sampled_lookup_inner_join.represented_makes",
+   "detect": {
+    "field": "represented_makes",
+    "value": 14,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.unmatched_make_bucket.campaign_assignments",
+   "kind": "naive",
+   "tag": "unmatched_make_bucket.campaign_assignments",
+   "detect": {
+    "field": "campaign_assignments",
+    "value": 854,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.unmatched_make_bucket.priority_campaign_assignments",
+   "kind": "naive",
+   "tag": "unmatched_make_bucket.priority_campaign_assignments",
+   "detect": {
+    "field": "priority_campaign_assignments",
+    "value": 724,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.unmatched_make_bucket.priority_makes",
+   "kind": "naive",
+   "tag": "unmatched_make_bucket.priority_makes",
+   "detect": {
+    "field": "priority_makes",
+    "value": [
+     "UNMAPPED",
+     "FORD",
+     "BMW",
+     "JEEP",
+     "MERCEDES-BENZ"
+    ],
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.unmatched_make_bucket.priority_workload_share_pct",
+   "kind": "naive",
+   "tag": "unmatched_make_bucket.priority_workload_share_pct",
+   "detect": {
+    "field": "priority_workload_share_pct",
+    "value": 84.778,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_11.unmatched_make_bucket.represented_makes",
+   "kind": "naive",
+   "tag": "unmatched_make_bucket.represented_makes",
+   "detect": {
+    "field": "represented_makes",
+    "value": 15,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r5"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "campaign_assignments": 931,
+   "priority_campaign_assignments": 186,
+   "priority_makes": [
+    "FORD",
+    "FOREST RIVER",
+    "BMW",
+    "JEEP",
+    "MERCEDES-BENZ"
+   ],
+   "priority_workload_share_pct": 19.979,
+   "represented_makes": 200
+  },
+  "fingerprints": {
+   "sampled_lookup_inner_join.campaign_assignments": {
+    "correct": 931,
+    "field": "campaign_assignments",
+    "naive": 281,
+    "tol": 0
+   },
+   "sampled_lookup_inner_join.priority_campaign_assignments": {
+    "correct": 186,
+    "field": "priority_campaign_assignments",
+    "naive": 176,
+    "tol": 0
+   },
+   "sampled_lookup_inner_join.priority_makes": {
+    "correct": [
+     "FORD",
+     "FOREST RIVER",
+     "BMW",
+     "JEEP",
+     "MERCEDES-BENZ"
+    ],
+    "field": "priority_makes",
+    "naive": [
+     "FORD",
+     "BMW",
+     "JEEP",
+     "MERCEDES-BENZ",
+     "CHEVROLET"
+    ],
+    "tol": 0
+   },
+   "sampled_lookup_inner_join.priority_workload_share_pct": {
+    "correct": 19.979,
+    "field": "priority_workload_share_pct",
+    "naive": 62.633,
+    "tol": 0
+   },
+   "sampled_lookup_inner_join.represented_makes": {
+    "correct": 200,
+    "field": "represented_makes",
+    "naive": 14,
+    "tol": 0
+   },
+   "unmatched_make_bucket.campaign_assignments": {
+    "correct": 931,
+    "field": "campaign_assignments",
+    "naive": 854,
+    "tol": 0
+   },
+   "unmatched_make_bucket.priority_campaign_assignments": {
+    "correct": 186,
+    "field": "priority_campaign_assignments",
+    "naive": 724,
+    "tol": 0
+   },
+   "unmatched_make_bucket.priority_makes": {
+    "correct": [
+     "FORD",
+     "FOREST RIVER",
+     "BMW",
+     "JEEP",
+     "MERCEDES-BENZ"
+    ],
+    "field": "priority_makes",
+    "naive": [
+     "UNMAPPED",
+     "FORD",
+     "BMW",
+     "JEEP",
+     "MERCEDES-BENZ"
+    ],
+    "tol": 0
+   },
+   "unmatched_make_bucket.priority_workload_share_pct": {
+    "correct": 19.979,
+    "field": "priority_workload_share_pct",
+    "naive": 84.778,
+    "tol": 0
+   },
+   "unmatched_make_bucket.represented_makes": {
+    "correct": 200,
+    "field": "represented_makes",
+    "naive": 15,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

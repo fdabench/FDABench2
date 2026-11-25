@@ -1,0 +1,72 @@
+{
+ "case": "ny_labor_market__ui_insured_rate_formula",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In calendar year 2025, how many weekly report periods in New York had an unrounded weekly insured unemployment rate (computed directly from the ETA 539 report fields according to the formula in the documentation) exceeding 1.8 percentage points?",
+   "gold": "SELECT COUNT(*)\nFROM fact_ui_weekly_claims_ny\nWHERE EXTRACT(YEAR FROM report_week_ending) = 2025\n  AND program_code = 'ALL'\n  AND (CAST(c17 AS DOUBLE) * 100.0) / CAST(c18 AS DOUBLE) > 1.8",
+   "gold_base": 14.0,
+   "naive": "SELECT COUNT(*)\nFROM fact_ui_weekly_claims_ny\nWHERE EXTRACT(YEAR FROM report_week_ending) = 2025\n  AND (CAST(c3 AS DOUBLE) * 100.0) / CAST(c18 AS DOUBLE) > 1.8",
+   "naive_reason": "Without the business rule, an analyst inspecting the raw ETA 539 columns (`c1` through `c23`) does not know that `c17` (continued claims) is the required numerator over covered employment (`c18`) on the all-programs record (`program_code = 'ALL'`), and may mistakenly use initial claims (`c3`) as the numerator.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Late weekly filings for the end of December 2025 arrive in the next load.",
+    "sql": [
+     "INSERT INTO fact_ui_weekly_claims_ny SELECT * REPLACE ('53' AS c1, '12/28/2025' AS c2, DATE '2025-12-31' AS report_week_ending) FROM fact_ui_weekly_claims_ny WHERE report_week_ending = DATE '2025-12-27' LIMIT 1"
+    ]
+   },
+   "gold_held": 14.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "What was New York's average unrounded weekly insured unemployment rate (in percent, computed directly from the underlying ETA 539 claims and covered employment counts) across all report weeks ending in March 2026?",
+   "gold": "SELECT AVG((CAST(c17 AS DOUBLE) * 100.0) / CAST(c18 AS DOUBLE))\nFROM fact_ui_weekly_claims_ny\nWHERE report_week_ending >= DATE '2026-03-01'\n  AND report_week_ending <= DATE '2026-03-31'\n  AND program_code = 'ALL'",
+   "gold_base": 2.1107013136215786,
+   "naive": "SELECT AVG((CAST(c8 AS DOUBLE) * 100.0) / CAST(c18 AS DOUBLE))\nFROM fact_ui_weekly_claims_ny\nWHERE report_week_ending >= DATE '2026-03-01'\n  AND report_week_ending <= DATE '2026-03-31'",
+   "naive_reason": "Without the rule specifying that ETA 539 field `c17` is the continued claims numerator for the insured unemployment rate on the all-programs record, an analyst looking at the unlabelled `c` columns will plausibly pick `c8` (state UI unadjusted continued weeks claimed, which has the same order of magnitude as continued claims) instead of `c17`.",
+   "naive_base": 2.053851848702813,
+   "heldout": {
+    "description": "An amended supplemental March 2026 filing is loaded into the weekly claims table.",
+    "sql": [
+     "INSERT INTO fact_ui_weekly_claims_ny SELECT * REPLACE ('3/24/2026' AS c2, DATE '2026-03-31' AS report_week_ending) FROM fact_ui_weekly_claims_ny WHERE report_week_ending = DATE '2026-03-28' LIMIT 1"
+    ]
+   },
+   "gold_held": 2.11543777535609,
+   "naive_held": 2.0406684549367347
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "How many weekly report periods in New York with a report week ending in April 2026 had an unrounded weekly insured unemployment rate (computed directly from the ETA 539 report fields according to the formula in the documentation) exceeding 2.15 percentage points?",
+   "gold": "SELECT COUNT(*)\nFROM fact_ui_weekly_claims_ny\nWHERE report_week_ending >= DATE '2026-04-01'\n  AND report_week_ending <= DATE '2026-04-30'\n  AND program_code = 'ALL'\n  AND (CAST(c17 AS DOUBLE) * 100.0) / CAST(c18 AS DOUBLE) > 2.15",
+   "gold_base": 0.0,
+   "naive": "SELECT COUNT(*)\nFROM fact_ui_weekly_claims_ny\nWHERE report_week_ending >= DATE '2026-04-01'\n  AND report_week_ending <= DATE '2026-04-30'\n  AND (CAST(c3 AS DOUBLE) * 100.0) / CAST(c18 AS DOUBLE) > 2.15",
+   "naive_reason": "For the three April 2026 weeks currently in the table (ending 2026-04-04, 2026-04-11, and 2026-04-18), the insured unemployment rate is between 2.08% and 2.12%, so both the gold query (using continued claims `c17`) and the naive query (using initial claims `c3`) return 0 today; once the late April 2026 weekly filings arrive with higher continued claims, gold counts them while naive remains at 0.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "The next weekly ETA 539 filing for the report week ending April 25, 2026 arrives with continued claims pushing the insured unemployment rate above 2.15%.",
+    "sql": [
+     "INSERT INTO fact_ui_weekly_claims_ny SELECT * REPLACE ('16' AS c1, '4/18/2026' AS c2, '215000' AS c17, '2.22' AS c19, DATE '2026-04-25' AS report_week_ending) FROM fact_ui_weekly_claims_ny WHERE report_week_ending = DATE '2026-04-18' LIMIT 1"
+    ]
+   },
+   "gold_held": 1.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the total number of state UI initial claims (`c3`) reported in New York across all report weeks ending in January 2026?",
+   "gold": "SELECT SUM(CAST(c3 AS BIGINT))\nFROM fact_ui_weekly_claims_ny\nWHERE report_week_ending >= DATE '2026-01-01'\n  AND report_week_ending < DATE '2026-02-01'\n  AND program_code = 'ALL'",
+   "gold_base": 123340.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

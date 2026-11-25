@@ -1,0 +1,22 @@
+{
+ "case_id": "us_agriculture_commodities__cot_concentration_net",
+ "space": "us_agriculture_commodities",
+ "def_id": "us_agriculture_commodities.doc.cot_concentration_net",
+ "rule": "Concentration of the largest COT traders is reported on the net-position basis, i.e. each trader's equal long and short positions are offset before the largest traders are selected, so the net ratio columns (not the gross ones) are the certified concentration.",
+ "quote": "The \"Net Position\" ratios are computed after offsetting each trader’s equal long and short positions.",
+ "doc_path": "output/documents/regulation/usda_methodology_docs/raw/cftc_cot_explanatory_notes.html",
+ "db": "${DATA_ROOT}/us_agriculture_commodities/output/duckdb/us_agriculture_commodities.duckdb",
+ "tables": [
+  "cftc_cot_weekly_disagg",
+  "fact_cot_disaggregated_weekly"
+ ],
+ "key_cols": [
+  "market",
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The COT table carries both gross and net concentration ratios side by side with near-identical names; the CFTC methodology defines the net ratio (after offsetting each trader's equal long and short positions) as the concentration measure, and an analyst who grabs the gross column overstates top-trader concentration by 1-5 points per market-year (e.g. 17.6% vs 14.4% for Minneapolis HRS wheat in 2024)."
+ },
+ "definition": "COT net concentration ratios offset each reportable trader's equal long and short positions before selecting the largest traders."
+}

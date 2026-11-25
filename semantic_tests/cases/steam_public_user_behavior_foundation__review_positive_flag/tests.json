@@ -1,0 +1,82 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_steam_review",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100571835844', '440', '76561198786705792', 'english', 'awesome game truly, just watch out for scunts yelling slurs', '1778891489', '1778891489', '2026-05', 'False', '0', '0', '0.5', '0', 'True', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '5', 'https://store.steampowered.com/appreviews/440?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJ44fWtmZ4DfdP%2B3AY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_steam_review",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100757172936', '1172470', '76561198975256987', 'english', NULL, '1778640553', '1778640553', '2026-05', 'False', '0', '0', '0.5', '0', 'True', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '8', 'https://store.steampowered.com/appreviews/1172470?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJw9de4kZ4Ddqv32wY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_steam_review",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100571835844', '570', '76561198786705792', 'english', 'awesome game truly, just watch out for scunts yelling slurs', '1778891489', '1778891489', '2026-05', 'True', '0', '0', '0.5', '0', 'True', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '5', 'https://store.steampowered.com/appreviews/440?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJ44fWtmZ4DfdP%2B3AY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {
+   "570": [
+    579.0,
+    580.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_steam_review",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100571835844', '440', '76561198786705792', 'english', 'awesome game truly, just watch out for scunts yelling slurs', '1778891489', '1778891489', '2026-05', 'True', '10', '0', '0.5', '0', 'True', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '5', 'https://store.steampowered.com/appreviews/440?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJ44fWtmZ4DfdP%2B3AY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {
+   "440": [
+    757.0,
+    758.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_steam_review",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100571835844', '440', '76561198786705792', 'english', 'awesome game truly, just watch out for scunts yelling slurs', '1778891489', '1778891489', '2026-05', 'True', '140', '0', '0.5', '0', 'True', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '5', 'https://store.steampowered.com/appreviews/440?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJ44fWtmZ4DfdP%2B3AY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {
+   "440": [
+    757.0,
+    758.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_steam_review",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100646287425', '570', '76561199235777907', 'english', 'мусор', '1779101557', '1779101590', '2026-05', 'True', '1', '1', '0.507874011993408203', '0', 'True', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '2', 'https://store.steampowered.com/appreviews/570?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJw6O%2B8oJ4Dc6Ls3QY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {
+   "570": [
+    579.0,
+    580.0
+   ]
+  }
+ }
+]

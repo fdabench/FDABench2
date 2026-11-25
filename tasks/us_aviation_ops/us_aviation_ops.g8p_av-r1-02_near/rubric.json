@@ -1,0 +1,70 @@
+{
+ "task_id": "us_aviation_ops.g8p_av-r1-02_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The diverted-flight census is restricted to Delta October 2024 rows whose diversion marker is set before any availability calculation.",
+   "fails_when": "Fails when the census includes non-diverted records or rows from another carrier or month."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Final-arrival availability counts numeric Final arrival delay observations on that diverted cohort.",
+   "fails_when": "Fails when availability is taken from Ordinary arrival delay, from the full flight table, or from blank Final arrival delay values."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The ordinary-arrival count is computed from Ordinary arrival delay on the same Delta October diverted cohort and is presented as a comparison.",
+   "fails_when": "Fails when Ordinary arrival delay is counted over all flights or silently substituted for the final-arrival measure."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "One shared carrier, month, year, and diversion predicate feeds both arrival-field counts and both delay means.",
+   "fails_when": "Fails when the two arrival fields use different scope predicates or different missing-value tests."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The signed departure check averages numeric DepDelay values, retaining negative early departures rather than using the clamped minutes field.",
+   "fails_when": "Fails when DepDelayMinutes is averaged, early departures are floored, or missing DepDelay is filled with zero."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The release identifies Final arrival delay as the final-arrival concept and explains why ordinary arrival delay is unavailable for diverted flights.",
+   "fails_when": "Fails when the narrative names Ordinary arrival delay as the final-arrival concept or gives no field-choice explanation."
+  }
+ ]
+}

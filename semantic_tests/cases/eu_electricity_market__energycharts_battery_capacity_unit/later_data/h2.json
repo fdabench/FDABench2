@@ -1,0 +1,7 @@
+{
+ "description": "Netherlands 2025 starts reporting battery storage: power (GW) and capacity (GWh) rows cloned from the DE 2025 battery rows with country NL and NL-scale values.",
+ "sql": [
+  "INSERT INTO generation_installed_power SELECT * REPLACE ('NL' AS country_iso2, '1.2' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2='DE' AND year='2025' AND production_type_code='Battery storage (power)' LIMIT 1",
+  "INSERT INTO generation_installed_power SELECT * REPLACE ('NL' AS country_iso2, '2.4' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2='DE' AND year='2025' AND production_type_code='Battery storage (capacity)' LIMIT 1"
+ ]
+}

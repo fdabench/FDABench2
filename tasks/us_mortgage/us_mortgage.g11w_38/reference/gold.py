@@ -1,0 +1,5 @@
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import duckdb,json
+c=duckdb.connect(f"{_DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",read_only=True)
+n,k,span,m=c.execute("select count(*),count(distinct category),datediff('day',min(try_cast(date as date)),max(try_cast(date as date))),count(distinct substr(date,1,7)) from events_fema").fetchone(); lead=c.execute("select category from events_fema group by category order by count(*) desc,category limit 1").fetchone()[0]; n=int(n);k=int(k);span=int(span);m=int(m); naive=int(c.execute("select count(*) from regulation").fetchone()[0]); print(json.dumps({'task_id':'us_mortgage.g11w_38','answer':{'milestone_events':n,'category_count':k,'leading_category':lead,'date_span_days':span,'active_months':m},'cross_check':'agree:FEMA event category and date-span aggregation','fingerprints':{'event_total':{'correct':n,'naive':naive,'tol':0,'context':'risk events'},'category_count':{'correct':k,'naive':None,'tol':0,'context':'event categories'},'date_span':{'correct':span,'naive':0,'tol':0,'context':'elapsed days'}}},sort_keys=True,separators=(',',':')))

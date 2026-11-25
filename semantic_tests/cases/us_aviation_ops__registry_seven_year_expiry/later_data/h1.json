@@ -1,0 +1,6 @@
+{
+ "description": "Renewals: 30 TX aircraft first registered more than 7 years before the snapshot whose certificates were renewed (expiration_date still in the future) are added as new registry records. Current under the rule; the registration-date window calls them lapsed.",
+ "sql": [
+  "INSERT INTO dim_aircraft_registry SELECT * REPLACE ('H1' || unique_id AS unique_id, 'F1' || mode_s_code_hex AS mode_s_code_hex) FROM dim_aircraft_registry WHERE registrant_state = 'TX' AND registration_date < DATE '2019-07-08' AND expiration_date >= snapshot_date ORDER BY unique_id LIMIT 30"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Resubmitted 2022 applications without usable income: 15 rows cloned from 2022 applications whose income is missing or zero, given new application_ids. Total positive reported income must not change.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 3100000 AS VARCHAR) AS application_id) FROM fact_hmda_applications WHERE activity_year = '2022' AND (income IS NULL OR TRY_CAST(income AS DOUBLE) = 0) ORDER BY CAST(application_id AS BIGINT) LIMIT 15"
+ ]
+}

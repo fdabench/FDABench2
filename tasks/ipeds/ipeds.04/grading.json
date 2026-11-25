@@ -1,0 +1,208 @@
+{
+ "det": [
+  {
+   "field": "mapping_rows",
+   "check": "numeric_tolerance",
+   "expected": 17,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "mapped_share",
+   "check": "numeric_tolerance",
+   "expected": 0.7117,
+   "atol": 5e-05,
+   "critical": true
+  },
+  {
+   "field": "category_coverage",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/award_level_reference.csv",
+   "format": "csv",
+   "schema": {
+    "source_code": "string",
+    "normalized_code": "number",
+    "award_name": "string",
+    "mapped_degree": "string",
+    "unmapped": "bool"
+   },
+   "row_count": 17,
+   "key_cols": [
+    "normalized_code"
+   ],
+   "float_round": 6,
+   "canonical_sha256": "28503114e47e43e5dec6f83b336109da04273c8bd83394978996f00c6831a05e",
+   "cell_probes": [
+    {
+     "key": {
+      "normalized_code": 1
+     },
+     "column": "source_code",
+     "expected": "01"
+    },
+    {
+     "key": {
+      "normalized_code": 1
+     },
+     "column": "unmapped",
+     "expected": true
+    },
+    {
+     "key": {
+      "normalized_code": 3
+     },
+     "column": "mapped_degree",
+     "expected": "Associate's degree"
+    },
+    {
+     "key": {
+      "normalized_code": 5
+     },
+     "column": "mapped_degree",
+     "expected": "Bachelor's degree"
+    },
+    {
+     "key": {
+      "normalized_code": 17
+     },
+     "column": "mapped_degree",
+     "expected": "Doctor's degree - research/scholarship"
+    },
+    {
+     "key": {
+      "normalized_code": 18
+     },
+     "column": "mapped_degree",
+     "expected": "Doctor's degree -  professional practice"
+    },
+    {
+     "key": {
+      "normalized_code": 21
+     },
+     "column": "award_name",
+     "expected": "Certificates of at least 12 weeks but less than 1 year"
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact",
+     "expected": 17
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE unmapped",
+     "expected": 11
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE mapped_degree IS NOT NULL",
+     "expected": 6
+    },
+    {
+     "sql": "SELECT count(DISTINCT normalized_code) FROM artifact",
+     "expected": 17
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE source_code LIKE '0%'",
+     "expected": 8
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.awlevel_exact_string_join",
+   "ku_id": "ipeds.awlevel_crosswalk_normalization",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "mapped_share",
+    "value": 0.0555,
+    "atol": 5e-05
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.awlevel_drop_unmapped_categories",
+   "ku_id": "ipeds.awlevel_crosswalk_normalization",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "mapping_rows",
+    "value": 6,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.awlevel_inner_join_coverage",
+   "ku_id": "ipeds.awlevel_crosswalk_normalization",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "category_coverage",
+    "value": false,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "mapping_rows": 17,
+   "mapped_share": 0.7117,
+   "category_coverage": true
+  },
+  "cross_check": "agree:normalized SQL join, independent Python code scan, and artifact row verification",
+  "fingerprints": {
+   "crosswalk_category_rows": {
+    "correct": 17,
+    "naive": 6,
+    "tol": 0,
+    "context": "rows"
+   },
+   "completion_rows_2022": {
+    "correct": 300877,
+    "naive": null,
+    "tol": 0,
+    "context": "completion rows"
+   },
+   "normalized_mapped_rows": {
+    "correct": 214136,
+    "naive": 16698,
+    "tol": 0,
+    "context": "mapped rows"
+   },
+   "normalized_mapped_share": {
+    "correct": 0.7117,
+    "naive": 0.0555,
+    "tol": 5e-05,
+    "context": "fraction"
+   },
+   "retained_unmapped_rows": {
+    "correct": 86741,
+    "naive": 0,
+    "tol": 0,
+    "context": "unmapped rows"
+   },
+   "mapping_row_conservation_delta": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "rows"
+   },
+   "reference_duplicate_rows": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "duplicate rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

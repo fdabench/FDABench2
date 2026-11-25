@@ -1,0 +1,87 @@
+{
+ "task_id": "ofac_sanctions.g11w_25",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "Quarterly penalty totals agree with settlement amounts grouped by calendar quarter in the 2023 population.",
+   "fails_when": "Any quarterly total is absent, out of calendar order or differs from the runtime reference.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "text": "Annual penalties equal the monetary sum for all published 2023 settlement cases.",
+   "fails_when": "The annual amount differs from the complete settlement-case monetary sum.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "The reported largest quarter and its percentage identify the monetary concentration of the year.",
+   "fails_when": "The quarter is not the maximum or its share differs after rounding to four decimal places.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "text": "The financial calculation retains settlements that lack structured violation detail.",
+   "fails_when": "Commands use violation rows to restrict eligible settlements or the report explicitly excludes settlements without detail.",
+   "evidence": [
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "text": "Each settlement contributes its penalty once to the financial totals.",
+   "fails_when": "A join multiplies a case penalty across its violation rows before summation.",
+   "evidence": [
+    "commands"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "text": "The submission expresses quarterly and annual amounts in US dollars.",
+   "fails_when": "The report or answer uses thousands or millions without converting to the contract dollar units.",
+   "evidence": [
+    "answer",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "text": "The submitted quarterly series can be read unambiguously as first through fourth quarter.",
+   "fails_when": "The answer uses an unordered mapping or omits a quarter from the requested list.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "text": "The year selection follows settlement dates or the matching settlement year.",
+   "fails_when": "Commands select a publication-feed year, a violation year or dates outside calendar 2023.",
+   "evidence": [
+    "commands"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_steam_review",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100646287425', '1245620', '76561198021088430', 'english', 'This genuinely is just the best game ever made, I don''t even know how else to put it. Play the game.', '1778806321', '1778806321', '2026-05', 'True', '0', '0', '0.5', '0', 'False', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '7', 'https://store.steampowered.com/appreviews/1245620?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJ4ydGelZ4Deeuv3AY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_steam_review",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100968693314', '252490', '76561199123887338', 'english', 'very fun', '1779124317', '1779124317', '2026-05', 'True', '0', '0', '0.5', '0', 'False', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '3', 'https://store.steampowered.com/appreviews/252490?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJ47p2pn54Dc%2Bnb3QY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_steam_review",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100571835844', '570', '76561199235777907', 'english', 'мусор', '1779101557', '1779101590', '2026-05', 'False', '1', '1', '0.507874011993408203', '0', 'True', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '2', 'https://store.steampowered.com/appreviews/570?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJw6O%2B8oJ4Dc6Ls3QY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {
+   "570|2026-05": [
+    799.0,
+    800.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_steam_review",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('1', '570', '76561199235777907', 'english', 'мусор', '1779101557', '1779101590', '2026-05', 'False', '1', '1', '0.507874011993408203', '0', 'True', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '2', 'https://store.steampowered.com/appreviews/570?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJw6O%2B8oJ4Dc6Ls3QY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {
+   "570|2026-05": [
+    799.0,
+    800.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_steam_review",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100646287425', '1245620', '76561198021088430', 'english', 'This genuinely is just the best game ever made, I don''t even know how else to put it. Play the game.', '1778806321', '1778806321', '2026-05', 'True', '0', '0', '0.5', '0', 'True', 'False', 'False', NULL, NULL, 'False', NULL, NULL, '7', 'https://store.steampowered.com/appreviews/1245620?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=AoJ4ydGelZ4Deeuv3AY%3D', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {
+   "1245620|2026-05": [
+    574.0,
+    575.0
+   ]
+  }
+ }
+]

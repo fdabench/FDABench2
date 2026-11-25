@@ -1,0 +1,153 @@
+{
+ "det": [
+  {
+   "field": "lower_bound_deaths",
+   "check": "numeric_tolerance",
+   "expected": 223640,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "blank_meaning",
+   "check": "field_equals",
+   "expected": "SUPPRESSED_1_TO_9_DEATHS",
+   "critical": true
+  },
+  {
+   "field": "audit_expected_mortality_grid_rows",
+   "check": "numeric_tolerance",
+   "expected": 8944,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_lower_bound_covid_deaths",
+   "check": "numeric_tolerance",
+   "expected": 223640,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_mortality_entities",
+   "check": "numeric_tolerance",
+   "expected": 52,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "audit_mortality_table_rows",
+   "check": "numeric_tolerance",
+   "expected": 8944,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "audit_mortality_weeks",
+   "check": "numeric_tolerance",
+   "expected": 43,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "audit_observed_covid_deaths",
+   "check": "numeric_tolerance",
+   "expected": 220495,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "audit_unavailable_mortality_cells",
+   "check": "numeric_tolerance",
+   "expected": 3145,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.mortality_blank_as_zero",
+   "ku_id": "us_respiratory_surveillance.doc.mortality_suppression",
+   "kind": "naive",
+   "detect": {
+    "field": "lower_bound_deaths",
+    "value": 220495,
+    "atol": 0
+   },
+   "tag": "unit_mismatch"
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.trap.mortality_blank_zero_enum",
+   "ku_id": "us_respiratory_surveillance.doc.mortality_suppression",
+   "kind": "naive",
+   "detect": {
+    "field": "blank_meaning",
+    "value": "BLANK_AS_ZERO",
+    "atol": 0
+   },
+   "tag": "unit_mismatch"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "audit_expected_mortality_grid_rows": 8944,
+   "audit_lower_bound_covid_deaths": 223640,
+   "audit_mortality_entities": 52,
+   "audit_mortality_table_rows": 8944,
+   "audit_mortality_weeks": 43,
+   "audit_observed_covid_deaths": 220495,
+   "audit_unavailable_mortality_cells": 3145,
+   "blank_meaning": "SUPPRESSED_1_TO_9_DEATHS",
+   "lower_bound_deaths": 223640
+  },
+  "cross_check": "agree:SQL-sum-plus-null-count-and-independent-row-iteration",
+  "fingerprints": {
+   "lower_bound_covid_deaths": {
+    "context": "lower-bound deaths",
+    "correct": 223640,
+    "naive": 220495,
+    "tol": 0
+   },
+   "mortality_entities": {
+    "context": "mortality entities",
+    "correct": 52,
+    "naive": null,
+    "tol": 0
+   },
+   "mortality_table_rows": {
+    "context": "mortality rows",
+    "correct": 8944,
+    "naive": null,
+    "tol": 0
+   },
+   "expected_mortality_grid_rows": {
+    "context": "expected mortality grid rows",
+    "correct": 8944,
+    "naive": null,
+    "tol": 0
+   },
+   "mortality_weeks": {
+    "context": "mortality weeks",
+    "correct": 43,
+    "naive": null,
+    "tol": 0
+   },
+   "observed_covid_deaths": {
+    "context": "observed deaths",
+    "correct": 220495,
+    "naive": null,
+    "tol": 0
+   },
+   "suppressed_mortality_cells": {
+    "context": "suppressed death cells",
+    "correct": 3145,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

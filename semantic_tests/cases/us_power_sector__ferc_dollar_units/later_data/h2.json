@@ -1,0 +1,6 @@
+{
+ "description": "Late 2023 filings: two more utilities (355, 398) missing from 2023 file their 2023 operating revenue and operating expense lines for all departments (cloned from their 2022 rows, new record_ids).",
+ "sql": [
+  "INSERT INTO fact_ferc1_income_statement SELECT * REPLACE (record_id || '_late2023b' AS record_id, 2023 AS report_year, 2023 AS year) FROM fact_ferc1_income_statement WHERE report_year = 2022 AND income_type IN ('operating_revenues', 'utility_operating_expenses') AND utility_id_ferc1 IN (355, 398)"
+ ]
+}

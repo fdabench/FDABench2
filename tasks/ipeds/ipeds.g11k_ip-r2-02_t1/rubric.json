@@ -1,0 +1,90 @@
+{
+ "task_id": "ipeds.g11k_ip-r2-02_t1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The graduate headcount agrees with annual graduate enrollment across Texas institutions.",
+   "fails_when": "The headcount includes undergraduate students or counts the same annual population through multiple detailed rows."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The men and women counts reconcile to the graduate headcount.",
+   "fails_when": "Either gender count is incorrect or the breakdown does not reconcile to the total."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The proposed aid budget applies the requested per-student amount to the correct graduate population.",
+   "fails_when": "The budget funds overlapping enrollment counts or uses a different award amount."
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "The computation links the annual extract to the same-vintage directory and selects institutions in Texas.",
+   "fails_when": "The location or release is wrong, or duplicate directory matches multiply enrollment."
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "The annual graduate total is selected before enrollment is aggregated across institutions.",
+   "fails_when": "Graduate totals are pooled with their full-time and part-time components."
+  },
+  {
+   "id": "p3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "The men and women counts use the same graduate population as the funding calculation.",
+   "fails_when": "The breakdown uses another level, another period, or a different set of institutions."
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "The analysis recognizes that study-level membership can identify overlapping rows in the expanded annual enrollment structure.",
+   "fails_when": "The analyst assumes every graduate study-level row is a disjoint group and sums all such rows."
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "The funding estimate represents annual institution enrollment rather than a deduplicated statewide person count.",
+   "fails_when": "The answer substitutes fall enrollment or claims to deduplicate students across institutions."
+  }
+ ]
+}

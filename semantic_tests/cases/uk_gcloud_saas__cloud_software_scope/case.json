@@ -1,0 +1,21 @@
+{
+ "case_id": "uk_gcloud_saas__cloud_software_scope",
+ "space": "uk_gcloud_saas",
+ "def_id": "uk_gcloud_saas.doc.cloud_software_scope",
+ "rule": "A G-Cloud service counts as cloud software if and only if the framework lists it under Lot 2: Cloud software, whether or not its name or description contains the word 'software'.",
+ "quote": "Cloud software services sold through G-Cloud are applications that are accessed over the internet and hosted in the cloud.",
+ "doc_path": "output/documents/events/gcloud_event_pages/schema/gcloud_10_framework_agreement_page.html",
+ "db": "${DATA_ROOT}/uk_gcloud_saas/output/duckdb/uk_gcloud_saas.duckdb",
+ "tables": [
+  "dim_service"
+ ],
+ "key_cols": [
+  "framework_id",
+  "supplier_name"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Cloud-software scope is set by the framework's Lot 2 assignment (G-Cloud framework agreement). Most Lot 2 listings never use the word 'software' (only 29 of 160 do), so an analyst who scopes 'cloud software' by the FDABench2 keyword search undercounts the catalogue (29 vs 160), a supplier's offering (0 vs 5 for PHOENIX), and the supplier ranking (IN-TEND vs PHOENIX)."
+ },
+ "definition": "Cloud software is the Lot 2 scope of applications accessed over the internet and hosted in the cloud, not merely services whose text says 'software'."
+}

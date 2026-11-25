@@ -1,0 +1,46 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11s_stm_rev_01_n2",
+ "title": "Terraria outreach to smaller language groups",
+ "type": "analyze",
+ "persona_context": "You are an analyst supporting Steam Product Insights.",
+ "question": "Terraria's support desk is planning outreach for May. Among the languages we currently support, focus on groups with fewer than 20,000 reviews in the store's language breakdown. How many groups qualify and how many reviews do they represent? Give their share of reviews in supported languages and of the full displayed breakdown, with a brief calculation note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "supported_languages": {
+     "type": "number",
+     "desc": "Supported languages represented in the requested audience.",
+     "unit": "languages",
+     "rounding": "integer",
+     "critical": true
+    },
+    "covered_reviews": {
+     "type": "number",
+     "desc": "Reviews associated with the requested supported audience.",
+     "unit": "reviews",
+     "rounding": "integer",
+     "critical": true
+    },
+    "share_of_supported_pct": {
+     "type": "number",
+     "desc": "The outreach audience as a percentage of reviews in supported languages.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    },
+    "share_of_all_pct": {
+     "type": "number",
+     "desc": "The outreach audience as a percentage of reviews in the displayed language breakdown.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    }
+   }
+  }
+ }
+}

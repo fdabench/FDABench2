@@ -1,0 +1,162 @@
+{
+ "det": [
+  {
+   "id": "egregious_pct",
+   "field": "egregious_pct",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 4.72,
+   "atol": 0.005
+  },
+  {
+   "id": "non_egregious_violations",
+   "field": "non_egregious_violations",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 242,
+   "atol": 0
+  },
+  {
+   "id": "egregious_violations",
+   "field": "egregious_violations",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 12,
+   "atol": 0
+  },
+  {
+   "id": "findings",
+   "field": "findings",
+   "critical": true,
+   "check": "findings_match",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "defect_kind",
+    "location"
+   ],
+   "magnitude_field": "magnitude",
+   "magnitude_rtol": 0,
+   "min_recall": 1.0,
+   "min_precision": 1.0
+  },
+  {
+   "id": "total_violations",
+   "field": "total_violations",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 254,
+   "atol": 0
+  },
+  {
+   "id": "base_penalty_usd",
+   "field": "base_penalty_usd",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 4774400,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.c04.settlement_as_base",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "reason": "Use the final settlement amount as though it were the penalty-calculation base.",
+   "detect": {
+    "field": "base_penalty_usd",
+    "value": 3103360,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.c04.blank_flag_share",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "reason": "Use a blank-to-false settlement flag in the case share.",
+   "detect": {
+    "field": "egregious_pct",
+    "value": 0.0,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.c04.blank_is_none_egregious",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "reason": "Treat a blank settlement egregious flag as a negative classification.",
+   "detect": {
+    "field": "egregious_violations",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.c04.detail_row_denominator",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "reason": "Count linked violation rows instead of summing their apparent-violation measure.",
+   "detect": {
+    "field": "total_violations",
+    "value": 1,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "base_penalty_usd": 4774400,
+   "egregious_pct": 4.72,
+   "egregious_violations": 12,
+   "findings": [
+    {
+     "defect_kind": "document_denominator",
+     "location": "fact_enforcement_settlement.apparent_violation_count",
+     "magnitude": 1
+    },
+    {
+     "defect_kind": "classification",
+     "location": "fact_enforcement_settlement.egregious",
+     "magnitude": 1
+    }
+   ],
+   "non_egregious_violations": 242,
+   "total_violations": 254
+  },
+  "cross_check": "The PDF denominator reconciles to linked violation_count; findings are generated from the settlement schema and the actual blank field.",
+  "fingerprints": {
+   "base_penalty_source": {
+    "correct": 4774400,
+    "field": "base_penalty_usd",
+    "method": "Use the final settlement amount as the base penalty instead of the penalty-calculation total.",
+    "naive": 3103360.0,
+    "tol": 0
+   },
+   "blank_flag_share": {
+    "correct": 4.72,
+    "field": "egregious_pct",
+    "method": "Use a blank-to-false settlement flag in the case share.",
+    "naive": 0.0,
+    "tol": 0.005
+   },
+   "blank_is_none_egregious": {
+    "correct": 12,
+    "field": "egregious_violations",
+    "method": "Treat a blank settlement egregious flag as a negative classification.",
+    "naive": 0,
+    "tol": 0
+   },
+   "detail_row_denominator": {
+    "correct": 254,
+    "field": "total_violations",
+    "method": "Count linked violation rows instead of summing their apparent-violation measure.",
+    "naive": 1,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

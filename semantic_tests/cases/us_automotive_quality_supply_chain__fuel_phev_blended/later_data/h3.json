@@ -1,0 +1,7 @@
+{
+ "description": "A 2013 extended-range plug-in (cloned from the 2013 Chevrolet Volt, fuel_type 'Premium Gas or Electricity', phev_blended=false) and a 2014 re-listing of the Prius Plug-in (phev_blended=true) are added. Naive 2013 count rises; certified 2013 is unchanged and 2014 gains one.",
+ "sql": [
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33417' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"32655\"', '\"id\": \"33417\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '32655'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33433' AS fuel_vehicle_id, '2014' AS model_year, replace(replace(raw_record_json, '\"id\": \"33335\"', '\"id\": \"33433\"'), '\"year\": \"2013\"', '\"year\": \"2014\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33335'"
+ ]
+}

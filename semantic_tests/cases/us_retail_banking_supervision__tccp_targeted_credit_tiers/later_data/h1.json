@@ -1,0 +1,6 @@
+{
+ "description": "Three non-top-25 institutions launch a new 'Visa Platinum Rewards' product (a product name already used in the survey) targeting all three credit tiers including 620-719; rows cloned from each institution's existing all-tier product.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Platinum Rewards' AS \"Product Name\") FROM fact_cc_terms_survey s WHERE \"Issued by Top 25 Institution\" = 'False' AND \"Targeted Credit Tiers\" = 'Credit score 619 or less; Credit scores from 620 to 719; Credit score of 720 or greater' AND NOT EXISTS (SELECT 1 FROM fact_cc_terms_survey s2 WHERE s2.\"Institution Name\" = s.\"Institution Name\" AND s2.\"Product Name\" = 'Visa Platinum Rewards') ORDER BY \"Institution Name\", \"Product Name\" LIMIT 3"
+ ]
+}

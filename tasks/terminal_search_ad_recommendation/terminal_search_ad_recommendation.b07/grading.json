@@ -1,0 +1,77 @@
+{
+ "det": [
+  {
+   "field": "audience_branch_total",
+   "check": "numeric_tolerance",
+   "expected": 864,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "audience_category_count",
+   "check": "numeric_tolerance",
+   "expected": 740,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "audit_verdict",
+   "check": "field_equals",
+   "expected": "Coverage needs follow-up",
+   "critical": true
+  },
+  {
+   "field": "content_category_count",
+   "check": "numeric_tolerance",
+   "expected": 10,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "content_branch_total",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.b07.audience_leaf_nodes",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "fingerprint_ref": "audience_leaf_nodes",
+   "detect": {
+    "field": "audience_category_count",
+    "value": 864,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.b07.content_leaf_nodes",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "fingerprint_ref": "content_leaf_nodes",
+   "detect": {
+    "field": "content_category_count",
+    "value": 11,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "audience_category_count": 740,
+   "audit_verdict": "Coverage needs follow-up",
+   "content_category_count": 10,
+   "audience_branch_total": 864,
+   "content_branch_total": 11
+  },
+  "cross_check": "SQL terminal census agrees with independent parent sets",
+  "program": "reference/gold.py"
+ }
+}

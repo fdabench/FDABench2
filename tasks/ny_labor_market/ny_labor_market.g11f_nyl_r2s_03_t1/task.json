@@ -1,0 +1,41 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_03_t1",
+ "title": "Input-cost pressure",
+ "type": "compute",
+ "question": "The procurement director is reviewing manufacturers' input-cost pressure in 2021 using the seasonally adjusted Empire State prices-paid index. How many months were above 40, what was the year's mean reading, and which month had the strongest pressure and at what reading? Report the month as YYYY-MM.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "high_pressure_months": {
+     "type": "number",
+     "desc": "Months above the procurement review threshold.",
+     "critical": true,
+     "unit": "months"
+    },
+    "annual_pressure_mean": {
+     "type": "number",
+     "desc": "Mean prices-paid index over the year.",
+     "critical": true,
+     "unit": "index points"
+    },
+    "strongest_pressure_month": {
+     "type": "string",
+     "desc": "Year and month with the highest prices-paid reading, reported as YYYY-MM.",
+     "critical": false,
+     "unit": "month"
+    },
+    "strongest_pressure_reading": {
+     "type": "number",
+     "desc": "Highest prices-paid reading during the year.",
+     "critical": false,
+     "unit": "index points"
+    }
+   }
+  }
+ }
+}

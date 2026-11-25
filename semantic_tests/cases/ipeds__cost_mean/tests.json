@@ -1,0 +1,60 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100601095367', 'The Chrysm Institute of Esthetics', 'VA', '3', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100108127101', 'The Wright Institute', 'CA', '2', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '2', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    31651.0756486402,
+    31660.6465625
+   ],
+   "2": [
+    46812.266355140186,
+    46824.301945525294
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '1', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "1": [
+    19149.8500635324,
+    19177.233015873015
+   ],
+   "ALL": [
+    31651.0756486402,
+    31660.6465625
+   ]
+  }
+ }
+]

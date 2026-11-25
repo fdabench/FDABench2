@@ -1,0 +1,52 @@
+{
+ "task_id": "ny_labor_market.c03",
+ "title": "Scope JOLTS openings",
+ "type": "prepare",
+ "persona_context": "You are the workforce-planning analyst preparing an auditable December 2024 New York openings brief.",
+ "question": "Prepare a December 2024 New York seasonally adjusted JOLTS openings brief. Report the in-scope opening positions as individual positions and list the four exclusion categories stated in the JOLTS definition, preserving their order.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/openings_brief.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "positions": {
+     "type": "number",
+     "desc": "December 2024 seasonally adjusted New York job openings expressed as individual positions.",
+     "unit": "positions",
+     "rounding": "integer"
+    },
+    "scope_exclusions": {
+     "type": "list",
+     "desc": "Opening-exclusion categories in their published handbook order.",
+     "unit": "categories",
+     "rounding": "deterministic"
+    },
+    "published_openings_level": {
+     "type": "number",
+     "desc": "Published opening level accompanying the positions total, as published.",
+     "unit": "thousand positions",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "P75 of 6 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(6 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

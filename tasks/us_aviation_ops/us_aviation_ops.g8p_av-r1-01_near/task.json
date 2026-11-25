@@ -1,0 +1,64 @@
+{
+ "task_id": "us_aviation_ops.g8p_av-r1-01_near",
+ "title": "Compare signed and clamped departure delay means for American Airlines in June 2024",
+ "type": "query",
+ "persona_context": "You are an aviation operations analyst preparing a reproducible review.",
+ "question": "For the June 2024 American review, reconcile two departure-delay summaries before the KPI is circulated. Report the signed and adjusted means with their valid-row counts, and explain how early departures and missing observations are handled.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "signed_mean": {
+     "type": "number",
+     "desc": "Mean signed departure delay in minutes",
+     "unit": "minutes"
+    },
+    "adjusted_mean": {
+     "type": "number",
+     "desc": "Mean adjusted departure delay in minutes.",
+     "unit": "minutes"
+    },
+    "signed_count": {
+     "type": "number",
+     "desc": "Rows with an observed signed delay",
+     "unit": "rows"
+    },
+    "adjusted_count": {
+     "type": "number",
+     "desc": "Rows with an observed adjusted departure delay.",
+     "unit": "rows"
+    },
+    "signed_early_count": {
+     "type": "number",
+     "unit": "rows",
+     "desc": "American June rows with negative signed departure delay.",
+     "rounding": "integer"
+    },
+    "missing_delay_rows": {
+     "type": "number",
+     "unit": "rows",
+     "desc": "American June rows missing the departure-delay observation.",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 25,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

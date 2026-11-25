@@ -1,0 +1,20 @@
+{
+ "case_id": "nyc_urban_mobility__yellow_airport_fee_scope",
+ "space": "nyc_urban_mobility",
+ "def_id": "nyc_urban_mobility.doc.yellow_airport_fee_scope",
+ "rule": "Yellow taxi airport fee revenue counts only airport_fee on trips picked up at JFK (zone 132) or LaGuardia (zone 138), not Newark or other zones.",
+ "quote": "For pick up only at LaGuardia and John F. Kennedy Airports.",
+ "doc_path": "output/documents/regulation/tlc_data_dictionaries/data_dictionary_trip_records_yellow.pdf",
+ "db": "${DATA_ROOT}/nyc_urban_mobility/output/duckdb/nyc_urban_mobility.duckdb",
+ "tables": [
+  "output/datasets/trip_event/raw/yellow/*.parquet"
+ ],
+ "key_cols": [
+  "report_year_month"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The yellow trip data carry non-zero airport_fee on thousands of trips per month picked up outside JFK/LaGuardia (including Newark); revenue reporting must restrict to JFK/LGA pickups per the TLC dictionary, and an analyst summing the column directly overstates airport fee revenue by ~4%."
+ },
+ "definition": "Yellow airport_fee applies only to pickups at LaGuardia and JFK, not Newark or arbitrary airport-related records."
+}

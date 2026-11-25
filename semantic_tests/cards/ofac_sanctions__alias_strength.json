@@ -1,0 +1,170 @@
+{
+ "card_id": "ofac_sanctions__alias_strength",
+ "space": "ofac_sanctions",
+ "key_cols": [
+  "entity_type",
+  "alias_script"
+ ],
+ "metric": {
+  "name": "SDN strong-alias screening population",
+  "description": "Number of OFAC SDN alias records explicitly labelled 'strong' (alias names usable for screening a sanctioned party) for each combination of the parent entity's type and the alias's script. Only fact_sdn_alias rows whose normalized alias_strength equals 'strong' qualify; weak, NULL, or otherwise labelled aliases are excluded. Every qualifying alias row contributes 1 after being joined to its entity; value = row count per bucket, returned as a floating-point number (cast to DOUBLE). Output is sorted by entity_type then alias_script.",
+  "unit": "alias records (count of rows)",
+  "grain": [
+   {
+    "column": "entity_type",
+    "meaning": "Type of the alias's parent SDN entity: fact_sdn_entity.entity_type, lowercased and whitespace-trimmed, matched to the alias by entity_uid (both sides cast to string/VARCHAR). If the alias's entity_uid has no matching entity row, or the matched entity_type is NULL, the bucket is 'unknown'."
+   },
+   {
+    "column": "alias_script",
+    "meaning": "Script of the alias itself: fact_sdn_alias.alias_script with surrounding whitespace trimmed; a NULL script becomes 'unknown'; a script that is empty after trimming stays as an empty-string bucket (it is not converted to 'unknown')."
+   }
+  ],
+  "tables": [
+   "fact_sdn_alias",
+   "fact_sdn_entity"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only explicitly strong aliases count: after trimming whitespace and lowercasing fact_sdn_alias.alias_strength, it must equal the literal 'strong'. Aliases labelled 'weak', NULL, empty, or any other value are excluded from every bucket. Because the label is normalized first, stored values such as 'Strong', 'STRONG', or ' strong ' all qualify.",
+   "misreading": "An analyst might screen every SDN alias regardless of strength label (treating weak aliases as screening hits), assume a missing strength defaults to strong, or match 'strong' case-sensitively and silently drop rows stored as 'Strong' or 'STRONG '.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The script dimension is the alias's own script, read from fact_sdn_alias.alias_script on each alias row — not a script or name attribute of the entity. Even when the entity record is missing, the alias still groups under its own script.",
+   "misreading": "An analyst might take the script from the entity side of the join (e.g. the entity's name script) or assume one script per entity, misplacing aliases whose script differs from their entity's.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Alias script normalization before grouping: trim surrounding whitespace, and replace a NULL alias_script with 'unknown'. A value that becomes empty after trimming (e.g. a string of only spaces) is NOT replaced — it forms its own empty-string bucket, separate from 'unknown'.",
+   "misreading": "An analyst might coalesce blank/whitespace-only scripts into 'unknown' as well (merging two distinct buckets), drop aliases with a missing script, or skip trimming so ' Latin ' and 'Latin' split into separate buckets.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "entity_type is the OFAC entity type of the alias's parent entity, read from fact_sdn_entity.entity_type via the entity_uid join, and is lowercased and trimmed before grouping (so 'Individual' and 'individual' merge, and a stored 'Unknown' merges into the 'unknown' bucket). An entity_type that is empty after trimming stays in an empty-string bucket, not 'unknown'.",
+   "misreading": "An analyst might treat entity_type as a property of the alias, infer the type from the alias text, or group on the raw value and fragment buckets by case or padding (e.g. 'Individual' vs 'individual' counted separately).",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The alias-to-entity join keeps every strong alias: the join is on entity_uid with both sides cast to string, and aliases whose entity_uid has no row in fact_sdn_entity — or whose entity row has a NULL entity_type — are kept and bucketed as entity_type 'unknown' rather than dropped. The metric counts joined rows: if fact_sdn_entity holds more than one row for the same entity_uid, a qualifying alias is counted once per matching entity row (no deduplication).",
+   "misreading": "An analyst might join only matching aliases and silently drop unmatched ones (undercounting the screening population), deduplicate to one row per alias and change counts when entity_uid is duplicated in fact_sdn_entity, or label unmatched entities NULL/'N/A' instead of 'unknown' and fragment the bucket.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "a.alias_strength = 'strong'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "COALESCE(TRIM(alias_script), 'unknown')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "COALESCE(e.entity_type, 'unknown')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "fact_sdn_alias.alias_script",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_sdn_entity.entity_type",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

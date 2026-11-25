@@ -1,0 +1,57 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-06_generalized",
+ "title": "Reconcile the national ILI denominator and aggregation",
+ "type": "analyze",
+ "question": "The national weekly dashboard is being reconciled before it goes to epidemiology leadership. For the week-10 2025 extract, determine which state rows survive the publication-history cleanup, then compare the population-based ILI calculation with an equal-state average. Include the denominator total, the signed gap between the two percentages, and the population vintage used so a reviewer can reproduce the number.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "retained_state_count": {
+     "type": "number",
+     "desc": "Number of reporting states represented in the comparison."
+    },
+    "retained_population_total": {
+     "type": "number",
+     "desc": "Population total used for the comparison."
+    },
+    "weighted_ili_pct": {
+     "type": "number",
+     "desc": "Population-weighted ILI percentage."
+    },
+    "unweighted_ili_pct": {
+     "type": "number",
+     "desc": "Equal-state average ILI percentage."
+    },
+    "weighted_minus_unweighted_pp": {
+     "type": "number",
+     "desc": "Difference between the two percentages, in percentage points."
+    },
+    "weighting_basis": {
+     "type": "string",
+     "desc": "Population vintage used for the comparison.",
+     "allowed_values": [
+      "Current population vintage",
+      "Prior population vintage",
+      "Next population vintage"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r1-04_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The non-Manhattan bridge artifact declares four ordered columns with the zone key, station identity, distance measure, and match status.",
+   "fails_when": "Fails when the artifact omits one of these columns, changes their order, or reports an undeclared type."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The non-Manhattan slice reports separate matched-zone and unmatched-zone counts and a row count equal to the complete zone slice.",
+   "fails_when": "Fails when unmatched zones are excluded or the row count is replaced by matched zones only."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The calculation starts from dim_taxi_zone, applies the non-Manhattan borough selection, and left-enriches bridge_zone_station by zone identifier.",
+   "fails_when": "Fails when bridge_zone_station is the driving table or an inner join changes the selected zone population."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The bridge output keeps every selected taxi-zone row whose station lookup is absent and labels that row as unmatched.",
+   "fails_when": "Fails when an absent bridge lookup drops the zone or assigns it a station instead of an unmatched status."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The coverage denominator is every non-Manhattan taxi-zone row, while match_status classifies whether its station lookup succeeded.",
+   "fails_when": "Fails when the denominator is defined as matched zones or as rows with a non-null station."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The artifact treats a missing station bridge as an explicit unmatched status and keeps distance nullability separate from zone coverage.",
+   "fails_when": "Fails when missing station mappings are represented only by a dropped row or by a invented distance."
+  }
+ ]
+}

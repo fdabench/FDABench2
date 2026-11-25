@@ -1,0 +1,59 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_15",
+ "title": "National drought severity snapshot",
+ "type": "analyze",
+ "persona_context": "US agriculture commodities analytics desk analyst preparing a weekly risk briefing.",
+ "question": "For the agricultural risk meeting, identify the five jurisdictions with the highest D1-or-worse drought share on 4 March 2025, including each jurisdiction code and share. Also report the five lowest jurisdictions, the median share across all jurisdictions, and the number of jurisdictions covered.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "top_five": {
+     "type": "array",
+     "desc": "Five jurisdiction codes with their D1-or-worse shares, ordered from highest to lowest. Each item carries the keys d1_or_worse, jurisdiction.",
+     "item_fields": {
+      "d1_or_worse": {
+       "type": "number",
+       "desc": "D1 or worse of the item."
+      },
+      "jurisdiction": {
+       "type": "string",
+       "desc": "Jurisdiction of the item."
+      }
+     }
+    },
+    "median_d1_or_worse": {
+     "type": "number",
+     "desc": "Median jurisdiction share in D1-or-worse drought, in percentage points.",
+     "unit": "percentage points",
+     "rounding": "2 decimal places"
+    },
+    "snapshot_date": {
+     "type": "string",
+     "desc": "Date of the drought map snapshot used for this briefing."
+    },
+    "jurisdiction_count": {
+     "type": "integer",
+     "desc": "Number of jurisdictions represented in the snapshot."
+    },
+    "lowest_five": {
+     "type": "array",
+     "desc": "Five jurisdictions with the lowest D1-or-worse shares, ordered from lowest to highest. Each item carries the keys d1_or_worse, jurisdiction.",
+     "item_fields": {
+      "d1_or_worse": {
+       "type": "number",
+       "desc": "D1 or worse of the item."
+      },
+      "jurisdiction": {
+       "type": "string",
+       "desc": "Jurisdiction of the item."
+      }
+     }
+    }
+   }
+  }
+ }
+}

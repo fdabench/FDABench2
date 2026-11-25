@@ -1,0 +1,81 @@
+{
+ "task_id": "us_power_sector.g8f_pw-r1-04_generalized",
+ "title": "Reconcile a utility plant-capacity slice",
+ "type": "audit",
+ "persona_context": "You are a utility-data auditor validating a plant capacity rollup before it is used in a regulatory briefing.",
+ "question": "Utility 286’s 2024 annual filing close is being rerun after a control review. Please reconcile the plant records for the capacity briefing, keeping the original capacity total available for comparison. Show the extent of records needing review and explain whether the reconciled rollup is ready for release.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "source_row_count": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Raw FERC plant rows for the audited utility-year slice."
+    },
+    "identity_year_count": {
+     "type": "number",
+     "unit": "identities",
+     "rounding": "integer",
+     "desc": "Distinct utility-plant-report-year identities remaining after grouping the audited slice."
+    },
+    "records_requiring_review": {
+     "type": "number",
+     "unit": "groups",
+     "rounding": "integer",
+     "desc": "Utility-plant-report-year identity groups with more than one source row."
+    },
+    "raw_capacity_mw": {
+     "type": "number",
+     "unit": "MW",
+     "rounding": "3 decimals",
+     "desc": "Capacity sum before reducing repeated identity-year records."
+    },
+    "capacity_mw": {
+     "type": "number",
+     "unit": "MW",
+     "rounding": "3 decimals",
+     "desc": "Capacity in the reconciled utility-plant-year summary."
+    },
+    "release_verdict": {
+     "type": "string",
+     "unit": "label",
+     "rounding": "none",
+     "allowed_values": [
+      "Needs review",
+      "Ready for release",
+      "Rejected"
+     ],
+     "desc": "Release assessment for the filing briefing."
+    },
+    "capacity_difference_mw": {
+     "type": "number",
+     "unit": "MW",
+     "rounding": "3 decimals",
+     "desc": "Difference between the unreconciled and reconciled capacity totals."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "rebuild budget"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

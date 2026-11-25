@@ -1,0 +1,166 @@
+{
+ "det": [
+  {
+   "field": "series_periods",
+   "check": "list_exact",
+   "expected": [
+    {
+     "series_name": "CORCCACBS",
+     "first_month": "2010-01-01",
+     "last_month": "2020-10-01",
+     "observation_count": 44
+    },
+    {
+     "series_name": "DRCCLACBS",
+     "first_month": "2010-01-01",
+     "last_month": "2020-10-01",
+     "observation_count": 44
+    },
+    {
+     "series_name": "DRCLACBS",
+     "first_month": "2010-01-01",
+     "last_month": "2020-10-01",
+     "observation_count": 44
+    },
+    {
+     "series_name": "REVOLSL",
+     "first_month": "2010-01-01",
+     "last_month": "2020-12-01",
+     "observation_count": 132
+    },
+    {
+     "series_name": "TDSP",
+     "first_month": "2010-01-01",
+     "last_month": "2020-10-01",
+     "observation_count": 44
+    },
+    {
+     "series_name": "TOTALSL",
+     "first_month": "2010-01-01",
+     "last_month": "2020-12-01",
+     "observation_count": 132
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "common_dates",
+   "check": "numeric_tolerance",
+   "expected": 44,
+   "critical": true
+  },
+  {
+   "field": "total_observations",
+   "check": "numeric_tolerance",
+   "expected": 440,
+   "critical": false
+  },
+  {
+   "field": "common_panel_coverage",
+   "check": "numeric_tolerance",
+   "expected": 0.6,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11d_04.trap_1",
+   "kind": "naive",
+   "tag": "using the date union as the common panel",
+   "detect": {
+    "field": "common_dates",
+    "value": 132,
+    "atol": 0
+   },
+   "ku_id": "BK-R2-06"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11d_04.trap_2",
+   "kind": "naive",
+   "tag": "reporting full retention without synchronization",
+   "detect": {
+    "field": "common_panel_coverage",
+    "value": 1.0,
+    "atol": 0
+   },
+   "ku_id": "BK-R2-06"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "series_periods": [
+    {
+     "series_name": "CORCCACBS",
+     "first_month": "2010-01-01",
+     "last_month": "2020-10-01",
+     "observation_count": 44
+    },
+    {
+     "series_name": "DRCCLACBS",
+     "first_month": "2010-01-01",
+     "last_month": "2020-10-01",
+     "observation_count": 44
+    },
+    {
+     "series_name": "DRCLACBS",
+     "first_month": "2010-01-01",
+     "last_month": "2020-10-01",
+     "observation_count": 44
+    },
+    {
+     "series_name": "REVOLSL",
+     "first_month": "2010-01-01",
+     "last_month": "2020-12-01",
+     "observation_count": 132
+    },
+    {
+     "series_name": "TDSP",
+     "first_month": "2010-01-01",
+     "last_month": "2020-10-01",
+     "observation_count": 44
+    },
+    {
+     "series_name": "TOTALSL",
+     "first_month": "2010-01-01",
+     "last_month": "2020-12-01",
+     "observation_count": 132
+    }
+   ],
+   "common_dates": 44,
+   "total_observations": 440,
+   "common_panel_coverage": 0.6
+  },
+  "cross_check": "agree:parameterized common-date profile for 2010-2020",
+  "fingerprints": {
+   "common_dates": {
+    "context": "all-series dates",
+    "correct": 44,
+    "naive": 132,
+    "tol": 0
+   },
+   "common_panel_coverage": {
+    "context": "retention fraction",
+    "correct": 0.6,
+    "naive": 1.0,
+    "tol": 1e-06
+   },
+   "common_panel_observations": {
+    "context": "common panel rows",
+    "correct": 264,
+    "naive": 440,
+    "tol": 0
+   },
+   "long_format_observations": {
+    "context": "window observations",
+    "correct": 440,
+    "naive": 264,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

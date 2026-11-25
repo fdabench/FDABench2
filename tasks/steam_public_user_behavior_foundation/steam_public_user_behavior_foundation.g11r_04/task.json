@@ -1,0 +1,69 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11r_04",
+ "title": "Prepare a genre denominator",
+ "type": "prepare",
+ "persona_context": "You are a Steam editorial data analyst preparing a reusable title-level denominator for genre rollups.",
+ "question": "As the editorial analyst, prepare a title-level denominator from the sampled Steam review catalog. Store a title-level summary with review coverage and a pipe-delimited genre summary with its count. For PAYDAY 2 (Steam app 218620), report the represented title count, its genre relationship count, and review coverage in the April 2026 sample, then deliver the artifact.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/genre_review_denominator.parquet"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "artifact_path": {
+     "type": "string",
+     "desc": "Relative path under submission/ of the prepared artifact.",
+     "unit": "none",
+     "rounding": "exact"
+    },
+    "row_grain": {
+     "type": "string",
+     "desc": "Record level represented in the artifact.",
+     "unit": "none",
+     "rounding": "none",
+     "allowed_values": [
+      "Title-level record",
+      "Genre-linked record",
+      "Review-linked record"
+     ]
+    },
+    "title_count": {
+     "type": "number",
+     "desc": "Title-level records represented in the artifact.",
+     "unit": "titles",
+     "rounding": "integer"
+    },
+    "genre_relationship_count": {
+     "type": "number",
+     "desc": "Title-genre relationships represented in the artifact.",
+     "unit": "relationships",
+     "rounding": "integer"
+    },
+    "total_review_count": {
+     "type": "number",
+     "desc": "Review records represented in the artifact.",
+     "unit": "reviews",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 29,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

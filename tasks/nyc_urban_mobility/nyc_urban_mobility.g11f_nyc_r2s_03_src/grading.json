@@ -1,0 +1,106 @@
+{
+ "det": [
+  {
+   "field": "earliest_pickup",
+   "check": "field_equals",
+   "expected": "2002-12-31 22:59:39",
+   "critical": false
+  },
+  {
+   "field": "latest_pickup",
+   "check": "field_equals",
+   "expected": "2024-02-01 00:01:15",
+   "critical": false
+  },
+  {
+   "field": "pickup_months",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "pickup_years",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_03_src.naive_earliest_pickup",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "earliest_pickup",
+    "value": "2024-01-01 00:00:00",
+    "atol": 0
+   },
+   "fingerprint_ref": "earliest_pickup",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_03_src.naive_latest_pickup",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "latest_pickup",
+    "value": "2024-01-31 23:59:55",
+    "atol": 0
+   },
+   "fingerprint_ref": "latest_pickup",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_03_src.naive_pickup_months",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "pickup_months",
+    "value": 1,
+    "atol": 0
+   },
+   "fingerprint_ref": "pickup_months",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_03_src.naive_pickup_years",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "pickup_years",
+    "value": 1,
+    "atol": 0
+   },
+   "fingerprint_ref": "pickup_years",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "earliest_pickup": "2002-12-31 22:59:39",
+   "latest_pickup": "2024-02-01 00:01:15",
+   "pickup_months": 5,
+   "pickup_years": 4
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "task_id": "eu_electricity_market.g11f_eu_r2s_03_t1",
+ "title": "French and German programme allocation",
+ "type": "analyze",
+ "question": "Finance has €10 million to split between France and Germany in proportion to their 2024 inland fuel deliveries across all energy products, using Eurostat. How much should each country receive, what percentage goes to France, and which country receives the larger allocation?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "france_allocation_eur": {
+     "type": "number",
+     "desc": "The programme funding allocated to France.",
+     "critical": true,
+     "unit": "EUR",
+     "rounding": "2 decimals"
+    },
+    "germany_allocation_eur": {
+     "type": "number",
+     "desc": "The programme funding allocated to Germany.",
+     "critical": false,
+     "unit": "EUR",
+     "rounding": "2 decimals"
+    },
+    "france_allocation_pct": {
+     "type": "number",
+     "desc": "France’s share of the programme funding.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals"
+    },
+    "larger_allocation": {
+     "type": "enum",
+     "desc": "The country receiving more funding.",
+     "critical": false,
+     "allowed_values": [
+      "France",
+      "Germany"
+     ]
+    }
+   }
+  }
+ }
+}

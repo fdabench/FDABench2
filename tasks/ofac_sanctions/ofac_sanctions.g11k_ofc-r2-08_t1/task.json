@@ -1,0 +1,49 @@
+{
+ "task_id": "ofac_sanctions.g11k_ofc-r2-08_t1",
+ "title": "Identification-number alert capacity",
+ "type": "query",
+ "persona_context": "You support Fraud Analytics with OFAC data analysis.",
+ "question": "Fraud Analytics is procuring alerts for identifiers classified as Identification Number in the 30 April 2026 SDN release. Report the different identifiers to enroll and the listed entities they cover, then estimate the annual charge at $12 per identifier and the space remaining in a 1,000-identifier subscription.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "subscription_keys": {
+     "type": "number",
+     "desc": "Different identifiers to provision for the requested subscription.",
+     "unit": "identifiers",
+     "rounding": "integer",
+     "critical": true
+    },
+    "covered_entities": {
+     "type": "number",
+     "desc": "Listed entities with an identifier included in this subscription.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "annual_fee_usd": {
+     "type": "number",
+     "desc": "Annual subscription charge for the requested coverage.",
+     "unit": "USD",
+     "rounding": "2 decimals",
+     "critical": true
+    },
+    "remaining_capacity": {
+     "type": "number",
+     "desc": "Identifier slots remaining after provisioning; a negative balance indicates a shortfall.",
+     "unit": "identifiers",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  }
+ }
+}

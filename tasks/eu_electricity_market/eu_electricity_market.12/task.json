@@ -1,0 +1,67 @@
+{
+ "task_id": "eu_electricity_market.12",
+ "title": "Coal statistical difference",
+ "type": "analyze",
+ "persona_context": "You are a policy-data analyst checking whether a German lignite energy balance reconciles under the official Eurostat definition.",
+ "question": "A policy review needs to confirm whether Germany’s 2024 lignite balance reconciles under Eurostat’s definition. Report the Statistical difference residual and its sign, along with the TJ component-row count, inland-consumption total, and observed-gross total so the reviewer can trace the reconciliation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/12/answer.json",
+   "files": [
+    "submission/12/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "statistical_difference": {
+     "type": "number",
+     "desc": "Eurostat statistical difference for Germany’s 2024 lignite balance, reported in TJ to three decimals.",
+     "unit": "TJ",
+     "rounding": "3 decimals"
+    },
+    "direction": {
+     "type": "string",
+     "desc": "Sign classification for the same residual; negative means shortfall and positive means excess.",
+     "allowed_values": [
+      "positive",
+      "negative",
+      "zero"
+     ]
+    },
+    "tj_component_rows": {
+     "type": "number",
+     "desc": "Number of source component records supporting the requested balance.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "inland_consumption_tj": {
+     "type": "number",
+     "desc": "Eurostat inland-consumption component used in the residual, in TJ rounded to three decimals.",
+     "unit": "TJ",
+     "rounding": "3 decimals"
+    },
+    "observed_gross_tj": {
+     "type": "number",
+     "desc": "Observed gross consumption for the requested lignite balance, reported in TJ to three decimals.",
+     "unit": "TJ",
+     "rounding": "3 decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 31,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 24,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 24
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

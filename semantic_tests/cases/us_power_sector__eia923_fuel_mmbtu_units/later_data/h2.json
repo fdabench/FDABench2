@@ -1,0 +1,6 @@
+{
+ "description": "TX plant 3631 adds an IC (internal combustion) natural-gas line for Q4 2023, cloned from its GT natural-gas rows (Mcf quantities, MMBtu ~1.03x).",
+ "sql": [
+  "INSERT INTO fact_eia923_fuel_consumption SELECT * REPLACE ('IC' AS prime_mover_code) FROM fact_eia923_fuel_consumption WHERE plant_id_eia = '3631' AND year = 2023 AND prime_mover_code = 'GT' AND energy_source_code = 'NG' AND report_month >= 10 LIMIT 3"
+ ]
+}

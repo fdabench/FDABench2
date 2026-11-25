@@ -1,0 +1,93 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_r3",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The reopened account is bounded to Texas plant 3548 in April, with 2019 required in both EIA-923 vintage columns before fact_eia923_fuel_consumption contributes to the audit.",
+   "fails_when": "Fails when the reconstruction uses all plant history, all Texas plants, the full reporting year, or mismatched year columns."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Gas-turbine and steam-turbine records in the Texas account contribute independently to their energy-source subtotal, so repeated fuel codes are not treated as duplicate observations.",
+   "fails_when": "Fails when selecting the largest, first, or last prime-mover row per fuel discards another equipment contribution."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Texas exception logic examines total and electricity-use heat separately and retains period-valued equipment records in coverage while allowing valid readings in the respective columns to be summed.",
+   "fails_when": "Fails when periods are counted as measured zeros, whole records are removed before coverage is counted, or a failed parse in one column suppresses valid heat in the other."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The April audit attributes the difference between total_fuel_consumption_mmbtu and electricity_fuel_consumption_mmbtu to non-electric fuel use in MMBtu.",
+   "fails_when": "Fails when the residual reverses total and electricity-use heat or mixes either MMBtu total with fuel_consumed_units."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "After consolidating Texas equipment records, the fuel ranking compares unrounded total heat and uses energy-source code ascending only to break equal-heat ties before taking three groups.",
+   "fails_when": "Fails when equipment rows occupy separate rank positions, rounded display values determine rank, or the selection drops eligible groups whose heat sum is zero."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Each April source fraction uses the reconciled plant heat balance as its denominator, linking the fuel mix to the same population as the auditor's residual.",
+   "fails_when": "Fails when a national monthly denominator, an equipment count, or a subtotal of displayed fuels determines the reported fraction."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The equipment explanation treats prime_mover_code as technology and energy_source_code as fuel, with each distinct population measured over the original April records.",
+   "fails_when": "Fails when a source row is called a unique generator, fuel and technology counts are interchanged, or only heat-positive rows define equipment coverage."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The station team's rerunnable calculation keeps the April selection in parameters while preserving the cross-prime-mover summation and plant-denominator calculation in shared executable logic.",
+   "fails_when": "Fails when the saved artifact contains only results or repeats fixed per-fuel queries that must be rewritten to handle a different plant-month."
+  }
+ ]
+}

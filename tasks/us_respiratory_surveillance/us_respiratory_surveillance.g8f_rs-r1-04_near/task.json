@@ -1,0 +1,69 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-04_near",
+ "title": "Audit the summer vaccination extract migration",
+ "type": "query",
+ "question": "The vaccination release desk is reviewing US observations for reporting weeks 27–39 of 2024 before migration. Please prepare a product inventory and reconciliation summary for the combined and standalone extracts. Include a short explanation of any differences that matter for migration and a recommendation on whether the products can support a combined total.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "product_rows": {
+     "type": "list",
+     "desc": "Product inventory and record counts for the requested extract.",
+     "items": {
+      "type": "object",
+      "required": [
+       "source_label",
+       "pathogen_label",
+       "row_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "source_label": {
+        "type": "string",
+        "description": "The source identifier stored on the vaccination record."
+       },
+       "pathogen_label": {
+        "type": "string",
+        "description": "The pathogen code stored on the vaccination record."
+       },
+       "row_count": {
+        "type": "integer",
+        "description": "Number of stored records for this product in the requested reporting period."
+       }
+      }
+     }
+    },
+    "jurisdiction_observation_count": {
+     "type": "number",
+     "desc": "Number of jurisdiction observations in the requested extract."
+    },
+    "measurement_review_count": {
+     "type": "number",
+     "desc": "Number of observations needing measurement review."
+    },
+    "record_reconciliation_adjustment": {
+     "type": "number",
+     "desc": "Adjustment identified while reconciling the records."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

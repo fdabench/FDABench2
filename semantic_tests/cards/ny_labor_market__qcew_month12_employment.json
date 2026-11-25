@@ -1,0 +1,371 @@
+{
+ "card_id": "ny_labor_market__qcew_month12_employment",
+ "space": "ny_labor_market",
+ "key_cols": [
+  "year",
+  "month",
+  "naics"
+ ],
+ "metric": {
+  "name": "NYS QCEW monthly covered employment (all ownerships)",
+  "description": "For one New York State industry scope in one calendar month of one year: the number of workers covered by unemployment insurance ('covered employment', private and government combined) who were on payrolls during the pay period that includes the 12th of that month. It is a point-in-time monthly headcount taken from that month's own field of the quarterly QCEW record, never a quarterly average. Built from the single table fact_nys_qcew_quarterly with no joins.",
+  "unit": "workers (persons)",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "Calendar year. The source column YEAR is rendered as text and then strictly parsed to a whole integer; quarterly rows whose YEAR does not parse contribute no months."
+   },
+   {
+    "column": "month",
+    "meaning": "Calendar month 1-12, unpivoted from the quarterly record: month = 3 * (QUARTER - 1) + k, where k = 1 takes MNTH1EMP, k = 2 takes MNTH2EMP, k = 3 takes MNTH3EMP (quarter 1 -> months 1-3, quarter 2 -> 4-6, quarter 3 -> 7-9, quarter 4 -> 10-12). Only derived months inside 1-12 survive."
+   },
+   {
+    "column": "naics",
+    "meaning": "Industry code as text. The published value is the source NAICS with leading/trailing whitespace trimmed; it is never cast to a number. '00' is the statewide all-industry total (raw NAICS exactly '00'); every other code is a 2-digit NAICS sector from a row with NAICS_LEVEL = '2'."
+   }
+  ],
+  "tables": [
+   "fact_nys_qcew_quarterly"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Geography is fixed to the single statewide area: only rows with AREATYPE = 'State' and AREA = 'New York State' are read. Both are exact, case-sensitive text comparisons on the raw columns with no trimming. County, metropolitan, and every other area row in fact_nys_qcew_quarterly is ignored.",
+   "misreading": "An analyst might aggregate over all areas or area types in the table (counties, MSAs), double counting the same workers in overlapping geographies, or substitute a metro area such as the New York-Newark-Jersey City MSA believing it represents the whole state.",
+   "sites": [
+    "s4",
+    "s5",
+    "s15",
+    "s16"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t03",
+    "t04",
+    "t08",
+    "t09"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Ownership is fixed to the all-ownership rollup row: only rows with Owner = 'Total Private and Government' (exact text match) are read. Private-only, government-only, and other ownership component rows are excluded so each covered worker is counted exactly once.",
+   "misreading": "An analyst might filter Owner to 'Total Private' reading it as 'all employers' and silently drop government employment, or sum employment across the ownership components and double count.",
+   "sites": [
+    "s6",
+    "s18"
+   ],
+   "tests": [
+    "t02",
+    "t06",
+    "t08",
+    "t09"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only two industry granularities are published: the statewide all-industry total, taken from rows whose NAICS is exactly the raw text '00' (untrimmed comparison), and 2-digit NAICS sectors, taken from rows whose NAICS_LEVEL = '2'. Finer industry detail (3 or more digits) is excluded. The published naics code is the NAICS text after trimming whitespace; NAICS stays text and a NULL NAICS is not excluded by these filters.",
+   "misreading": "An analyst might keep every NAICS level in the table and double count because detailed industries roll up into the 2-digit sectors, or discard NAICS = '00' as a junk code and lose the statewide all-industry total, or treat '00' as just another sector.",
+   "sites": [
+    "s7",
+    "s13",
+    "s14",
+    "s17"
+   ],
+   "tests": [
+    "t05",
+    "t07",
+    "t08",
+    "t09"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A month's employment is read from that month's own field of the quarterly record, never averaged: MNTH1EMP, MNTH2EMP and MNTH3EMP are the covered-worker counts for the first, second and third month of the quarter, each counting workers in the pay period that includes the 12th of its month. They become three separate monthly records at calendar month 3 * (quarter - 1) + 1, + 2 and + 3 (quarter 1 = January-March, quarter 2 = April-June, quarter 3 = July-September, quarter 4 = October-December).",
+   "misreading": "An analyst might average the three monthly fields into a single quarterly employment figure, or map all three monthly fields to one month or to the quarter's label, or read a monthly value as an average over the month instead of a point-in-time 12th-of-month count.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Strict parsing with drop-don't-impute: YEAR is rendered as text and then parsed as a whole integer; QUARTER is parsed as an integer; MNTH1EMP, MNTH2EMP and MNTH3EMP are each parsed as whole 64-bit integers (blank, fractional or non-numeric text fails to NULL). A monthly record survives only if the year parsed (not NULL), the derived calendar month lands in 1-12 (in practice the quarter parsed to 1, 2, 3 or 4), and that month's own employment parsed (not NULL). Failed or missing values remove only that month's record, never counted as zero, and one bad monthly field does not drop the quarter's other two months.",
+   "misreading": "An analyst might coerce unparseable or missing employment to 0 and understate months, keep NULL keys in the output, or assume YEAR, QUARTER and the monthly employment columns are already clean integers needing no strict re-parse.",
+   "sites": [
+    "s1",
+    "s2",
+    "s3",
+    "s8",
+    "s9",
+    "s10",
+    "s11",
+    "s12"
+   ],
+   "tests": [
+    "t08",
+    "t09"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "One published record per (year, month, naics): the output groups by those three keys and the value is the largest employment among the surviving rows for that key, a guard against re-delivered duplicate source rows, then emitted as a floating-point number. No unit conversion is applied; the count is published as-is.",
+   "misreading": "An analyst might sum duplicate rows for the same key and inflate employment on re-delivered files, or assume the source is duplicate-free and emit every row (or fail) when a key repeats, or average the duplicates.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT yr IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m04"
+   ],
+   "tids": [
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "month BETWEEN 1 AND 12",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT emp IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m03"
+   ],
+   "tids": [
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AREATYPE = 'State'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m15"
+   ],
+   "tids": [
+    "t00",
+    "t03",
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "AREA = 'New York State'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m06",
+    "m16"
+   ],
+   "tids": [
+    "t01",
+    "t04",
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "Owner = 'Total Private and Government' /* all ownerships; avoids double counting",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m07",
+    "m14"
+   ],
+   "tids": [
+    "t02",
+    "t06",
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "(NAICS = '00' OR NAICS_LEVEL = '2') /* statewide total and 2-digit sectors */",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "TRY_CAST(CAST(YEAR AS TEXT) AS INT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "TRY_CAST(QUARTER AS INT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s10",
+   "fragment": "TRY_CAST(MNTH1EMP AS BIGINT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m11"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "TRY_CAST(MNTH2EMP AS BIGINT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m12"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "TRY_CAST(MNTH3EMP AS BIGINT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m13"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s13",
+   "fragment": "NAICS = '00'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m17"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s14",
+   "fragment": "NAICS_LEVEL = '2'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m18"
+   ],
+   "tids": [
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s15",
+   "fragment": "fact_nys_qcew_quarterly.AREA",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s16",
+   "fragment": "fact_nys_qcew_quarterly.AREATYPE",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s17",
+   "fragment": "fact_nys_qcew_quarterly.NAICS_LEVEL",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": [
+    "t05",
+    "t07",
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s18",
+   "fragment": "fact_nys_qcew_quarterly.Owner",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s03"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 10,
+  "tests_run": 10
+ }
+}

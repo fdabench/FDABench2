@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.b03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The vocabulary comparison identifies Battery and Battery Consumption as additions in the France 2025 production_types list relative to 2024.",
+   "fails_when": "Fails when the two vintage lists are treated as identical or a shared category is called new."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The storage net rule adds the Battery and Battery Consumption series with their source signs, preserving positive discharge and negative charging.",
+   "fails_when": "Fails when charging is made positive or the consumption series is omitted from the net."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow reads both France raw JSON vintages and compares their production_types names before aggregating storage energy.",
+   "fails_when": "Fails when only a warehouse total or one vintage is inspected."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Quarter-hour unix_seconds spacing is used to integrate each 2025 storage series into MWh, and non-null observations are counted after selecting the two labels.",
+   "fails_when": "Fails when raw MW values are reported without interval weighting or missing points are counted as observations."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The response distinguishes production_types vocabulary from the numeric signed series that those labels identify.",
+   "fails_when": "Fails when a category name is presented as an energy amount or the numeric series is used as a label."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Battery Consumption is interpreted as charging load in the storage ledger, while Battery is interpreted as discharge output.",
+   "fails_when": "Fails when both France storage categories are described as generation-only outputs."
+  }
+ ]
+}

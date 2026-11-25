@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_farm_income_annual",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_farm_income_annual\" SET \"Amount\" = 250624.0 WHERE CAST(\"Year\" AS VARCHAR) IS NOT DISTINCT FROM '2024' AND CAST(\"State\" AS VARCHAR) IS NOT DISTINCT FROM 'MT' AND CAST(\"artificialKey\" AS VARCHAR) IS NOT DISTINCT FROM 'GPAMTGPTLVAP' AND CAST(\"VariableDescriptionPart1\" AS VARCHAR) IS NOT DISTINCT FROM 'Government payments' AND CAST(\"VariableDescriptionPart2\" AS VARCHAR) IS NOT DISTINCT FROM 'Total' AND CAST(\"unit_desc\" AS VARCHAR) IS NOT DISTINCT FROM '$1,000     ' AND CAST(\"PublicationDate\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"Source\" AS VARCHAR) IS NOT DISTINCT FROM 'Source: USDA, Economic Research Service, Farm Income and Wealth Statistics' AND CAST(\"ChainType_GDP_Deflator\" AS VARCHAR) IS NOT DISTINCT FROM '95.706'"
+  ],
+  "expected_diff": {
+   "MT|ALL": [
+    0.2984369549192674,
+    0.2980944678844028
+   ],
+   "MT|2024": [
+    0.20422737467641516,
+    0.20348515778852022
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_farm_income_annual",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_farm_income_annual\" SET \"Amount\" = 1065524.9 WHERE CAST(\"Year\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"State\" AS VARCHAR) IS NOT DISTINCT FROM 'ME' AND CAST(\"artificialKey\" AS VARCHAR) IS NOT DISTINCT FROM 'FIAMEVPAS--P' AND CAST(\"VariableDescriptionPart1\" AS VARCHAR) IS NOT DISTINCT FROM 'Value of production' AND CAST(\"VariableDescriptionPart2\" AS VARCHAR) IS NOT DISTINCT FROM 'Total agricultural sector' AND CAST(\"unit_desc\" AS VARCHAR) IS NOT DISTINCT FROM '$1,000     ' AND CAST(\"PublicationDate\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"Source\" AS VARCHAR) IS NOT DISTINCT FROM 'Source: USDA, Economic Research Service, Farm Income and Wealth Statistics' AND CAST(\"ChainType_GDP_Deflator\" AS VARCHAR) IS NOT DISTINCT FROM '93.385'"
+  ],
+  "expected_diff": {
+   "ME|2023": [
+    0.2214046546652358,
+    0.2017323739059151
+   ],
+   "ME|ALL": [
+    0.30626590496705075,
+    0.29727136340328236
+   ]
+  }
+ }
+]

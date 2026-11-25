@@ -1,0 +1,144 @@
+{
+ "det": [
+  {
+   "id": "retained_rows",
+   "field": "retained_rows",
+   "check": "numeric_tolerance",
+   "expected": 9918,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "excluded_rows",
+   "field": "excluded_rows",
+   "check": "numeric_tolerance",
+   "expected": 8134,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "duplicate_key_excess",
+   "field": "duplicate_key_excess",
+   "check": "numeric_tolerance",
+   "expected": 100,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "self_join_excess",
+   "field": "self_join_excess",
+   "check": "numeric_tolerance",
+   "expected": 200,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "reconciliation_mismatches",
+   "field": "reconciliation_mismatches",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "release_decision",
+   "field": "release_decision",
+   "check": "field_equals",
+   "expected": "Scope aligned; row-quality follow-up required",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.25.all_products_duplicate_excess",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "duplicate_key_excess",
+    "value": 183,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.25.distinct_keys_as_rows",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "retained_rows",
+    "value": 9818,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.25.self_join_retention",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "retained_rows",
+    "value": 10118,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.25.unfiltered_union",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "retained_rows",
+    "value": 18052,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "duplicate_key_excess": 100,
+   "excluded_rows": 8134,
+   "reconciliation_mismatches": 0,
+   "release_decision": "Scope aligned; row-quality follow-up required",
+   "retained_rows": 9918,
+   "self_join_excess": 200
+  },
+  "cross_check": "Full-row multisets reconciled to standalone COVID product; SQL key multiplicities agree with Counter",
+  "fingerprints": {
+   "all_products_duplicate_excess": {
+    "correct": 100,
+    "field": "duplicate_key_excess",
+    "naive": 183,
+    "tol": 0
+   },
+   "distinct_keys_as_rows": {
+    "correct": 9918,
+    "field": "retained_rows",
+    "naive": 9818,
+    "tol": 0
+   },
+   "self_join_retention": {
+    "correct": 9918,
+    "field": "retained_rows",
+    "naive": 10118,
+    "tol": 0
+   },
+   "unfiltered_union": {
+    "correct": 9918,
+    "field": "retained_rows",
+    "naive": 18052,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

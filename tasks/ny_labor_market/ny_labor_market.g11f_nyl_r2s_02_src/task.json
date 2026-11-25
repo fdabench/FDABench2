@@ -1,0 +1,41 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_02_src",
+ "title": "Hiring and quitting balance",
+ "type": "compute",
+ "question": "The workforce council needs a 2021 New York hiring-and-quitting comparison from seasonally adjusted JOLTS for its annual review. Please return annual hires and quits in thousands, the ratio of hires to quits, and the difference between those annual totals in thousands.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "hires_thousands": {
+     "type": "number",
+     "desc": "Annual hiring activity.",
+     "critical": true,
+     "unit": "thousands of hires"
+    },
+    "quits_thousands": {
+     "type": "number",
+     "desc": "Annual voluntary quitting activity.",
+     "critical": false,
+     "unit": "thousands of quits"
+    },
+    "hires_per_quit": {
+     "type": "number",
+     "desc": "Annual hires for each voluntary quit.",
+     "critical": true,
+     "unit": "ratio"
+    },
+    "net_hiring_thousands": {
+     "type": "number",
+     "desc": "Annual hires less annual quits.",
+     "critical": false,
+     "unit": "thousands"
+    }
+   }
+  }
+ }
+}

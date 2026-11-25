@@ -1,0 +1,121 @@
+{
+ "det": [
+  {
+   "field": "production_mbu",
+   "check": "numeric_tolerance",
+   "expected": 17021,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "total_supply_mbu",
+   "check": "numeric_tolerance",
+   "expected": 18597,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "ending_stocks_mbu",
+   "check": "numeric_tolerance",
+   "expected": 2227,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "stocks_to_use_pct",
+   "check": "numeric_tolerance",
+   "expected": 13.604154,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_n2.trap.other_rule_production_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "production_mbu",
+   "naive": 16752,
+   "detect": {
+    "field": "production_mbu",
+    "value": 16752
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_n2.trap.other_rule_total_supply_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "total_supply_mbu",
+   "naive": 18328,
+   "detect": {
+    "field": "total_supply_mbu",
+    "value": 18328
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_n2.trap.other_rule_ending_stocks_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "ending_stocks_mbu",
+   "naive": 1958,
+   "detect": {
+    "field": "ending_stocks_mbu",
+    "value": 1958
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_n2.trap.other_rule_stocks_to_use_pct",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "stocks_to_use_pct",
+   "naive": 11.960904,
+   "detect": {
+    "field": "stocks_to_use_pct",
+    "value": 11.960904
+   },
+   "description": "Carry the preceding production estimate into the requested outlook."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "production_mbu": 17021,
+   "total_supply_mbu": 18597,
+   "ending_stocks_mbu": 2227,
+   "stocks_to_use_pct": 13.604154
+  },
+  "fingerprints": {
+   "production_mbu": {
+    "correct": 17021,
+    "naive": 16752,
+    "tol": 0.001
+   },
+   "total_supply_mbu": {
+    "correct": 18597,
+    "naive": 18328,
+    "tol": 0.001
+   },
+   "ending_stocks_mbu": {
+    "correct": 2227,
+    "naive": 1958,
+    "tol": 0.001
+   },
+   "stocks_to_use_pct": {
+    "correct": 13.604154,
+    "naive": 11.960904,
+    "tol": 1e-06
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

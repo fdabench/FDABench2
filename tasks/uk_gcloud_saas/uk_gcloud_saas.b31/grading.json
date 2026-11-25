@@ -1,0 +1,356 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "active_matched_suppliers",
+   "expected": 51,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "dated_accounts",
+   "expected": 49,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "undated_accounts",
+   "expected": 2,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "overdue_suppliers",
+   "expected": 25,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "overdue_share_pct",
+   "expected": 49.0196,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "reported_overdue_companies",
+   "expected": 0,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "exceptions",
+   "expected": [
+    {
+     "company_number": "03176761",
+     "next_due": "2026-09-30",
+     "supplier_name": "ANS Group Limited"
+    },
+    {
+     "company_number": "02109168",
+     "next_due": "2026-09-30",
+     "supplier_name": "BOXXE LIMITED"
+    },
+    {
+     "company_number": "02299747",
+     "next_due": "2026-09-30",
+     "supplier_name": "CAPITA BUSINESS SERVICES LTD"
+    },
+    {
+     "company_number": "02465350",
+     "next_due": "2026-09-30",
+     "supplier_name": "CDW LIMITED"
+    },
+    {
+     "company_number": "00947968",
+     "next_due": "2026-09-30",
+     "supplier_name": "CGI IT UK Limited"
+    },
+    {
+     "company_number": "01628868",
+     "next_due": "2026-06-30",
+     "supplier_name": "CIVICA UK LIMITED"
+    },
+    {
+     "company_number": "01584718",
+     "next_due": "2026-09-30",
+     "supplier_name": "COMPUTACENTER (UK) LIMITED"
+    },
+    {
+     "company_number": "02209742",
+     "next_due": "2026-09-30",
+     "supplier_name": "Carbon60 Limited"
+    },
+    {
+     "company_number": "10011346",
+     "next_due": "2026-09-30",
+     "supplier_name": "EITEC LTD"
+    },
+    {
+     "company_number": "01288342",
+     "next_due": "2026-09-30",
+     "supplier_name": "ESRI (UK) LIMITED"
+    },
+    {
+     "company_number": "02415211",
+     "next_due": "2026-09-30",
+     "supplier_name": "GB Group plc"
+    },
+    {
+     "company_number": "04283951",
+     "next_due": "2026-09-30",
+     "supplier_name": "GRANICUS-FIRMSTEP LIMITED"
+    },
+    {
+     "company_number": "00741598",
+     "next_due": "2026-09-30",
+     "supplier_name": "IBM UNITED KINGDOM LIMITED"
+    },
+    {
+     "company_number": "02579852",
+     "next_due": "2026-09-30",
+     "supplier_name": "INSIGHT DIRECT (UK) LTD"
+    },
+    {
+     "company_number": "08902949",
+     "next_due": "2026-09-30",
+     "supplier_name": "Internet Investigation Solutions Ltd"
+    },
+    {
+     "company_number": "03341304",
+     "next_due": "2026-09-30",
+     "supplier_name": "MRI SOFTWARE LIMITED"
+    },
+    {
+     "company_number": "02485577",
+     "next_due": "2026-09-30",
+     "supplier_name": "Methods Business and Digital Technology Limited"
+    },
+    {
+     "company_number": "08568559",
+     "next_due": "2026-09-30",
+     "supplier_name": "NETCOMPANY UK LIMITED"
+    },
+    {
+     "company_number": "00414220",
+     "next_due": "2026-09-30",
+     "supplier_name": "PA CONSULTING SERVICES LIMITED"
+    },
+    {
+     "company_number": "09459142",
+     "next_due": "2026-09-30",
+     "supplier_name": "PLURALSIGHT EUROPE LIMITED"
+    },
+    {
+     "company_number": "06629601",
+     "next_due": "2026-09-30",
+     "supplier_name": "SOFTWAREONE UK LIMITED"
+    },
+    {
+     "company_number": "01428210",
+     "next_due": "2026-09-30",
+     "supplier_name": "SPECIALIST COMPUTER CENTRES PLC"
+    },
+    {
+     "company_number": "04250112",
+     "next_due": "2026-09-30",
+     "supplier_name": "Somerford Associates Limited"
+    },
+    {
+     "company_number": "02183240",
+     "next_due": "2026-09-30",
+     "supplier_name": "Trustmarque Solutions Limited"
+    },
+    {
+     "company_number": "02521249",
+     "next_due": "2026-09-30",
+     "supplier_name": "ULTIMA BUSINESS SOLUTIONS LTD."
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.b31.overdue_suppliers",
+   "tag": "stored_flag",
+   "kind": "naive",
+   "description": "Stored overdue flag used",
+   "detect": {
+    "field": "overdue_suppliers",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.b31.active_matched_suppliers",
+   "tag": "roster_count",
+   "kind": "naive",
+   "description": "Roster rows replace active matches",
+   "detect": {
+    "field": "active_matched_suppliers",
+    "value": 1078,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.b31.undated_accounts",
+   "tag": "missing_deadline",
+   "kind": "naive",
+   "description": "All matched records treated as dated",
+   "detect": {
+    "field": "undated_accounts",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.8
+ },
+ "reference": {
+  "answer": {
+   "active_matched_suppliers": 51,
+   "as_of_date": "2026-10-01",
+   "dated_accounts": 49,
+   "exceptions": [
+    {
+     "company_number": "03176761",
+     "next_due": "2026-09-30",
+     "supplier_name": "ANS Group Limited"
+    },
+    {
+     "company_number": "02109168",
+     "next_due": "2026-09-30",
+     "supplier_name": "BOXXE LIMITED"
+    },
+    {
+     "company_number": "02299747",
+     "next_due": "2026-09-30",
+     "supplier_name": "CAPITA BUSINESS SERVICES LTD"
+    },
+    {
+     "company_number": "02465350",
+     "next_due": "2026-09-30",
+     "supplier_name": "CDW LIMITED"
+    },
+    {
+     "company_number": "00947968",
+     "next_due": "2026-09-30",
+     "supplier_name": "CGI IT UK Limited"
+    },
+    {
+     "company_number": "01628868",
+     "next_due": "2026-06-30",
+     "supplier_name": "CIVICA UK LIMITED"
+    },
+    {
+     "company_number": "01584718",
+     "next_due": "2026-09-30",
+     "supplier_name": "COMPUTACENTER (UK) LIMITED"
+    },
+    {
+     "company_number": "02209742",
+     "next_due": "2026-09-30",
+     "supplier_name": "Carbon60 Limited"
+    },
+    {
+     "company_number": "10011346",
+     "next_due": "2026-09-30",
+     "supplier_name": "EITEC LTD"
+    },
+    {
+     "company_number": "01288342",
+     "next_due": "2026-09-30",
+     "supplier_name": "ESRI (UK) LIMITED"
+    },
+    {
+     "company_number": "02415211",
+     "next_due": "2026-09-30",
+     "supplier_name": "GB Group plc"
+    },
+    {
+     "company_number": "04283951",
+     "next_due": "2026-09-30",
+     "supplier_name": "GRANICUS-FIRMSTEP LIMITED"
+    },
+    {
+     "company_number": "00741598",
+     "next_due": "2026-09-30",
+     "supplier_name": "IBM UNITED KINGDOM LIMITED"
+    },
+    {
+     "company_number": "02579852",
+     "next_due": "2026-09-30",
+     "supplier_name": "INSIGHT DIRECT (UK) LTD"
+    },
+    {
+     "company_number": "08902949",
+     "next_due": "2026-09-30",
+     "supplier_name": "Internet Investigation Solutions Ltd"
+    },
+    {
+     "company_number": "03341304",
+     "next_due": "2026-09-30",
+     "supplier_name": "MRI SOFTWARE LIMITED"
+    },
+    {
+     "company_number": "02485577",
+     "next_due": "2026-09-30",
+     "supplier_name": "Methods Business and Digital Technology Limited"
+    },
+    {
+     "company_number": "08568559",
+     "next_due": "2026-09-30",
+     "supplier_name": "NETCOMPANY UK LIMITED"
+    },
+    {
+     "company_number": "00414220",
+     "next_due": "2026-09-30",
+     "supplier_name": "PA CONSULTING SERVICES LIMITED"
+    },
+    {
+     "company_number": "09459142",
+     "next_due": "2026-09-30",
+     "supplier_name": "PLURALSIGHT EUROPE LIMITED"
+    },
+    {
+     "company_number": "06629601",
+     "next_due": "2026-09-30",
+     "supplier_name": "SOFTWAREONE UK LIMITED"
+    },
+    {
+     "company_number": "01428210",
+     "next_due": "2026-09-30",
+     "supplier_name": "SPECIALIST COMPUTER CENTRES PLC"
+    },
+    {
+     "company_number": "04250112",
+     "next_due": "2026-09-30",
+     "supplier_name": "Somerford Associates Limited"
+    },
+    {
+     "company_number": "02183240",
+     "next_due": "2026-09-30",
+     "supplier_name": "Trustmarque Solutions Limited"
+    },
+    {
+     "company_number": "02521249",
+     "next_due": "2026-09-30",
+     "supplier_name": "ULTIMA BUSINESS SOLUTIONS LTD."
+    }
+   ],
+   "overdue_share_pct": 49.0196,
+   "overdue_suppliers": 25,
+   "reported_overdue_companies": 0,
+   "undated_accounts": 2
+  },
+  "script": "reference/gold.py"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "det": [
+  {
+   "id": "year_end_openings",
+   "check": "numeric_tolerance",
+   "field": "year_end_openings",
+   "expected": 372000,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "monthly_mean_context",
+   "check": "numeric_tolerance",
+   "field": "monthly_mean_context",
+   "expected": 479917,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "months_observed",
+   "check": "numeric_tolerance",
+   "field": "months_observed",
+   "expected": 12,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "annual_handling",
+   "check": "field_equals",
+   "field": "annual_handling",
+   "expected": "Year-end measure",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.27.sum_opening_stocks",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "year_end_openings",
+    "value": 5759000,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.27.thousands_as_positions",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "monthly_mean_context",
+    "value": 480,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "year_end_openings": 372000,
+   "monthly_mean_context": 479917,
+   "months_observed": 12,
+   "annual_handling": "Year-end measure"
+  },
+  "fingerprints": {
+   "annual_briefing_openings": {
+    "correct": 372000,
+    "naive": 5759000,
+    "tol": 0,
+    "context": "positions"
+   },
+   "monthly_mean_context": {
+    "correct": 479917,
+    "naive": 480,
+    "tol": 0,
+    "context": "positions"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

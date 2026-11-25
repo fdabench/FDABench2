@@ -1,0 +1,37 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "screened_institutions",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "field": "screened_assets_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 1
+  },
+  {
+   "field": "screened_deposits_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 1
+  },
+  {
+   "field": "screened_deposit_share_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

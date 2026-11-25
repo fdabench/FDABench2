@@ -1,0 +1,61 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.06",
+ "title": "Assess cross-border recall linkage",
+ "type": "analyze",
+ "question": "The compliance lead is deciding whether US and Canadian recall information can sit in one exposure dashboard. Review the proposed cross-border matches, quantify US coverage and summarize the match-quality findings, and give a go/no-go view on combining the totals.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "linkage_rows": {
+     "type": "number",
+     "desc": "Rows in the candidate cross-border linkage.",
+     "unit": "links",
+     "rounding": "integer"
+    },
+    "links_requiring_review": {
+     "type": "number",
+     "desc": "Cross-border matches requiring further review under the source assessment.",
+     "unit": "links",
+     "rounding": "integer"
+    },
+    "value_disagreements": {
+     "type": "number",
+     "desc": "Cross-border matches requiring reconciliation of reported exposure.",
+     "unit": "links",
+     "rounding": "integer"
+    },
+    "us_campaigns_linked": {
+     "type": "number",
+     "desc": "Distinct US recall campaigns represented by the linkage.",
+     "unit": "campaigns",
+     "rounding": "integer"
+    },
+    "additive_ok": {
+     "type": "boolean",
+     "desc": "Whether the linked US and Canadian measures can be added into one exposure total.",
+     "unit": "",
+     "rounding": ""
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 19,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

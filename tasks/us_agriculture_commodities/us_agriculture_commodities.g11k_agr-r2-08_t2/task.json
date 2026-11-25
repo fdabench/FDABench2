@@ -1,0 +1,45 @@
+{
+ "task_id": "us_agriculture_commodities.g11k_agr-r2-08_t2",
+ "title": "Sorghum extension visits",
+ "type": "query",
+ "persona_context": "You support Drought Extension Planning with a concise allocation decision.",
+ "question": "Drought Extension Planning will fund a $15,000 visit in each state where less than two-fifths of sorghum is rated good in the NASS week ending July 10, 2022. Report the number of states represented, how many need visits, the total authorization, and whether the $30,000 outreach budget covers it.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_states": {
+     "type": "integer",
+     "desc": "Number of states represented in the requested NASS report.",
+     "critical": false,
+     "unit": "states"
+    },
+    "approved_states": {
+     "type": "integer",
+     "desc": "Number of states qualifying for the proposed authorization.",
+     "critical": true,
+     "unit": "states"
+    },
+    "authorization_usd": {
+     "type": "integer",
+     "desc": "Total funding to authorize for the qualifying states.",
+     "critical": true,
+     "unit": "USD"
+    },
+    "budget_decision": {
+     "type": "string",
+     "desc": "Whether the proposed spending fits the available budget.",
+     "critical": false,
+     "allowed_values": [
+      "Within budget",
+      "Additional funding needed"
+     ]
+    }
+   }
+  }
+ }
+}

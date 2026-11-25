@@ -1,0 +1,122 @@
+{
+ "det": [
+  {
+   "id": "d_invitees",
+   "field": "invitees",
+   "check": "numeric_tolerance",
+   "expected": 150,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_outside_pool",
+   "field": "outside_pool",
+   "check": "numeric_tolerance",
+   "expected": 300,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_invited_share_pct",
+   "field": "invited_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 33.33,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_staff_minutes",
+   "field": "staff_minutes",
+   "check": "numeric_tolerance",
+   "expected": 1200,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g11t_rs_rev_02_n1.other_rule.invitees",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Applying the other adult RSV recommendation to the requested clinic context.",
+   "detect": {
+    "field": "invitees",
+    "value": 375,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11t_rs_rev_02_n1.other_rule.outside_pool",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Applying the other adult RSV recommendation to the requested clinic context.",
+   "detect": {
+    "field": "outside_pool",
+    "value": 75,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11t_rs_rev_02_n1.other_rule.invited_share_pct",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Applying the other adult RSV recommendation to the requested clinic context.",
+   "detect": {
+    "field": "invited_share_pct",
+    "value": 83.33,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11t_rs_rev_02_n1.other_rule.staff_minutes",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Applying the other adult RSV recommendation to the requested clinic context.",
+   "detect": {
+    "field": "staff_minutes",
+    "value": 3000,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "invitees": 150,
+   "outside_pool": 300,
+   "invited_share_pct": 33.33,
+   "staff_minutes": 1200
+  },
+  "fingerprints": {
+   "invitees": {
+    "correct": 150,
+    "naive": 375,
+    "tol": 0.01,
+    "context": "Applying the other adult RSV recommendation to the same clinic roster."
+   },
+   "outside_pool": {
+    "correct": 300,
+    "naive": 75,
+    "tol": 0.01,
+    "context": "Applying the other adult RSV recommendation to the same clinic roster."
+   },
+   "invited_share_pct": {
+    "correct": 33.33,
+    "naive": 83.33,
+    "tol": 0.01,
+    "context": "Applying the other adult RSV recommendation to the same clinic roster."
+   },
+   "staff_minutes": {
+    "correct": 1200,
+    "naive": 3000,
+    "tol": 0.01,
+    "context": "Applying the other adult RSV recommendation to the same clinic roster."
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

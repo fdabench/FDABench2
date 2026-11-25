@@ -1,0 +1,6 @@
+{
+ "description": "Partial 2025 release for Iowa: net farm income and interest expense rows arrive (cloned from 2024, Year=2025) but capital consumption is not yet published. EBITC for 2025 is incomplete and must not enter the cumulative total; the naive income+interest sum picks it up.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year, '98.130' AS ChainType_GDP_Deflator) FROM fact_farm_income_annual WHERE State = 'IA' AND Year = 2024 AND artificialKey IN ('FIAIANTFI--P', 'EXAIAIN--EXP')"
+ ]
+}

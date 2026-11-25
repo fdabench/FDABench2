@@ -1,0 +1,363 @@
+{
+ "card_id": "ny_labor_market__laus_annual_rate_weighting",
+ "space": "ny_labor_market",
+ "key_cols": [
+  "area_code",
+  "year"
+ ],
+ "metric": {
+  "name": "LAUS annual unemployment rate (NY county areas)",
+  "description": "Unemployment rate for a New York county area in one calendar year, in percent: 100.0 * (sum of the twelve monthly unemployed levels, measure_code '004') / (sum of the twelve monthly civilian labor force levels, measure_code '006'), from LAUS monthly data. It is a ratio of annual level totals (equivalently a labor-force-weighted average of the monthly rates), never the mean of monthly rates, and it is emitted only for area-years with all twelve months of both measures and a positive labor force. The value is unrounded.",
+  "unit": "percent (e.g., 5.4 means 5.4% of the civilian labor force is unemployed)",
+  "grain": [
+   {
+    "column": "area_code",
+    "meaning": "The LAUS area code of the county area: characters 4 through 18 of series_id after trimming whitespace (series_id layout = 'LA' + 1-character seasonal flag, which is not filtered + 15-character area code + 3-character measure code). One output row per area_code per year."
+   },
+   {
+    "column": "year",
+    "meaning": "Calendar year taken directly from the year column of fact_laus_monthly_ny, cast to INTEGER; the twelve months aggregated belong to that same calendar year."
+   }
+  ],
+  "tables": [
+   "fact_laus_monthly_ny"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Deduplicate before aggregating: for each area_code + measure_code + year + period combination keep exactly one row. When duplicates exist (a re-delivered or backfilled month), a row with a non-NULL value beats a NULL row, and among non-NULL duplicates the smallest value is kept; if all duplicates are NULL, one NULL row is kept (and is later excluded).",
+   "misreading": "An analyst would either sum every duplicate row (double-counting revised months) or keep the most recently delivered row; the certified rule is deterministic instead: non-NULL over NULL, then the smallest non-NULL value.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Use only the twelve calendar-month rows: period, after trimming, must be in the inclusive string range 'M01' to 'M12'. Period 'M13' rows (the BLS pre-computed annual-average month) are dropped, so every annual figure is rebuilt from the twelve monthly levels.",
+   "misreading": "An analyst would read the annual-average level directly from the 'M13' row, or include 'M13' alongside the twelve months and double-count the year.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Use only the two level measures, identified by the last 3 characters of the trimmed series_id: '004' = unemployed and '006' = civilian labor force. The published monthly unemployment-rate series '003' and every other measure code (e.g., employment) are deliberately ignored.",
+   "misreading": "An analyst would take the ready-made rate series '003' instead of recomputing the rate from the '004' and '006' level series.",
+   "sites": [
+    "s3",
+    "s14",
+    "s15"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Exclude any row whose value is NULL from both the sums and the month counts (value is cast to DOUBLE first, so NULL stays NULL). A month carrying only a NULL value is treated as a missing month, not as zero.",
+   "misreading": "An analyst would replace NULL with 0, which keeps the month 'present' for the completeness test and understates the level totals.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Build annual levels as plain sums of the monthly values per measure within each area_code + year: unemployed_total = sum of value across the '004' months, labor_force_total = sum of value across the '006' months. The output value is 100.0 * unemployed_total / labor_force_total, unrounded: a ratio of summed levels, not the unweighted mean of monthly rates.",
+   "misreading": "An analyst would average the twelve monthly unemployment rates, which differs from the certified value whenever monthly labor-force levels are not equal across the year.",
+   "sites": [
+    "s8",
+    "s9",
+    "s12"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Emit an area-year only when the year is complete: the count of distinct periods with a non-NULL value must be exactly 12 for measure '004' (n_months_unemp = 12) and exactly 12 for measure '006' (n_months_lf = 12), i.e., all of M01 through M12 present for both measures. Otherwise the entire area_code + year row is omitted; no partial-year rate is produced.",
+   "misreading": "An analyst would compute the rate from whichever months are available (e.g., 11 of 12) or annualize a partial year by scaling, silently reporting a figure for an incomplete year.",
+   "sites": [
+    "s5",
+    "s6",
+    "s10",
+    "s11",
+    "s13"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "Keep only area-years whose summed civilian labor force is strictly greater than 0 (labor_force_total > 0); a zero or negative denominator removes the row rather than producing a division error or a nonsensical rate.",
+   "misreading": "An analyst would still perform the division, emitting 0, NULL, Infinity, or an error for an area with a zero labor force.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r8",
+   "statement": "The calendar year of the output is the year column of fact_laus_monthly_ny cast to INTEGER, and the twelve aggregated months belong to that same calendar year: no fiscal-year shift and no derivation from any other date column.",
+   "misreading": "An analyst would derive the year from a separate date or timestamp column, or apply a fiscal-year offset, shifting January-December months into the wrong output year.",
+   "sites": [
+    "s16"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "ROW_NUMBER() OVER (PARTITION BY area_code, measure_code, year, period ORDER BY (",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "period BETWEEN 'M01' AND 'M12'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "measure_code IN ('004', '006')",
+   "ops": [
+    "drop_conjunct",
+    "drop_in_item"
+   ],
+   "mids": [
+    "m02",
+    "m29",
+    "m30"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT value IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "n_months_unemp = 12",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m04",
+    "m35"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "n_months_lf = 12",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m36"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "labor_force_total > 0",
+   "ops": [
+    "drop_conjunct",
+    "flip_bound"
+   ],
+   "mids": [
+    "m06",
+    "m28"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "SUM(value) FILTER(WHERE measure_code = '004')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "SUM(value) FILTER(WHERE measure_code = '006')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "COUNT(DISTINCT period) FILTER(WHERE measure_code = '004')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "COUNT(DISTINCT period) FILTER(WHERE measure_code = '006')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "SUM(value)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m16",
+    "m18",
+    "m19",
+    "m20",
+    "m21",
+    "m22"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s13",
+   "fragment": "COUNT(DISTINCT period)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m24",
+    "m26"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s14",
+   "fragment": "measure_code = '004'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m31",
+    "m33"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s15",
+   "fragment": "measure_code = '006'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m32",
+    "m34"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s16",
+   "fragment": "fact_laus_monthly_ny.year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

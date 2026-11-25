@@ -1,0 +1,7 @@
+{
+ "description": "March 2025 refund/void rows reversing both congestion charges (-2.50 and -0.75), plus re-submitted 2024-12 rows with the NYS surcharge only.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-03' AND congestion_surcharge = -2.5 AND cbd_congestion_fee = -0.75 LIMIT 12",
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2024-12' AND congestion_surcharge = 2.5 LIMIT 10"
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "task_id": "ofac_sanctions.g9s_15",
+ "title": "Review UK cross-list candidate links",
+ "type": "analyze",
+ "persona_context": "You support Compliance in reviewing cross-authority sanctions candidate links.",
+ "question": "Compliance needs a UK-only follow-up to the weekly cross-authority comparison. Assess how much of the UK candidate population is marked for an OFAC listing and how much has exact-match evidence. Include the supporting counts and explain the identifier approach so the team can judge the strength of the links.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "bridge_rows": {
+     "type": "number",
+     "desc": "Candidate records in the UK portion of the supplied comparison.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "ofac_sdn_true_rows": {
+     "type": "number",
+     "desc": "UK candidate records marked as present on the OFAC SDN list.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "exact_match_rows": {
+     "type": "number",
+     "desc": "Marked UK candidate records carrying exact-match evidence.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "true_match_pct": {
+     "type": "number",
+     "desc": "Percentage of UK candidate records marked as present on the OFAC SDN list.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    },
+    "join_key_rule": {
+     "type": "string",
+     "desc": "Reference basis used to connect the candidate records.",
+     "allowed_values": [
+      "Comparison-supplied identifiers",
+      "Native listing references",
+      "Published names"
+     ]
+    }
+   }
+  }
+ }
+}

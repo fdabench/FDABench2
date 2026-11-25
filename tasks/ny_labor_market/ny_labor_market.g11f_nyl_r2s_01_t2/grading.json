@@ -1,0 +1,43 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "id": "first_escalation_week",
+   "field": "first_escalation_week",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "id": "escalation_weeks",
+   "field": "escalation_weeks",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "escalation_share_pct",
+   "field": "escalation_share_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "closing_excess",
+   "field": "closing_excess",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1
+ }
+}

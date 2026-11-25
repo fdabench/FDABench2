@@ -1,0 +1,22 @@
+{
+ "case_id": "us_retail_banking_supervision__tccp_state_multiple",
+ "space": "us_retail_banking_supervision",
+ "def_id": "us_retail_banking_supervision.doc.tccp_state_multiple",
+ "rule": "A plan's State (Multiple) value lists every state it is offered in, so each semicolon-separated non-blank state identifier counts as one state offering.",
+ "quote": "If product is offered in multiple states or territories",
+ "doc_path": "output/documents/card_terms/tccp_data_dictionary.html",
+ "db": "${DATA_ROOT}/us_retail_banking_supervision/output/duckdb/us_retail_banking_supervision.duckdb",
+ "tables": [
+  "fact_cc_terms_survey"
+ ],
+ "key_cols": [
+  "report_date",
+  "top25_issuer",
+  "institution_name"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The data dictionary defines State (Multiple) as a multi-response list of every state a plan is offered in; any state-footprint or offering count must expand the list, and an analyst who treats the column as one categorical value undercounts offerings by roughly 10x."
+ },
+ "definition": "The TCCP State (Multiple) field represents every state in which a product is offered, so semicolon-separated state identifiers must be counted individually."
+}

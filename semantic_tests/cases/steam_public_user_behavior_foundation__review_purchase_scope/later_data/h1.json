@@ -1,0 +1,6 @@
+{
+ "description": "API capture adds 12 new Call of Duty (1938090) May-2026 reviews from non-Steam purchasers (cloned from existing steam_purchase=False rows, new review ids).",
+ "sql": [
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(recommendationid AS BIGINT) + 1 AS VARCHAR) AS recommendationid) FROM fact_steam_review t0 WHERE CAST(CAST(t0.recommendationid AS BIGINT) + 1 AS VARCHAR) NOT IN (SELECT recommendationid FROM fact_steam_review) AND steam_appid = '1938090' AND review_created_month = '2026-05' AND steam_purchase = 'False' ORDER BY recommendationid LIMIT 12"
+ ]
+}

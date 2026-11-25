@@ -1,0 +1,66 @@
+{
+ "task_id": "uk_gcloud_saas.01",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The procurement inventory headline counts a service as readable only when at least one fact_service_document row has fetch_status=ok.",
+   "fails_when": "Fails when planned inventory records are treated as available evidence."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The follow-up identifiers are the inventory service set minus services with successful retrievals.",
+   "fails_when": "Fails when every service with a planned row is listed despite another successful document."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Retrieval status is reduced by distinct service_id before coverage is computed.",
+   "fails_when": "Fails when services with more documents receive more weight in the coverage share."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The denominator retains the complete fact_service_document inventory including entirely unretrieved services.",
+   "fails_when": "Fails when only fetch_status=ok rows are selected before the inventory is counted."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The retrieval queue is a service-level queue rather than a count of failed document downloads.",
+   "fails_when": "Fails when repeated document records become separate service follow-ups."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The inventory coverage fraction is distinguished from successful document rows divided by all document rows.",
+   "fails_when": "Fails when a document-row ratio is described as the share of services available for review."
+  }
+ ]
+}

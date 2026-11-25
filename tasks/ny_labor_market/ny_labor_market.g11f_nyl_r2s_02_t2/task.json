@@ -1,0 +1,41 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_02_t2",
+ "title": "Recruiting desk capacity",
+ "type": "compute",
+ "question": "The recruiting director is reviewing New York's seasonally adjusted JOLTS openings for January through June 2024. One desk can support 5,000 open positions per month; any remainder needs another desk. How many desk-months were needed overall, what was the average monthly requirement, and what was the peak requirement and its month?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "total_desk_months": {
+     "type": "number",
+     "desc": "Total monthly desk allocations across the planning window.",
+     "critical": true,
+     "unit": "desk-months"
+    },
+    "average_desks": {
+     "type": "number",
+     "desc": "Average monthly desk requirement.",
+     "critical": false,
+     "unit": "desks"
+    },
+    "peak_desks": {
+     "type": "number",
+     "desc": "Largest monthly desk requirement.",
+     "critical": true,
+     "unit": "desks"
+    },
+    "peak_month": {
+     "type": "string",
+     "desc": "Month with the largest desk requirement.",
+     "critical": false,
+     "unit": "month"
+    }
+   }
+  }
+ }
+}

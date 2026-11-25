@@ -1,0 +1,44 @@
+{
+ "task_id": "us_retail_banking_supervision.g11f_bk_r2s_02_t2",
+ "title": "Measure Chase transfer-fee coverage",
+ "type": "analysis",
+ "question": "The competitive-intelligence lead is assessing Jpmorgan Chase Bank, National Association in the December 2025 card survey. How large is its product catalog, how many products charge balance-transfer fees, and how many do not? What percentage of its catalog charges those fees?",
+ "deliverable": {
+  "kind": "json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "catalog_products": {
+     "type": "number",
+     "desc": "Chase products in the requested survey catalog.",
+     "critical": true,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "charged_products": {
+     "type": "number",
+     "desc": "Chase products charging balance-transfer fees.",
+     "critical": true,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "uncharged_products": {
+     "type": "number",
+     "desc": "Chase products without balance-transfer fees.",
+     "critical": false,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "charged_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the Chase catalog charging balance-transfer fees.",
+     "critical": false,
+     "rounding": "6 decimal places",
+     "unit": "percent"
+    }
+   }
+  }
+ }
+}

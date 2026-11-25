@@ -1,0 +1,103 @@
+{
+ "det": [
+  {
+   "field": "flagged_entities",
+   "check": "numeric_tolerance",
+   "expected": 23,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "fact_entities",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "wyoming_status",
+   "check": "field_equals",
+   "expected": "uncovered_no_facts",
+   "critical": true
+  },
+  {
+   "field": "wyoming_participation",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "wyoming_fact_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.rsv_flags_as_facts",
+   "ku_id": "us_respiratory_surveillance.respnet_partial_catchment",
+   "kind": "naive",
+   "detect": {
+    "field": "fact_entities",
+    "value": 23,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.trap.wyoming_zero_rate",
+   "ku_id": "us_respiratory_surveillance.respnet_partial_catchment",
+   "kind": "naive",
+   "detect": {
+    "field": "wyoming_status",
+    "value": "covered_zero_rate",
+    "atol": 0
+   },
+   "tag": "scope_exclusion"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "fact_entities": 15,
+   "flagged_entities": 23,
+   "wyoming_fact_rows": 0,
+   "wyoming_participation": 0,
+   "wyoming_status": "uncovered_no_facts"
+  },
+  "cross_check": "agree:dimension-and-grouped-fact-counts",
+  "fingerprints": {
+   "flagged_entity_count": {
+    "context": "entities",
+    "correct": 23,
+    "naive": null,
+    "tol": 0
+   },
+   "rsv_fact_entity_count": {
+    "context": "RSV-NET entities",
+    "correct": 15,
+    "naive": 23,
+    "tol": 0
+   },
+   "wyoming_participation_flag": {
+    "context": "flag",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   },
+   "wyoming_rsv_fact_rows": {
+    "context": "RSV-NET rows",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

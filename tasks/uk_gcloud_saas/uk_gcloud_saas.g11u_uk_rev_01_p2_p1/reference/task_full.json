@@ -1,0 +1,68 @@
+{
+ "task_id": "uk_gcloud_saas.g11u_uk_rev_01_p2_p1",
+ "title": "Clear a council support call-off timetable",
+ "type": "analyze",
+ "persona_context": "You support a public-sector procurement team with call-off duration decisions.",
+ "question": "It is 1 March 2019, and our council’s procurement team needs an approval note for a G-Cloud support service proposed for award on 15 March. The package starts with 20 months and includes one 10-month extension option written into the award terms. Please assess whether the timetable can be approved, report the total commitment cleared, and explain the remaining room for the initial commitment and further options, together with the longest overall call-off duration available.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "term_clearance": {
+     "type": "enum",
+     "allowed_values": [
+      "Cleared",
+      "Requires revision"
+     ],
+     "critical": true,
+     "desc": "The procurement team’s decision on the proposed duration package."
+    },
+    "initial_term_headroom_months": {
+     "type": "number",
+     "unit": "months",
+     "tolerance": 0.01,
+     "desc": "Remaining room for the initial commitment, in months; show a negative balance if it is too long.",
+     "critical": true
+    },
+    "extension_option_balance": {
+     "type": "number",
+     "unit": "options",
+     "tolerance": 0.01,
+     "desc": "Remaining capacity for extension options; show a negative balance if too many options are proposed."
+    },
+    "cleared_commitment_months": {
+     "type": "number",
+     "unit": "months",
+     "critical": true,
+     "tolerance": 0.01,
+     "desc": "The total months cleared for this proposal, including every option; report zero when the package cannot be cleared."
+    },
+    "framework_horizon_months": {
+     "type": "number",
+     "unit": "months",
+     "desc": "The longest total call-off duration available under the applicable agreement, in months.",
+     "tolerance": 0.01
+    }
+   }
+  }
+ },
+ "split": "work",
+ "line": "g11u",
+ "control": false,
+ "inputs": [],
+ "revision_event": "UK-REV-01-P2",
+ "revision_role": "P",
+ "period": "old",
+ "term_request": {
+  "award_date": "2019-03-15",
+  "initial_months": 20,
+  "extension_months": [
+   10
+  ],
+  "request_date": "2019-03-01"
+ }
+}

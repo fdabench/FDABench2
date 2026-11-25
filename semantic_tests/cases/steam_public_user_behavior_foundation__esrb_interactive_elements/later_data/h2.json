@@ -1,0 +1,6 @@
+{
+ "description": "A rating refresh adds descriptor 5 (violence content) to paid title Valheim (892970), cloned from an existing descriptor-5 row; both the naive and the documented counts rise by one.",
+ "sql": [
+  "INSERT INTO bridge_game_content_descriptor SELECT * REPLACE ('892970' AS steam_appid) FROM bridge_game_content_descriptor WHERE steam_appid = '271590' AND descriptor_id = '5' LIMIT 1"
+ ]
+}

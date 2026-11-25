@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving Lyft February 2025 records: three Midtown Center trips whose corrected dropoff is JFK Airport (airport_fee 2.5). Dropoff-only airport trips: gold counts them, pickup-only naive does not.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (132 AS dolocationid, 2.5 AS airport_fee) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-02' AND hvfhs_license_num = 'HV0005' AND pulocationid = 161 AND dolocationid = 230 LIMIT 3"
+ ]
+}

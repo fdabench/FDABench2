@@ -1,0 +1,64 @@
+{
+ "det": [
+  {
+   "field": "legacy_rows",
+   "check": "numeric_tolerance",
+   "expected": 2090431,
+   "critical": true
+  },
+  {
+   "field": "successor_rows",
+   "check": "numeric_tolerance",
+   "expected": 9759443,
+   "critical": false
+  },
+  {
+   "field": "overlap_days",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "critical": false
+  },
+  {
+   "field": "combined_family_rows",
+   "check": "numeric_tolerance",
+   "expected": 11849874,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.02.trap_1",
+   "kind": "naive",
+   "tag": "using only the successor label",
+   "detect": {
+    "field": "legacy_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.02.trap_2",
+   "kind": "naive",
+   "tag": "reporting the successor population as the family total",
+   "detect": {
+    "field": "combined_family_rows",
+    "value": 9759443,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "legacy_rows": 2090431,
+   "successor_rows": 9759443,
+   "overlap_days": 2,
+   "combined_family_rows": 11849874
+  },
+  "cross_check": "agree:label census and observed-window reconciliation",
+  "program": "reference/gold.py"
+ }
+}

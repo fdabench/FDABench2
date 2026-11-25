@@ -1,0 +1,202 @@
+{
+ "det": [
+  {
+   "field": "boroughs",
+   "check": "field_equals",
+   "expected": [
+    {
+     "reviewed_airport_dropoffs": 0,
+     "borough": "Bronx",
+     "reviewed_trip_rate": 1.6e-05,
+     "reviewed_trip_count": 44,
+     "reviewed_mean_trip_miles": 3.35975,
+     "total_trips": 2721892
+    },
+    {
+     "reviewed_airport_dropoffs": 3,
+     "borough": "Brooklyn",
+     "reviewed_trip_rate": 5.5e-05,
+     "reviewed_trip_count": 304,
+     "reviewed_mean_trip_miles": 3.364964,
+     "total_trips": 5502926
+    },
+    {
+     "reviewed_airport_dropoffs": 0,
+     "borough": "EWR",
+     "reviewed_trip_rate": 0.0,
+     "reviewed_trip_count": 0,
+     "reviewed_mean_trip_miles": null,
+     "total_trips": 2
+    },
+    {
+     "reviewed_airport_dropoffs": 6,
+     "borough": "Manhattan",
+     "reviewed_trip_rate": 9.1e-05,
+     "reviewed_trip_count": 692,
+     "reviewed_mean_trip_miles": 3.289994,
+     "total_trips": 7628723
+    },
+    {
+     "reviewed_airport_dropoffs": 3,
+     "borough": "Queens",
+     "reviewed_trip_rate": 2e-05,
+     "reviewed_trip_count": 87,
+     "reviewed_mean_trip_miles": 3.679862,
+     "total_trips": 4362504
+    },
+    {
+     "reviewed_airport_dropoffs": 0,
+     "borough": "Staten Island",
+     "reviewed_trip_rate": 6e-06,
+     "reviewed_trip_count": 2,
+     "reviewed_mean_trip_miles": 2.8415,
+     "total_trips": 320027
+    },
+    {
+     "reviewed_airport_dropoffs": 0,
+     "borough": "unknown",
+     "reviewed_trip_rate": 0.0,
+     "reviewed_trip_count": 0,
+     "reviewed_mean_trip_miles": null,
+     "total_trips": 805
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "total_trips",
+   "check": "numeric_tolerance",
+   "expected": 20536879,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "reviewed_trip_count",
+   "check": "numeric_tolerance",
+   "expected": 1129,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "reviewed_trip_rate",
+   "check": "numeric_tolerance",
+   "expected": 5.5e-05,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "priority_borough",
+   "check": "field_equals",
+   "expected": "Manhattan",
+   "critical": false
+  },
+  {
+   "field": "reviewed_airport_dropoffs",
+   "check": "numeric_tolerance",
+   "expected": 12,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r2-05_target.request_flag_substitution",
+   "ku_id": "nyc_urban_mobility.nyc-r2-05",
+   "kind": "naive",
+   "tag": "request_flag_substitution",
+   "detect": {
+    "field": "reviewed_trip_count",
+    "value": 570285,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r2-05_target.dropoff_join_omitted",
+   "ku_id": "nyc_urban_mobility.nyc-r2-05",
+   "kind": "naive",
+   "tag": "dropoff_join_omitted",
+   "detect": {
+    "field": "reviewed_airport_dropoffs",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "reviewed_airport_dropoffs": 12,
+   "boroughs": [
+    {
+     "reviewed_airport_dropoffs": 0,
+     "borough": "Bronx",
+     "reviewed_trip_rate": 1.6e-05,
+     "reviewed_trip_count": 44,
+     "reviewed_mean_trip_miles": 3.35975,
+     "total_trips": 2721892
+    },
+    {
+     "reviewed_airport_dropoffs": 3,
+     "borough": "Brooklyn",
+     "reviewed_trip_rate": 5.5e-05,
+     "reviewed_trip_count": 304,
+     "reviewed_mean_trip_miles": 3.364964,
+     "total_trips": 5502926
+    },
+    {
+     "reviewed_airport_dropoffs": 0,
+     "borough": "EWR",
+     "reviewed_trip_rate": 0.0,
+     "reviewed_trip_count": 0,
+     "reviewed_mean_trip_miles": null,
+     "total_trips": 2
+    },
+    {
+     "reviewed_airport_dropoffs": 6,
+     "borough": "Manhattan",
+     "reviewed_trip_rate": 9.1e-05,
+     "reviewed_trip_count": 692,
+     "reviewed_mean_trip_miles": 3.289994,
+     "total_trips": 7628723
+    },
+    {
+     "reviewed_airport_dropoffs": 3,
+     "borough": "Queens",
+     "reviewed_trip_rate": 2e-05,
+     "reviewed_trip_count": 87,
+     "reviewed_mean_trip_miles": 3.679862,
+     "total_trips": 4362504
+    },
+    {
+     "reviewed_airport_dropoffs": 0,
+     "borough": "Staten Island",
+     "reviewed_trip_rate": 6e-06,
+     "reviewed_trip_count": 2,
+     "reviewed_mean_trip_miles": 2.8415,
+     "total_trips": 320027
+    },
+    {
+     "reviewed_airport_dropoffs": 0,
+     "borough": "unknown",
+     "reviewed_trip_rate": 0.0,
+     "reviewed_trip_count": 0,
+     "reviewed_mean_trip_miles": null,
+     "total_trips": 805
+    }
+   ],
+   "reviewed_trip_rate": 5.5e-05,
+   "reviewed_trip_count": 1129,
+   "priority_borough": "Manhattan",
+   "total_trips": 20536879
+  },
+  "cross_check": "independent borough and endpoint aggregation",
+  "program": "reference/gold.py"
+ }
+}

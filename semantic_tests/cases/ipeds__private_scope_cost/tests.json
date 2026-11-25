@@ -1,0 +1,80 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '1', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100601095367', 'Prince''s Barber Academy', 'OH', '3', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100108127101', 'Edward Via College of Osteopathic Medicine', 'VA', '2', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100354546567', 'South University-West Palm Beach', 'FL', '1', '0.1818', '34421', '29798', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '2', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "CA": [
+    52382.028846153844,
+    52476.276190476194
+   ],
+   "ALL": [
+    43759.95507692308,
+    43771.34378843789
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '3', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "CA": [
+    52382.028846153844,
+    52476.276190476194
+   ],
+   "ALL": [
+    43759.95507692308,
+    43771.34378843789
+   ]
+  }
+ }
+]

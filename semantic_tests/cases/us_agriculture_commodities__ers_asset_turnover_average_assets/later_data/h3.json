@@ -1,0 +1,7 @@
+{
+ "description": "Re-sent 2026 US farm-sector assets (unchanged) and a revised (higher) 2026 value of production appended together by an ERS forecast update.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (4544211377.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'US' AND artificialKey = 'FAAUSFA--EXP' AND Year = 2026 LIMIT 1",
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (590000000.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'US' AND artificialKey = 'FIAUSVPAS--P' AND Year = 2026 LIMIT 1"
+ ]
+}

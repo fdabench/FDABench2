@@ -1,0 +1,21 @@
+{
+ "case_id": "ofac_sanctions__sdn_blocking_scope",
+ "space": "ofac_sanctions",
+ "def_id": "ofac_sanctions.doc.sdn_blocking_scope",
+ "rule": "The SDN blocking population counts only SDN-list subjects; records on OFAC's non-SDN consolidated lists are not added to the blocking denominator.",
+ "quote": "all of its non-SDN sanctions lists",
+ "doc_path": "output/documents/methodology/ofac_sdn_data_spec/raw/consolidated_list_data_format.html",
+ "doc_url": "https://web.archive.org/web/20230401200929id_/https://ofac.treasury.gov/consolidated-sanctions-list-non-sdn-lists",
+ "db": "${DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb",
+ "tables": [
+  "fact_sdn_entity"
+ ],
+ "key_cols": [
+  "entity_type"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The database holds both SDN and non-SDN consolidated-list subjects in parallel tables with the same shape; an analyst sizing blocking exposure can easily union them, inflating the denominator, whereas OFAC's documentation separates the SDN (blocking) list from its non-SDN lists, which carry narrower, non-blocking restrictions."
+ },
+ "definition": "The SDN list is the blocking population; non-SDN consolidated-list records are not automatically part of that SDN blocking denominator."
+}

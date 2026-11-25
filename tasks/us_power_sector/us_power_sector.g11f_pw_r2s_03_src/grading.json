@@ -1,0 +1,91 @@
+{
+ "det": [
+  {
+   "field": "multi_reactor_station_count",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "reactors_at_multi_reactor_stations",
+   "check": "numeric_tolerance",
+   "expected": 10,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "largest_station_reactor_count",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "multi_reactor_generation_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 91.392595,
+   "critical": false,
+   "atol": 1e-05,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_03_src.multi_reactor_station_count",
+   "kind": "naive",
+   "tag": "reactor_as_station",
+   "detect": {
+    "field": "multi_reactor_station_count",
+    "value": 0,
+    "atol": 0,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_03_src.reactors_at_multi_reactor_stations",
+   "kind": "naive",
+   "tag": "reactor_as_station",
+   "detect": {
+    "field": "reactors_at_multi_reactor_stations",
+    "value": 0,
+    "atol": 0,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_03_src.largest_station_reactor_count",
+   "kind": "naive",
+   "tag": "reactor_as_station",
+   "detect": {
+    "field": "largest_station_reactor_count",
+    "value": 1,
+    "atol": 0,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_03_src.multi_reactor_generation_share_pct",
+   "kind": "naive",
+   "tag": "reactor_as_station",
+   "detect": {
+    "field": "multi_reactor_generation_share_pct",
+    "value": 0.0,
+    "atol": 1e-05,
+    "rtol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "largest_station_reactor_count": 2,
+   "multi_reactor_generation_share_pct": 91.392595,
+   "multi_reactor_station_count": 5,
+   "reactors_at_multi_reactor_stations": 10
+  }
+ }
+}

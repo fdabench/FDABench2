@@ -1,0 +1,58 @@
+{
+  "coerce_missing": {
+    "context": "Count missing values after coalescing failed numeric parses to zero.",
+    "correct": 1,
+    "field": "exception_rows",
+    "naive": 0,
+    "tol": 0
+  },
+  "deduplicate_fuel": {
+    "context": "Keep the largest prime-mover heat row for each fuel instead of summing.",
+    "correct": 10378301,
+    "field": "total_fuel_consumption_mmbtu",
+    "naive": 9973700.0,
+    "tol": 0
+  },
+  "discard_missing_records": {
+    "context": "Remove exception rows before counting source coverage.",
+    "correct": 6,
+    "field": "source_rows",
+    "naive": 5,
+    "tol": 0
+  },
+  "national_denominator": {
+    "context": "Divide the leading local fuel heat by national heat for the reporting month.",
+    "correct": 0.540312,
+    "field": "top_fuels.0.share",
+    "naive": 0.001488,
+    "tol": 1e-06
+  },
+  "physical_units_as_heat": {
+    "context": "Add fuel quantities without reconciling their heterogeneous physical units.",
+    "correct": 10378301,
+    "field": "total_fuel_consumption_mmbtu",
+    "naive": 5730039.0,
+    "tol": 0
+  },
+  "plant_history_heat": {
+    "context": "Sum plant history instead of the monthly population.",
+    "correct": 10378301,
+    "field": "total_fuel_consumption_mmbtu",
+    "naive": 716589367.0,
+    "tol": 0
+  },
+  "plant_history_rows": {
+    "context": "Count all years for the plant identifier.",
+    "correct": 6,
+    "field": "source_rows",
+    "naive": 492,
+    "tol": 0
+  },
+  "whole_year_rows": {
+    "context": "Omit the requested reporting month.",
+    "correct": 6,
+    "field": "source_rows",
+    "naive": 72,
+    "tol": 0
+  }
+}

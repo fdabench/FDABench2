@@ -1,0 +1,44 @@
+{
+ "task_id": "nyc_urban_mobility.g11k_nyc-r1-04_t1",
+ "title": "Weather product revenue coverage",
+ "type": "analysis",
+ "persona_context": "You support Customer Insights.",
+ "question": "Customer Insights is sizing a weather-aware yellow-taxi product from the February 2024 filing and the supplied pickup-zone weather-station crosswalk. Report the number of rides reviewed, the percentage assignable to a weather station, and the number and recorded passenger charges of rides unavailable for weather assignment. This will establish the product’s addressable revenue.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reviewed_rides": {
+     "type": "integer",
+     "desc": "Rides represented in the coverage review.",
+     "unit": "rides",
+     "critical": true
+    },
+    "weather_reach_pct": {
+     "type": "number",
+     "desc": "Percentage of reviewed rides whose pickup can be assigned a weather station.",
+     "unit": "percent",
+     "critical": true,
+     "rounding": "6 decimals"
+    },
+    "unavailable_rides": {
+     "type": "integer",
+     "desc": "Rides for which pickup weather assignment is unavailable.",
+     "unit": "rides",
+     "critical": false
+    },
+    "unavailable_revenue_usd": {
+     "type": "number",
+     "desc": "Recorded passenger charges on rides for which pickup weather assignment is unavailable.",
+     "unit": "USD",
+     "critical": false,
+     "rounding": "2 decimals"
+    }
+   }
+  }
+ }
+}

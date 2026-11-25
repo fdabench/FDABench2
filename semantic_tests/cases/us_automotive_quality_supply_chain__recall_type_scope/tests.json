@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_recall_campaign",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_787649391', '25V149', NULL, NULL, NULL, 'EQUIPMENT', 'REMEDY INSTRUCTIONS FOR RECALL 25V149', NULL, NULL, 'Recall document index row from RCL_FROM_2025_2026.csv', 'FOREST RIVER', 'AURORA', '2025', 'Vehicle or equipment', '20', NULL, '25V', NULL, NULL, 'RCRIT-25V149-4093.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2025_2026_extracted/RCL_FROM_2025_2026.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RCRIT-25V149-4093.pdf\", \"MAKE\": \"FOREST RIVER\", \"MODEL\": \"AURORA\", \"MODEL YEAR\": \"2025\", \"NHTSA ID\": \"25V149\", \"SUMMARY\": \"REMEDY INSTRUCTIONS FOR RECALL 25V149\"}', 'moderate')"
+  ],
+  "expected_diff": {
+   "2025": [
+    4669.0,
+    4670.0
+   ],
+   "ALL": [
+    216407.0,
+    216408.0
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_recall_campaign",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_319556306', '21V870', NULL, NULL, NULL, 'EQUIPMENT', '21S47 Renotification. Mailed June 14, 2023', NULL, NULL, 'Recall document index row from RCL_FROM_2020_2024.csv', 'FORD', 'EXPLORER', '2021', 'Vehicle or equipment', '20', NULL, '21V', NULL, NULL, 'RCRN-21V870-3220.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2020_2024_extracted/RCL_FROM_2020_2024.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RCRN-21V870-3220.pdf\", \"MAKE\": \"FORD\", \"MODEL\": \"EXPLORER\", \"MODEL YEAR\": \"2021\", \"NHTSA ID\": \"21V870\", \"SUMMARY\": \"21S47 Renotification. Mailed June 14, 2023\"}', 'moderate')"
+  ],
+  "expected_diff": {
+   "2021": [
+    45885.0,
+    45886.0
+   ],
+   "ALL": [
+    216407.0,
+    216408.0
+   ]
+  }
+ }
+]

@@ -1,0 +1,129 @@
+{
+ "det": [
+  {
+   "id": "measurement_review_count",
+   "field": "measurement_review_count",
+   "expected": 36,
+   "critical": true,
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "jurisdiction_observation_count",
+   "field": "jurisdiction_observation_count",
+   "expected": 407,
+   "critical": true,
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "record_reconciliation_adjustment",
+   "field": "record_reconciliation_adjustment",
+   "expected": 1,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "product_rows",
+   "field": "product_rows",
+   "expected": [
+    {
+     "pathogen_label": "COVID",
+     "row_count": 444,
+     "source_label": "cdc_covid_vax_jurisdiction"
+    },
+    {
+     "pathogen_label": "FLU",
+     "row_count": 222,
+     "source_label": "cdc_fluvaxview"
+    }
+   ],
+   "critical": false,
+   "check": "list_exact"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-04_near.all_repeats_are_conflicts",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "all_repeats_are_conflicts",
+   "detect": {
+    "field": "measurement_review_count",
+    "value": 37,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-04_near.collapse_conflicting_measurements",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "collapse_conflicting_measurements",
+   "detect": {
+    "field": "record_reconciliation_adjustment",
+    "value": 37,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-04_near.pooled_product_keys",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "pooled_product_keys",
+   "detect": {
+    "field": "jurisdiction_observation_count",
+    "value": 623,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "measurement_review_count": 36,
+   "jurisdiction_observation_count": 407,
+   "record_reconciliation_adjustment": 1,
+   "product_rows": [
+    {
+     "pathogen_label": "COVID",
+     "row_count": 444,
+     "source_label": "cdc_covid_vax_jurisdiction"
+    },
+    {
+     "pathogen_label": "FLU",
+     "row_count": 222,
+     "source_label": "cdc_fluvaxview"
+    }
+   ]
+  },
+  "fingerprints": {
+   "all_repeats_are_conflicts": {
+    "correct": 36,
+    "field": "measurement_review_count",
+    "naive": 37,
+    "tol": 0
+   },
+   "collapse_conflicting_measurements": {
+    "correct": 1,
+    "field": "record_reconciliation_adjustment",
+    "naive": 37,
+    "tol": 0
+   },
+   "pooled_product_keys": {
+    "correct": 407,
+    "field": "jurisdiction_observation_count",
+    "naive": 623,
+    "tol": 0
+   }
+  },
+  "cross_check": "Runtime warehouse calculation; scoped factory and independent reconciliation recorded in acceptance report.",
+  "program": "reference/gold.py"
+ }
+}

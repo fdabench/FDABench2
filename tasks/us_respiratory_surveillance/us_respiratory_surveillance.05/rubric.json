@@ -1,0 +1,103 @@
+{
+ "task_id": "us_respiratory_surveillance.05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The state coverage endpoint comes from year-week pairs in fact_pi_mortality_weekly_state, with fact_pi_mortality_weekly_natl queried separately for its continuation endpoint.",
+   "fails_when": "The latest week across both mortality products is assigned to state detail, or the year and week maxima are taken independently."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The P&I interval uses the confidentiality range stated for empty death cells in nchs_pi_mortality_methodology.html.",
+   "fails_when": "Blank P&I cells are treated as zero deaths, dropped from both interval endpoints, or assigned an unsupported imputation range."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Only All Ages rows contribute to the state P&I total, because the state table also carries age components for the same jurisdiction and week.",
+   "fails_when": "The age-specific rows are added to All Ages, or an age component is substituted for the jurisdiction total."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The written interval is identified as a bound on recorded state P&I cells during the observed portion of the requested quarter, rather than a bound on the entire quarter's eventual deaths.",
+   "fails_when": "The interval is presented as complete quarter mortality despite missing reporting weeks or future death-certificate revisions."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "P&I is measured with pneumonia_or_influenza, whose union counts cannot be replaced by adding pneumonia_deaths and influenza_deaths.",
+   "fails_when": "The numerator is reconstructed by adding overlapping cause counts or is replaced with pneumonia_influenza_or_covid."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The quarter's observed coverage counts distinct MMWR weeks with state records after restricting to the requested week interval, independently of how many jurisdictions report in each week.",
+   "fails_when": "State-age rows are counted as weeks or absent requested weeks are manufactured as zero-death observations."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The handoff recommendation preserves the national product's US geography and demographic breakdown rather than treating its later rows as replacement state observations.",
+   "fails_when": "National Age Group, Sex, or Race/Ethnicity records are appended to the state series as if they provided missing jurisdiction detail."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Both P&I endpoints start with the same sum of published numeric counts and differ only in the contribution assigned to suppressed cells that actually have a state record.",
+   "fails_when": "The upper endpoint changes observed numeric deaths or assigns suppression contributions to wholly absent state-week records."
+  },
+  {
+   "id": "r9",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The jurisdiction sum excludes the US aggregate that is stored alongside individual states in fact_pi_mortality_weekly_state, preventing national deaths from being counted again as another state.",
+   "fails_when": "The US row contributes to the state-and-DC P&I interval or is treated as an additional state jurisdiction."
+  }
+ ]
+}

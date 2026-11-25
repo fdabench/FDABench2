@@ -1,0 +1,97 @@
+{
+ "det": [
+  {
+   "id": "origination_records",
+   "field": "origination_records",
+   "check": "numeric_tolerance",
+   "expected": 67505,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "broker_records",
+   "field": "broker_records",
+   "check": "numeric_tolerance",
+   "expected": 12153,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "broker_share_percent",
+   "field": "broker_share_percent",
+   "check": "numeric_tolerance",
+   "expected": 18.0,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "id": "lender_count",
+   "field": "lender_count",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "tract_count",
+   "field": "tract_count",
+   "check": "numeric_tolerance",
+   "expected": 4884,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_39.trap.naive_1",
+   "kind": "naive",
+   "tag": "all_years",
+   "detect": {
+    "field": "origination_records",
+    "value": 767708,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_39.trap.naive_2",
+   "kind": "naive",
+   "tag": "exclude_broker",
+   "detect": {
+    "field": "broker_records",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "origination_records": 67505,
+   "broker_records": 12153,
+   "broker_share_percent": 18.0,
+   "lender_count": 2,
+   "tract_count": 4884
+  },
+  "fingerprints": {
+   "record_total": {
+    "correct": 67505,
+    "naive": 767708,
+    "tol": 0
+   },
+   "broker_total": {
+    "correct": 12153,
+    "naive": 0,
+    "tol": 0
+   },
+   "broker_share": {
+    "correct": 18.0,
+    "naive": 0.0,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

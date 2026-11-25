@@ -1,0 +1,6 @@
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import duckdb,json
+c=duckdb.connect(f'{_DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb',read_only=True)
+q=lambda s:c.execute(s).fetchone()[0]
+n=q('select count(*) from fact_enforcement_settlement where year=2024'); total=float(q('select coalesce(sum(penalty_amount_usd),0) from fact_enforcement_settlement where year=2024')); avg=total/n; vd=int(q("select count(*) from fact_enforcement_settlement where year=2024 and lower(voluntary_self_disclosure)='yes'")); eg=int(q("select count(*) from fact_enforcement_settlement where year=2024 and lower(egregious)='yes'")); act=q("select action_type from fact_enforcement_settlement where year=2024 group by action_type order by count(*) desc, action_type limit 1"); ans={'settlement_cases':int(n),'penalty_total_usd':total,'average_penalty_usd':avg,'voluntary_disclosure_cases':vd,'egregious_cases':eg,'dominant_action_type':act or 'other'}; print(json.dumps({'task_id':'ofac_sanctions.g11w_07','answer':ans,'fingerprints':{'settlement_cases':{'correct':int(n),'naive':0}}},separators=(',',':')))

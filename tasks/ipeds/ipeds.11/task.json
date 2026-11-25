@@ -1,0 +1,69 @@
+{
+ "task_id": "ipeds.11",
+ "title": "Set national jurisdiction scope",
+ "type": "report",
+ "question": "I’m validating the national jurisdiction scope for the cost summary. Please use the jurisdiction crosswalk to describe the included groups, quantify the jurisdiction-code coverage and the size of the additional grouping, and state whether the scope is complete. Include the reference-row count needed to reconcile the state dimension in the methods note.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/methods_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "jurisdiction_scope": {
+     "type": "list",
+     "desc": "Jurisdiction groups included in the national cost summary, listed alphabetically.",
+     "unit": "labels",
+     "rounding": "exact"
+    },
+    "scope_complete": {
+     "type": "boolean",
+     "desc": "Whether the national cost summary covers its intended jurisdiction scope.",
+     "unit": "boolean",
+     "rounding": "exact"
+    },
+    "covered_jurisdiction_codes": {
+     "type": "number",
+     "desc": "Number of distinct jurisdiction codes represented in the crosswalk.",
+     "unit": "jurisdictions",
+     "rounding": "integer"
+    },
+    "other_jurisdiction_count": {
+     "type": "number",
+     "desc": "Count of distinct codes in the additional jurisdiction grouping.",
+     "unit": "jurisdictions",
+     "rounding": "integer"
+    },
+    "scope_group_count": {
+     "type": "number",
+     "desc": "Number of jurisdiction groups used by the summary.",
+     "unit": "groups",
+     "rounding": "integer"
+    },
+    "dim_state_duplicate_rows": {
+     "type": "number",
+     "desc": "Number of additional records in the state reference.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 19,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

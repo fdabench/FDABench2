@@ -1,0 +1,77 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11w_03",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "forecast_errors contains one signed dollar error for each 2022 national corn forecast, computed as forecast bushels minus completed bushels at the marketing-year price received.",
+   "fails_when": "A release is missing or duplicated, the sign is reversed, or an entry fails the production-difference valuation.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "mean_absolute_error_dollars is the mean of the absolute dollar errors in the release comparison, rounded to cents.",
+   "fails_when": "The analyst report averages signed errors, sums exposures without averaging, or reports a value inconsistent with the release errors.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "latest_error_dollars equals the dollar error for the chronologically last forecast, and worst_forecast_month identifies the largest absolute error with the stated tie break.",
+   "fails_when": "Either selected release is wrong or its reported dollar error is inconsistent with the release comparison.",
+   "id": "r3"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "forecast_count agrees with the distinct forecast releases represented in the dollar-error comparison.",
+   "fails_when": "The count includes the completed harvest or differs from the distinct releases evaluated.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The reference calculation joins national corn production to the corn PRICE RECEIVED series in fact_nass_annual_prices using the 2022 marketing-year observation in dollars per bushel.",
+   "fails_when": "The price join uses another crop, period, unit, geography, or multiple price observations, or no price-source evidence is available.",
+   "id": "r5"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The completed-harvest baseline selects the YEAR production snapshot before calculating forecast errors.",
+   "fails_when": "Commands include_forecasts in the completed total, substitute a forecast as the baseline, or do not establish baseline selection.",
+   "id": "r6"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The forecast comparison is expressed as dollar errors with positive values meaning overestimation, and release months run in calendar order.",
+   "fails_when": "Reported quantities are presented as revenues or bushel errors instead of dollar errors, the sign interpretation is reversed, or months are sorted alphabetically.",
+   "id": "r7"
+  }
+ ]
+}

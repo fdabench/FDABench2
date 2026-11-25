@@ -1,0 +1,65 @@
+{
+ "task_id": "eu_electricity_market.g11x_eu-r2-02_i3",
+ "title": "France storage-vintage vocabulary refresh",
+ "type": "semantic",
+ "persona_context": "You are an electricity-market data steward documenting a France source-vocabulary change for downstream storage accounting.",
+ "question": "The France storage-accounting team is refreshing its vocabulary map from the 2023 download to the 2025 download. Compare the category lists, then summarize the two storage series and their energy reconciliation. Return the new labels, discharge and charging energy, and the non-missing observations used.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "new_types": {
+     "type": "list",
+     "desc": "Production category labels that appear in the France 2025 download and not in the France 2023 download, kept in alphabetical order."
+    },
+    "net_rule": {
+     "type": "enum",
+     "allowed": [
+      "combine the signed readings",
+      "use discharge only",
+      "subtract the charging magnitude"
+     ],
+     "desc": "Describe how the discharge and charging readings are combined for the storage energy reconciliation."
+    },
+    "battery_discharge_mwh": {
+     "type": "number",
+     "desc": "Energy from the 2025 France Battery series after quarter-hour integration, reported in MWh.",
+     "unit": "MWh",
+     "rounding": "3 decimals"
+    },
+    "battery_charge_mwh": {
+     "type": "number",
+     "desc": "Energy from the 2025 France Battery Consumption series after quarter-hour integration, reported in MWh.",
+     "unit": "MWh",
+     "rounding": "3 decimals"
+    },
+    "storage_nonnull_rows": {
+     "type": "number",
+     "desc": "Count of non-missing quarter-hour readings across the two 2025 France storage series.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 17,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "det": [
+  {
+   "field": "segment_rows",
+   "check": "numeric_tolerance",
+   "expected": 1279,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "endpoint_slots",
+   "check": "numeric_tolerance",
+   "expected": 2558,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "matched_endpoint_slots",
+   "check": "numeric_tolerance",
+   "expected": 25,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "unmatched_endpoint_slots",
+   "check": "numeric_tolerance",
+   "expected": 2533,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "matched_endpoint_share",
+   "check": "numeric_tolerance",
+   "expected": 0.009773,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "null_destination_slots",
+   "check": "numeric_tolerance",
+   "expected": 1279,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "scope_verdict",
+   "check": "field_equals",
+   "expected": "Reference coverage review",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.one_endpoint_denominator",
+   "ku_id": "us_aviation_ops.t100_airport_crosswalk_gap",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "endpoint_slots",
+    "value": 1279,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.inner_join_drop",
+   "ku_id": "us_aviation_ops.t100_airport_crosswalk_gap",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "unmatched_endpoint_slots",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "segment_rows": 1279,
+   "endpoint_slots": 2558,
+   "matched_endpoint_slots": 25,
+   "unmatched_endpoint_slots": 2533,
+   "matched_endpoint_share": 0.009773,
+   "null_destination_slots": 1279,
+   "scope_verdict": "Reference coverage review"
+  },
+  "cross_check": "agree:independent source reconciliation",
+  "fingerprints": {
+   "endpoint_slots": {
+    "correct": 2558,
+    "naive": 1279,
+    "tol": 0,
+    "context": "two endpoint slots per segment"
+   },
+   "matched_endpoint_slots": {
+    "correct": 25,
+    "naive": 0,
+    "tol": 0,
+    "context": "crosswalk matches"
+   },
+   "unmatched_endpoint_slots": {
+    "correct": 2533,
+    "naive": 0,
+    "tol": 0,
+    "context": "left-join retention"
+   },
+   "matched_endpoint_share": {
+    "correct": 0.009773,
+    "naive": 0.019547,
+    "tol": 1e-06,
+    "context": "endpoint denominator"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

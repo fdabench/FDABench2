@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "field": "screened_institutions",
+   "check": "numeric_tolerance",
+   "expected": 203,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "field": "screened_assets_usd",
+   "check": "numeric_tolerance",
+   "expected": 111488807000,
+   "critical": false,
+   "atol": 1
+  },
+  {
+   "field": "screened_deposits_usd",
+   "check": "numeric_tolerance",
+   "expected": 93533140000,
+   "critical": true,
+   "atol": 1
+  },
+  {
+   "field": "asset_ceiling_usd",
+   "check": "numeric_tolerance",
+   "expected": 11835000000,
+   "critical": false,
+   "atol": 1
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_p2.other_rule.screened_institutions",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "screened_institutions",
+    "value": 204,
+    "atol": 0.1
+   },
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_p2.other_rule.screened_assets_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "screened_assets_usd",
+    "value": 123454115000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_p2.other_rule.screened_deposits_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "screened_deposits_usd",
+    "value": 104719078000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_p2.other_rule.asset_ceiling_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "asset_ceiling_usd",
+    "value": 12179000000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "screened_institutions": 203,
+   "screened_assets_usd": 111488807000,
+   "screened_deposits_usd": 93533140000,
+   "asset_ceiling_usd": 11835000000
+  },
+  "program": "reference/gold.py"
+ }
+}

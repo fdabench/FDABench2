@@ -1,0 +1,123 @@
+{
+ "det": [
+  {
+   "field": "unmatched_documentaries",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "field": "unmatched_1994",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "field": "manual_research_titles",
+   "check": "list_exact",
+   "expected": [
+    "Last Klezmer: Leopold Kozlowski, His Life and Music, The (1994)"
+   ],
+   "critical": false
+  },
+  {
+   "field": "documentary_readiness",
+   "check": "numeric_tolerance",
+   "expected": 0.997050147,
+   "critical": false,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_src.naive.unmatched_documentaries",
+   "kind": "naive",
+   "tag": "link_row_as_destination",
+   "detect": {
+    "field": "unmatched_documentaries",
+    "value": 0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_src.naive.unmatched_1994",
+   "kind": "naive",
+   "tag": "link_row_as_destination",
+   "detect": {
+    "field": "unmatched_1994",
+    "value": 0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_src.naive.manual_research_titles",
+   "kind": "naive",
+   "tag": "link_row_as_destination",
+   "detect": {
+    "field": "manual_research_titles",
+    "value": []
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_src.naive.documentary_readiness",
+   "kind": "naive",
+   "tag": "link_row_as_destination",
+   "detect": {
+    "field": "documentary_readiness",
+    "value": 1.0,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "unmatched_documentaries": 1,
+   "unmatched_1994": 1,
+   "manual_research_titles": [
+    "Last Klezmer: Leopold Kozlowski, His Life and Music, The (1994)"
+   ],
+   "documentary_readiness": 0.997050147
+  },
+  "naive": {
+   "unmatched_documentaries": 0,
+   "unmatched_1994": 0,
+   "manual_research_titles": [],
+   "documentary_readiness": 1.0
+  },
+  "fingerprints": {
+   "unmatched_documentaries": {
+    "correct": 1,
+    "naive": 0,
+    "tol": 0.1,
+    "context": "Documentary-only titles needing manual TMDB matching"
+   },
+   "unmatched_1994": {
+    "correct": 1,
+    "naive": 0,
+    "tol": 0.1,
+    "context": "Unmatched titles released in 1994"
+   },
+   "manual_research_titles": {
+    "correct": [
+     "Last Klezmer: Leopold Kozlowski, His Life and Music, The (1994)"
+    ],
+    "naive": [],
+    "tol": 0,
+    "context": "Alphabetized titles needing matching"
+   },
+   "documentary_readiness": {
+    "correct": 0.997050147,
+    "naive": 1.0,
+    "tol": 1e-06,
+    "context": "Documentary-only share ready for TMDB lookup"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

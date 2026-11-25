@@ -1,0 +1,6 @@
+{
+ "description": "Two new California private nonprofit institutions are added (cloned from existing CA nonprofit rows with numeric cost, new unitids). Both the inclusive and the nonprofit-only means move.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('98' || unitid AS unitid) FROM fact_scorecard_institution WHERE state = 'CA' AND control = '2' AND TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL ORDER BY unitid LIMIT 2"
+ ]
+}

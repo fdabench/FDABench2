@@ -1,0 +1,435 @@
+scenario_id: us_power_sector
+sources:
+
+  - id: eia923_monthly
+    name: EIA Form 923 — Power Plant Operations Report
+    layer: generation
+    official_url: https://www.eia.gov/electricity/data/eia923/
+    description: >
+      Monthly plant-and-prime-mover-level generation, fuel consumption,
+      fuel receipts and stocks. Annual ZIP archives contain xlsx workbooks
+      with multiple tabs (Generation & Fuel Data, Boiler Fuel, Fuel
+      Receipts & Costs, Plant Frame). Anchor source — ORIS plant_id is the
+      universal join key.
+    acquisition_mode: structured_download
+    artifact_format: xlsx
+    cadence: monthly
+    refresh_strategy: replace_window
+    priority: critical
+    time_scope:
+      start: "2018-01"
+      end: "2025-12"
+      last_extracted: null
+    entities: [plant, generator, fuel_type, time]
+    join_keys: [plant_id_eia, year, month, prime_mover_code, energy_source_code]
+    join_strength: strong
+    supports_tables:
+      - fact_eia923_generation
+      - fact_eia923_fuel_consumption
+      - fact_eia923_fuel_receipts
+      - fact_eia923_boiler_fuel
+    outputs:
+      - output/datasets/generation/raw/eia923/
+      - output/datasets/generation/tables/eia923/
+      - output/datasets/fuel_consumption/tables/eia923/
+    script: scripts/eia923.py
+    implementation_status: implemented
+    notes:
+      - >
+        URL pattern: https://www.eia.gov/electricity/data/eia923/xls/f923_{YYYY}.zip for current,
+        https://www.eia.gov/electricity/data/eia923/archive/xls/f923_{YYYY}.zip for archived.
+        Bootstrap should try archive first then current as fallback.
+      - >
+        Schema breaks at 2020 (storage handling) and 2023 (renewable detail).
+        Read with all columns as string; stamp report_year + report_month
+        as agent-introduced metadata. Maintain per-year column-mapping
+        notes/eia923_schema_map.md.
+
+  - id: eia860_annual
+    name: EIA Form 860 — Annual Generator Inventory & Plant Snapshot
+    layer: generator
+    official_url: https://www.eia.gov/electricity/data/eia860/
+    description: >
+      Annual snapshot of plants, generators, owners, retirements, and
+      planned additions. Each cycle is a complete plant universe at
+      year-end. Boiler-generator association file lives here too. SCD2
+      base for plant + generator dimensions across the 8 cycles.
+    acquisition_mode: structured_download
+    artifact_format: xlsx
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: critical
+    time_scope:
+      start: "2018"
+      end: "2024"
+      last_extracted: null
+    entities: [plant, generator, boiler, utility, state]
+    join_keys: [plant_id_eia, generator_id, utility_id_eia, report_year]
+    join_strength: strong
+    supports_tables:
+      - dim_plant_yearly
+      - dim_generator_yearly
+      - dim_utility_yearly
+      - dim_boiler_yearly
+      - bridge_boiler_generator
+      - fact_generator_status_event
+    outputs:
+      - output/datasets/generator/raw/eia860/
+      - output/datasets/generator/tables/eia860/
+    script: scripts/eia860.py
+    implementation_status: implemented
+    notes:
+      - >
+        URL pattern: https://www.eia.gov/electricity/data/eia860/xls/eia860{YYYY}.zip for current,
+        archive/xls/ for past years. 2025 cycle published ~September 2026
+        (after run window) — last available is 2024 cycle.
+      - >
+        Each ZIP contains: 1_-_Plant.xlsx, 2_-_Plant.xlsx (varies),
+        3_1_Generator_Y{year}.xlsx, 6_1_EnviroAssoc_Y{year}.xlsx, etc.
+        File naming was reorganized in 2013; 2018-onward layout is stable.
+      - >
+        Plant retirements and new builds across cycles are the source of
+        SCD2 chain richness. fact_generator_status_event is derived by
+        diffing dim_generator_yearly across consecutive cycles.
+
+  - id: epa_cems_hourly
+    name: EPA CAMD Hourly Continuous Emission Monitoring (via PUDL)
+    layer: emissions
+    official_url: https://campd.epa.gov/data/bulk-data-files
+    description: >
+      Hourly unit-level SO2, NOx, CO2 mass emissions and gross load (MW)
+      for ~1300 fossil units, mandated under Title IV / Acid Rain / CSAPR.
+      Sourced via PUDL nightly parquet (s3://pudl.catalyst.coop/nightly/
+      core_epacems__hourly_emissions/) for cleaner harmonization with
+      EIA plant_id. Raw upstream is api.epa.gov/easey/bulk-files (requires
+      free API key) and not used in this scenario by default.
+    acquisition_mode: structured_download
+    artifact_format: parquet
+    cadence: quarterly
+    refresh_strategy: replace_window
+    priority: critical
+    time_scope:
+      start: "2018-Q1"
+      end: "2025-Q4"
+      last_extracted: null
+    entities: [plant, unit_camd, time]
+    join_keys: [plant_id_eia, emissions_unit_id_epa, operating_datetime_utc]
+    join_strength: strong
+    supports_tables:
+      - fact_cems_hourly_emissions
+      - dim_unit_camd
+      - bridge_eia_camd_unit
+    outputs:
+      - output/datasets/emissions/raw/cems/
+      - output/datasets/emissions/tables/cems/
+    script: scripts/epa_cems.py
+    implementation_status: implemented
+    notes:
+      - >
+        PUDL nightly URLs:
+        https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/core_epacems__hourly_emissions.parquet
+        (single partitioned dataset). Filter to 2018-2025 on read.
+      - >
+        Boiler-generator-CEMS unit mapping comes from PUDL
+        core_epa__assn_eia_epacamd_subplant_ids and
+        core_eia860__scd_boiler_generator_assn (preserved as
+        bridge_eia_camd_unit). Many-to-many at the unit-subplant level.
+      - >
+        ~50M rows over 8 years; partition output parquet by year on write.
+
+  - id: ferc_form1_finance
+    name: FERC Form 1 — Annual Report of Major Electric Utilities (via PUDL)
+    layer: utility_finance
+    official_url: https://www.ferc.gov/general-information-1/electric-industry-forms/form-no-1-electric-utility-annual
+    description: >
+      Annual financial and operating statements filed by jurisdictional
+      electric utilities. FoxPro database 1994-2020; XBRL filings 2021+.
+      Sourced via PUDL ferc1.sqlite which harmonizes both formats into a
+      single relational structure.
+    acquisition_mode: sqlite_copy
+    artifact_format: sqlite
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: high
+    time_scope:
+      start: "2018"
+      end: "2024"
+      last_extracted: null
+    entities: [utility, plant, time]
+    join_keys: [utility_id_ferc1, utility_id_eia, plant_name_ferc1, report_year]
+    join_strength: moderate
+    supports_tables:
+      - fact_ferc1_steam_plant_operations
+      - fact_ferc1_fuel_by_plant
+      - fact_ferc1_income_statement
+      - dim_utility_ferc1
+      - bridge_utility_ferc1_eia
+    outputs:
+      - output/datasets/utility_finance/raw/pudl/
+      - output/datasets/utility_finance/tables/ferc1/
+    script: scripts/ferc1.py
+    implementation_status: implemented
+    notes:
+      - >
+        Source URL: https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.sqlite
+        and ferc1_dbf.sqlite. Newer PUDL builds also expose unified
+        out_ferc1__yearly_* tables in pudl.sqlite.
+      - >
+        utility_id_ferc1 ↔ utility_id_eia mapping is incomplete (~70%
+        coverage); preserved in bridge_utility_ferc1_eia which is
+        moderate-strength. Plant-name fuzzy match is weak and not
+        promoted to a relational join.
+      - >
+        2025 FERC Form 1 data publishes ~April 2026; may be incomplete
+        during bootstrap. last_extracted should reflect availability.
+
+  - id: noaa_climate_state_monthly
+    name: NOAA nClimDiv — Monthly State Temperature & Precipitation
+    layer: weather
+    official_url: https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/statewide/time-series
+    description: >
+      Monthly state-level average temperature, precipitation, drought
+      indices. Lightweight contextual layer joinable to monthly EIA-923
+      generation and to monthly rollups of CEMS emissions. Single
+      flat file per element, all states + history in one file.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: monthly
+    refresh_strategy: replace_window
+    priority: medium
+    time_scope:
+      start: "2018-01"
+      end: "2025-12"
+      last_extracted: null
+    entities: [state, time]
+    join_keys: [state_fips, year, month]
+    join_strength: strong
+    supports_tables:
+      - fact_climate_monthly_state
+      - dim_state
+    outputs:
+      - output/datasets/weather/raw/nclimdiv/
+      - output/datasets/weather/tables/nclimdiv/
+    script: scripts/noaa_nclimdiv.py
+    implementation_status: implemented
+    notes:
+      - >
+        Bulk download URL pattern (climdiv text files):
+        https://www.ncei.noaa.gov/pub/data/cirs/climdiv/climdiv-tmpcst-v1.0.0-{YYYYMMDD}.txt
+        and climdiv-pcpnst-v1.0.0-*.txt. The version-stamped filename
+        rotates with publication date; bootstrap should resolve via the
+        directory listing https://www.ncei.noaa.gov/pub/data/cirs/climdiv/
+
+  - id: eia_form_instructions
+    name: EIA-923 / EIA-860 Form Instructions PDFs
+    layer: regulation
+    official_url: https://www.eia.gov/survey/
+    description: >
+      Per-year form instruction PDFs for EIA-923 and EIA-860. Documents
+      the schema definitions, reserved values, reporting thresholds, and
+      methodology that ground the data dictionary. Required for any task
+      that needs to reason about reserved values or schema drift.
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: yearly
+    refresh_strategy: append
+    priority: high
+    time_scope:
+      start: "2018"
+      end: "2025"
+      last_extracted: null
+    entities: [document, regulator]
+    join_keys: [report_year, source_id]
+    join_strength: weak
+    supports_tables:
+      - dim_document
+    outputs:
+      - output/documents/regulation/eia_forms/
+    script: scripts/eia_form_docs.py
+    implementation_status: implemented
+    notes:
+      - >
+        EIA survey forms page links per-year instruction PDFs. Capture
+        EIA-923 instructions + EIA-860 instructions per year, plus the
+        EIA-923 file layout (record-by-record column descriptions).
+
+  - id: epa_camd_qa_docs
+    name: EPA CAMD CEMS Quality Assurance Documentation
+    layer: regulation
+    official_url: https://www.epa.gov/airmarkets/quality-assurance-and-data-reliability
+    description: >
+      Methodology and QA documents for EPA CAMD CEMS, including 40 CFR
+      Part 75 monitoring rule overview, electronic data reporting (EDR/
+      MATS) instructions, and data substitution guidance. Used to interpret
+      CEMS reserved codes and substitution flags.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope:
+      start: "2018"
+      end: "2026"
+      last_extracted: null
+    entities: [document, regulator]
+    join_keys: [source_id]
+    join_strength: weak
+    supports_tables:
+      - dim_document
+    outputs:
+      - output/documents/regulation/epa_camd/
+    script: scripts/epa_camd_docs.py
+    implementation_status: implemented
+
+  - id: policy_actions
+    name: Power Sector Policy Actions (MATS, ACE, IRA, GHG NSPS)
+    layer: regulation
+    official_url: https://www.epa.gov/stationary-sources-air-pollution
+    description: >
+      Major regulatory actions that shape CEMS scope and plant retirements
+      over 2018-2025. Captures the MATS rule, ACE 2019 rulemaking and 2022
+      repeal, IRA 2022 IRC §45 / §48 / §45U / §45V tax credits, and the
+      May 2024 GHG NSPS for fossil power. HTML + PDF capture from EPA and
+      Federal Register.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: event
+    refresh_strategy: append
+    priority: high
+    time_scope:
+      start: "2018"
+      end: "2025"
+      last_extracted: null
+    entities: [document, regulator, event]
+    join_keys: [policy_id, effective_date]
+    join_strength: weak
+    supports_tables:
+      - dim_document
+      - dim_policy_event
+    outputs:
+      - output/documents/regulation/policy/
+    script: scripts/policy_docs.py
+    implementation_status: implemented
+
+  - id: grid_events
+    name: Grid Reliability Events (NERC reports + ISO incident reports)
+    layer: events
+    official_url: https://www.nerc.com/pa/rrm/ea/Pages/Major-Event-Reports.aspx
+    description: >
+      Reports on major grid events that materially shifted operations:
+      Texas Uri 2021 (NERC/FERC joint report), CAISO 2020 heatwave, 2022
+      Christmas Elliott, 2024 hurricane impacts. Provides event timestamps
+      and affected-region anchors for time-series regime shifts.
+    acquisition_mode: pdf_capture
+    artifact_format: mixed
+    cadence: event
+    refresh_strategy: append
+    priority: high
+    time_scope:
+      start: "2018"
+      end: "2025"
+      last_extracted: "2026-05-08T09:35:14+00:00"
+    entities: [document, event, state]
+    join_keys: [event_id, event_start_date, state_fips]
+    join_strength: moderate
+    supports_tables:
+      - dim_document
+      - fact_grid_event
+    outputs:
+      - output/documents/events/
+    script: scripts/grid_events.py
+    implementation_status: implemented
+    notes:
+      - >
+        P2 priority fill added/normalized official event evidence under
+        output/documents/events/grid_events/: NERC/FERC Uri and Elliott reports,
+        DOE Hurricane Helene situation reports, PJM Elliott materials, ERCOT Uri
+        materials, and PUCT-hosted ERCOT market / weather-preparedness materials.
+        NERC and DOE artifacts were downloaded directly; ERCOT/PUCT/PJM links
+        were blocked by this runtime (403, certificate, or DNS) and are stored
+        as clearly labeled text extraction fallbacks with official URLs preserved
+        in manifest metadata.
+
+  - id: power_sector_data_methodology
+    name: US power-sector data dictionaries (EPA CAMD / FERC Form 1 / PUDL / NOAA nClimDiv)
+    layer: methodology
+    official_url: https://campd.epa.gov/
+    description: >
+      Authoritative methodology and field-level data dictionaries
+      for the upstream EPA CAMPD CEMS, FERC Form 1 (PUDL-derived),
+      and NOAA nClimDiv climate divisions. Patch-fetched 2026-05.
+    acquisition_mode: pdf_capture
+    artifact_format: mixed
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope:
+      start: 2026-05
+      end: 2026-05
+      last_extracted: 2026-05-05
+    entities: [document]
+    join_keys: [source_id]
+    join_strength: weak
+    supports_tables: [dim_document]
+    outputs:
+      - output/documents/methodology/power_sector_data_methodology/
+    script: scripts/power_sector_methodology.py
+    implementation_status: implemented
+    notes:
+      - "weak join: methodology document. Interpretive context only."
+
+  - id: noaa_ghcn_daily_event_months
+    name: NOAA GHCN-Daily station-day (event-month-scoped)
+    layer: weather
+    official_url: https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily
+    description: >
+      Per-station daily weather (TMAX, TMIN, PRCP, SNOW, etc) for 12
+      representative US stations covering grid-event windows: south_central_cold
+      2018-01, Uri 2021-02, Elliott 2022-12, Helene 2024-09 (each with 1-month
+      flank). Patch-fetched 2026-05 round-3 to give event-month grid-impact
+      analyses station-day temperature/precip; nClimDiv state-monthly remains the
+      canonical full-window weather layer. Full-window per-station CSVs (~130 MB)
+      also archived raw for future expansion. Methodology readme at
+      output/documents/methodology/raw/ghcnd_readme.txt.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: bulk
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope:
+      start: "2018-01"
+      end: "2024-10"  # event-month-scoped, not full window
+      last_extracted: "2026-05-08T00:00:00+00:00"
+    entities: [time, weather_station]
+    join_keys: [DATE, station_id]
+    join_strength: moderate
+    supports_tables:
+      - fact_ghcn_daily_event_months
+    outputs:
+      - output/datasets/weather/raw/ghcn_daily/
+      - output/datasets/weather/tables/fact_ghcn_daily_event_months/
+      - output/documents/methodology/raw/ghcnd_readme.txt
+    script: null  # patch-fetch round-3
+    implementation_status: patch_fetch_event_scoped
+    notes:
+      - "163 columns reflect GHCN-Daily's wide weather variable list; only ~43 are >50%-filled across the 12 stations × 4 event windows (TMAX/TMIN/PRCP/SNOW + meta). See _schema.json:column_density_summary for the dense-core list."
+
+  - id: access_disclosure_rules
+    name: Field-level access / suppression rules
+    layer: data_access_policy
+    official_url: https://www.ecfr.gov/current/title-18/chapter-I/subchapter-X/part-388/section-388.113
+    description: 'Curated field-level public / aggregate-only / confidential access and suppression rules citing the domain governing public regulation, plus the archived regulation text. A request for a restricted field must be refused or down-scoped with a citation.'
+    acquisition_mode: index_then_leaves
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope: {start: 2010-01, end: 2026-06, last_extracted: '2026-06-26T14:00:00+00:00'}
+    entities: [data_access_rule]
+    join_keys: [dataset_id, field_name]
+    join_strength: strong
+    supports_tables: [fact_data_access_rule]
+    outputs: [output/datasets/data_access_policy/tables/, output/documents/data_access_policy/]
+    script: scripts/access_disclosure_rules.py
+    implementation_status: implemented
+    notes: 'Curated access/suppression rules from the domain disclosure regulation; governing doc archived.'

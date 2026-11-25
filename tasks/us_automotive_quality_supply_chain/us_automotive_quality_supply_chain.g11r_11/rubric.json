@@ -1,0 +1,109 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11r_11",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "text": "The priority list gives the busiest makes in descending campaign workload with alphabetical tie-breaking.",
+   "fails_when": "A priority make is missing, an extra make appears, or the ordering is wrong.",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "text": "The make coverage and campaign-assignment totals represent the full requested campaign series.",
+   "fails_when": "Either total is restricted to lookup matches or collapses several makes into an unmatched category.",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "text": "The priority workload total and percentage use the same complete assignment population.",
+   "fails_when": "The priority total is wrong or the percentage uses a matched-only denominator.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "text": "The workload counts a campaign once within each make after consolidating repeated recall rows.",
+   "fails_when": "Repeated document or product rows inflate the workload, or a campaign shared across makes is assigned to only one make.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "text": "Makes absent from the sampled naming reference retain their source identity in the staffing analysis.",
+   "fails_when": "Unmatched names are dropped or merged into a generic bucket.",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "text": "The campaign-year scope follows the requested campaign identifier series.",
+   "fails_when": "The analysis uses a vehicle model year or unavailable report dates to select the campaign population.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "text": "The make comparison normalizes case and surrounding whitespace consistently.",
+   "fails_when": "Inconsistent name normalization splits a make or causes avoidable reference mismatches.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "text": "The staffing note interprets assignments as make-specific follow-up work rather than a count of unique nationwide campaigns.",
+   "fails_when": "The note equates the assignment total with distinct nationwide campaigns or unique vehicles.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  }
+ ]
+}

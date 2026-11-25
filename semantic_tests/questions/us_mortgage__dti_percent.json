@@ -1,0 +1,55 @@
+{
+ "case": "us_mortgage__dti_percent",
+ "questions": [
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For originated loans (action taken code 1) in county 36041 during activity year 2024, what is the difference between the average debt-to-income ratio (in percentage points) and the average interest rate (in percentage points)?",
+   "gold": "SELECT AVG(TRY_CAST(f.debt_to_income_ratio AS DOUBLE)) - AVG(TRY_CAST(f.interest_rate AS DOUBLE))\nFROM fact_hmda_applications f\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2024'\n  AND g.county_code = '36041'\n  AND f.action_taken = '1'",
+   "gold_base": 34.9231529781724,
+   "naive": "SELECT AVG(TRY_CAST(f.debt_to_income_ratio AS DOUBLE) / 100.0) - AVG(TRY_CAST(f.interest_rate AS DOUBLE))\nFROM fact_hmda_applications f\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2024'\n  AND g.county_code = '36041'\n  AND f.action_taken = '1'",
+   "naive_reason": "Without knowing the business rule that exact numeric DTI values are already stored as percentages without needing division by 100, the analyst divides debt_to_income_ratio by 100.0 before subtracting the average interest rate.",
+   "naive_base": -6.395337587865335,
+   "heldout": {
+    "description": "An additional originated loan for activity year 2024 in county 36041 is loaded with an exact numeric debt-to-income ratio of 44.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE ('9900002' AS application_id, '44' AS debt_to_income_ratio) FROM fact_hmda_applications WHERE activity_year = '2024' AND action_taken = '1' AND geography_id IN (SELECT geography_id FROM dim_geography WHERE county_code = '36041') LIMIT 1"
+    ]
+   },
+   "gold_held": 34.97539913700108,
+   "naive_held": -6.384600862998921
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For lender with LEI '549300F7JKU0UTD6KX15', what is the change in average debt-to-income ratio (in percentage points, using coalesce to 0 if a year has no exact numeric DTI records) from activity year 2023 to activity year 2024?",
+   "gold": "SELECT COALESCE(AVG(CASE WHEN f.activity_year = '2024' THEN TRY_CAST(f.debt_to_income_ratio AS DOUBLE) END), 0.0)\n     - COALESCE(AVG(CASE WHEN f.activity_year = '2023' THEN TRY_CAST(f.debt_to_income_ratio AS DOUBLE) END), 0.0)\nFROM fact_hmda_applications f\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '549300F7JKU0UTD6KX15'\n  AND f.activity_year IN ('2023', '2024')",
+   "gold_base": -41.42909090909091,
+   "naive": "SELECT COALESCE(AVG(CASE WHEN f.activity_year = '2024' THEN TRY_CAST(f.debt_to_income_ratio AS DOUBLE) / 100.0 END), 0.0)\n     - COALESCE(AVG(CASE WHEN f.activity_year = '2023' THEN TRY_CAST(f.debt_to_income_ratio AS DOUBLE) END), 0.0)\nFROM fact_hmda_applications f\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '549300F7JKU0UTD6KX15'\n  AND f.activity_year IN ('2023', '2024')",
+   "naive_reason": "When normalizing the newly arrived 2024 data, an analyst who assumes the 2024 numeric DTI values require division by 100 divides the 2024 DTI values by 100.0; currently, lender '549300F7JKU0UTD6KX15' has 0 exact numeric DTI records in 2024, so both queries evaluate the 2024 term to 0.0 and return the exact same number today, but diverge once 2024 numeric DTI records arrive.",
+   "naive_base": -41.42909090909091,
+   "heldout": {
+    "description": "Late-reported 2024 loan applications for lender '549300F7JKU0UTD6KX15' arrive with exact numeric debt-to-income ratios of 43 and 45.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE ('9900003' AS application_id, '43' AS debt_to_income_ratio) FROM fact_hmda_applications WHERE activity_year = '2024' AND lender_id = '186' LIMIT 1",
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE ('9900004' AS application_id, '45' AS debt_to_income_ratio) FROM fact_hmda_applications WHERE activity_year = '2024' AND lender_id = '186' LIMIT 1"
+    ]
+   },
+   "gold_held": 2.5709090909090904,
+   "naive_held": -40.98909090909091
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For activity year 2024 in county 36041, what is the average loan-to-value ratio across all applications that have a numeric loan-to-value ratio?",
+   "gold": "SELECT AVG(TRY_CAST(f.loan_to_value_ratio AS DOUBLE))\nFROM fact_hmda_applications f\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2024'\n  AND g.county_code = '36041'\n  AND TRY_CAST(f.loan_to_value_ratio AS DOUBLE) IS NOT NULL",
+   "gold_base": 68.5904453125,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

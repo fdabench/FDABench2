@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "id": "covered_months",
+   "field": "covered_months",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "leading_issue",
+   "field": "leading_issue",
+   "check": "field_equals",
+   "expected": "Trouble during payment process",
+   "critical": true
+  },
+  {
+   "id": "mortgage_contact_events",
+   "field": "mortgage_contact_events",
+   "check": "numeric_tolerance",
+   "expected": 409,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "timely_contact_events",
+   "field": "timely_contact_events",
+   "check": "numeric_tolerance",
+   "expected": 407,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "timely_rate_pct",
+   "field": "timely_rate_pct",
+   "check": "numeric_tolerance",
+   "expected": 99.511,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_36.trap.naive_2",
+   "kind": "naive",
+   "tag": "mortgage_events",
+   "detect": {
+    "field": "covered_months",
+    "value": 506,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_36.trap.naive_3",
+   "kind": "naive",
+   "tag": "timely_rate",
+   "detect": {
+    "field": "covered_months",
+    "value": 80.435,
+    "atol": 0.001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "covered_months": 4,
+   "leading_issue": "Trouble during payment process",
+   "mortgage_contact_events": 409,
+   "timely_contact_events": 407,
+   "timely_rate_pct": 99.511
+  },
+  "fingerprints": {
+   "month_coverage": {
+    "context": "calendar months",
+    "correct": 4,
+    "naive": null,
+    "tol": 0
+   },
+   "mortgage_events": {
+    "context": "mortgage contacts",
+    "correct": 409,
+    "naive": 506,
+    "tol": 0
+   },
+   "timely_rate": {
+    "context": "timeliness percent",
+    "correct": 99.511,
+    "naive": 80.435,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

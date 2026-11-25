@@ -1,0 +1,113 @@
+{
+ "det": [
+  {
+   "field": "analyst_hours",
+   "check": "numeric_tolerance",
+   "expected": 33.5,
+   "atol": 0.01,
+   "critical": false
+  },
+  {
+   "field": "reference_coverage_pct",
+   "check": "numeric_tolerance",
+   "expected": 27.1739,
+   "atol": 0.0001,
+   "critical": false
+  },
+  {
+   "field": "remediation_budget_usd",
+   "check": "numeric_tolerance",
+   "expected": 2680.0,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "field": "remediation_endpoints",
+   "check": "numeric_tolerance",
+   "expected": 67,
+   "atol": 0.1,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r2-14_t1.analyst_hours",
+   "kind": "naive",
+   "tag": "endpoints",
+   "detect": {
+    "field": "analyst_hours",
+    "value": 10.5,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r2-14_t1.reference_coverage_pct",
+   "kind": "naive",
+   "tag": "endpoints",
+   "detect": {
+    "field": "reference_coverage_pct",
+    "value": 54.3478,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r2-14_t1.remediation_budget_usd",
+   "kind": "naive",
+   "tag": "endpoints",
+   "detect": {
+    "field": "remediation_budget_usd",
+    "value": 840.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r2-14_t1.remediation_endpoints",
+   "kind": "naive",
+   "tag": "endpoints",
+   "detect": {
+    "field": "remediation_endpoints",
+    "value": 21,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "analyst_hours": 33.5,
+   "reference_coverage_pct": 27.1739,
+   "remediation_budget_usd": 2680.0,
+   "remediation_endpoints": 67
+  },
+  "fingerprints": {
+   "analyst_hours": {
+    "context": "Retaining structural destination slots increases remediation workload and halves coverage relative to counting populated endpoint codes.",
+    "correct": 33.5,
+    "naive": 10.5,
+    "tol": 0.01
+   },
+   "reference_coverage_pct": {
+    "context": "Retaining structural destination slots increases remediation workload and halves coverage relative to counting populated endpoint codes.",
+    "correct": 27.1739,
+    "naive": 54.3478,
+    "tol": 0.0001
+   },
+   "remediation_budget_usd": {
+    "context": "Retaining structural destination slots increases remediation workload and halves coverage relative to counting populated endpoint codes.",
+    "correct": 2680.0,
+    "naive": 840.0,
+    "tol": 0.01
+   },
+   "remediation_endpoints": {
+    "context": "Retaining structural destination slots increases remediation workload and halves coverage relative to counting populated endpoint codes.",
+    "correct": 67,
+    "naive": 21,
+    "tol": 0.1
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

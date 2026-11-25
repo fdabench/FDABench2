@@ -1,0 +1,49 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_02_t2",
+ "title": "Size a Pico research mailing",
+ "type": "analyze",
+ "question": "Research needs 100 participants who use Pico 4 or Pico Neo 3. Invitations go to a representative Steam audience, and half of eligible recipients are expected to participate. Using the archived April 2026 hardware survey, how many invitations are needed at $0.05 each? We send batches of 10,000; give the expected recruits per batch and the number of batches to schedule.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "minimum_invitations": {
+     "type": "number",
+     "desc": "Minimum whole invitations needed to reach the recruitment goal in expectation.",
+     "unit": "invitations",
+     "rounding": "integer",
+     "critical": true,
+     "tolerance": 0.005
+    },
+    "contact_cost_usd": {
+     "type": "number",
+     "desc": "Cost of the minimum required invitations.",
+     "unit": "USD",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "expected_recruits_per_batch": {
+     "type": "number",
+     "desc": "Expected participants from one mailing batch.",
+     "unit": "people",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "mailing_batches": {
+     "type": "number",
+     "desc": "Whole mailing batches needed for the required invitations.",
+     "unit": "batches",
+     "rounding": "integer",
+     "critical": false,
+     "tolerance": 0.005
+    }
+   }
+  }
+ }
+}

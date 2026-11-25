@@ -1,0 +1,66 @@
+{
+ "task_id": "ofac_sanctions.08",
+ "title": "Reconstruct license revisions",
+ "type": "semantic",
+ "persona_context": "You are a legal-operations analyst reconciling OFAC general-license documents with lifecycle data.",
+ "question": "Legal operations needs a review-ready summary of general-license revision families through 30 April 2026. Organize each family by program context, show the represented revisions in effective-date order, identify which remain governing or have been superseded, and report how many families span multiple programs.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "revision_chains": {
+     "type": "list",
+     "desc": "Revision history grouped by license family and program, in numeric-then-alphabetic family order. Within each program, include the represented revisions through the cutoff, including undated records, in effective-date and event-sequence order. Show authorization identifiers, revision labels, effective dates, governing status and predecessor or replacement references; use null for unavailable references. Each item carries the keys base, contexts.",
+     "unit": "licenses",
+     "rounding": "none",
+     "item_fields": {
+      "base": {
+       "type": "string",
+       "desc": "Base of the item."
+      },
+      "contexts": {
+       "type": "list",
+       "desc": "Contexts of the item."
+      }
+     }
+    },
+    "multi_program_families": {
+     "type": "number",
+     "desc": "Count of license families having events under more than one distinct program by the as-of date.",
+     "unit": "bases",
+     "rounding": "integer"
+    },
+    "event_rows_asof": {
+     "type": "number",
+     "desc": "Number of lifecycle records represented in the revision summary.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "program_contexts": {
+     "type": "number",
+     "desc": "Number of family and program combinations represented in the summary.",
+     "unit": "contexts",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 18,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

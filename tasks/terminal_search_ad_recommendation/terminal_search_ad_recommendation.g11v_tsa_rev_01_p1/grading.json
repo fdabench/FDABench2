@@ -1,0 +1,72 @@
+{
+ "det": [
+  {
+   "field": "branch_nodes",
+   "check": "numeric_tolerance",
+   "expected": 36,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "navigation_nodes",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "nested_choices",
+   "check": "numeric_tolerance",
+   "expected": 10,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "selectable_choices",
+   "check": "numeric_tolerance",
+   "expected": 34,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "branch_nodes": 36,
+   "navigation_nodes": 2,
+   "nested_choices": 10,
+   "selectable_choices": 34
+  },
+  "fingerprints": {
+   "branch_nodes": {
+    "context": "Launch membership substituted for the archived release",
+    "correct": 36,
+    "naive": 12,
+    "tol": 0
+   },
+   "navigation_nodes": {
+    "context": "Launch membership substituted for the archived release",
+    "correct": 2,
+    "naive": 1,
+    "tol": 0
+   },
+   "nested_choices": {
+    "context": "Launch membership substituted for the archived release",
+    "correct": 10,
+    "naive": 0,
+    "tol": 0
+   },
+   "selectable_choices": {
+    "context": "Launch membership substituted for the archived release",
+    "correct": 34,
+    "naive": 11,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

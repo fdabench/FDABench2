@@ -1,0 +1,39 @@
+{
+ "task_id": "ipeds.g11u_ip_rev_01_p2_p1",
+ "title": "Regional research-peer planning brief",
+ "type": "analyze",
+ "persona_context": "You support institutional research and university planning.",
+ "question": "The institutional research director is preparing a December 2024 planning brief for the Mid East and New England recruiting teams. Using the classification information available for that meeting, size the R1 and R2 research-peer pools across those two regions and show how the R1 pool divides between public and private nonprofit institutions. Return the four counts with a short note for the planning packet.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "r1_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "Count of institutions in the first research-peer group across the two requested regions."
+    },
+    "r2_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "Count of institutions in the second research-peer group across the two requested regions."
+    },
+    "public_r1": {
+     "type": "number",
+     "desc": "Count of public institutions within the first research-peer group."
+    },
+    "private_nonprofit_r1": {
+     "type": "number",
+     "desc": "Count of private nonprofit institutions within the first research-peer group."
+    }
+   }
+  }
+ }
+}

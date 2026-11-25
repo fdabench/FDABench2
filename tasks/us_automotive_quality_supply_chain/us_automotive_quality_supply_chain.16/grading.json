@@ -1,0 +1,108 @@
+{
+ "det": [
+  {
+   "field": "campaign_count",
+   "check": "numeric_tolerance",
+   "expected": 3814,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "archive_total",
+   "check": "numeric_tolerance",
+   "expected": 155453602.0,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "campaign_count",
+   "check": "numeric_tolerance",
+   "expected": 3814,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_rows",
+   "check": "numeric_tolerance",
+   "expected": 221023,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "record_count_adjustment",
+   "check": "numeric_tolerance",
+   "expected": 217209,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "raw_product_units",
+   "check": "numeric_tolerance",
+   "expected": 119491854287,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "campaign_groups",
+   "check": "numeric_tolerance",
+   "expected": 3814,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.recall_row_sum",
+   "ku_id": "us_automotive_quality_supply_chain.recall_campaign_is_campaign_model_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "archive_total",
+    "value": 119491854287,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.8
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "campaign_grain",
+    "weight": 0.6,
+    "desc": "The submitted analysis identifies the campaign identifier as the denominator grain and does not treat product rows as independent campaigns.",
+    "anchors": {
+     "1.0": "Explicitly states one row/value per nhtsa_campaign_number (campaign-level grain).",
+     "0.5": "Indicates campaign deduplication but does not clearly name the campaign key.",
+     "0.0": "Treats every product row as an independent campaign."
+    }
+   },
+   {
+    "id": "archive_scope",
+    "weight": 0.4,
+    "desc": "The submitted analysis states that the total covers the complete archived fact population without an unsupported year, type, or make filter.",
+    "anchors": {
+     "1.0": "Clearly states all archived fact_recall_campaign rows are in scope and no coverage filter was applied.",
+     "0.5": "States archive scope but leaves an unclear qualification.",
+     "0.0": "Restricts the result to an unsupported subset or presents a filtered trend."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "archive_total": 155453602.0,
+   "campaign_count": 3814,
+   "campaign_groups": 3814,
+   "raw_product_units": 119491854287,
+   "record_count_adjustment": 217209,
+   "source_rows": 221023
+  },
+  "cross_check": "agree:campaign MAX units and deterministic row-number selection",
+  "program": "reference/gold.py"
+ }
+}

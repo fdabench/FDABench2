@@ -1,0 +1,126 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "dim_jolts_series_ny",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"dim_jolts_series_ny\" VALUES ('tp_551585301', 'U', '000000', '36', '00000', '00', 'HI', 'L', NULL, '2000', 'M12', '2025', 'M12')",
+   "INSERT INTO \"fact_jolts_state_monthly_ny\" SELECT * REPLACE ('tp_551585301' AS \"series_id\") FROM \"fact_jolts_state_monthly_ny\" WHERE TRIM(CAST(\"series_id\" AS VARCHAR)) = TRIM(CAST('JTS000000360000000HIL         ' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "dim_jolts_series_ny",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"dim_jolts_series_ny\" VALUES ('tp_575338372', 'U', '000000', '36', '00000', '00', 'HI', 'L', NULL, '2000', 'M12', '2025', 'M12')",
+   "INSERT INTO \"fact_jolts_state_monthly_ny\" SELECT * REPLACE ('tp_575338372' AS \"series_id\", 2025.0 AS \"year\") FROM \"fact_jolts_state_monthly_ny\" WHERE TRIM(CAST(\"series_id\" AS VARCHAR)) = TRIM(CAST('JTS000000360000000HIL         ' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "dim_jolts_series_ny",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"dim_jolts_series_ny\" VALUES ('tp_459993933', 'S', '000000', '36', '00000', '00', 'JO', 'R', NULL, '2000', 'M12', '2025', 'M12')",
+   "INSERT INTO \"fact_jolts_state_monthly_ny\" SELECT * REPLACE ('tp_459993933' AS \"series_id\") FROM \"fact_jolts_state_monthly_ny\" WHERE TRIM(CAST(\"series_id\" AS VARCHAR)) = TRIM(CAST('JTS000000360000000JOL         ' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "invariance",
+  "table": "dim_jolts_series_ny",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"dim_jolts_series_ny\" VALUES ('tp_412556224', 'S', '000000', '36', '00000', '00', 'JO', 'R', NULL, '2000', 'M12', '2025', 'M12')",
+   "INSERT INTO \"fact_jolts_state_monthly_ny\" SELECT * REPLACE ('tp_412556224' AS \"series_id\") FROM \"fact_jolts_state_monthly_ny\" WHERE TRIM(CAST(\"series_id\" AS VARCHAR)) = TRIM(CAST('JTS000000360000000HIR         ' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t04",
+  "kind": "invariance",
+  "table": "dim_jolts_series_ny",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"dim_jolts_series_ny\" VALUES ('tp_986119716', 'S', '000000', '36', '0', '00', 'JO', 'L', NULL, '2000', 'M12', '2025', 'M12')",
+   "INSERT INTO \"fact_jolts_state_monthly_ny\" SELECT * REPLACE ('tp_986119716' AS \"series_id\") FROM \"fact_jolts_state_monthly_ny\" WHERE TRIM(CAST(\"series_id\" AS VARCHAR)) = TRIM(CAST('JTS000000360000000JOL         ' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t05",
+  "kind": "invariance",
+  "table": "dim_jolts_series_ny",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"dim_jolts_series_ny\" VALUES ('tp_808933076', 'S', '000000', '36', '00000', '0', 'JO', 'L', NULL, '2000', 'M12', '2025', 'M12')",
+   "INSERT INTO \"fact_jolts_state_monthly_ny\" SELECT * REPLACE ('tp_808933076' AS \"series_id\") FROM \"fact_jolts_state_monthly_ny\" WHERE TRIM(CAST(\"series_id\" AS VARCHAR)) = TRIM(CAST('JTS000000360000000JOL         ' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t06",
+  "kind": "invariance",
+  "table": "dim_jolts_series_ny",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"dim_jolts_series_ny\" VALUES ('tp_999650943', 'S', '0', '36', '00000', '00', 'JO', 'L', NULL, '2000', 'M12', '2025', 'M12')",
+   "INSERT INTO \"fact_jolts_state_monthly_ny\" SELECT * REPLACE ('tp_999650943' AS \"series_id\") FROM \"fact_jolts_state_monthly_ny\" WHERE TRIM(CAST(\"series_id\" AS VARCHAR)) = TRIM(CAST('JTS000000360000000JOL         ' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t07",
+  "kind": "shift",
+  "table": "fact_jolts_state_monthly_ny",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_jolts_state_monthly_ny\" SET \"value\" = 489.5 WHERE CAST(\"series_id\" AS VARCHAR) IS NOT DISTINCT FROM 'JTS000000360000000JOL         ' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2022' AND CAST(\"period\" AS VARCHAR) IS NOT DISTINCT FROM 'M12' AND CAST(\"footnote_codes\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"src_file\" AS VARCHAR) IS NOT DISTINCT FROM 'jt.data.2.JobOpenings' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '2022-12'"
+  ],
+  "expected_diff": {
+   "S|2022": [
+    445.0,
+    489.5
+   ]
+  }
+ },
+ {
+  "tid": "t08",
+  "kind": "shift",
+  "table": "dim_jolts_series_ny",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"dim_jolts_series_ny\" VALUES ('tp_186165974', 'U', '000000', '36', '00000', '00', 'JO', 'L', NULL, '2000', 'M12', '2025', 'M12')",
+   "INSERT INTO \"fact_jolts_state_monthly_ny\" SELECT * REPLACE ('tp_186165974' AS \"series_id\") FROM \"fact_jolts_state_monthly_ny\" WHERE TRIM(CAST(\"series_id\" AS VARCHAR)) = TRIM(CAST('JTS000000360000000JOL         ' AS VARCHAR))"
+  ],
+  "expected_diff": {
+   "U|2021": [
+    611.0,
+    632.0
+   ],
+   "U|2023": [
+    432.0,
+    454.0
+   ],
+   "U|2022": [
+    426.0,
+    445.0
+   ],
+   "U|2024": [
+    474.0,
+    502.0
+   ],
+   "U|2025": [
+    351.0,
+    372.0
+   ]
+  }
+ }
+]

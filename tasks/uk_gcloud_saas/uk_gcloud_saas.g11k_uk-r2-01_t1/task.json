@@ -1,0 +1,46 @@
+{
+ "task_id": "uk_gcloud_saas.g11k_uk-r2-01_t1",
+ "title": "Cost a contract remediation programme",
+ "type": "analyze",
+ "question": "Service Transition Finance is costing a term-remediation exercise for the H M Revenue & Customs buyer entry in the 2024 Q4 award extraction. Apply the G-Cloud 10 call-off term benchmark to this portfolio. Estimate the total months that need trimming and the largest individual reduction, allowing £900 per month trimmed. Also report the affected awards’ combined published annualised value proxy. Retain fractional months and report amounts to two decimals.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "total_reduction_months": {
+     "type": "number",
+     "desc": "Total months to remove across the portfolio.",
+     "critical": true,
+     "rounding": "two decimal places"
+    },
+    "remediation_budget_gbp": {
+     "type": "number",
+     "desc": "Funding required for the proposed remediation in pounds.",
+     "critical": false,
+     "rounding": "two decimal places"
+    },
+    "largest_reduction_months": {
+     "type": "number",
+     "desc": "Largest reduction needed for an individual award, in months.",
+     "critical": false,
+     "rounding": "two decimal places"
+    },
+    "affected_annualised_proxy_gbp": {
+     "type": "number",
+     "desc": "Combined published annualised value proxy for the awards requiring remediation, in pounds.",
+     "critical": false,
+     "rounding": "two decimal places"
+    }
+   }
+  }
+ },
+ "budget": {
+  "capped": {
+   "max_tool_calls": 10
+  }
+ }
+}

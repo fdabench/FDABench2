@@ -1,0 +1,55 @@
+{
+ "task_id": "us_mortgage.g11w_31",
+ "title": "Borrower race composition for oversight",
+ "type": "analyze",
+ "persona_context": "You support the Fair Lending Analytics team.",
+ "question": "Fair Lending Analytics needs a borrower composition exhibit for the mortgage oversight pack. Summarize application volume by reported race across the available filing years, and identify the largest group and its share of activity. Add a short explanation of the population behind the exhibit.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "race_counts": {
+     "type": "array",
+     "desc": "Application volume attributed to each reported race, ordered alphabetically by race.",
+     "unit": "applications",
+     "items": {
+      "type": "object",
+      "fields": {
+       "race": {
+        "type": "string",
+        "desc": "Reported race category."
+       },
+       "applications": {
+        "type": "number",
+        "desc": "Application volume attributed to this race category.",
+        "rounding": "integer",
+        "unit": "applications"
+       }
+      }
+     }
+    },
+    "largest_race": {
+     "type": "string",
+     "desc": "Reported race with the largest application volume; break ties alphabetically.",
+     "unit": "race"
+    },
+    "largest_race_applications": {
+     "type": "number",
+     "desc": "Application volume attributed to the largest reported race.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "largest_race_share_pct": {
+     "type": "number",
+     "desc": "Percentage of all applications attributed to the largest reported race.",
+     "unit": "percent",
+     "rounding": "two decimals"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "det": [
+  {
+   "field": "production_mbu",
+   "check": "numeric_tolerance",
+   "expected": 16752,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "total_supply_mbu",
+   "check": "numeric_tolerance",
+   "expected": 18309,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "ending_stocks_mbu",
+   "check": "numeric_tolerance",
+   "expected": 2029,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "stocks_to_use_pct",
+   "check": "numeric_tolerance",
+   "expected": 12.463145,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_k.trap.other_rule_production_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "production_mbu",
+   "naive": 17021,
+   "detect": {
+    "field": "production_mbu",
+    "value": 17021
+   },
+   "description": "Apply the subsequent production estimate to the archived meeting balance."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_k.trap.other_rule_total_supply_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "total_supply_mbu",
+   "naive": 18578,
+   "detect": {
+    "field": "total_supply_mbu",
+    "value": 18578
+   },
+   "description": "Apply the subsequent production estimate to the archived meeting balance."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_k.trap.other_rule_ending_stocks_mbu",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "ending_stocks_mbu",
+   "naive": 2298,
+   "detect": {
+    "field": "ending_stocks_mbu",
+    "value": 2298
+   },
+   "description": "Apply the subsequent production estimate to the archived meeting balance."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11s_agr_rev_01_k.trap.other_rule_stocks_to_use_pct",
+   "kind": "naive",
+   "tag": "other_rule_production",
+   "field": "stocks_to_use_pct",
+   "naive": 14.115479,
+   "detect": {
+    "field": "stocks_to_use_pct",
+    "value": 14.115479
+   },
+   "description": "Apply the subsequent production estimate to the archived meeting balance."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "production_mbu": 16752,
+   "total_supply_mbu": 18309,
+   "ending_stocks_mbu": 2029,
+   "stocks_to_use_pct": 12.463145
+  },
+  "fingerprints": {
+   "production_mbu": {
+    "correct": 16752,
+    "naive": 17021,
+    "tol": 0.001
+   },
+   "total_supply_mbu": {
+    "correct": 18309,
+    "naive": 18578,
+    "tol": 0.001
+   },
+   "ending_stocks_mbu": {
+    "correct": 2029,
+    "naive": 2298,
+    "tol": 0.001
+   },
+   "stocks_to_use_pct": {
+    "correct": 12.463145,
+    "naive": 14.115479,
+    "tol": 1e-06
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

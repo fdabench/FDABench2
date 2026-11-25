@@ -1,0 +1,87 @@
+{
+ "task_id": "ofac_sanctions.g11w_27",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "The manifest matches the eligible catalog licenses and their document locations.",
+   "fails_when": "A qualifying license is omitted, an ineligible one is included or a document location differs from the catalog.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "text": "Manifest license and download totals agree with the reference collection.",
+   "fails_when": "Either count differs from the runtime reference.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "Program counts partition the manifest by catalog program.",
+   "fails_when": "A program count differs or the counts do not sum to the manifest license count.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "text": "Lifecycle activity establishes eligibility without generating duplicate catalog entries.",
+   "fails_when": "Commands emit one manifest entry per event or multiply a license across program-history rows.",
+   "evidence": [
+    "commands"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "text": "The activity cutoff uses dated events through the end of July 2026.",
+   "fails_when": "Commands qualify a license only from an undated event or an event after the cutoff.",
+   "evidence": [
+    "commands"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "text": "Document locations and titles come from the catalog entries for the qualifying licenses.",
+   "fails_when": "Event attachment locations or reconstructed titles replace the catalog document metadata.",
+   "evidence": [
+    "commands",
+    "answer"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "text": "Manifest entries retain license identifiers in ascending order.",
+   "fails_when": "An entry lacks its catalog identifier or the manifest is not sorted by that identifier.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "text": "Download accounting distinguishes document locations from license entries.",
+   "fails_when": "The explanation equates event-row counts with downloads or counts duplicate locations more than once.",
+   "evidence": [
+    "commands",
+    "final_report"
+   ]
+  }
+ ]
+}

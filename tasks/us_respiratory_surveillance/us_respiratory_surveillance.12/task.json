@@ -1,0 +1,80 @@
+{
+ "task_id": "us_respiratory_surveillance.12",
+ "title": "Disposition of a pooled laboratory release headline",
+ "type": "analyze",
+ "persona_context": "You are the laboratory surveillance lead preparing a national methods note.",
+ "question": "A release editor has combined laboratory feeds into one positivity headline. Review the editor’s positivity headline against CDC methodology using the full virology feed. Calculate the component results and compare them with the headline so we can quantify the difference. Attach a compact reconciliation of the underlying counts and explain whether the headline is suitable for publication.",
+ "deliverable": {
+  "kind": "answer_json_plus_analysis",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "pool_allowed": {
+     "type": "boolean",
+     "desc": "Whether the published methodology supports the headline as presented."
+    },
+    "clinical_percent": {
+     "type": "number",
+     "desc": "Positivity for the clinical virology stream across all available dates and stored records; round to six decimals.",
+     "unit": "percent"
+    },
+    "public_health_percent": {
+     "type": "number",
+     "desc": "Equivalent count-derived positivity for the public-health stream, rounded to six decimals.",
+     "unit": "percent"
+    },
+    "combined_stream_percent": {
+     "type": "number",
+     "desc": "Combined headline comparison based on the stored laboratory records; round to six decimals.",
+     "unit": "percent"
+    },
+    "source_reconciliation": {
+     "type": "list",
+     "desc": "One object per laboratory source, sorted by source identifier, summarizing usable and unavailable records with specimen and positive totals. Preserve all stored observations and available dates. Each item carries the keys excluded_rows, positives, source, specimens, usable_rows.",
+     "unit": "source ledgers",
+     "item_fields": {
+      "excluded_rows": {
+       "type": "number",
+       "desc": "Excluded rows of the item."
+      },
+      "positives": {
+       "type": "number",
+       "desc": "Positives of the item."
+      },
+      "source": {
+       "type": "string",
+       "desc": "Source of the item."
+      },
+      "specimens": {
+       "type": "number",
+       "desc": "Specimens of the item."
+      },
+      "usable_rows": {
+       "type": "number",
+       "desc": "Usable rows of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 47,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 27,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 27
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

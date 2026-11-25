@@ -1,0 +1,369 @@
+scenario_id: us_mortgage
+objective: maintain a relation-friendly public data foundation with HMDA as the primary 3NF anchor and supplemental context modules for portfolio, institution, geography, regulation, enforcement, and event evidence
+time_scope:
+  start: "2015"
+  end: "2026-03"
+  last_extracted: "2026-05-05T00:00:00+00:00"
+anchor_model:
+  primary_source: hmda_modified_lar_ny
+  primary_model: verified_hmda_database
+  verified_physical_tables:
+    - fact_applications
+    - dim_geography
+    - dim_lender
+    - dim_lender_yearly
+    - dim_applicant_demographics
+    - dim_property
+    - dim_loan_features
+  supporting_modules:
+    - macro_context
+    - market_context
+    - lender_context
+    - portfolio_context
+    - geography_context
+    - regulation_documents
+    - enforcement_documents
+    - event_evidence
+core_entities:
+  - name: application
+    natural_keys: [activity_year, lei, census_tract, loan_amount, action_taken]
+    surrogate_key: application_id
+    notes:
+      - built from HMDA modified LAR
+  - name: time
+    natural_keys: [date, year, month, quarter]
+    surrogate_key: time_id
+  - name: geography
+    natural_keys: [state_code, county_code, census_tract, census_tract_id]
+    surrogate_key: geography_id
+  - name: lender
+    natural_keys: [lei]
+    alternate_keys: [cert, institution_name_map]
+    surrogate_key: lender_id
+  - name: portfolio_loan
+    natural_keys: [loan_seq_num, monthly_rpt_prd]
+    surrogate_key: portfolio_loan_id
+  - name: regulator
+    natural_keys: [regulator_name]
+    surrogate_key: regulator_id
+  - name: borrower_segment
+    natural_keys: [derived_race, derived_ethnicity, derived_sex, applicant_age, income_band]
+    surrogate_key: borrower_segment_id
+  - name: property
+    natural_keys: [construction_method, occupancy_type, derived_dwelling_category, property_value_band]
+    surrogate_key: property_id
+  - name: loan_feature
+    natural_keys: [loan_type, loan_purpose, lien_status, derived_loan_product_type]
+    surrogate_key: loan_feature_id
+  - name: document
+    natural_keys: [source_id, source_url, extracted_at]
+    surrogate_key: document_id
+join_keys:
+  strong:
+    - activity_year
+    - date
+    - census_tract
+    - census_tract_id
+    - county_code
+    - lei
+  moderate:
+    - cert
+    - institution_name_map
+  weak:
+    - regulator_name
+    - publication_date
+    - title_match
+  notes:
+    - lender joins require a maintained bridge between LEI, CERT, and institution-name variants
+    - Freddie Mac portfolio tables are contextual and are not expected to join 1:1 to HMDA applications
+core_3nf_tables:
+  dimensions:
+    - name: dim_geography
+      primary_key: geography_id
+      source: hmda_modified_lar_ny
+    - name: dim_lender
+      primary_key: lender_id
+      source: hmda_modified_lar_ny
+    - name: dim_lender_name_bridge
+      primary_key: lender_bridge_id
+      source: [fdic_bankfind, sec_bank_profiles]
+      status: planned
+    - name: dim_borrower_segment
+      primary_key: demographics_id
+      physical_table: dim_applicant_demographics
+      source: hmda_modified_lar_ny
+    - name: dim_property
+      primary_key: property_id
+      source: hmda_modified_lar_ny
+    - name: dim_loan_features
+      primary_key: loan_feature_id
+      source: hmda_modified_lar_ny
+    - name: dim_regulator
+      primary_key: regulator_id
+      source: [regulatory_docs, cfpb_enforcement_actions, sec_enforcement_actions]
+  facts:
+    - name: fact_applications
+      grain: one row per verified public HMDA application record
+      source: hmda_modified_lar_ny
+    - name: fact_lender_year
+      physical_table: dim_lender_yearly
+      grain: one row per lender per reporting period
+      source: [fdic_bankfind, sec_bank_profiles]
+      drift_applicable: false
+      drift_applicable_reason: |
+        Institution data is materialized as flat current-state snapshots
+        (FDIC dim_lender_yearly.csv, SEC bank_filing_manifest.csv); per-
+        quarter slice files are not preserved at this scenario's scope.
+        The two real institution-side regime shifts (SVB/Signature/First
+        Republic 2023-Q1, FHFA LLPA restructure 2023-05) are tracked as
+        kind:timeline events in events.yaml.
+context_tables:
+  - name: macro
+    grain: one row per date and series
+    source: fred_macro
+  - name: ext_housing_market
+    grain: one row per date and housing series
+    source: housing_market_public
+  - name: origination_hmda
+    grain: one row per census tract and ACS year
+    source: census_acs
+  - name: portfolio_loans
+    grain: one row per Freddie Mac loan and reporting month
+    source: freddie_mac_sflld
+
+  # round-3 additions (2026-05-08) — see output/schema/round3_inventory.md
+  - name: fact_fhfa_hpi_quarterly
+    grain: one row per (observation_date, series_id) — quarterly
+    primary_key: [observation_date, series_id]
+    source: housing_market_public
+    physical_table: output/datasets/environment/macro/tables/fact_fhfa_hpi_quarterly/part-0.parquet
+    schema_sidecar: output/datasets/environment/macro/tables/fact_fhfa_hpi_quarterly/_schema.json
+    series:
+      - NYSTHPI: NY state purchase-only HPI (FHFA via FRED mirror)
+      - USSTHPI: US states-average purchase-only HPI
+      - NYXRSA: NY Case-Shiller home price index (Tier metro proxy)
+  - name: fact_pmms_weekly
+    grain: one row per week (Thu) — Freddie PMMS
+    primary_key: [week]
+    source: freddie_pmms
+    physical_table: output/datasets/environment/macro/tables/fact_pmms_weekly/part-0.parquet
+    schema_sidecar: output/datasets/environment/macro/tables/fact_pmms_weekly/_schema.json
+    notes:
+      - "frm15_* / arm5_1_* have later start dates than frm30_*; frm30_fees_points stops being populated after Freddie's 2014 reporting change"
+  - name: fact_fred_rates_daily
+    grain: one row per (observation_date, series_id) — daily
+    primary_key: [observation_date, series_id]
+    source: fred_rate_series
+    physical_table: output/datasets/environment/macro/tables/fact_fred_rates_daily/part-0.parquet
+    schema_sidecar: output/datasets/environment/macro/tables/fact_fred_rates_daily/_schema.json
+    series: [MORTGAGE30US, MORTGAGE15US, FEDFUNDS, DGS10]
+document_indexes:
+  - name: idx_policy_document
+    source: [fed_policy_docs, regulatory_docs]
+  - name: idx_enforcement_document
+    source: [cfpb_enforcement_actions, sec_enforcement_actions]
+  - name: idx_event_document
+    source: [fema_disaster_events, fed_policy_docs, cfpb_complaints]
+relation_paths:
+  - name: hmda_to_macro
+    path:
+      - fact_applications.activity_year
+      - macro.date_or_period
+    strength: strong
+  - name: hmda_to_geography_context
+    path:
+      - fact_applications.geography_id
+      - dim_geography.census_tract
+      - origination_hmda.census_tract
+    strength: strong
+  - name: hmda_to_lender_context
+    path:
+      - fact_applications.lender_id
+      - dim_lender.lei
+      - dim_lender_name_bridge
+      - ext_fdic_or_sec_lender_context
+    strength: moderate
+  - name: hmda_to_portfolio_context
+    path:
+      - fact_applications.activity_year
+      - portfolio_loans.monthly_rpt_prd
+      - product_and_geography constraints applied at scenario level
+    strength: weak
+foreign_keys:
+  - child_table: fact_applications
+    child_key: demographics_id
+    parent_table: dim_applicant_demographics
+    parent_key: demographics_id
+    discovered: true
+    evidence: output/audit/stage1_discovered.json
+  - child_table: fact_applications
+    child_key: geography_id
+    parent_table: dim_geography
+    parent_key: geography_id
+    discovered: true
+    evidence: output/audit/stage1_discovered.json
+  - child_table: fact_applications
+    child_key: lender_id
+    parent_table: dim_lender
+    parent_key: lender_id
+    discovered: true
+    evidence: output/audit/stage1_discovered.json
+  - child_table: fact_applications
+    child_key: loan_feature_id
+    parent_table: dim_loan_features
+    parent_key: loan_feature_id
+    discovered: true
+    evidence: output/audit/stage1_discovered.json
+  - child_table: fact_applications
+    child_key: property_id
+    parent_table: dim_property
+    parent_key: property_id
+    discovered: true
+    evidence: output/audit/stage1_discovered.json
+  - child_table: dim_lender_yearly
+    child_key: lender_id
+    parent_table: dim_lender
+    parent_key: lender_id
+    discovered: true
+    evidence: output/audit/stage1_discovered.json
+stage1_document_rebindings:
+  - source_table: events_fema
+    wrong_document: output/documents/methodology/mortgage_data_methodology/raw/openfema_disasters_v2_landing.html
+    correct_documents:
+      - output/documents/events/details/
+      - output/documents/events/fema/
+    evidence: output/audit/stage1_docfix_us_mortgage.json
+er_diagram:
+  required: true
+  output_path: output/schema/er_diagram.png
+  notes:
+    - verified PNG currently comes from the existing home_mortgate workflow
+    - future scenario-native diagrams may also emit Mermaid or Graphviz source
+integrity_checks:
+  - duplicate primary key check
+  - orphan foreign key check
+  - null rate check on core foreign keys
+  - join-key availability audit for external sources
+  - bridge-table coverage check for lender identifiers
+integrity_artifacts:
+  verified_report_path: output/schema/data_quality_report.md
+normalization_rules:
+  - preserve official raw identifiers whenever available
+  - use surrogate keys only when natural keys are unstable or too wide
+  - keep raw tables untouched; build normalized tables as separate outputs
+  - avoid business cleaning in this stage
+sqlite_bundle:
+  required: true
+  output_path: output/sqlite/housing_mortgage_foundation.sqlite
+  notes:
+    - package verified HMDA anchor tables and context indexes into one scenario-level SQLite artifact
+
+stage1_land_us_mortgage:
+  audit: output/audit/stage1_land_us_mortgage.json
+  review_cards: output/audit/stage1_review_cards_us_mortgage.json
+  backup_before_edit: modeling.yaml.bak_stage1
+  crosswalk_tables:
+    - name: xw_us_state_fips
+      storage: output/duckdb/us_mortgage.duckdb
+      rows: 51
+      source: U.S. Census Bureau 2020 Population Estimates FIPS Codes
+      source_url: https://www.census.gov/geographies/reference-files/2020/demo/popest/2020-fips.html
+      keys: [state_fips, state_abbr, state_name]
+    - name: xw_ny_county_fips
+      storage: output/duckdb/us_mortgage.duckdb
+      rows: 62
+      source: scenario rows carrying NY county name/full FIPS and county component/full FIPS pairs; code convention follows Census state+county FIPS
+      keys: [state_fips, county_fips, county_code, county_name]
+    - name: xw_ny_census_tract
+      storage: output/duckdb/us_mortgage.duckdb
+      rows: 5396
+      source: geography_communities row-level tract component to 11-digit Census tract GEOID
+      keys: [state_fips, county_fips, tract_code, census_tract_id]
+  crosswalk_decisions:
+    kept:
+      - edge: dim_geography.county_code -> geography_communities.county
+        join_via: xw_ny_county_fips
+        cardinality: M:N row join; code map is 1:1 county component/name to full FIPS
+        coverage: 1.0
+      - edge: dim_geography.county_code -> origination_hmda.county_fips
+        join_via: xw_ny_county_fips
+        cardinality: M:N row join; code map is 1:1 county component/name to full FIPS
+        coverage: 1.0
+      - edge: dim_geography.state_code -> geography_communities.state
+        join_via: xw_us_state_fips
+        cardinality: M:N row join via normalized state
+        coverage: 1.0
+      - edge: dim_geography.state_code -> origination_hmda.state_fips
+        join_via: xw_us_state_fips
+        cardinality: M:N row join via normalized state
+        coverage: 1.0
+      - edge: events_complaints.state -> geography_communities.state
+        join_via: xw_us_state_fips
+        cardinality: M:N row join via normalized state
+        coverage: 1.0
+      - edge: events_complaints.state -> origination_hmda.state_fips
+        join_via: xw_us_state_fips
+        cardinality: M:N row join via normalized state
+        coverage: 1.0
+      - edge: institution_fdic.STALP -> geography_communities.state
+        join_via: xw_us_state_fips
+        cardinality: M:N row join via normalized state
+        coverage: 1.0
+      - edge: institution_fdic.STALP -> origination_hmda.state_fips
+        join_via: xw_us_state_fips
+        cardinality: M:N row join via normalized state
+        coverage: 1.0
+      - edge: institution_fdic.STNAME -> geography_communities.state
+        join_via: xw_us_state_fips
+        cardinality: M:N row join via normalized state
+        coverage: 1.0
+      - edge: institution_fdic.STNAME -> origination_hmda.state_fips
+        join_via: xw_us_state_fips
+        cardinality: M:N row join via normalized state
+        coverage: 1.0
+      - edge: origination_hmda.county_code -> geography_communities.county
+        join_via: xw_ny_county_fips
+        cardinality: M:N row join; code map is 1:1 county component/name to full FIPS
+        coverage: 1.0
+      - edge: dim_geography.census_tract -> geography_communities.tract
+        join_via: xw_ny_census_tract
+        cardinality: M:N row join; tract component requires state+county context
+        coverage: 0.979827
+      - edge: origination_hmda.county_name -> dim_geography.county_code
+        join_via: xw_ny_county_fips
+        cardinality: M:N row join; code map is 1:1 county component/name to full FIPS
+        coverage: 1.0
+      - edge: origination_hmda.county_name -> geography_communities.county
+        join_via: xw_ny_county_fips
+        cardinality: M:N row join; code map is 1:1 county component/name to full FIPS
+        coverage: 1.0
+    dropped_partial:
+      - edge: geography_communities.tract -> origination_hmda.census_tract
+        join_via: xw_ny_census_tract
+        coverage: 0.899087
+        decision: DROPPED_PARTIAL
+        reason: below 0.90 gate; origination_hmda contains tract GEOIDs outside the geography_communities universe, so this is not counted as a dependency
+  schema_match_pruning:
+    kept: 51
+    pruned: 74
+    rule: prune generic date/org_name/hmda_code matches; for remaining matches require same semantic type and value_overlap >= 0.90
+    boundary_pruned:
+      - dim_property.property_value -> origination_hmda.property_value
+      - geography_communities.unemployment_rate -> origination_hmda.unemployment_rate
+      - dim_geography.tract_minority_population_percent -> origination_hmda.tract_minority_pct
+      - dim_geography.tract_to_msa_income_percentage -> origination_hmda.tract_income_ratio
+      - geography_communities.below_poverty -> origination_hmda.poverty_below
+      - geography_communities.unemployment_rate -> origination_hmda.ny_unemployment_rate
+  series_pruning:
+    kept_groups: 4
+    pruned_edges: 14
+    rule: keep only shared-stem filename date/version sequences; prune same-manifest/source-only and parent-index collection edges
+    groups:
+      - stem: enforcement/cfpb/wells_fargo_bank_na
+        documents: 3
+      - stem: policy/fed/fomc/fomc_minutes
+        documents: 180
+      - stem: research/cfpb_mortgage_market_activity_trends
+        documents: 3
+      - stem: research/nyfed_household_debt_credit
+        documents: 10

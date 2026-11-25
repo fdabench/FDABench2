@@ -1,0 +1,88 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r1-01_generalized",
+ "title": "Spain quarterly storage contribution",
+ "type": "analyze",
+ "persona_context": "I am a Spanish power-market analyst preparing Spain’s quarterly storage report.",
+ "question": "The Spain storage team is closing its 2024 quarterly ledger and needs a reconciliation that survives review. Report the quarterly storage measures, reconcile the source records, and include annual consumption and total covered hours for review.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "quarterly": {
+     "type": "list",
+     "desc": "Provide one row for each of Spain's four 2024 calendar quarters in chronological order, reporting generation, pumping, net, and pumping-hour measures. The quarter value is an integer from 1 through 4, and energy amounts are MWh rounded to three decimals. Each item carries the keys consumption_hours, consumption_mwh, generation_mwh, net_mwh, quarter.",
+     "item_fields": {
+      "consumption_hours": {
+       "type": "number",
+       "desc": "Consumption hours of the item."
+      },
+      "consumption_mwh": {
+       "type": "number",
+       "desc": "Consumption (mwh) of the item."
+      },
+      "generation_mwh": {
+       "type": "number",
+       "desc": "Generation (mwh) of the item."
+      },
+      "net_mwh": {
+       "type": "number",
+       "desc": "Net (mwh) of the item."
+      },
+      "quarter": {
+       "type": "number",
+       "desc": "Quarter of the item."
+      }
+     }
+    },
+    "physical_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of all source rows in Spain's 2024 generation coverage."
+    },
+    "logical_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of generation observations represented for Spain's 2024 coverage."
+    },
+    "consumption_total_mwh": {
+     "type": "number",
+     "unit": "MWh",
+     "rounding": "3 decimals",
+     "desc": "Total Spain quarterly Hydro pumped storage consumption energy."
+    },
+    "coverage_hours_total": {
+     "type": "number",
+     "unit": "hours",
+     "rounding": "integer",
+     "desc": "Total covered pumping hours across Spain’s four 2024 quarters, reported as a whole number."
+    },
+    "duplicate_factor": {
+     "type": "number",
+     "unit": "ratio",
+     "rounding": "3 decimals",
+     "desc": "Ratio of source-row count to represented observation count for Spain generation coverage."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 36,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 22,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 22
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

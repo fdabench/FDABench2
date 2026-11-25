@@ -1,0 +1,6 @@
+{
+ "description": "The delayed October 2025 observation is published for Richmond and New York counties as new non-null rows (values cloned from September 2025), completing 2025 for those counties; the earlier NULL rows stay in place.",
+ "sql": [
+  "INSERT INTO fact_laus_monthly_ny SELECT * REPLACE ('M10' AS period, '2025-10' AS report_month) FROM fact_laus_monthly_ny WHERE (trim(series_id) LIKE 'LAUCN36085%' OR trim(series_id) LIKE 'LAUCN36061%') AND year = 2025 AND period = 'M09'"
+ ]
+}

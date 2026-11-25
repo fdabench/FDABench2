@@ -1,0 +1,40 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.17",
+ "title": "Early Access paid-review count",
+ "type": "analyze",
+ "persona_context": "You are a Steam marketplace insights analyst preparing a launch-retrospective metric from the current review capture.",
+ "question": "For the 2026 launch retrospective, count reviews in both the paid-purchaser and release-timing populations. Report the count and briefly explain how those business populations relate to release timing.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "early_access_paid_reviews": {
+     "type": "number",
+     "desc": "Reviews in both requested populations.",
+     "unit": "reviews",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 29,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

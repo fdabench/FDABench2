@@ -1,0 +1,134 @@
+{
+ "det": [
+  {
+   "field": "retained_percent",
+   "check": "numeric_tolerance",
+   "expected": 56.4862,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unmapped_rows",
+   "check": "numeric_tolerance",
+   "expected": 41748,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 95942,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "mapped_rows",
+   "check": "numeric_tolerance",
+   "expected": 54194,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/bridged_industry_denominator.csv",
+   "format": "csv",
+   "schema": {
+    "total_rows": "number",
+    "mapped_rows": "number",
+    "unmapped_rows": "number",
+    "retained_percent": "number"
+   },
+   "row_count": 1,
+   "key_cols": [
+    "total_rows"
+   ],
+   "float_round": 4,
+   "canonical_sha256": "dfaee5ebd875ceea7c28d842ae84007003117a50a9be5ca20a0c04e4f9cf1a9d",
+   "cell_probes": [
+    {
+     "key": {
+      "total_rows": 95942
+     },
+     "column": "total_rows",
+     "expected": 95942
+    },
+    {
+     "key": {
+      "total_rows": 95942
+     },
+     "column": "mapped_rows",
+     "expected": 54194
+    },
+    {
+     "key": {
+      "total_rows": 95942
+     },
+     "column": "unmapped_rows",
+     "expected": 41748
+    },
+    {
+     "key": {
+      "total_rows": 95942
+     },
+     "column": "retained_percent",
+     "expected": 56.4862,
+     "atol": 0
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT total_rows - mapped_rows - unmapped_rows FROM artifact",
+     "expected": 0
+    },
+    {
+     "sql": "SELECT ROUND(100.0 * mapped_rows / total_rows, 4) FROM artifact",
+     "expected": 56.4862,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT mapped_rows + unmapped_rows FROM artifact",
+     "expected": 95942
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.trap.inner_join_coverage",
+   "ku_id": "ny_labor_market.ces_qcew_crosswalk_has_gaps",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "retained_percent",
+    "value": 100.0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.trap.drop_nsa_variant",
+   "ku_id": "ny_labor_market.ces_seasonality_must_be_selected",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "unmapped_rows",
+    "value": 2156,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "mapped_rows": 54194,
+   "retained_percent": 56.4862,
+   "total_rows": 95942,
+   "unmapped_rows": 41748
+  },
+  "cross_check": "agree:DuckDB relation and direct CES parquet files",
+  "program": "reference/gold.py"
+ }
+}

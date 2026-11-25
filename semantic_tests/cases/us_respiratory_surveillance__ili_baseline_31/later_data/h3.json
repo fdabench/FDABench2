@@ -1,0 +1,6 @@
+{
+ "description": "A new ILINet publication issue (202440, one week after the last one) revises national all-age 2023 week 1 down from 4.08% to 3.04%, dropping it below the 3.1% baseline while staying above 2.0%.",
+ "sql": [
+  "INSERT INTO fact_ili_weekly SELECT * REPLACE ('202440' AS issue, '91' AS lag, '3.03883' AS ili) FROM fact_ili_weekly WHERE state_code = 'US' AND age_group_code = 'total' AND mmwr_year = '2023' AND mmwr_week = '1' AND issue = '202439' LIMIT 1"
+ ]
+}

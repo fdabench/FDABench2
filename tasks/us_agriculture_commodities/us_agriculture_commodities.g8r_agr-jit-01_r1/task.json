@@ -1,0 +1,36 @@
+{
+ "task_id": "us_agriculture_commodities.g8r_agr-jit-01_r1",
+ "title": "Texas Corn weekly conditions",
+ "type": "report",
+ "persona_context": "You support the Texas grain trading team by checking the latest field-progress bulletin before its Monday planning call.",
+ "question": "For the Monday planning call, pull the Texas corn progress reported for the week that ended February 25, 2024. Give the planting figure in percentage points and identify the bulletin labels used for the observation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "state": {
+     "type": "string",
+     "desc": "State name for the requested weekly observation."
+    },
+    "week": {
+     "type": "string",
+     "desc": "Week-ending date for the requested observation."
+    },
+    "commodity": {
+     "type": "string",
+     "desc": "Commodity covered by the market monitor."
+    },
+    "measure": {
+     "type": "number",
+     "desc": "Observed pct planted percentage points for the requested commodity, state and week.",
+     "unit": "percentage points",
+     "rounding": "one decimal place"
+    }
+   }
+  }
+ }
+}

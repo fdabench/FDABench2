@@ -1,0 +1,95 @@
+{
+ "det": [
+  {
+   "field": "earlier_collection_year",
+   "check": "numeric_tolerance",
+   "expected": 2021,
+   "critical": true,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "field": "adjusted_cohort",
+   "check": "numeric_tolerance",
+   "expected": 1658,
+   "critical": true,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "field": "cohort_men",
+   "check": "numeric_tolerance",
+   "expected": 852,
+   "critical": false,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "field": "cohort_women",
+   "check": "numeric_tolerance",
+   "expected": 806,
+   "critical": false,
+   "atol": 0.1,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ip-r2s-02_earlier_collection_year",
+   "kind": "naive",
+   "tag": "same_year_cohort_join",
+   "description": "Join GR and GR200 from the same collection year, substituting a later entering cohort's earlier outcomes.",
+   "detect": {
+    "field": "earlier_collection_year",
+    "value": 2023,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ip-r2s-02_adjusted_cohort",
+   "kind": "naive",
+   "tag": "same_year_cohort_join",
+   "description": "Join GR and GR200 from the same collection year, substituting a later entering cohort's earlier outcomes.",
+   "detect": {
+    "field": "adjusted_cohort",
+    "value": 1687,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ip-r2s-02_cohort_men",
+   "kind": "naive",
+   "tag": "same_year_cohort_join",
+   "description": "Join GR and GR200 from the same collection year, substituting a later entering cohort's earlier outcomes.",
+   "detect": {
+    "field": "cohort_men",
+    "value": 850,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ip-r2s-02_cohort_women",
+   "kind": "naive",
+   "tag": "same_year_cohort_join",
+   "description": "Join GR and GR200 from the same collection year, substituting a later entering cohort's earlier outcomes.",
+   "detect": {
+    "field": "cohort_women",
+    "value": 837,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "earlier_collection_year": 2021,
+   "adjusted_cohort": 1658,
+   "cohort_men": 852,
+   "cohort_women": 806
+  },
+  "program": "reference/gold.py"
+ }
+}

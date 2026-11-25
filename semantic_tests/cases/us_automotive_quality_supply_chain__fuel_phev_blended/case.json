@@ -1,0 +1,20 @@
+{
+ "case_id": "us_automotive_quality_supply_chain__fuel_phev_blended",
+ "space": "us_automotive_quality_supply_chain",
+ "def_id": "us_automotive_quality_supply_chain.doc.fuel_phev_blended",
+ "rule": "A vehicle counts as a blended plug-in hybrid only when its phevBlended flag is true, not because its fuel type mentions electricity.",
+ "quote": "phevBlended - if true, this vehicle operates on a blend of gasoline and electricity in charge depleting mode",
+ "doc_path": "output/documents/fueleconomy_download/fuel_web_services.visible_text.txt",
+ "db": "${DATA_ROOT}/us_automotive_quality_supply_chain/output/duckdb/us_automotive_quality_supply_chain.duckdb",
+ "tables": [
+  "fact_fuel_economy_vehicle"
+ ],
+ "key_cols": [
+  "model_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The blended-PHEV cohort is defined by the source's phevBlended field; an analyst who classifies by fuel_type text (an obvious shortcut) silently includes battery EVs and range-extended Volts, tripling the cohort and changing every downstream cohort metric."
+ },
+ "definition": "A blended PHEV is identified by phevBlended=true, meaning gasoline and electricity operate together in charge-depleting mode."
+}

@@ -1,0 +1,81 @@
+{
+ "det": [
+  {
+   "id": "purchase_states",
+   "field": "purchase_states",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "id": "contracted_bushels",
+   "field": "contracted_bushels",
+   "check": "numeric_tolerance",
+   "expected": 700000,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "id": "purchase_cost_usd",
+   "field": "purchase_cost_usd",
+   "check": "numeric_tolerance",
+   "expected": 3782000.0,
+   "critical": false,
+   "atol": 0.005
+  },
+  {
+   "id": "procurement_decision",
+   "field": "procurement_decision",
+   "check": "exact",
+   "expected": "More sourcing needed",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-05_t2.trap.purchase_states",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "purchase_states",
+    "value": 12,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-05_t2.trap.contracted_bushels",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "contracted_bushels",
+    "value": 1200000,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-05_t2.trap.procurement_decision",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "procurement_decision",
+    "value": "Target met",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "purchase_states": 7,
+   "contracted_bushels": 700000,
+   "purchase_cost_usd": 3782000.0,
+   "procurement_decision": "More sourcing needed"
+  },
+  "cross_check": "Ordered DuckDB records and deterministic Python aggregation; runtime naive computation uses the same records.",
+  "program": "reference/gold.py"
+ }
+}

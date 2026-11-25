@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "field": "interval_minutes",
+   "check": "numeric_tolerance",
+   "expected": 30,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "daily_reviews",
+   "check": "numeric_tolerance",
+   "expected": 240,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "analyst_hours",
+   "check": "numeric_tolerance",
+   "expected": 12,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "shortfall_mwh",
+   "check": "numeric_tolerance",
+   "expected": 60,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g11t_eu_rev_02_p2.other_timetable.interval_minutes",
+   "kind": "naive",
+   "tag": "other_settlement_timetable",
+   "description": "Applied the other settlement duration to the same portfolio workload and shortfall.",
+   "detect": {
+    "field": "interval_minutes",
+    "value": 15,
+    "atol": 0.001,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11t_eu_rev_02_p2.other_timetable.daily_reviews",
+   "kind": "naive",
+   "tag": "other_settlement_timetable",
+   "description": "Applied the other settlement duration to the same portfolio workload and shortfall.",
+   "detect": {
+    "field": "daily_reviews",
+    "value": 480,
+    "atol": 0.001,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11t_eu_rev_02_p2.other_timetable.analyst_hours",
+   "kind": "naive",
+   "tag": "other_settlement_timetable",
+   "description": "Applied the other settlement duration to the same portfolio workload and shortfall.",
+   "detect": {
+    "field": "analyst_hours",
+    "value": 24,
+    "atol": 0.001,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11t_eu_rev_02_p2.other_timetable.shortfall_mwh",
+   "kind": "naive",
+   "tag": "other_settlement_timetable",
+   "description": "Applied the other settlement duration to the same portfolio workload and shortfall.",
+   "detect": {
+    "field": "shortfall_mwh",
+    "value": 30,
+    "atol": 0.001,
+    "rtol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "interval_minutes": 30,
+   "daily_reviews": 240,
+   "analyst_hours": 12,
+   "shortfall_mwh": 60
+  },
+  "script": "reference/gold.py"
+ }
+}

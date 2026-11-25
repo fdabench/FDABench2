@@ -1,0 +1,46 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11u_stm_rev_01_p2",
+ "title": "January small language audience estimate",
+ "type": "analyze",
+ "persona_context": "You are an analyst supporting Steam Product Insights.",
+ "question": "For the January 20, 2026 localization planning note, review the Terraria language groups covered by the catalog entry and keep only groups with fewer than 20,000 displayed reviews. Report how many groups qualify, how many reviews they represent, what share they are of the covered-language reviews, and what share they are of the full displayed breakdown. Explain the calculation briefly and cite the source.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "supported_languages": {
+     "type": "number",
+     "desc": "Covered language groups below the requested displayed-review threshold.",
+     "unit": "languages",
+     "rounding": "integer",
+     "critical": true
+    },
+    "covered_reviews": {
+     "type": "number",
+     "desc": "Reviews in the covered language groups below the requested threshold.",
+     "unit": "reviews",
+     "rounding": "integer",
+     "critical": true
+    },
+    "share_of_supported_pct": {
+     "type": "number",
+     "desc": "Qualifying reviews as a percentage of reviews in all covered language groups.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    },
+    "share_of_all_pct": {
+     "type": "number",
+     "desc": "Qualifying reviews as a percentage of the full displayed language breakdown.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    }
+   }
+  }
+ }
+}

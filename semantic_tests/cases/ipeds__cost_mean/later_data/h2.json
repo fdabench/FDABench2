@@ -1,0 +1,6 @@
+{
+ "description": "Ten new private nonprofit institutions reported with an unavailable cost ('NA'), cloned from existing NA rows; must stay out of the cost population.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 910000 AS VARCHAR) AS unitid) FROM fact_scorecard_institution WHERE control = '2' AND cost_attendance = 'NA' ORDER BY unitid LIMIT 10"
+ ]
+}

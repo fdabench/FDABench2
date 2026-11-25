@@ -1,0 +1,69 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_16",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report clearly identifies US corn for marketing year 2025 and the requested release comparison.",
+   "fails_when": "The commodity, country, year, or comparison scope is missing or ambiguous."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "Each total is calculated from records belonging to a single release date, with release history kept separate.",
+   "fails_when": "Rows from different release dates are combined into one total."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported latest-release total agrees with the source rows selected for that release.",
+   "fails_when": "The latest total cannot be reproduced from the selected release rows."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The release count and row count (where requested) match the distinct source records.",
+   "fails_when": "Any count is absent or inconsistent with the filtered records."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Earliest-release figures and dates (or the stated change) use the correct endpoints and arithmetic.",
+   "fails_when": "The baseline endpoint, date ordering, or change calculation is wrong."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Numeric results retain source units and the requested two-decimal precision.",
+   "fails_when": "Units are changed or rounding obscures the reported values."
+  }
+ ]
+}

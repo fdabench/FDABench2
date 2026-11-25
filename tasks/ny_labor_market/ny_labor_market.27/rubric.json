@@ -1,0 +1,71 @@
+{
+ "task_id": "ny_labor_market.27",
+ "items": [
+  {
+   "id": "year_end",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the 2025 annual openings reference as the seasonally adjusted December level for New York statewide all industries.",
+   "fails_when": "Fails when December is not used or the annual value is a summed flow."
+  },
+  {
+   "id": "monthly_mean",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the arithmetic mean of the twelve distinct 2025 monthly seasonally adjusted opening levels after converting thousands of positions to individual positions.",
+   "fails_when": "Fails when fewer than twelve months are used, duplicate rows enter, or the unit conversion is missing."
+  },
+  {
+   "id": "filters",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Selects JOLTS opening level observations for New York statewide, all industries, seasonally adjusted, across January through December 2025.",
+   "fails_when": "Fails when the series, measure, geography, adjustment, or year differs."
+  },
+  {
+   "id": "month_check",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Lists or verifies one observation for each calendar month before taking December for the annual reference and averaging the twelve months.",
+   "fails_when": "Fails when month coverage is assumed or an arbitrary month is selected."
+  },
+  {
+   "id": "stock_logic",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Explains that job openings are a last-business-day stock, so the annual reference is December and monthly snapshots are averaged for context rather than added.",
+   "fails_when": "Fails when snapshots are treated as hires or summed into an annual flow."
+  },
+  {
+   "id": "labels",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Labels the year-end level and monthly mean separately and keeps their units and interpretations consistent.",
+   "fails_when": "Fails when the two statistics are conflated or mislabeled."
+  }
+ ]
+}

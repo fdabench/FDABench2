@@ -1,0 +1,72 @@
+{
+ "case": "us_mortgage__single_unit_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In Kings County (county code '36047') in 2024, what percentage of total mortgage applications across all properties belonged to the one-unit property segment?",
+   "gold": "SELECT\n  100.0 * COUNT(*) FILTER (WHERE p.total_units = '1') / COUNT(*) AS one_unit_share_pct\nFROM fact_hmda_applications f\nJOIN dim_property p ON f.property_id = p.property_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE g.county_code = '36047'\n  AND f.activity_year = '2024'",
+   "gold_base": 58.49680125407787,
+   "naive": "SELECT\n  100.0 * COUNT(*) FILTER (WHERE p.derived_dwelling_category LIKE 'Single Family%') / COUNT(*) AS one_unit_share_pct\nFROM fact_hmda_applications f\nJOIN dim_property p ON f.property_id = p.property_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE g.county_code = '36047'\n  AND f.activity_year = '2024'",
+   "naive_reason": "An analyst who does not know the strict definition of the one-unit property segment will filter on `derived_dwelling_category LIKE 'Single Family%'` (`Single Family (1-4 Units):Site-Built` and `Single Family (1-4 Units):Manufactured`), which improperly includes 2-, 3-, and 4-unit properties.",
+   "naive_base": 96.09371690039401,
+   "heldout": {
+    "description": "Late-filed 2024 mortgage applications for two-unit properties in Kings County are loaded into fact_hmda_applications.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(2900000 + ROW_NUMBER() OVER () AS VARCHAR) AS application_id) FROM fact_hmda_applications WHERE application_id IN ('2543067', '2543073', '2543075', '2543093', '2543094') LIMIT 5"
+    ]
+   },
+   "gold_held": 58.48441206370722,
+   "naive_held": 96.09454422229753
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many distinct lenders received at least 1,000 mortgage applications in the one-unit property segment in activity year 2024?",
+   "gold": "SELECT COUNT(*) AS lender_count\nFROM (\n  SELECT f.lender_id\n  FROM fact_hmda_applications f\n  JOIN dim_property p ON f.property_id = p.property_id\n  WHERE f.activity_year = '2024'\n    AND p.total_units = '1'\n  GROUP BY f.lender_id\n  HAVING COUNT(*) >= 1000\n)",
+   "gold_base": 74.0,
+   "naive": "SELECT COUNT(*) AS lender_count\nFROM (\n  SELECT f.lender_id\n  FROM fact_hmda_applications f\n  JOIN dim_property p ON f.property_id = p.property_id\n  WHERE f.activity_year = '2024'\n    AND p.derived_dwelling_category LIKE 'Single Family%'\n  GROUP BY f.lender_id\n  HAVING COUNT(*) >= 1000\n)",
+   "naive_reason": "Without the business rule, an analyst equates the one-unit property segment with the single-family derived dwelling categories (`Single Family (1-4 Units):Site-Built` and `Single Family (1-4 Units):Manufactured`), counting 2-, 3-, and 4-unit applications toward each lender's 1,000-application threshold.",
+   "naive_base": 83.0,
+   "heldout": {
+    "description": "Twenty additional 2024 applications for two-unit properties are recorded for lender 682, pushing its total 1-to-4 unit single-family count over 1,000 while its one-unit count remains below 1,000.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(2900100 + ROW_NUMBER() OVER () AS VARCHAR) AS application_id, '682' AS lender_id, '160' AS property_id, '2024' AS activity_year, '5' AS time_id) FROM fact_hmda_applications WHERE activity_year = '2024' LIMIT 20"
+    ]
+   },
+   "gold_held": 74.0,
+   "naive_held": 84.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For lender with LEI '549300XQVJ1XBNFA5536' in activity year 2021, what was the total dollar loan amount of originated loans (action_taken = '1') in the one-unit property segment?",
+   "gold": "SELECT SUM(CAST(f.loan_amount AS DOUBLE)) AS total_loan_amount\nFROM fact_hmda_applications f\nJOIN dim_property p ON f.property_id = p.property_id\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '549300XQVJ1XBNFA5536'\n  AND f.activity_year = '2021'\n  AND f.action_taken = '1'\n  AND p.total_units = '1'",
+   "gold_base": 30175000.0,
+   "naive": "SELECT SUM(CAST(f.loan_amount AS DOUBLE)) AS total_loan_amount\nFROM fact_hmda_applications f\nJOIN dim_property p ON f.property_id = p.property_id\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '549300XQVJ1XBNFA5536'\n  AND f.activity_year = '2021'\n  AND f.action_taken = '1'\n  AND p.derived_dwelling_category LIKE 'Single Family%'",
+   "naive_reason": "An analyst unfamiliar with the rule filters on `derived_dwelling_category LIKE 'Single Family%'` instead of `total_units = '1'`. In the current data, all 2021 applications for LEI '549300XQVJ1XBNFA5536' happen to have `total_units = '1'`, so both queries return the same total today.",
+   "naive_base": 30175000.0,
+   "heldout": {
+    "description": "Late-reported 2021 originated loan applications for two-, three-, and four-unit properties by lender '549300XQVJ1XBNFA5536' are added to fact_hmda_applications.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(2900200 + ROW_NUMBER() OVER () AS VARCHAR) AS application_id, '2021' AS activity_year, '2' AS time_id) FROM fact_hmda_applications WHERE application_id IN ('4923', '4999', '5245', '5254', '5999') LIMIT 5"
+    ]
+   },
+   "gold_held": 30175000.0,
+   "naive_held": 30920000.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In Kings County (county code '36047') in 2024, what was the total dollar loan amount of originated mortgage applications (action_taken = '1') across all single-family (1 to 4 units) properties?",
+   "gold": "SELECT SUM(CAST(f.loan_amount AS DOUBLE)) AS total_loan_amount\nFROM fact_hmda_applications f\nJOIN dim_property p ON f.property_id = p.property_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE g.county_code = '36047'\n  AND f.activity_year = '2024'\n  AND f.action_taken = '1'\n  AND p.derived_dwelling_category LIKE 'Single Family%'",
+   "gold_base": 8049545000.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

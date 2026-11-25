@@ -1,0 +1,6 @@
+{
+ "description": "Survey resubmission duplicates 3 national top-25 products that offer only cashback rewards.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * FROM fact_cc_terms_survey WHERE \"Rewards\" = 'Cashback rewards' AND \"Issued by Top 25 Institution\" = 'True' AND \"Availability of Credit Card Plan\" = 'National' ORDER BY \"Institution Name\", \"Product Name\" LIMIT 3"
+ ]
+}

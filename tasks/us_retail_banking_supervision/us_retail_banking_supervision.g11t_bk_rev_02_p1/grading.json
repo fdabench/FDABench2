@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "field": "screened_institutions",
+   "check": "numeric_tolerance",
+   "expected": 4508,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "field": "screened_assets_usd",
+   "check": "numeric_tolerance",
+   "expected": 3686541215000,
+   "critical": false,
+   "atol": 1
+  },
+  {
+   "field": "screened_deposits_usd",
+   "check": "numeric_tolerance",
+   "expected": 3014368585000,
+   "critical": true,
+   "atol": 1
+  },
+  {
+   "field": "asset_ceiling_usd",
+   "check": "numeric_tolerance",
+   "expected": 11835000000,
+   "critical": false,
+   "atol": 1
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_p1.other_rule.screened_institutions",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "screened_institutions",
+    "value": 4512,
+    "atol": 0.1
+   },
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_p1.other_rule.screened_assets_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "screened_assets_usd",
+    "value": 3734616692000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_p1.other_rule.screened_deposits_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "screened_deposits_usd",
+    "value": 3051942263000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11t_bk_rev_02_p1.other_rule.asset_ceiling_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "asset_ceiling_usd",
+    "value": 12179000000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "screened_institutions": 4508,
+   "screened_assets_usd": 3686541215000,
+   "screened_deposits_usd": 3014368585000,
+   "asset_ceiling_usd": 11835000000
+  },
+  "program": "reference/gold.py"
+ }
+}

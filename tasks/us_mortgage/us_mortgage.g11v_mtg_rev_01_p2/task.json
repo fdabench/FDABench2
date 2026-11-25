@@ -1,0 +1,30 @@
+{
+ "task_id": "us_mortgage.g11v_mtg_rev_01_p2",
+ "title": "Historical release quality check",
+ "type": "analyze",
+ "persona_context": "You are a mortgage data governance analyst preparing a controlled lending-map workpaper.",
+ "question": "Prepare a statewide quality check for the archived ACS 2018–2022 lending-map release. Summarize the tract count and resident total used in the historical exhibit.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "tract_count": {
+     "type": "number",
+     "desc": "Distinct tracts in the historical release.",
+     "rounding": "integer",
+     "critical": true
+    },
+    "resident_population": {
+     "type": "number",
+     "desc": "Resident total in the historical release.",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

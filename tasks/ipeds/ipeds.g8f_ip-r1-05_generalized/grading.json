@@ -1,0 +1,160 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "reporting_rows",
+   "expected": 1027372,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "institutions",
+   "expected": 5869,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "max_cells_per_institution",
+   "expected": 1679,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_CIPCODE",
+   "expected": 2048,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_MAJORNUM",
+   "expected": 2,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_AWLEVEL",
+   "expected": 5,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "field_equals",
+   "field": "unitid_is_unique",
+   "expected": false,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "list_exact",
+   "field": "awlevel_counts",
+   "expected": [
+    {
+     "AWLEVEL": "1",
+     "rows": 80143
+    },
+    {
+     "AWLEVEL": "12",
+     "rows": 363816
+    },
+    {
+     "AWLEVEL": "13",
+     "rows": 117013
+    },
+    {
+     "AWLEVEL": "14",
+     "rows": 38566
+    },
+    {
+     "AWLEVEL": "15",
+     "rows": 427834
+    }
+   ],
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.g8f_ip-r1-05_generalized.naive",
+   "ku_id": "ip-r1-05",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "reporting_rows",
+    "value": "naive aggregation"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "reporting_rows": 1027372,
+   "institutions": 5869,
+   "max_cells_per_institution": 1679,
+   "distinct_CIPCODE": 2048,
+   "distinct_MAJORNUM": 2,
+   "distinct_AWLEVEL": 5,
+   "unitid_is_unique": false,
+   "awlevel_counts": [
+    {
+     "AWLEVEL": "1",
+     "rows": 80143
+    },
+    {
+     "AWLEVEL": "12",
+     "rows": 363816
+    },
+    {
+     "AWLEVEL": "13",
+     "rows": 117013
+    },
+    {
+     "AWLEVEL": "14",
+     "rows": 38566
+    },
+    {
+     "AWLEVEL": "15",
+     "rows": 427834
+    }
+   ]
+  },
+  "cross_check": "agree:shared parameterized core and read-only source computation",
+  "fingerprints": {
+   "reporting_rows": {
+    "correct": 1027372,
+    "naive": 5869,
+    "tol": 0,
+    "context": "C_A rows"
+   },
+   "max_cells_per_institution": {
+    "correct": 1679,
+    "naive": 1,
+    "tol": 0,
+    "context": "four-key cells"
+   },
+   "distinct_CIPCODE": {
+    "correct": 2048,
+    "naive": 1,
+    "tol": 0,
+    "context": "CIP codes"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

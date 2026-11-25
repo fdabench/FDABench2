@@ -1,0 +1,107 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_recall_campaign",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_787649391', '20V085', NULL, NULL, NULL, 'EQUIPMENT', 'Notice to dealers for IK3942: BC1800XL Wheel and Tire Assembly Replacement Kit.', NULL, NULL, 'Recall document index row from RCL_FROM_2020_2024.csv', 'VERMEER', 'BC1500', '9999', 'Vehicle or equipment', '8040', NULL, '20V', NULL, NULL, 'RCSB-20V085-0078.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2020_2024_extracted/RCL_FROM_2020_2024.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RCSB-20V085-0078.pdf\", \"MAKE\": \"VERMEER\", \"MODEL\": \"BC1500\", \"MODEL YEAR\": \"2016\", \"NHTSA ID\": \"20V085\", \"SUMMARY\": \"Notice to dealers for IK3942: BC1800XL Wheel and Tire Assembly Replacement Kit.\"}', 'moderate')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_recall_campaign",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_319556306', '20V255', NULL, NULL, NULL, 'EQUIPMENT', '20504; 07/08/2020; International; LT & RH; 2018, 2019,2020; The connecting rod bushing over time may develop cracks or lose chunks of material, which could lead to connecting rod failure.', NULL, NULL, 'Recall document index row from RCL_FROM_2020_2024.csv', 'INTERNATIONAL', 'RH', '9999', 'Vehicle or equipment', '5277', NULL, '20V', NULL, NULL, 'RCRIT-20V255-4928.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2020_2024_extracted/RCL_FROM_2020_2024.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RCRIT-20V255-4928.pdf\", \"MAKE\": \"INTERNATIONAL\", \"MODEL\": \"RH\", \"MODEL YEAR\": \"2019\", \"NHTSA ID\": \"20V255\", \"SUMMARY\": \"20504; 07/08/2020; International; LT & RH; 2018, 2019,2020; The connecting rod bushing over time may develop cracks or lose chunks of material, which could lead to connecting rod\\r\\nfailure.\"}', 'moderate')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_recall_campaign",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_787649391', '20E009', NULL, NULL, NULL, 'EQUIPMENT', 'Notice to dealers for IK3942: BC1800XL Wheel and Tire Assembly Replacement Kit.', NULL, NULL, 'Recall document index row from RCL_FROM_2020_2024.csv', 'VERMEER', 'BC1500', '2016', 'Vehicle or equipment', '8040', NULL, '20E', NULL, NULL, 'RCSB-20V085-0078.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2020_2024_extracted/RCL_FROM_2020_2024.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RCSB-20V085-0078.pdf\", \"MAKE\": \"VERMEER\", \"MODEL\": \"BC1500\", \"MODEL YEAR\": \"2016\", \"NHTSA ID\": \"20V085\", \"SUMMARY\": \"Notice to dealers for IK3942: BC1800XL Wheel and Tire Assembly Replacement Kit.\"}', 'moderate')"
+  ],
+  "expected_diff": {
+   "2020|EQUIPMENT": [
+    345.0,
+    346.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_recall_campaign",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_787649391', '20E034', NULL, NULL, NULL, 'EQUIPMENT', 'Notice to dealers for IK3942: BC1800XL Wheel and Tire Assembly Replacement Kit.', NULL, NULL, 'Recall document index row from RCL_FROM_2020_2024.csv', 'VERMEER', 'BC1500', '2016', 'Vehicle or equipment', '8040', NULL, '20E', NULL, NULL, 'RCSB-20V085-0078.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2020_2024_extracted/RCL_FROM_2020_2024.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RCSB-20V085-0078.pdf\", \"MAKE\": \"VERMEER\", \"MODEL\": \"BC1500\", \"MODEL YEAR\": \"2016\", \"NHTSA ID\": \"20V085\", \"SUMMARY\": \"Notice to dealers for IK3942: BC1800XL Wheel and Tire Assembly Replacement Kit.\"}', 'moderate')"
+  ],
+  "expected_diff": {
+   "2020|EQUIPMENT": [
+    345.0,
+    346.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_recall_campaign",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_787649391', '20V085', NULL, NULL, NULL, 'EQUIPMENT', 'Notice to dealers for IK3942: BC1800XL Wheel and Tire Assembly Replacement Kit.', NULL, NULL, 'Recall document index row from RCL_FROM_2020_2024.csv', 'VERMEER', 'BC1500', '2016', 'Vehicle or equipment', '8040', NULL, '20V', NULL, NULL, 'RCSB-20V085-0078.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2020_2024_extracted/RCL_FROM_2020_2024.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RCSB-20V085-0078.pdf\", \"MAKE\": \"VERMEER\", \"MODEL\": \"BC1500\", \"MODEL YEAR\": \"2016\", \"NHTSA ID\": \"20V085\", \"SUMMARY\": \"Notice to dealers for IK3942: BC1800XL Wheel and Tire Assembly Replacement Kit.\"}', 'moderate')"
+  ],
+  "expected_diff": {
+   "2020|VEHICLE": [
+    49611.0,
+    49612.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_recall_campaign",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_319556306', '20V255', NULL, NULL, NULL, 'EQUIPMENT', '20504; 07/08/2020; International; LT & RH; 2018, 2019,2020; The connecting rod bushing over time may develop cracks or lose chunks of material, which could lead to connecting rod failure.', NULL, NULL, 'Recall document index row from RCL_FROM_2020_2024.csv', 'INTERNATIONAL', 'RH', '2019', 'Vehicle or equipment', '5277', NULL, '20V', NULL, NULL, 'RCRIT-20V255-4928.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2020_2024_extracted/RCL_FROM_2020_2024.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RCRIT-20V255-4928.pdf\", \"MAKE\": \"INTERNATIONAL\", \"MODEL\": \"RH\", \"MODEL YEAR\": \"2019\", \"NHTSA ID\": \"20V255\", \"SUMMARY\": \"20504; 07/08/2020; International; LT & RH; 2018, 2019,2020; The connecting rod bushing over time may develop cracks or lose chunks of material, which could lead to connecting rod\\r\\nfailure.\"}', 'moderate')"
+  ],
+  "expected_diff": {
+   "2020|VEHICLE": [
+    49611.0,
+    49612.0
+   ]
+  }
+ },
+ {
+  "tid": "t06",
+  "kind": "shift",
+  "table": "fact_recall_campaign",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_612185345', '22T023', NULL, NULL, NULL, 'EQUIPMENT', 'Rim matching letter is provided for sizes within the recall that are not part of a current published standard.', NULL, NULL, 'Recall document index row from RCL_FROM_2020_2024.csv', 'MICHELIN', 'TB 15', '2019', 'Vehicle or equipment', '16983', NULL, '22T', NULL, NULL, 'RMISC-22T023-8161.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2020_2024_extracted/RCL_FROM_2020_2024.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RMISC-22T023-8161.pdf\", \"MAKE\": \"MICHELIN\", \"MODEL\": \"TB 15\", \"MODEL YEAR\": \"9999\", \"NHTSA ID\": \"22T023\", \"SUMMARY\": \"Rim matching letter is provided for sizes within the recall that are not part of a current published standard.\"}', 'moderate')"
+  ],
+  "expected_diff": {
+   "2022|TIRE": [
+    null,
+    1.0
+   ]
+  }
+ },
+ {
+  "tid": "t07",
+  "kind": "invariance",
+  "table": "fact_recall_campaign",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_recall_campaign\" VALUES ('tp_693267777', '20V314', NULL, NULL, NULL, 'ENGINE', 'Service Bulletin - Due to swelling of the fuel pump motor impeller, the fuel pump may seize and stop working. If this occurs, the engine may not start, or the engine could stall while driving, possibly increasing the risk of a crash.', NULL, NULL, 'Recall document index row from RCL_FROM_2020_2024.csv', 'HONDA', 'FIT', '9999', 'Vehicle or equipment', '135995', NULL, '20V', NULL, NULL, 'RCRIT-20V314-3153.pdf', NULL, NULL, NULL, 'output/datasets/nhtsa_recalls_flat/raw/RCL_FROM_2020_2024_extracted/RCL_FROM_2020_2024.csv', 'https://static.nhtsa.gov/odi/ffdd/rcl/', NULL, '{\"DOCUMENT NAME\": \"RCRIT-20V314-3153.pdf\", \"MAKE\": \"HONDA\", \"MODEL\": \"FIT\", \"MODEL YEAR\": \"2019\", \"NHTSA ID\": \"20V314\", \"SUMMARY\": \"Service Bulletin - Due to swelling of the fuel pump motor impeller, the fuel pump may seize and stop working. If this occurs, the engine may not start, or the engine could stall while driving, possibly increasing the risk of a crash.\"}', 'moderate')"
+  ],
+  "expected_diff": {}
+ }
+]

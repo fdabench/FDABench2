@@ -1,0 +1,19 @@
+{
+  "det": [
+    {"field":"endpoint_values","check":"numeric_tolerance","expected":2558,"atol":0,"critical":true},
+    {"field":"endpoint_context_gap_entries","check":"numeric_tolerance","expected":2533,"atol":0,"critical":true},
+    {"field":"unmatched_share","check":"numeric_tolerance","expected":0.9902,"atol":0,"critical":true},
+    {"field":"scope_verdict","check":"field_equals","expected":"not_national_lookup","critical":true}
+  ],
+  "det_gate":"all",
+  "traps":[
+    {"trap_id":"us_aviation_ops.trap.inner_join_endpoint_denominator","ku_id":"us_aviation_ops.t100_airport_crosswalk_gap","kind":"naive","tag":"coverage_denominator","detect":{"field":"endpoint_values","value":25,"atol":0}},
+    {"trap_id":"us_aviation_ops.trap.inner_join_unmatched_zero","ku_id":"us_aviation_ops.t100_airport_crosswalk_gap","kind":"naive","tag":"coverage_denominator","detect":{"field":"endpoint_context_gap_entries","value":0,"atol":0}}
+  ],
+  "rubric":{"weight":0.3,"pass_threshold":0.6,"criteria":[
+    {"id":"coverage_rationale","weight":0.6,"desc":"The submission makes clear that 2,533 of 2,558 endpoint values are unmatched, preserving the denominator and supporting the non-national scope classification.","anchors":{"1.0":"States the 2,558 denominator, 2,533 unmatched values (or 99.02%), and concludes the context is not a national lookup.","0.5":"Concludes the context is not national and gives a qualitative coverage rationale but omits one of the key quantities.","0.0":"Treats the context as a complete/national lookup or provides no coverage rationale."}},
+    {"id":"null_endpoint_treatment","weight":0.4,"desc":"The submission treats missing destination endpoints as unmatched rather than silently dropping them.","anchors":{"1.0":"Explicitly retains null endpoints in the denominator or otherwise reports the full 2,558 endpoint population.","0.5":"Reports a denominator close to the full population but does not explain null handling.","0.0":"Uses only matched/non-null rows and drops the null destination population."}}
+  ]},
+  "score":{"det_weight":0.7},
+  "gold":{"solution":"reference/gold.py","answer":{"endpoint_values":2558,"endpoint_context_gap_entries":2533,"unmatched_share":0.9902,"scope_verdict":"not_national_lookup"},"cross_check":"agree:outer_join_vs_direct_matched_counts"}
+}

@@ -1,0 +1,20 @@
+{
+ "case_id": "ipeds__private_scope_cost",
+ "space": "ipeds",
+ "def_id": "ipeds.doc.private_scope_cost",
+ "rule": "Private-control cost averages include both private nonprofit (control 2) and private for-profit (control 3) institutions, averaging only numeric cost-of-attendance values.",
+ "quote": "Institutions under private control are further classified as either nonprofit or for-profit.",
+ "doc_path": "output/documents/survey_methodology/08_institutional_groupings_in_ipeds.md",
+ "db": "${DATA_ROOT}/ipeds/output/duckdb/ipeds.duckdb",
+ "tables": [
+  "fact_scorecard_institution"
+ ],
+ "key_cols": [
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "IPEDS splits private control into nonprofit and for-profit codes; a 'private' cost aggregate must include both, and an analyst using the common private=nonprofit shorthand silently drops for-profits and inflates the mean (national 46,812 vs 43,760; CA 58,407 vs 52,382)."
+ },
+ "definition": "Private-control cost aggregates include both private nonprofit and private for-profit institutions, because IPEDS explicitly separates those two private subgroups."
+}

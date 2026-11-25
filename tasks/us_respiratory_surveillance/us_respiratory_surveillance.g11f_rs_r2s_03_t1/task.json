@@ -1,0 +1,44 @@
+{
+ "task_id": "us_respiratory_surveillance.g11f_rs_r2s_03_t1",
+ "title": "Bound Wyoming influenza mortality burden",
+ "type": "analyze",
+ "question": "Wyoming's public-health budget team needs a defensible range for influenza deaths in MMWR weeks 14–26 of 2023. From the released all-age mortality data, what are the smallest and largest possible totals, and what percentage of all-cause deaths would each endpoint represent? The range will go into the quarterly budget worksheet.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "death_total_floor": {
+     "type": "number",
+     "desc": "Smallest influenza death total supported by the release.",
+     "unit": "deaths",
+     "critical": true,
+     "rounding": "integer"
+    },
+    "death_total_ceiling": {
+     "type": "number",
+     "desc": "Largest influenza death total supported by the release.",
+     "unit": "deaths",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "burden_floor_pct": {
+     "type": "number",
+     "desc": "Smallest supported influenza share of all deaths.",
+     "unit": "percent",
+     "critical": false,
+     "rounding": "6 decimal places"
+    },
+    "burden_ceiling_pct": {
+     "type": "number",
+     "desc": "Largest supported influenza share of all deaths.",
+     "unit": "percent",
+     "critical": false,
+     "rounding": "6 decimal places"
+    }
+   }
+  }
+ }
+}

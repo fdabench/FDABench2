@@ -1,0 +1,22 @@
+{
+ "case_id": "nyc_urban_mobility__hvfhvs_airport_fee_direction",
+ "space": "nyc_urban_mobility",
+ "def_id": "nyc_urban_mobility.doc.hvfhvs_airport_fee_direction",
+ "rule": "HVFHS airport-fee exposure is $2.50 per trip that picks up or drops off at LaGuardia, Newark or JFK (charged once per trip), not only airport pickups.",
+ "quote": "$2.50 for both drop off and pick up at LaGuardia, Newark, and John F.",
+ "doc_path": "output/documents/regulation/tlc_data_dictionaries/data_dictionary_trip_records_hvfhs.pdf",
+ "db": "${DATA_ROOT}/nyc_urban_mobility/output/duckdb/nyc_urban_mobility.duckdb",
+ "tables": [
+  "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "dim_taxi_zone"
+ ],
+ "key_cols": [
+  "report_year_month",
+  "hvfhs_license_num"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The TLC dictionary fixes the airport fee to trips with an airport pickup or dropoff; modeling exposure from trip records requires choosing the endpoint condition, and the common origin-only surcharge model undercounts by more than half."
+ },
+ "definition": "HVFHS airport fees are $2.50 for a trip with an airport pickup or dropoff at LaGuardia, Newark, or JFK; they are not pickup-only."
+}

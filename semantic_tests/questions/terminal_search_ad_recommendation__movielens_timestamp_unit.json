@@ -1,0 +1,76 @@
+{
+ "case": "terminal_search_ad_recommendation__movielens_timestamp_unit",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the MovieLens dataset, for user '448', what is the difference between their average rating for Comedy movies rated in 2017 and their average rating for Comedy movies rated in 2016 (i.e., 2017 average minus 2016 average)?",
+   "gold": "SELECT\n    AVG(CASE WHEN EXTRACT(YEAR FROM to_timestamp(CAST(r.timestamp AS BIGINT)) AT TIME ZONE 'UTC') = 2017 THEN CAST(r.rating AS DOUBLE) END)\n    - AVG(CASE WHEN EXTRACT(YEAR FROM to_timestamp(CAST(r.timestamp AS BIGINT)) AT TIME ZONE 'UTC') = 2016 THEN CAST(r.rating AS DOUBLE) END)\nFROM content_interaction_movielens_small r\nJOIN content_interaction_movielens_small m\n    ON r.movieId = m.movieId AND m.title != 'None'\nWHERE r.rating != 'None'\n  AND r.userId = '448'\n  AND m.genres LIKE '%Comedy%'",
+   "gold_base": 0.009803921568627416,
+   "naive": "SELECT\n    AVG(CASE WHEN EXTRACT(YEAR FROM to_timestamp(CAST(r.timestamp AS BIGINT))) = 2017 THEN CAST(r.rating AS DOUBLE) END)\n    - AVG(CASE WHEN EXTRACT(YEAR FROM to_timestamp(CAST(r.timestamp AS BIGINT))) = 2016 THEN CAST(r.rating AS DOUBLE) END)\nFROM content_interaction_movielens_small r\nJOIN content_interaction_movielens_small m\n    ON r.movieId = m.movieId AND m.title != 'None'\nWHERE r.rating != 'None'\n  AND r.userId = '448'\n  AND m.genres LIKE '%Comedy%'",
+   "naive_reason": "The analyst converts the Unix epoch timestamp using `to_timestamp(...)` without converting to UTC (`AT TIME ZONE 'UTC'`), so ratings submitted late on December 31 in UTC are shifted into January 1 of the following year under the local database timezone.",
+   "naive_base": -0.05529188419553854,
+   "heldout": {
+    "description": "Late-arriving rating records from user 448 for Comedy movies submitted on the evening of December 31, 2016 UTC are loaded into the table.",
+    "sql": [
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('5.0' AS rating, '1483222000' AS timestamp) FROM content_interaction_movielens_small WHERE rating != 'None' AND userId = '448' AND timestamp = '1483221422' LIMIT 1",
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('5.0' AS rating, '1483223000' AS timestamp) FROM content_interaction_movielens_small WHERE rating != 'None' AND userId = '448' AND movieId = '144716' LIMIT 1"
+    ]
+   },
+   "gold_held": -0.08490566037735858,
+   "naive_held": 0.05736961451247202
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the MovieLens dataset, what proportion (as a decimal between 0 and 1) of all movie ratings submitted by user '220' during the year 2008 were 5.0-star ratings?",
+   "gold": "SELECT\n    COUNT(CASE WHEN CAST(rating AS DOUBLE) = 5.0 THEN 1 END) * 1.0 / COUNT(*)\nFROM content_interaction_movielens_small\nWHERE rating != 'None'\n  AND userId = '220'\n  AND EXTRACT(YEAR FROM to_timestamp(CAST(timestamp AS BIGINT)) AT TIME ZONE 'UTC') = 2008",
+   "gold_base": 0.3464052287581699,
+   "naive": "SELECT\n    COUNT(CASE WHEN CAST(rating AS DOUBLE) = 5.0 THEN 1 END) * 1.0 / COUNT(*)\nFROM content_interaction_movielens_small\nWHERE rating != 'None'\n  AND userId = '220'\n  AND EXTRACT(YEAR FROM to_timestamp(CAST(timestamp AS BIGINT))) = 2008",
+   "naive_reason": "The analyst extracts the year directly from `to_timestamp(CAST(timestamp AS BIGINT))` in the session's local timezone instead of UTC, causing six ratings logged by user '220' on the evening of December 31, 2008 UTC to be misclassified into 2009.",
+   "naive_base": 0.3333333333333333,
+   "heldout": {
+    "description": "An additional batch of rating records from user 220 recorded late on December 31, 2008 UTC arrives in the next data load.",
+    "sql": [
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('5.0' AS rating, '1230752000' AS timestamp) FROM content_interaction_movielens_small WHERE rating != 'None' AND userId = '220' AND timestamp = '1230751297' LIMIT 1",
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('5.0' AS rating, '1230752100' AS timestamp) FROM content_interaction_movielens_small WHERE rating != 'None' AND userId = '220' AND timestamp = '1230751236' LIMIT 1"
+    ]
+   },
+   "gold_held": 0.3548387096774194,
+   "naive_held": 0.3333333333333333
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the MovieLens dataset, what is the difference between the total number of ratings for Sci-Fi movies in 2018 and the total number of ratings for Sci-Fi movies in 2014 (i.e., 2018 count minus 2014 count)?",
+   "gold": "SELECT\n    COUNT(CASE WHEN EXTRACT(YEAR FROM to_timestamp(CAST(r.timestamp AS BIGINT)) AT TIME ZONE 'UTC') = 2018 THEN 1 END)\n    - COUNT(CASE WHEN EXTRACT(YEAR FROM to_timestamp(CAST(r.timestamp AS BIGINT)) AT TIME ZONE 'UTC') = 2014 THEN 1 END)\nFROM content_interaction_movielens_small r\nJOIN content_interaction_movielens_small m\n    ON r.movieId = m.movieId AND m.title != 'None'\nWHERE r.rating != 'None'\n  AND m.genres LIKE '%Sci-Fi%'",
+   "gold_base": 1039.0,
+   "naive": "SELECT\n    COUNT(CASE WHEN EXTRACT(YEAR FROM to_timestamp(CAST(r.timestamp AS BIGINT))) = 2018 THEN 1 END)\n    - COUNT(CASE WHEN EXTRACT(YEAR FROM to_timestamp(CAST(r.timestamp AS BIGINT))) = 2014 THEN 1 END)\nFROM content_interaction_movielens_small r\nJOIN content_interaction_movielens_small m\n    ON r.movieId = m.movieId AND m.title != 'None'\nWHERE r.rating != 'None'\n  AND m.genres LIKE '%Sci-Fi%'",
+   "naive_reason": "The analyst derives the rating year using `to_timestamp(...)` without specifying `AT TIME ZONE 'UTC'` (and instead relies on local time), which currently returns the same count for 2018 and 2014 because there are no ratings near midnight UTC on New Year's Eve for those years, but misclassifies late December 31, 2014 UTC ratings into 2015 once they arrive.",
+   "naive_base": 1039.0,
+   "heldout": {
+    "description": "Late-arriving ratings for Sci-Fi movies submitted during the final hours of December 31, 2014 UTC are ingested into the table.",
+    "sql": [
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('1420056000' AS timestamp) FROM content_interaction_movielens_small WHERE rating != 'None' AND movieId = '47997' AND userId = '104' LIMIT 1",
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('1420056100' AS timestamp) FROM content_interaction_movielens_small WHERE rating != 'None' AND movieId = '108190' AND userId = '104' LIMIT 1",
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('1420056200' AS timestamp) FROM content_interaction_movielens_small WHERE rating != 'None' AND movieId = '114180' AND userId = '104' LIMIT 1"
+    ]
+   },
+   "gold_held": 1036.0,
+   "naive_held": 1039.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the MovieLens dataset, how many movies belong to the Comedy genre and have received at least 50 ratings in total across all time?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT m.movieId\n    FROM content_interaction_movielens_small m\n    JOIN content_interaction_movielens_small r\n        ON m.movieId = r.movieId AND r.rating != 'None'\n    WHERE m.title != 'None'\n      AND m.genres LIKE '%Comedy%'\n    GROUP BY m.movieId\n    HAVING COUNT(*) >= 50\n) t",
+   "gold_base": 181.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

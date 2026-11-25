@@ -1,0 +1,122 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('CO', 6021, 'C1', 1.0, 435.0, 325.2, 'Measured', 1375.05, 'Calculated', 0.0, 'Measured', 4450.0, 2019, 6021, '2019-01-31 16:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('AZ', 55306, '3CTGA', 1.0, 171.0, 0.744, 'Measured', 8.676, 'Calculated', 0.0, 'Measured', 1239.4, 2019, 59784, '2019-08-31 23:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_cems_hourly_emissions",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('WV', 55284, 'GS02', 0.2, 4.0, 0.0, 'LME', 6.8, 'LME', 0.6, 'LME', 9.7, 2021, 55284, '2021-01-11 00:00:00', NULL)"
+  ],
+  "expected_diff": {
+   "2021|WV": [
+    64160098.20000048,
+    64160098.80000019
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_cems_hourly_emissions",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_cems_hourly_emissions\" SET \"co2_mass_tons\" = 0.7 WHERE CAST(\"state\" AS VARCHAR) IS NOT DISTINCT FROM 'WV' AND CAST(\"plant_id_epa\" AS VARCHAR) IS NOT DISTINCT FROM '55284' AND CAST(\"emissions_unit_id_epa\" AS VARCHAR) IS NOT DISTINCT FROM 'GS02' AND CAST(\"so2_mass_measurement_code\" AS VARCHAR) IS NOT DISTINCT FROM 'LME' AND CAST(\"nox_mass_measurement_code\" AS VARCHAR) IS NOT DISTINCT FROM 'LME' AND CAST(\"co2_mass_measurement_code\" AS VARCHAR) IS NOT DISTINCT FROM 'LME' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2021' AND CAST(\"plant_id_eia\" AS VARCHAR) IS NOT DISTINCT FROM '55284' AND CAST(\"operating_datetime_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2021-01-11 00:00:00'"
+  ],
+  "expected_diff": {
+   "2021|WV": [
+    64160098.20000048,
+    64160098.30000138
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, 1479.0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t05",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, 0.0, NULL, NULL, NULL, NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t06",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, -115.4, NULL, NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t07",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0.0, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t08",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, 'Measured', NULL, NULL, NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t09",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, NULL, NULL, NULL, 'Measured', NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t10",
+  "kind": "invariance",
+  "table": "fact_cems_hourly_emissions",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_cems_hourly_emissions\" VALUES ('NY', 55243, 'CT4-2B', 0.0, NULL, NULL, NULL, NULL, 'Calculated', NULL, NULL, NULL, 2018, 55243, '2018-03-14 00:00:00', NULL)"
+  ],
+  "expected_diff": {}
+ }
+]

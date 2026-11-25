@@ -1,0 +1,72 @@
+{
+ "case": "terminal_search_ad_recommendation__mind_user_population",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the MIND-small news recommendation dataset, what is the difference in user population size between the 'sports' category and the 'lifestyle' category (defined as sports minus lifestyle)?",
+   "gold": "SELECT\n    COUNT(DISTINCT CASE WHEN cat = 'sports' THEN user_id END) -\n    COUNT(DISTINCT CASE WHEN cat = 'lifestyle' THEN user_id END) AS user_pop_diff\nFROM content_interaction_mind_news_rec\nWHERE user_id IS NOT NULL\n  AND cat IN ('sports', 'lifestyle')",
+   "gold_base": 244.0,
+   "naive": "SELECT\n    COUNT(CASE WHEN cat = 'sports' THEN 1 END) -\n    COUNT(CASE WHEN cat = 'lifestyle' THEN 1 END) AS user_pop_diff\nFROM content_interaction_mind_news_rec\nWHERE user_id IS NOT NULL\n  AND cat IN ('sports', 'lifestyle')",
+   "naive_reason": "An analyst who does not know the user-population rule counts the number of behavior-log impression rows for each category rather than distinct user_id values, which yields a negative difference (-2518) instead of the true positive difference in distinct users (244).",
+   "naive_base": -2518.0,
+   "heldout": {
+    "description": "Additional behavior-log impressions arrive for existing users in the sports category during the next batch load.",
+    "sql": [
+     "INSERT INTO content_interaction_mind_news_rec SELECT * FROM content_interaction_mind_news_rec WHERE user_id IS NOT NULL AND cat = 'sports' LIMIT 25"
+    ]
+   },
+   "gold_held": 244.0,
+   "naive_held": -2493.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Across the morning hours from 6 AM to 11 AM inclusive (24-hour clock hours 6 through 11), how many of those hours have a MIND-small user population of at least 400 users?",
+   "gold": "SELECT COUNT(*) AS qualifying_hours\nFROM (\n    SELECT h.hour_24\n    FROM content_interaction_mind_news_rec c\n    JOIN xw_stage1_hour_label h ON c.hour = h.hour_label\n    WHERE c.user_id IS NOT NULL\n      AND CAST(h.hour_24 AS INT) BETWEEN 6 AND 11\n    GROUP BY h.hour_24\n    HAVING COUNT(DISTINCT c.user_id) >= 400\n)",
+   "gold_base": 3.0,
+   "naive": "SELECT COUNT(*) AS qualifying_hours\nFROM (\n    SELECT h.hour_24\n    FROM content_interaction_mind_news_rec c\n    JOIN xw_stage1_hour_label h ON c.hour = h.hour_label\n    WHERE c.user_id IS NOT NULL\n      AND CAST(h.hour_24 AS INT) BETWEEN 6 AND 11\n    GROUP BY h.hour_24\n    HAVING COUNT(*) >= 400\n)",
+   "naive_reason": "Without the business rule, the analyst counts behavior-log impression rows per hour instead of distinct users, finding that all 6 morning hours exceed 400 rows when only 3 morning hours (8 AM, 10 AM, and 11 AM) have at least 400 distinct users.",
+   "naive_base": 6.0,
+   "heldout": {
+    "description": "Late-arriving behavior logs for 7 AM bring additional users into the 7 AM slice, pushing the 7 AM distinct user population over the 400-user threshold.",
+    "sql": [
+     "INSERT INTO content_interaction_mind_news_rec SELECT * REPLACE ('7AM' AS hour) FROM content_interaction_mind_news_rec WHERE user_id IS NOT NULL AND hour = '12PM' LIMIT 20"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 6.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Within the 'movies' category of the MIND-small dataset, what is the sum across all subcategories (`sub_cat`) of the clicked user population (users with `click = '1'` in that subcategory)?",
+   "gold": "SELECT SUM(subcat_users) AS total_subcat_clicked_users\nFROM (\n    SELECT\n        sub_cat,\n        COUNT(DISTINCT user_id) AS subcat_users\n    FROM content_interaction_mind_news_rec\n    WHERE user_id IS NOT NULL\n      AND cat = 'movies'\n      AND click = '1'\n    GROUP BY sub_cat\n)",
+   "gold_base": 111.0,
+   "naive": "SELECT SUM(subcat_rows) AS total_subcat_clicked_users\nFROM (\n    SELECT\n        sub_cat,\n        COUNT(*) AS subcat_rows\n    FROM content_interaction_mind_news_rec\n    WHERE user_id IS NOT NULL\n      AND cat = 'movies'\n      AND click = '1'\n    GROUP BY sub_cat\n)",
+   "naive_reason": "The analyst counts clicked impression rows per subcategory instead of distinct users per subcategory. In the current snapshot, no user has clicked more than once within the same 'movies' subcategory, so both queries return 111 today; once repeat clicks by existing users in a 'movies' subcategory arrive, the row count exceeds the distinct user count.",
+   "naive_base": 111.0,
+   "heldout": {
+    "description": "Subsequent behavior logs record additional clicks in the 'movies' category by users who had already clicked an article in the same movie subcategory.",
+    "sql": [
+     "INSERT INTO content_interaction_mind_news_rec SELECT * FROM content_interaction_mind_news_rec WHERE user_id IS NOT NULL AND cat = 'movies' AND click = '1' LIMIT 15"
+    ]
+   },
+   "gold_held": 111.0,
+   "naive_held": 126.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the MIND-small news recommendation dataset, what is the difference in the total number of behavior-log impression rows (where `user_id` is present) between the 'sports' category and the 'lifestyle' category (defined as sports minus lifestyle)?",
+   "gold": "SELECT\n    COUNT(CASE WHEN cat = 'sports' THEN 1 END) -\n    COUNT(CASE WHEN cat = 'lifestyle' THEN 1 END) AS impression_row_diff\nFROM content_interaction_mind_news_rec\nWHERE user_id IS NOT NULL\n  AND cat IN ('sports', 'lifestyle')",
+   "gold_base": -2518.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

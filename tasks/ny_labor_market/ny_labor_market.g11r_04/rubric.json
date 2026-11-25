@@ -1,0 +1,82 @@
+{
+ "task_id": "ny_labor_market.g11r_04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the New York State quarterly employment figure for 2021 Q1 in workers.",
+   "fails_when": "Fails when the response does not report 2021 Q1 quarterly employment."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Uses the New York State record covering all industries and combined private and government ownership.",
+   "fails_when": "Fails when the response uses another geography, industry scope, or ownership scope."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Identifies the opening-month observation as the reference for the quarterly figure.",
+   "fails_when": "Fails when the response assigns the quarterly figure to a different within-quarter observation."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "States which month or pay period the reported figure represents.",
+   "fails_when": "Fails when the response omits or misstates the represented month or pay period."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Keeps the three monthly employment observations associated with the same 2021 Q1 release record.",
+   "fails_when": "Fails when the monthly values come from different release records or a different quarter."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Reports the first, second, and third monthly employment values for the requested quarter.",
+   "fails_when": "Fails when any of the three requested monthly employment values is missing or belongs to another period."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Presents every employment quantity in workers.",
+   "fails_when": "Fails when an employment quantity is reported in another unit or without a worker count."
+  }
+ ]
+}

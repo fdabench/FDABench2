@@ -1,0 +1,82 @@
+{
+ "task_id": "ofac_sanctions.g11w_24",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "The manifest contains the eligible passport records with their source passport numbers.",
+   "fails_when": "An eligible document is missing or its passport number differs from the source text.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "text": "The document reconciliation total equals the exported manifest size.",
+   "fails_when": "The total is missing or does not match the eligible document population.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "The holder total counts distinct current SDN parents represented in the manifest.",
+   "fails_when": "The holder total is absent or counts documents as people or organizations.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "text": "The distinct-number total uses the passport strings represented in the export.",
+   "fails_when": "The total is missing or merges different source strings after numeric conversion.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": true,
+   "text": "The evidence connects source passport records to current SDN parent identifiers and names.",
+   "fails_when": "The trace lacks the parent linkage or uses a name from another holder.",
+   "evidence": [
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "text": "The export applies the issuing-country scope and the specified stable order.",
+   "fails_when": "It substitutes nationality for issuer or orders identifiers numerically.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": true,
+   "text": "The provenance memo explains why the chosen identifier source preserves the matching evidence.",
+   "fails_when": "The memo relies on the typed numeric document value as a lossless identifier or gives no source-fidelity justification.",
+   "evidence": [
+    "final_report",
+    "commands"
+   ]
+  }
+ ]
+}

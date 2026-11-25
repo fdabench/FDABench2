@@ -1,0 +1,81 @@
+{
+ "task_id": "ipeds.10",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The institution extract applies the Scorecard control value used for private for-profit entities and keeps one record per institution identifier.",
+   "fails_when": "Fails when nonprofit private records are mixed into the population or repeated institution identifiers are left in the file."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The earnings headline is a nearest-dollar median of parseable earnings_md_10yr observations from that for-profit population.",
+   "fails_when": "Fails when an arithmetic average, a combined private pool, or a different earnings field supplies the headline."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer separates the full for-profit institution count from the smaller count of rows with numeric earnings_md_10yr values.",
+   "fails_when": "Fails when the usable earnings count is presented as the population count."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The reusable CSV carries unitid, institution name, state, control, and the source earnings value for every selected institution.",
+   "fails_when": "Fails when the artifact cannot be traced back to an institution or its control classification."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The extraction workflow parses nonnumeric earnings_md_10yr values as unavailable while retaining those institutions in the file.",
+   "fails_when": "Fails when unavailable values are zero-filled or the corresponding institutions are dropped."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report distinguishes the control-three for-profit slice from the broader private control population before interpreting the median.",
+   "fails_when": "Fails when the private nonprofit and for-profit populations are treated as interchangeable."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The publication step validates unitid uniqueness and ties the population and statistic labels to the same extract.",
+   "fails_when": "Fails when uniqueness is assumed or the summary is detached from the delivered rows."
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_03_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "First pushback time, expressed as HH:MM on the origin local clock. The submitted value agrees with the runtime reference within the grading tolerance.",
+   "fails_when": "The value is missing or differs from the reference beyond the permitted tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Final pushback time, expressed as HH:MM on the origin local clock. The submitted value agrees with the runtime reference within the grading tolerance.",
+   "fails_when": "The value is missing or differs from the reference beyond the permitted tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Takeoff time, expressed as HH:MM on the origin local clock. The submitted value agrees with the runtime reference within the grading tolerance.",
+   "fails_when": "The value is missing or differs from the reference beyond the permitted tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Minutes elapsed between the first and final pushbacks. The submitted value agrees with the runtime reference within the grading tolerance.",
+   "fails_when": "The value is missing or differs from the reference beyond the permitted tolerance."
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Identify the initial gate departure independently of the final gate departure when a flight returns to the gate.",
+   "fails_when": "The final gate-departure time is used as the first pushback for a gate-return flight."
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Use the requested entity, calendar period, and population consistently throughout the calculation.",
+   "fails_when": "The calculation includes records outside the requested scope or uses inconsistent populations."
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Ground the interpretation in the retained source documentation or a reproducible check against source records.",
+   "fails_when": "The interpretation is asserted without supporting documentation or a reproducible source check."
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Submit the requested answer as valid JSON with the specified units and precision.",
+   "fails_when": "The answer cannot be parsed or uses incompatible units or precision."
+  }
+ ]
+}

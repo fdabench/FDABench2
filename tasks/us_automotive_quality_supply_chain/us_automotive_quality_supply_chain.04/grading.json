@@ -1,0 +1,81 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "range_mean_available",
+   "expected": 263.222,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "ghg_mean_available",
+   "expected": 5.455,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "range_unavailable_count",
+   "expected": 2482,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "ghg_unavailable_count",
+   "expected": 1816,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.04_zero_and_minus_one_as_measured",
+   "ku_id": "us_automotive_quality_supply_chain.fuel_economy_zero_and_minus_one_are_sentinels",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "range_mean_available",
+    "value": 1.895,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.04_ghg_negative_in_average",
+   "ku_id": "us_automotive_quality_supply_chain.fuel_economy_zero_and_minus_one_are_sentinels",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "ghg_mean_available",
+    "value": 0.766,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.04_nonnull_means_available",
+   "ku_id": "us_automotive_quality_supply_chain.fuel_economy_zero_and_minus_one_are_sentinels",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "range_unavailable_count",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "range_mean_available": 263.222,
+   "ghg_mean_available": 5.455,
+   "range_unavailable_count": 2482,
+   "ghg_unavailable_count": 1816
+  },
+  "cross_check": "agree:conditional SQL aggregates and ordered Python sentinel partitions",
+  "program": "reference/gold.py"
+ }
+}

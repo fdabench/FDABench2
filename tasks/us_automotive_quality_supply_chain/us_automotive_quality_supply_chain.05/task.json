@@ -1,0 +1,46 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.05",
+ "title": "Define the safety-rating summary",
+ "type": "semantic",
+ "persona_context": "You advise product leadership on published vehicle safety ratings.",
+ "question": "Product leadership is comparing the selected 2023 Hyundai Ioniq 5 and 2024 variants. Give them a defensible summary of the published safety ratings, including the average rating and the extent of rating availability.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/safety_rating_metric.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "average_rating": {
+     "type": "number",
+     "desc": "Average published safety rating for the selected variants under the source definitions.",
+     "unit": "rating points",
+     "rounding": "3 decimals"
+    },
+    "unscored_variants": {
+     "type": "number",
+     "desc": "Selected variants without an available safety score under the source definitions.",
+     "unit": "variants",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

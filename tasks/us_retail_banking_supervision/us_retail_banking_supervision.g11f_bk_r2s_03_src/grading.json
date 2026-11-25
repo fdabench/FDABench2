@@ -1,0 +1,79 @@
+{
+ "det": [
+  {
+   "field": "catalog_issue_labels",
+   "check": "numeric_tolerance",
+   "expected": 14,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "field": "reused_labels",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "field": "matching_directory_entries",
+   "check": "numeric_tolerance",
+   "expected": 81,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "field": "widest_product_coverage",
+   "check": "numeric_tolerance",
+   "expected": 10,
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11f_bk_r2s_03_src.reused_labels",
+   "kind": "naive",
+   "tag": "Matching complaint issues by label without their product context",
+   "detect": {
+    "field": "reused_labels",
+    "value": 0,
+    "atol": 0.01
+   },
+   "event_id": "BK-R2S-03"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11f_bk_r2s_03_src.matching_directory_entries",
+   "kind": "naive",
+   "tag": "Matching complaint issues by label without their product context",
+   "detect": {
+    "field": "matching_directory_entries",
+    "value": 14,
+    "atol": 0.01
+   },
+   "event_id": "BK-R2S-03"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11f_bk_r2s_03_src.widest_product_coverage",
+   "kind": "naive",
+   "tag": "Matching complaint issues by label without their product context",
+   "detect": {
+    "field": "widest_product_coverage",
+    "value": 1,
+    "atol": 0.01
+   },
+   "event_id": "BK-R2S-03"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "catalog_issue_labels": 14,
+   "matching_directory_entries": 81,
+   "reused_labels": 11,
+   "widest_product_coverage": 10
+  }
+ }
+}

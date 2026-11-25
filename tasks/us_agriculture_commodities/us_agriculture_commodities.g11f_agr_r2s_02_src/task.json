@@ -1,0 +1,37 @@
+{
+ "task_id": "us_agriculture_commodities.g11f_agr_r2s_02_src",
+ "title": "Iowa noncash income bridge",
+ "type": "query",
+ "question": "The farm-finance team is checking Iowa's 2022 noncash income contribution across all commodities. What were the inventory adjustment and home-consumption value, in millions of dollars, and their combined net addition? Also express the inventory adjustment as a percentage of cash receipts so the team can assess its significance.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "inventory_adjustment_musd": {
+     "type": "number",
+     "desc": "Inventory adjustment, in millions of dollars.",
+     "critical": true
+    },
+    "home_consumption_musd": {
+     "type": "number",
+     "desc": "Home-consumption value, in millions of dollars.",
+     "critical": false
+    },
+    "noncash_addition_musd": {
+     "type": "number",
+     "desc": "Combined noncash contribution, in millions of dollars.",
+     "critical": false
+    },
+    "inventory_to_cash_pct": {
+     "type": "number",
+     "desc": "Inventory adjustment as a percentage of cash receipts.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

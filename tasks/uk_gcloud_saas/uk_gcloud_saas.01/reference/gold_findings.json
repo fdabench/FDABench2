@@ -1,0 +1,14 @@
+[
+  {
+    "defect_kind": "coverage_denominator",
+    "location": "fact_service_document.fetch_status",
+    "magnitude": 114,
+    "verification": "COUNT(*) FILTER (WHERE fetch_status <> 'ok') and distinct service_id count"
+  },
+  {
+    "defect_kind": "status_filter_omission",
+    "location": "fact_service_document service coverage calculation",
+    "magnitude": 114,
+    "verification": "distinct service_id with fetch_status='ok' versus all inventory service_id"
+  }
+]

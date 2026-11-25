@@ -1,0 +1,52 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "energycharts_de",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de\" VALUES ('DE', 'Nuclear', '2023-10-06T12:00:00Z', 1693.925, 2023)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "energycharts_de",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de\" VALUES ('DE', 'Nuclear', '2023-09-05T00:00:00Z', 3628.9750000000004, 2023)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "energycharts_de",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de\" VALUES ('DE', 'Hydro Run-of-River', '2023-10-06T12:00:00Z', 1693.925, 2025)"
+  ],
+  "expected_diff": {
+   "2025": [
+    54.54363173690803,
+    54.54399538341106
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "energycharts_de",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"energycharts_de\" SET \"generation_mw\" = 1863.318 WHERE CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"production_type_code\" AS VARCHAR) IS NOT DISTINCT FROM 'Hydro Run-of-River' AND CAST(\"ts_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2023-10-06T12:00:00Z' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "2023": [
+    55.5319391836273,
+    55.53198942396057
+   ]
+  }
+ }
+]

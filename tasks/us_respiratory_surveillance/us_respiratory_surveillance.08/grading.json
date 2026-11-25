@@ -1,0 +1,115 @@
+{
+ "det": [
+  {
+   "field": "covid_review_groups",
+   "check": "numeric_tolerance",
+   "expected": 84,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "covid_distinct_keys",
+   "check": "numeric_tolerance",
+   "expected": 9818,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "product_rows",
+   "check": "list_exact",
+   "expected": [
+    {
+     "pathogen_label": "COVID",
+     "row_count": 9918,
+     "source_label": "cdc_covid_vax_jurisdiction"
+    },
+    {
+     "pathogen_label": "FLU",
+     "row_count": 8134,
+     "source_label": "cdc_fluvaxview"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "standalone_unmatched_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "union_caveat",
+   "check": "field_equals",
+   "expected": "Separate products pending reconciliation",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.08.trap.covid_conflicting_keys",
+   "kind": "naive",
+   "tag": "cross_source_reconciliation",
+   "description": "Equating every repeated key with conflicting measures",
+   "detect": {
+    "field": "covid_review_groups",
+    "value": 100,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.08.trap.covid_distinct_keys",
+   "kind": "naive",
+   "tag": "cross_source_reconciliation",
+   "description": "Counting all union products as COVID keys",
+   "detect": {
+    "field": "covid_distinct_keys",
+    "value": 17869,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "covid_review_groups": 84,
+   "covid_distinct_keys": 9818,
+   "product_rows": [
+    {
+     "pathogen_label": "COVID",
+     "row_count": 9918,
+     "source_label": "cdc_covid_vax_jurisdiction"
+    },
+    {
+     "pathogen_label": "FLU",
+     "row_count": 8134,
+     "source_label": "cdc_fluvaxview"
+    }
+   ],
+   "standalone_unmatched_rows": 0,
+   "union_caveat": "Separate products pending reconciliation"
+  },
+  "fingerprints": {
+   "covid_review_groups": {
+    "context": "Equating every repeated key with conflicting measures",
+    "correct": 84,
+    "naive": 100,
+    "tol": 0
+   },
+   "covid_distinct_keys": {
+    "context": "Counting all union products as COVID keys",
+    "correct": 9818,
+    "naive": 17869,
+    "tol": 0
+   }
+  },
+  "cross_check": "Runtime read-only source calculation; independent scoped validation is recorded in the A9f acceptance report.",
+  "program": "reference/gold.py"
+ }
+}

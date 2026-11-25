@@ -1,0 +1,77 @@
+{
+ "task_id": "terminal_search_ad_recommendation.03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The label-domain count includes both AM and PM forms observed on MIND impressions.",
+   "fails_when": "The count collapses AM and PM into one numeric-hour category or counts null as a label."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Article rows without time are counted from the article population before any time-availability filter.",
+   "fails_when": "The null-hour article count is taken after dropping null hours, or includes impression rows."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The reported examples are the first four distinct non-null impression labels in lexical order.",
+   "fails_when": "An example is reformatted, repeated, absent from the observed domain, or outside the first four lexical labels."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis describes hour as a time-of-day category without claiming it identifies a calendar date.",
+   "fails_when": "The explanation treats an hour label as an event timestamp or claims that it supports daily trends."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The timed-impression census counts event rows carrying both a click label and an hour label.",
+   "fails_when": "The coverage census uses all relation rows or counts distinct users instead of impression events."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The coverage summary keeps the label-domain size distinct from the number of timed events.",
+   "fails_when": "The answer substitutes the distinct-label count for impression_rows_with_time or reverses those measures."
+  }
+ ]
+}

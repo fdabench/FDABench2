@@ -1,0 +1,204 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "award_total_gbp",
+   "expected": 10051982633.71,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "combined_feed_total_gbp",
+   "expected": 20190124548.34,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_notices",
+   "expected": 2635,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "inflation_pct",
+   "expected": 100.8571,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "field_equals",
+   "field": "leading_buyers",
+   "expected": [
+    {
+     "buyer": "Crown Commercial Service",
+     "share": 0.501042,
+     "value_gbp": 5036461967.89
+    },
+    {
+     "buyer": "Highways England",
+     "share": 0.099533,
+     "value_gbp": 1000504634.25
+    },
+    {
+     "buyer": "Efficiency East Midlands Ltd",
+     "share": 0.05969,
+     "value_gbp": 600000000.0
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "adjustment_observation_count",
+   "expected": 34,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "adjustment_notice_ids",
+   "expected": [
+    "016ddd8f-a4b2-4937-bcd3-a31d281c0890",
+    "0a4384fe-678a-49cd-820f-b1043e313527",
+    "0e4416bf-d87e-445b-b8ad-0570f24ed9be",
+    "12e4f1ab-9d44-4155-9079-1b1ab69ad4fc",
+    "1a3d5f09-af39-48ea-8100-5e18749bcec0",
+    "1a6bdf3b-2d3f-46b5-b6ec-66bc7bf71042",
+    "2478564d-c17a-4049-bede-861ae50d0394",
+    "254c726b-47af-4407-86ab-8ee9e354710f",
+    "2a2e4ddf-6e46-4290-aaba-4e2d25398eb4",
+    "2cef2ddd-6d4a-4257-947d-2ddbbef5d8cd",
+    "444885f1-6953-47be-9eaa-3af98dc17fce",
+    "45e4a645-0b87-413d-9694-0a202ad68e39",
+    "46833494-0792-4397-a152-5c1cccd451b7",
+    "5bf8522e-222c-4148-8a21-16a70d35e4b3",
+    "5f16f367-02af-4994-8d97-08366d81baa6",
+    "674910de-ff47-49cd-a4af-d1aecfc9af8d",
+    "78cc14a5-a5b6-45a5-8141-300309095fbb",
+    "7aac4c23-5d10-44ae-9c6c-7a5aaca5b212",
+    "7b6ae8cf-f706-4066-918c-e88e001e6ce3",
+    "8a1abeec-cb64-4e87-add0-05ba8a268018",
+    "8ddbdce5-676a-4950-ac60-1d211b9c81a1",
+    "9bf4655e-4547-45d9-8b4b-55488e57a06b",
+    "a0544247-bba2-4370-86e3-e2e693feec9b",
+    "a75e7d85-47c4-4baf-aea5-429f34261fd2",
+    "b7a80456-deb4-4306-924b-11a9d6560262",
+    "b8b8ef70-de9d-4e12-9908-ec405cb5dcbe",
+    "baa7e47d-6129-4596-8a13-0c7bc79838ad",
+    "c4bc5d1d-0ff0-4d7d-a0e9-655d269cae61",
+    "cacd5df5-7ab2-4abe-b401-be4e45398d05",
+    "cfb6d9d6-9352-42e0-8b6c-f6aa1364686b",
+    "d5dc2282-26f2-407d-8762-ed631c0253a2",
+    "dfbfe62b-c3a2-41b6-8733-a909f948c4fd",
+    "e2fc9d4a-0949-495b-af60-f02e15589f18",
+    "eb70b946-735e-4d8f-a270-3a3c60cd9327"
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.03.award_total_gbp",
+   "tag": "award_total_gbp",
+   "kind": "naive",
+   "description": "Union fact and panel feeds",
+   "detect": {
+    "field": "award_total_gbp",
+    "value": 20190124548.34,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.03.award_total_without_dedupe",
+   "tag": "award_total_without_dedupe",
+   "kind": "naive",
+   "description": "Sum one feed without notice deduplication",
+   "detect": {
+    "field": "award_total_gbp",
+    "value": 10095062274.17,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.03.distinct_notices",
+   "tag": "distinct_notices",
+   "kind": "naive",
+   "description": "Count collection slices as awards",
+   "detect": {
+    "field": "distinct_notices",
+    "value": 2669,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "award_total_gbp": 10051982633.71,
+   "combined_feed_total_gbp": 20190124548.34,
+   "distinct_notices": 2635,
+   "inflation_pct": 100.8571,
+   "leading_buyers": [
+    {
+     "buyer": "Crown Commercial Service",
+     "share": 0.501042,
+     "value_gbp": 5036461967.89
+    },
+    {
+     "buyer": "Highways England",
+     "share": 0.099533,
+     "value_gbp": 1000504634.25
+    },
+    {
+     "buyer": "Efficiency East Midlands Ltd",
+     "share": 0.05969,
+     "value_gbp": 600000000.0
+    }
+   ],
+   "adjustment_notice_ids": [
+    "016ddd8f-a4b2-4937-bcd3-a31d281c0890",
+    "0a4384fe-678a-49cd-820f-b1043e313527",
+    "0e4416bf-d87e-445b-b8ad-0570f24ed9be",
+    "12e4f1ab-9d44-4155-9079-1b1ab69ad4fc",
+    "1a3d5f09-af39-48ea-8100-5e18749bcec0",
+    "1a6bdf3b-2d3f-46b5-b6ec-66bc7bf71042",
+    "2478564d-c17a-4049-bede-861ae50d0394",
+    "254c726b-47af-4407-86ab-8ee9e354710f",
+    "2a2e4ddf-6e46-4290-aaba-4e2d25398eb4",
+    "2cef2ddd-6d4a-4257-947d-2ddbbef5d8cd",
+    "444885f1-6953-47be-9eaa-3af98dc17fce",
+    "45e4a645-0b87-413d-9694-0a202ad68e39",
+    "46833494-0792-4397-a152-5c1cccd451b7",
+    "5bf8522e-222c-4148-8a21-16a70d35e4b3",
+    "5f16f367-02af-4994-8d97-08366d81baa6",
+    "674910de-ff47-49cd-a4af-d1aecfc9af8d",
+    "78cc14a5-a5b6-45a5-8141-300309095fbb",
+    "7aac4c23-5d10-44ae-9c6c-7a5aaca5b212",
+    "7b6ae8cf-f706-4066-918c-e88e001e6ce3",
+    "8a1abeec-cb64-4e87-add0-05ba8a268018",
+    "8ddbdce5-676a-4950-ac60-1d211b9c81a1",
+    "9bf4655e-4547-45d9-8b4b-55488e57a06b",
+    "a0544247-bba2-4370-86e3-e2e693feec9b",
+    "a75e7d85-47c4-4baf-aea5-429f34261fd2",
+    "b7a80456-deb4-4306-924b-11a9d6560262",
+    "b8b8ef70-de9d-4e12-9908-ec405cb5dcbe",
+    "baa7e47d-6129-4596-8a13-0c7bc79838ad",
+    "c4bc5d1d-0ff0-4d7d-a0e9-655d269cae61",
+    "cacd5df5-7ab2-4abe-b401-be4e45398d05",
+    "cfb6d9d6-9352-42e0-8b6c-f6aa1364686b",
+    "d5dc2282-26f2-407d-8762-ed631c0253a2",
+    "dfbfe62b-c3a2-41b6-8733-a909f948c4fd",
+    "e2fc9d4a-0949-495b-af60-f02e15589f18",
+    "eb70b946-735e-4d8f-a270-3a3c60cd9327"
+   ],
+   "adjustment_observation_count": 34
+  },
+  "script": "reference/gold.py"
+ }
+}

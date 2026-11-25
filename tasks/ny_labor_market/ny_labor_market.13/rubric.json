@@ -1,0 +1,80 @@
+{
+ "task_id": "ny_labor_market.13",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Resident employment agrees with the January 2024 New York County LAUS employed-person observation.",
+   "fails_when": "The result uses workplace jobs, a different county or period, or a different LAUS measure."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Workplace jobs agree with the first-month employment on the New York County Q1 2024 total-industry, total-ownership NYS QCEW record.",
+   "fails_when": "The result uses a statewide record, an ownership component, or another monthly employment column."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported jobs-minus-people gap equals workplace jobs less resident employment.",
+   "fails_when": "The gap is absent, reverses the subtraction, or fails to reconcile with the two reported levels."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Commands or report identify the county LAUS employment series and its January 2024 observation.",
+   "fails_when": "The evidence omits the series or area/measure selection and observation period."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The QCEW extraction shown in commands or report restricts geography to County, New York County, total industry and total ownership for Q1 2024.",
+   "fails_when": "The shown selection omits a requested key dimension or combines multiple geographic levels."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The submitted metric explanation distinguishes employed residents from covered positions at establishments located in the county.",
+   "fails_when": "The explanation is absent or describes both numbers as the same residence-based or workplace-based population."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The metric explanation identifies commuting or multiple jobholding as a reason the two employment levels can differ.",
+   "fails_when": "Neither mechanism is explained, or the difference alone is presented as proof of a data error."
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "det": [
+  {
+   "field": "eligible_arrivals",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 87416,
+   "atol": 0
+  },
+  {
+   "field": "strict_on_time_rate",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 0.903587,
+   "atol": 1e-06
+  },
+  {
+   "field": "peak_cutoff_day",
+   "critical": false,
+   "check": "field_equals",
+   "expected": "2024-10-17"
+  },
+  {
+   "field": "peak_cutoff_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 25,
+   "atol": 0
+  },
+  {
+   "field": "arrival_event_basis",
+   "critical": false,
+   "check": "field_equals",
+   "expected": "gate_arrival"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g8p_av-r1-06_near.naive",
+   "ku_id": "us_aviation_ops.av-r1-06",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "eligible_arrivals",
+    "value": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "arrival_event_basis": "gate_arrival",
+   "eligible_arrivals": 87416,
+   "peak_cutoff_count": 25,
+   "peak_cutoff_day": "2024-10-17",
+   "strict_on_time_rate": 0.903587
+  },
+  "cross_check": "agree:runtime source calculation delegated twice",
+  "fingerprints": {
+   "cutoff_count": {
+    "context": "arrivals",
+    "correct": 25,
+    "naive": 0,
+    "tol": 0
+   },
+   "strict_rate": {
+    "context": "fraction",
+    "correct": 0.9035874439461884,
+    "naive": 0.0964125560538116,
+    "tol": 1e-09
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

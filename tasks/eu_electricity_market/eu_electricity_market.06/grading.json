@@ -1,0 +1,193 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "metric_path",
+   "expected": "submission/06/annual_energy_balance.sql",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "unit",
+   "expected": "GWh",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "validation_count",
+   "expected": 8,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "logical_observations",
+   "check": "numeric_tolerance",
+   "expected": 106460,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "check": "exec_suite",
+   "entry": "submission/06/annual_energy_balance.sql",
+   "kind": "sql_views",
+   "suite": "reference/metric_suite.json",
+   "min_pass": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.06.mixed_units",
+   "ku_id": "eu_electricity_market.eurostat_value_depends_on_unit",
+   "kind": "naive",
+   "detect": {
+    "field": "validation_count",
+    "value": 0,
+    "atol": 0
+   },
+   "tag": "unit_mismatch"
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.06.tj_as_gwh",
+   "ku_id": "eu_electricity_market.eurostat_value_depends_on_unit",
+   "kind": "overgeneralization",
+   "detect": {
+    "field": "unit",
+    "value": "TJ",
+    "atol": 0
+   },
+   "tag": "wrong_metric_definition"
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.06.no_unit_filter",
+   "ku_id": "eu_electricity_market.eurostat_value_depends_on_unit",
+   "kind": "naive",
+   "detect": {
+    "field": "validation_count",
+    "value": 0,
+    "atol": 0
+   },
+   "tag": "schema_drift"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "common_unit_rule",
+    "weight": 0.5,
+    "desc": "The submitted explanation states that Eurostat publishes GWH, TJ, and KTOE rows for each logical observation and that the metric filters to GWH before returning values.",
+    "anchors": {
+     "1.0": "Names all three units and explicitly requires the GWH filter before aggregation.",
+     "0.5": "Recognizes duplicate units but omits one unit or the pre-aggregation filter.",
+     "0.0": "Treats the numeric field as already normalized or mixes units."
+    }
+   },
+   {
+    "id": "parameterized_metric",
+    "weight": 0.5,
+    "desc": "The implementation exposes geography, reporting year, balance flow, and product as parameters and preserves the requested key grain.",
+    "anchors": {
+     "1.0": "All four parameters are explicit and the result is one value for the requested key.",
+     "0.5": "Most parameters are present but one is hard-coded or the key grain is unclear.",
+     "0.0": "The implementation is a single hard-coded total or cannot answer the supplied cases."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "metric_path": "submission/06/annual_energy_balance.sql",
+   "unit": "GWh",
+   "validation_count": 8,
+   "logical_observations": 106460
+  },
+  "cross_check": "agree:GWh-filtered SQL and independent unit-row selection",
+  "fingerprints": {
+   "source_rows": {
+    "correct": 319380,
+    "naive": null,
+    "tol": 0,
+    "context": "rows"
+   },
+   "logical_observations": {
+    "correct": 106460,
+    "naive": 319380,
+    "tol": 0,
+    "context": "observations"
+   },
+   "gwh_observations": {
+    "correct": 106460,
+    "naive": 319380,
+    "tol": 0,
+    "context": "GWh rows"
+   },
+   "gwh_total": {
+    "correct": 1237566867.356,
+    "naive": 5799219185.533,
+    "tol": 0.001,
+    "context": "GWh"
+   },
+   "validation_cases_pass": {
+    "correct": 8,
+    "naive": 0,
+    "tol": 0,
+    "context": "validation cases"
+   },
+   "case_at_2023_gwh_row": {
+    "correct": 62017.419,
+    "naive": 290612.666,
+    "tol": 0.001,
+    "context": "GWh"
+   },
+   "case_at_2024_gwh_row": {
+    "correct": 62384.826,
+    "naive": 292334.331,
+    "tol": 0.001,
+    "context": "GWh"
+   },
+   "case_de_2023_gwh_row": {
+    "correct": 463987.0,
+    "naive": 2174235.901,
+    "tol": 0.001,
+    "context": "GWh"
+   },
+   "case_de_2024_gwh_row": {
+    "correct": 471794.0,
+    "naive": 2210819.382,
+    "tol": 0.001,
+    "context": "GWh"
+   },
+   "case_fr_2023_gwh_row": {
+    "correct": 2023863.6,
+    "naive": 9483793.505,
+    "tol": 0.001,
+    "context": "GWh"
+   },
+   "case_fr_2024_gwh_row": {
+    "correct": 2021492.977,
+    "naive": 9472684.802,
+    "tol": 0.001,
+    "context": "GWh"
+   },
+   "case_no_2023_gwh_row": {
+    "correct": 8887.022,
+    "naive": 41644.447,
+    "tol": 0.001,
+    "context": "GWh"
+   },
+   "case_se_2024_gwh_row": {
+    "correct": 5899.189,
+    "naive": 27643.508,
+    "tol": 0.001,
+    "context": "GWh"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "task_id": "ofac_sanctions.c04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "Exodus's egregious share is interpreted as the fraction of apparent violations classified as egregious in its case release, rather than the fraction of settlement records carrying a flag.",
+   "fails_when": "The single settlement record becomes the denominator of the egregious percentage."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The Exodus case_pdf_path is followed to obtain the statement classifying a subset of the apparent violations as egregious.",
+   "fails_when": "A blank warehouse egregious value is converted into a claim that none of the violations were egregious."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The denominator finding identifies a missing apparent_violation_count column in the settlement reporting view instead of accusing the linked violation_count measure of being absent.",
+   "fails_when": "The defect is attached to fact_enforcement_violation even though the reporting requirement concerns the settlement row."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The extracted PDF total is reconciled to the sum of Exodus's linked violation_count values using case_id.",
+   "fails_when": "The number of linked rows is substituted for their reported violation quantities."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The classification finding records the blank Exodus settlement egregious field at settlement-row magnitude, keeping the PDF violation count out of the defect magnitude.",
+   "fails_when": "The number of egregious violations is used as the number of defective settlement records."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The case-quality note treats the missing denominator and missing classification as separate reporting gaps, with the linked violation detail serving only as corroboration.",
+   "fails_when": "Unrelated nullable settlement columns or supporting detail rows are added to the requested defect inventory."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The case note reconciles the non-egregious remainder and the penalty-calculation total from the Exodus release separately from the final settlement amount.",
+   "fails_when": "The settlement amount is presented as the penalty-calculation base or the non-egregious remainder is inferred from a blank warehouse flag."
+  }
+ ]
+}

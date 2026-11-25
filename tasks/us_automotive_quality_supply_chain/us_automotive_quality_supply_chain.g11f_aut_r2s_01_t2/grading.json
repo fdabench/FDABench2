@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "field": "projected_injury_reports",
+   "check": "numeric_tolerance",
+   "expected": 5.390836,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "projected_injured_people",
+   "check": "numeric_tolerance",
+   "expected": 8.086253,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "triage_reserve_usd",
+   "check": "numeric_tolerance",
+   "expected": 3234.501348,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "budget_remaining_usd",
+   "check": "numeric_tolerance",
+   "expected": 1765.498652,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_t2.naive.projected_injury_reports",
+   "kind": "naive",
+   "tag": "AUT-R2S-01",
+   "description": "Preserving API false and zero responses versus interpreting the projected NULLs as unknown.",
+   "detect": {
+    "field": "projected_injury_reports",
+    "value": 1000.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_t2.naive.projected_injured_people",
+   "kind": "naive",
+   "tag": "AUT-R2S-01",
+   "description": "Preserving API false and zero responses versus interpreting the projected NULLs as unknown.",
+   "detect": {
+    "field": "projected_injured_people",
+    "value": 1500.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_t2.naive.triage_reserve_usd",
+   "kind": "naive",
+   "tag": "AUT-R2S-01",
+   "description": "Preserving API false and zero responses versus interpreting the projected NULLs as unknown.",
+   "detect": {
+    "field": "triage_reserve_usd",
+    "value": 600000.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_t2.naive.budget_remaining_usd",
+   "kind": "naive",
+   "tag": "AUT-R2S-01",
+   "description": "Preserving API false and zero responses versus interpreting the projected NULLs as unknown.",
+   "detect": {
+    "field": "budget_remaining_usd",
+    "value": -595000.0,
+    "atol": 0.001
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "projected_injury_reports": 5.390836,
+   "projected_injured_people": 8.086253,
+   "triage_reserve_usd": 3234.501348,
+   "budget_remaining_usd": 1765.498652
+  },
+  "program": "reference/gold.py"
+ }
+}

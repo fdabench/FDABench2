@@ -1,0 +1,122 @@
+{
+ "det": [
+  {
+   "id": "d_total_rows",
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_rows_per_panel",
+   "field": "rows_per_panel",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_b_rows",
+   "field": "b_rows",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_b_row_share_pct",
+   "field": "b_row_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 33.33,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_n1.other_rule.total_rows",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "total_rows",
+    "value": 8,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_n1.other_rule.rows_per_panel",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "rows_per_panel",
+    "value": 4,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_n1.other_rule.b_rows",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "b_rows",
+    "value": 4,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_n1.other_rule.b_row_share_pct",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "b_row_share_pct",
+    "value": 50.0,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "total_rows": 6,
+   "rows_per_panel": 3,
+   "b_rows": 2,
+   "b_row_share_pct": 33.33
+  },
+  "fingerprints": {
+   "total_rows": {
+    "correct": 6,
+    "naive": 8,
+    "tol": 0.01,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "rows_per_panel": {
+    "correct": 3,
+    "naive": 4,
+    "tol": 0.01,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "b_rows": {
+    "correct": 2,
+    "naive": 4,
+    "tol": 0.01,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "b_row_share_pct": {
+    "correct": 33.33,
+    "naive": 50.0,
+    "tol": 0.01,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

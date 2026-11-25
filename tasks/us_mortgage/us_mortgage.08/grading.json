@@ -1,0 +1,84 @@
+{
+ "det": [
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 3340,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "distinct_dates",
+   "check": "numeric_tolerance",
+   "expected": 2677,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "excess_rows",
+   "check": "numeric_tolerance",
+   "expected": 663,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "date_key_verdict",
+   "check": "field_equals",
+   "expected": "Multiple observations share a date",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.macro_date_as_unique_key",
+   "ku_id": "us_mortgage.macro_date_duplicates",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "excess_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.8
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "r1",
+    "weight": 0.6,
+    "desc": "The audit verdict explicitly classifies date alone as non-unique when repeated dates create excess rows.",
+    "anchors": {
+     "1.0": "Verdict is not_unique and is consistent with a positive excess_rows value.",
+     "0.5": "Recognizes a date-grain problem but leaves the verdict implicit or inconsistent.",
+     "0.0": "Treats date as a unique key or omits the verdict."
+    }
+   },
+   {
+    "id": "r2",
+    "weight": 0.4,
+    "desc": "The submitted audit exposes all three corrected cardinalities needed to prevent a date-only join multiplication.",
+    "anchors": {
+     "1.0": "Total rows, distinct dates, and excess rows are all present and mutually reconcilable.",
+     "0.5": "Two of the three cardinalities are present or the reconciliation is incomplete.",
+     "0.0": "The cardinality audit is absent or uses an unreconciled denominator."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "total_rows": 3340,
+   "distinct_dates": 2677,
+   "excess_rows": 663,
+   "date_key_verdict": "Multiple observations share a date"
+  },
+  "cross_check": "agree:grouped date counts",
+  "program": "reference/gold.py"
+ }
+}

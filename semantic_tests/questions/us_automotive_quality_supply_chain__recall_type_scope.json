@@ -1,0 +1,72 @@
+{
+ "case": "us_automotive_quality_supply_chain__recall_type_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across the 15 vehicle makes in our make reference table (`dim_make`), how many NHTSA vehicle-recall rows are there in total in `fact_recall_campaign`?",
+   "gold": "SELECT COUNT(*)\nFROM fact_recall_campaign r\nJOIN dim_make m ON r.make = m.make_name\nWHERE RIGHT(r.recall_type, 1) = 'V'",
+   "gold_base": 106888.0,
+   "naive": "SELECT COUNT(*)\nFROM fact_recall_campaign r\nJOIN dim_make m ON r.make = m.make_name",
+   "naive_reason": "The analyst joins `fact_recall_campaign` to `dim_make` and counts all matching recall rows without filtering for recall-type codes ending in `V`, thereby erroneously including equipment (`E`), tire (`T`), and child-restraint (`C`) campaign rows.",
+   "naive_base": 107714.0,
+   "heldout": {
+    "description": "Late NHTSA equipment recall document rows arrive for BMW and Ford makes.",
+    "sql": [
+     "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_heldout_adhoc1_' || ROW_NUMBER() OVER () AS recall_row_id) FROM fact_recall_campaign WHERE make = 'BMW' AND recall_type = '24E' LIMIT 5"
+    ]
+   },
+   "gold_held": 106888.0,
+   "naive_held": 107719.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In `fact_recall_campaign`, what is the difference between the vehicle-recall row count for the `ENGINE` component family and the vehicle-recall row count for the `STEERING` component family (as mapped by `component_name` in `dim_component_code`, calculated as ENGINE minus STEERING)?",
+   "gold": "SELECT\n    COUNT(*) FILTER (WHERE c.component_family = 'ENGINE') -\n    COUNT(*) FILTER (WHERE c.component_family = 'STEERING') AS recall_diff\nFROM fact_recall_campaign r\nJOIN dim_component_code c ON r.component = c.component_name\nWHERE RIGHT(r.recall_type, 1) = 'V'\n  AND c.component_family IN ('ENGINE', 'STEERING')",
+   "gold_base": 31443.0,
+   "naive": "SELECT\n    COUNT(*) FILTER (WHERE c.component_family = 'ENGINE') -\n    COUNT(*) FILTER (WHERE c.component_family = 'STEERING') AS recall_diff\nFROM fact_recall_campaign r\nJOIN dim_component_code c ON r.component = c.component_name\nWHERE c.component_family IN ('ENGINE', 'STEERING')",
+   "naive_reason": "The analyst computes the difference in recall row counts between the `ENGINE` and `STEERING` component families across all rows in `fact_recall_campaign`, failing to restrict vehicle-recall counts to rows whose `recall_type` ends in `V`.",
+   "naive_base": 31579.0,
+   "heldout": {
+    "description": "Additional NHTSA equipment recall document rows are ingested under the ENGINE component.",
+    "sql": [
+     "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_heldout_adhoc2_' || ROW_NUMBER() OVER () AS recall_row_id) FROM fact_recall_campaign WHERE component = 'ENGINE' AND recall_type = '24E' LIMIT 10"
+    ]
+   },
+   "gold_held": 31443.0,
+   "naive_held": 31589.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Among the makes in `dim_make` that have at least 85 distinct NHTSA vehicle-recall campaigns in `fact_recall_campaign` (`MERCEDES-BENZ`, `FORD`, `CHEVROLET`, `BMW`, `KIA`, `VOLKSWAGEN`, `HYUNDAI`, `JEEP`), what is the total number of vehicle-recall rows for `MERCEDES-BENZ`, `KIA`, `HYUNDAI`, and `JEEP` combined?",
+   "gold": "SELECT COUNT(*)\nFROM fact_recall_campaign r\nJOIN dim_make m ON r.make = m.make_name\nWHERE m.make_name IN ('MERCEDES-BENZ', 'KIA', 'HYUNDAI', 'JEEP')\n  AND RIGHT(r.recall_type, 1) = 'V'",
+   "gold_base": 35418.0,
+   "naive": "SELECT COUNT(*)\nFROM fact_recall_campaign r\nJOIN dim_make m ON r.make = m.make_name\nWHERE m.make_name IN ('MERCEDES-BENZ', 'KIA', 'HYUNDAI', 'JEEP')",
+   "naive_reason": "The analyst counts all rows in `fact_recall_campaign` for the four specified makes without filtering for `recall_type` ending in `V`. Because those four makes currently only have `V` recall rows in the table, the query happens to return the same number until equipment or tire campaigns arrive for them.",
+   "naive_base": 35418.0,
+   "heldout": {
+    "description": "New NHTSA aftermarket equipment recall document rows arrive for Mercedes-Benz and Kia.",
+    "sql": [
+     "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_heldout_latent_' || ROW_NUMBER() OVER () AS recall_row_id, '24E020' AS nhtsa_campaign_number, '24E' AS recall_type) FROM fact_recall_campaign WHERE make IN ('MERCEDES-BENZ', 'KIA') LIMIT 12"
+    ]
+   },
+   "gold_held": 35418.0,
+   "naive_held": 35430.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In `fact_recall_campaign`, how many recall rows are from non-vehicle campaigns—specifically equipment (`E`), tire (`T`), and child-restraint (`C`) campaigns combined—for the `EQUIPMENT` and `TIRES` components?",
+   "gold": "SELECT COUNT(*)\nFROM fact_recall_campaign\nWHERE RIGHT(recall_type, 1) IN ('E', 'T', 'C')\n  AND component IN ('EQUIPMENT', 'TIRES')",
+   "gold_base": 4143.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

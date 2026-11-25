@@ -1,0 +1,45 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_01_t2",
+ "title": "Income leverage review budget",
+ "type": "analyze",
+ "question": "Credit Operations wants to review 2024 HMDA originations whose loan amount exceeds five times annual income. Among originations with positive reported income, how many need review, what share is that, and how much principal is involved? At $60 per review, what budget should we reserve?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "review_originations": {
+     "type": "number",
+     "desc": "Originations requiring a credit review.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": true
+    },
+    "review_principal_usd": {
+     "type": "number",
+     "desc": "Combined principal requiring review.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    },
+    "review_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the assessment population requiring review.",
+     "unit": "percent",
+     "rounding": "four decimals",
+     "critical": false
+    },
+    "review_budget_usd": {
+     "type": "number",
+     "desc": "Budget required for the credit reviews.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    }
+   }
+  }
+ }
+}

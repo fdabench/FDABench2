@@ -1,0 +1,1 @@
+The audit distinguishes a missing historical column from an observed zero. The 2023-01..2024-12 partitions have no cbd_congestion_fee column; all 2025 partitions contain it and every row is non-null. Monthly labels are the source filenames, so list membership is independently derivable.

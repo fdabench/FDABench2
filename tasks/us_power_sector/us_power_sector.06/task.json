@@ -1,0 +1,61 @@
+{
+ "task_id": "us_power_sector.06",
+ "title": "Harden annual workbook ingestion",
+ "type": "repair",
+ "persona_context": "You are the data-platform engineer keeping an annual EIA-923 generation loader reliable for regulatory and planning refreshes.",
+ "question": "Audit the 2018–2025 EIA-923 refresh results for sign-off. Report the normalized monthly rows retained across the archive, the 2024 reviewed rows, the distinct header positions retained in 2025, and the fuel-code header selected from 2022.",
+ "inputs": [
+  "inbox/etl_eia923_broken.py"
+ ],
+ "deliverable": {
+  "kind": "patched_file",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/etl_eia923_broken.py"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "normalized_rows_all_years": {
+     "type": "number",
+     "desc": "Normalized monthly rows produced across all accepted annual partitions.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "period_review_rows_2024": {
+     "type": "number",
+     "desc": "2024 normalized rows retained for period review",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "reserved_header_positions_2025": {
+     "type": "number",
+     "desc": "Number of distinct header positions retained for the 2025 review",
+     "unit": "headers",
+     "rounding": "integer"
+    },
+    "fuel_code_header_2022": {
+     "type": "string",
+     "desc": "Fuel-code header selected from the 2022 workbook",
+     "unit": "header",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 42,
+   "basis": "rebuild budget"
+  },
+  "efficiency": {
+   "max_tool_calls": 24,
+   "basis": "rebuild budget"
+  },
+  "capped": {
+   "max_tool_calls": 24
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

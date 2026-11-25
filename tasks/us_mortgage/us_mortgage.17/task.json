@@ -1,0 +1,56 @@
+{
+ "task_id": "us_mortgage.17",
+ "title": "Measure the ACS vintage change",
+ "type": "semantic",
+ "persona_context": "You are an analyst refreshing a fair-lending LMI tract map and must apply the current ACS vintage notice.",
+ "question": "For the refreshed LMI lending map, compare the 2018–2022 ACS release with the 2019–2023 release now in use. Quantify the distinct tract coverage that drops out of the newer release.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "tracts_removed": {
+     "type": "number",
+     "desc": "Prior-release tracts that are not present in the current release.",
+     "unit": "tracts",
+     "rounding": "integer"
+    },
+    "prior_tracts": {
+     "type": "number",
+     "desc": "Distinct tract coverage in the comparison release.",
+     "unit": "tracts",
+     "rounding": "integer"
+    },
+    "current_tracts": {
+     "type": "number",
+     "desc": "Distinct tract coverage in the release now in use.",
+     "unit": "tracts",
+     "rounding": "integer"
+    },
+    "shared_tracts": {
+     "type": "number",
+     "desc": "Distinct tract coverage common to the two releases.",
+     "unit": "tracts",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 26,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,184 @@
+{
+ "card_id": "us_automotive_quality_supply_chain__investigation_recall_link_dedup",
+ "space": "us_automotive_quality_supply_chain",
+ "key_cols": [
+  "opened_year"
+ ],
+ "metric": {
+  "name": "Distinct recall campaigns linked to NHTSA defect investigations",
+  "description": "For one output row, the value is the number of distinct recall campaign numbers (recall_campaign_number, the CAMPNO key that links to the recalls database) carried by defect investigations opened in that year. The output has one row per opened year plus one grand-total row labeled 'ALL' whose value counts distinct campaigns across all years, so it can be smaller than the sum of the yearly rows. The count is returned as a DOUBLE. No join is performed: a link to a recall exists purely by the presence of a non-blank recall_campaign_number on the investigation record; only the table fact_defect_investigation is read.",
+  "unit": "count of distinct recall campaigns (integer count, cast to DOUBLE)",
+  "grain": [
+   {
+    "column": "opened_year",
+    "meaning": "The year the defect investigation was opened, derived as the first 4 characters of opened_date after trimming leading/trailing whitespace; the literal 'UNKNOWN' is used when opened_date is NULL. One output row per distinct opened_year value among linked investigations, plus one grand-total row labeled 'ALL' aggregating all years. The metric value of each row is the count of distinct campno within that group."
+   }
+  ],
+  "tables": [
+   "fact_defect_investigation"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Count only genuine investigation records. The source fact_defect_investigation is a mixed view holding several record types; a row is a defect investigation only when investigation_row_id is not NULL. Rows where investigation_row_id is NULL are other record types and are dropped before any counting.",
+   "misreading": "An analyst would assume every row in fact_defect_investigation is an investigation and count them all, letting non-investigation records contribute campaign numbers and inflate or distort the counts.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "An investigation counts as linked to a recall only when it carries a recall campaign number. Trim leading/trailing whitespace from recall_campaign_number; if the column is NULL or the trimmed result is an empty string, the row has no campaign link and is excluded from every year group. Trimming also means two campaign numbers differing only in surrounding whitespace are the same campaign.",
+   "misreading": "An analyst would count every investigation regardless of whether recall_campaign_number is filled in, or would treat a blank or whitespace-only recall_campaign_number as a valid campaign identifier, creating a phantom linked campaign.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Count recall campaigns, not investigation rows. The investigation data is denormalized with one row per model-year/component, so the same campaign number appears on many rows; within each output group the value is the number of distinct campno values, so each linked campaign is counted exactly once per group.",
+   "misreading": "An analyst would count investigation rows (one per model-year/component) instead of distinct campaigns, overstating the number of linked campaigns whenever one campaign spans multiple rows.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Report a grand total alongside the per-year rows. The output is produced once grouped by opened_year and once over all rows at once; the overall row is identified by the grouping flag on opened_year and is labeled with the literal 'ALL'. Its value is the distinct campno count across all years, so a campaign linked to investigations opened in different years is counted once in 'ALL' but once in each of those years' rows — the yearly values do not sum to the 'ALL' value.",
+   "misreading": "An analyst would derive the total by adding the per-year rows, double-counting campaigns that appear under several years, or would read 'ALL' as an actual year value in the data rather than the overall row.",
+   "sites": [
+    "s1",
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Derive the opened year from opened_date as text, not as a date: remove leading/trailing whitespace and take the first 4 characters as the year label; malformed or short values are kept as-is (e.g. a 2-character date yields a 2-character label). When opened_date is NULL, use the literal 'UNKNOWN' and group those investigations together; the fallback fires only on NULL — an opened_date that trims to an empty string yields an empty-string year label, not 'UNKNOWN'.",
+   "misreading": "An analyst would parse opened_date as a real date and extract the calendar year with a date function (failing on or dropping malformed values), or would exclude investigations with a missing opened_date instead of bucketing them under 'UNKNOWN'.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "CASE WHEN GROUPING(opened_year) = 1 THEN 'ALL' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "COUNT(DISTINCT campno)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "GROUPING(opened_year) = 1",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT investigation_row_id IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "NOT campno IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m04",
+    "m07"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "COALESCE(SUBSTRING(TRIM(opened_date), 1, 4), 'UNKNOWN')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

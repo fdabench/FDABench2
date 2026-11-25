@@ -1,0 +1,72 @@
+{
+ "case": "us_power_sector__epa_operating_time_fraction",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "For Evander Andrews Power Complex (EPA plant ID 7953) in Idaho in 2023, what was the difference in NOx emission rate per unit operating hour (in lbs of NOx per operating hour) between emissions unit CT1 and emissions unit CT2 (CT1 minus CT2)?",
+   "gold": "SELECT\n  SUM(CASE WHEN emissions_unit_id_epa = 'CT1' THEN nox_mass_lbs ELSE 0 END)\n    / SUM(CASE WHEN emissions_unit_id_epa = 'CT1' THEN operating_time_hours ELSE 0 END)\n  - SUM(CASE WHEN emissions_unit_id_epa = 'CT2' THEN nox_mass_lbs ELSE 0 END)\n    / SUM(CASE WHEN emissions_unit_id_epa = 'CT2' THEN operating_time_hours ELSE 0 END) AS nox_rate_diff_lbs_per_op_hr\nFROM fact_cems_hourly_emissions\nWHERE state = 'ID'\n  AND plant_id_epa = 7953\n  AND year = 2023\n  AND emissions_unit_id_epa IN ('CT1', 'CT2')",
+   "gold_base": 16.802197750015296,
+   "naive": "SELECT\n  SUM(CASE WHEN emissions_unit_id_epa = 'CT1' THEN nox_mass_lbs ELSE 0 END)\n    / COUNT(CASE WHEN emissions_unit_id_epa = 'CT1' AND operating_time_hours > 0 THEN 1 END)\n  - SUM(CASE WHEN emissions_unit_id_epa = 'CT2' THEN nox_mass_lbs ELSE 0 END)\n    / COUNT(CASE WHEN emissions_unit_id_epa = 'CT2' AND operating_time_hours > 0 THEN 1 END) AS nox_rate_diff_lbs_per_op_hr\nFROM fact_cems_hourly_emissions\nWHERE state = 'ID'\n  AND plant_id_epa = 7953\n  AND year = 2023\n  AND emissions_unit_id_epa IN ('CT1', 'CT2')",
+   "naive_reason": "Because each row in fact_cems_hourly_emissions represents one clock hour, an analyst who does not know the rule counts the number of active hourly CEMS records instead of summing the operated fraction of each hour (operating_time_hours).",
+   "naive_base": 18.001690847157924,
+   "heldout": {
+    "description": "Late CEMS supplemental filings add partial-hour startup and shutdown records for Evander Andrews Power Complex unit CT1 at the end of 2023.",
+    "sql": [
+     "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE (0.25 AS operating_time_hours, operating_datetime_utc + INTERVAL '10 days' AS operating_datetime_utc) FROM fact_cems_hourly_emissions WHERE state = 'ID' AND plant_id_epa = 7953 AND year = 2023 AND emissions_unit_id_epa = 'CT1' AND operating_time_hours > 0 LIMIT 5"
+    ]
+   },
+   "gold_held": 16.893418281049442,
+   "naive_held": 18.031355833028684
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Across all CEMS-reporting plants in Idaho in 2023, how many plants had a total of more than 5,400 unit operating hours across all of their emissions units combined?",
+   "gold": "SELECT COUNT(*) AS plant_count\nFROM (\n  SELECT plant_id_epa\n  FROM fact_cems_hourly_emissions\n  WHERE state = 'ID'\n    AND year = 2023\n  GROUP BY plant_id_epa\n  HAVING SUM(operating_time_hours) > 5400\n) t",
+   "gold_base": 3.0,
+   "naive": "SELECT COUNT(*) AS plant_count\nFROM (\n  SELECT plant_id_epa\n  FROM fact_cems_hourly_emissions\n  WHERE state = 'ID'\n    AND year = 2023\n  GROUP BY plant_id_epa\n  HAVING COUNT(CASE WHEN operating_time_hours > 0 THEN 1 END) > 5400\n) t",
+   "naive_reason": "An analyst unfamiliar with the rule treats each active hourly CEMS record as one full operating hour and counts rows with operating_time_hours > 0 rather than summing fractional operating_time_hours, which overstates Evander Andrews Power Complex (plant 7953: 5,524 active records vs. 5,254.91 actual operating hours) and pushes it above the 5,400-hour threshold.",
+   "naive_base": 4.0,
+   "heldout": {
+    "description": "Supplemental CEMS records arrive for Idaho plants in 2023 with fractional operating hours during ramp-up periods.",
+    "sql": [
+     "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE (0.5 AS operating_time_hours, operating_datetime_utc + INTERVAL '15 days' AS operating_datetime_utc) FROM fact_cems_hourly_emissions WHERE state = 'ID' AND plant_id_epa = 7953 AND year = 2023 AND operating_time_hours > 0 LIMIT 10"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 4.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For the Merrimack plant (EPA plant ID 2364) in New Hampshire in 2018, what was the difference in NOx emission rate per unit operating hour (in lbs of NOx per operating hour) between emissions unit CT1 and emissions unit CT2 (CT1 minus CT2)?",
+   "gold": "SELECT\n  (SELECT SUM(nox_mass_lbs) / SUM(operating_time_hours)\n   FROM fact_cems_hourly_emissions\n   WHERE state = 'NH' AND plant_id_epa = 2364 AND emissions_unit_id_epa = 'CT1' AND year = 2018)\n  -\n  (SELECT SUM(nox_mass_lbs) / SUM(operating_time_hours)\n   FROM fact_cems_hourly_emissions\n   WHERE state = 'NH' AND plant_id_epa = 2364 AND emissions_unit_id_epa = 'CT2' AND year = 2018) AS nox_rate_diff_lbs_per_op_hr",
+   "gold_base": -6.100000000000051,
+   "naive": "SELECT\n  (SELECT SUM(nox_mass_lbs) / COUNT(CASE WHEN operating_time_hours > 0 THEN 1 END)\n   FROM fact_cems_hourly_emissions\n   WHERE state = 'NH' AND plant_id_epa = 2364 AND emissions_unit_id_epa = 'CT1' AND year = 2018)\n  -\n  (SELECT SUM(nox_mass_lbs) / COUNT(CASE WHEN operating_time_hours > 0 THEN 1 END)\n   FROM fact_cems_hourly_emissions\n   WHERE state = 'NH' AND plant_id_epa = 2364 AND emissions_unit_id_epa = 'CT2' AND year = 2018) AS nox_rate_diff_lbs_per_op_hr",
+   "naive_reason": "In the current data for Merrimack units CT1 and CT2 in 2018, every active hourly CEMS record has operating_time_hours equal to 1.0, so counting active records gives the same result as summing operating_time_hours; however, once partial-hour startup or shutdown records arrive, counting records overstates operating hours and distorts the emission rate.",
+   "naive_base": -6.100000000000051,
+   "heldout": {
+    "description": "Late CEMS audit adjustments add partial-hour startup and shutdown records for Merrimack unit CT1 in 2018.",
+    "sql": [
+     "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE (0.25 AS operating_time_hours, operating_datetime_utc + INTERVAL '10 days' AS operating_datetime_utc) FROM fact_cems_hourly_emissions WHERE state = 'NH' AND plant_id_epa = 2364 AND emissions_unit_id_epa = 'CT1' AND year = 2018 AND operating_time_hours > 0 LIMIT 5"
+    ]
+   },
+   "gold_held": 22.199999999999932,
+   "naive_held": -6.100000000000051
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For Evander Andrews Power Complex (EPA plant ID 7953) in Idaho in 2023, how many total hourly CEMS monitoring records were logged across all emissions units (including hours in which the units did not operate)?",
+   "gold": "SELECT COUNT(*) AS total_hourly_cems_records\nFROM fact_cems_hourly_emissions\nWHERE state = 'ID'\n  AND plant_id_epa = 7953\n  AND year = 2023",
+   "gold_base": 26280.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

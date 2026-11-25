@@ -1,0 +1,87 @@
+{
+ "task_id": "nyc_urban_mobility.05",
+ "title": "Measure subway station coverage",
+ "type": "audit",
+ "question": "Transit planning is releasing a station-level coverage report for the delivered subway event feed. Reconcile event rows to the current station reference, quantify both row and identifier coverage, and recommend whether the reference is safe for downstream analysis.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "fact_rows": {
+     "type": "number",
+     "desc": "Rows in the delivered subway event feed.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "fact_station_ids": {
+     "type": "number",
+     "desc": "Distinct station identifiers in the delivered event feed.",
+     "unit": "station identifiers",
+     "rounding": "integer"
+    },
+    "matched_rows": {
+     "type": "number",
+     "desc": "Feed rows whose station identifier matches the current station reference.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unmatched_rows": {
+     "type": "number",
+     "desc": "Feed rows whose station identifier has no current station-reference match.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unmatched_station_ids": {
+     "type": "number",
+     "desc": "Distinct feed station identifiers absent from the current station reference.",
+     "unit": "station identifiers",
+     "rounding": "integer"
+    },
+    "unmatched_share": {
+     "type": "number",
+     "desc": "Unmatched feed rows divided by all feed rows, expressed as a percent.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    },
+    "dimension_rows": {
+     "type": "number",
+     "desc": "Rows in the current station reference.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "dimension_station_ids": {
+     "type": "number",
+     "desc": "Distinct station identifiers in the current station reference.",
+     "unit": "station identifiers",
+     "rounding": "integer"
+    },
+    "coverage_verdict": {
+     "type": "string",
+     "allowed_values": [
+      "Reference incomplete",
+      "Reference complete"
+     ],
+     "desc": "Explain whether the station reference supports the planned analysis."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 16,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

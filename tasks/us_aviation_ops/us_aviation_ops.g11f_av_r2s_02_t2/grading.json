@@ -1,0 +1,37 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "fleet_aircraft",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "manufacturers_represented",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "mean_reference_seats",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "field": "reference_seats",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1.0
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "task_id": "ofac_sanctions.c04",
+ "title": "Audit Exodus case classification readiness",
+ "type": "quality",
+ "persona_context": "You are an enforcement-data quality reviewer on a sanctions-enforcement reporting team, validating the Exodus settlement record before it is used in reporting.",
+ "question": "Before the Exodus Movement settlement enters our enforcement report, reconcile its apparent-violation total and egregious share with the case release. The case-level reporting view needs both the denominator and the classification from its settlement record. Identify any gaps in those two requirements and their affected-row counts; use linked violation details as supporting evidence. Explain the corrections in the case-quality note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "total_violations": {
+     "type": "number",
+     "desc": "Document-supported apparent violations for Exodus.",
+     "unit": "violations",
+     "rounding": "integer"
+    },
+    "egregious_violations": {
+     "type": "number",
+     "desc": "Document-supported apparent violations marked egregious.",
+     "unit": "violations",
+     "rounding": "integer"
+    },
+    "non_egregious_violations": {
+     "type": "number",
+     "desc": "Document-supported apparent violations not marked egregious.",
+     "unit": "violations",
+     "rounding": "integer"
+    },
+    "egregious_pct": {
+     "type": "number",
+     "desc": "Egregious violations divided by total apparent violations, multiplied by 100 and rounded to two decimals.",
+     "unit": "percent",
+     "rounding": "0.01"
+    },
+    "base_penalty_usd": {
+     "type": "number",
+     "desc": "Base civil monetary penalty for the case, expressed in USD.",
+     "unit": "USD",
+     "rounding": "integer"
+    },
+    "findings": {
+     "type": "list",
+     "desc": "List the reporting gaps identified for the Exodus settlement and the affected settlement-row counts, including where each gap appears.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "defect_kind": {
+        "type": "string",
+        "allowed_values": [
+         "document_denominator",
+         "classification",
+         "field_presence",
+         "value_mismatch"
+        ]
+       },
+       "location": {
+        "type": "string"
+       },
+       "magnitude": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

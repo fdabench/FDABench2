@@ -1,0 +1,567 @@
+{
+ "card_id": "eu_electricity_market__eurostat_statistical_difference",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "country_iso2",
+  "year",
+  "siec"
+ ],
+ "metric": {
+  "name": "Statistical difference of primary coal products",
+  "description": "For one country, year and primary coal product, the gap in the Eurostat annual energy balance between calculated inland consumption (flow nrg_bal = 'GIC', i.e. the Annual Coal Questionnaire's 'Inland consumption (calculated)': production + other sources + imports - exports - bunkers +/- stock changes) and observed gross consumption (final energy consumption 'FC_E' + transformation input 'TI_E' + energy sector use 'NRG_E' + distribution losses 'DL'). The output column value = GIC - (FC_E + TI_E + NRG_E + DL), built from regulation_eurostat rows with freq = 'A' and unit = 'TJ' only, grouped by country_iso2, year and siec, with all rows of the same flow inside a group added together. A positive value means the supply-side identity accounts for more energy than the observed uses; a negative value means observed uses exceed the calculated inland consumption. A country-year-product is only output when it has at least one non-NULL GIC value; missing use flows count as 0.",
+  "unit": "terajoules (TJ)",
+  "grain": [
+   {
+    "column": "country_iso2",
+    "meaning": "Country code (ISO 2-letter), taken as-is from regulation_eurostat.country_iso2; one output row per country, year and product."
+   },
+   {
+    "column": "year",
+    "meaning": "Reporting year, taken as-is from regulation_eurostat.year."
+   },
+   {
+    "column": "siec",
+    "meaning": "Coal product code, taken as-is from regulation_eurostat.siec; only the five primary coal products survive the scope filter: 'C0110' anthracite, 'C0121' coking coal, 'C0129' other bituminous coal, 'C0210' sub-bituminous coal, 'C0220' lignite. A row exists only for combinations with a non-NULL summed GIC value; the metric is the column value."
+   }
+  ],
+  "tables": [
+   "regulation_eurostat"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Product scope: only the five primary coal products of the Annual Coal Questionnaire are measured, selected on the siec column: 'C0110' anthracite, 'C0121' coking coal, 'C0129' other bituminous coal, 'C0210' sub-bituminous coal, 'C0220' lignite. Derived coal products (coke, coal tar, briquettes, etc.) and every other fuel are excluded even when they report the same balance flows, because for them the questionnaire's calculated inland consumption is built from a different balance identity (e.g. transformation output).",
+   "misreading": "An analyst would select all coal-ish siec codes (e.g. coke oven coke, gas coke, coal tar, BKB) or filter products whose name contains 'coal', mixing in products whose consumption is defined differently and producing wrong values.",
+   "sites": [
+    "s22"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Annual data only: rows with freq = 'A' are used; monthly or quarterly rows for the same country, year, product and flow are ignored.",
+   "misreading": "An analyst would ignore the freq column and add sub-annual rows on top of the annual ones, double counting every flow, or would pick monthly data and get a partial-year figure.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "One reporting unit only: rows with unit = 'TJ' are used. The same flow in the same year may also appear in GWH or KTOE; those rows are excluded and no unit conversion is performed anywhere in the metric.",
+   "misreading": "An analyst would convert the GWH and KTOE rows into terajoules and add them to the TJ rows, double counting the same flows.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Five flows only: just these nrg_bal codes enter the metric - 'GIC' (inland consumption, calculated), 'FC_E' (final energy consumption), 'TI_E' (transformation input), 'NRG_E' (energy sector use), 'DL' (distribution losses). Every other nrg_bal code in regulation_eurostat (production, imports, exports, stock changes, bunkers, non-energy use, transformation output, etc.) is ignored.",
+   "misreading": "An analyst would rebuild the statistical difference from the raw supply rows (production + imports - exports - bunkers +/- stocks) or add transformation output to the uses, not knowing the metric is defined purely on these five aggregate flows of the balance.",
+   "sites": [
+    "s3",
+    "s21"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "GIC is the reference term and is mandatory: the left-hand side of the difference is the summed GIC flow. For these primary coal products, Eurostat GIC equals the Annual Coal Questionnaire's 'Inland consumption (calculated)' (production + other sources + imports - exports - bunkers +/- stock changes). If a country-year-product has no GIC row, or all its GIC values are NULL, the combination is left out of the output entirely - the difference is not reported as zero and not as minus the observed uses.",
+   "misreading": "An analyst would treat a missing GIC as 0 terajoules and publish a large negative difference, or would reconstruct GIC from the balance's supply rows, instead of dropping the country-year-product from the output.",
+   "sites": [
+    "s4",
+    "s6",
+    "s16"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Observed gross consumption is exactly four flows, energy use only: the right-hand side is FC_E (final energy consumption) + TI_E (transformation input) + NRG_E (energy sector use) + DL (distribution losses). Non-energy use of coal is deliberately NOT part of observed gross consumption, so any non-energy use remains inside the statistical difference instead of reducing it.",
+   "misreading": "An analyst would take total final consumption (including non-energy use) instead of final energy consumption, or add transformation output to the uses, making the observed side too large and the statistical difference too small or spuriously negative.",
+   "sites": [
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s17",
+    "s18",
+    "s19",
+    "s20"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "A missing use component counts as zero: if FC_E, TI_E, NRG_E or DL has no row (or only NULL values) for a country-year-product, that component enters the formula as 0 terajoules and the row is still published as long as GIC exists. This is the opposite of the mandatory-GIC treatment.",
+   "misreading": "An analyst would drop the whole country-year-product whenever any of the four use flows is missing, or would let a NULL component wipe out the entire sum, losing rows that the certified metric publishes.",
+   "sites": [
+    "s7",
+    "s8",
+    "s9",
+    "s10"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r8",
+   "statement": "Values are cast leniently: the value_terajoule column is converted to a number with TRY_CAST, so values that cannot be parsed (text such as 'n/a', empty strings) or are NULL become NULL instead of raising an error; such values simply drop out of the flow sums while the rest of the row still contributes to its group.",
+   "misreading": "An analyst would assume value_terajoule is numeric and either let one bad value fail the whole computation, or would filter out entire rows with non-numeric values instead of discarding only the individual bad values.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r9",
+   "statement": "Same-flow rows are added together: within a country-year-product, every row carrying the same nrg_bal code (after the freq, unit, product and flow filters) is summed - duplicates, revised submissions or split records accumulate; NULL values are ignored by the sum.",
+   "misreading": "An analyst would assume exactly one row per country-year-product-flow and take or average the value, getting a different figure whenever multiple rows exist for the same flow.",
+   "sites": [
+    "s11"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "freq = 'A'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m05"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "s.unit = 'TJ'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m01",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "s.nrg_bal IN ('GIC', 'FC_E', 'TI_E', 'NRG_E', 'DL')",
+   "ops": [
+    "drop_conjunct",
+    "drop_in_item"
+   ],
+   "mids": [
+    "m02",
+    "m13",
+    "m14",
+    "m15",
+    "m16",
+    "m17"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT inland_consumption_calculated IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "TRY_CAST(value_terajoule AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "SUM(value_tj) FILTER(WHERE nrg_bal = 'GIC')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "COALESCE(SUM(value_tj) FILTER(WHERE nrg_bal = 'FC_E'), 0)",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "COALESCE(SUM(value_tj) FILTER(WHERE nrg_bal = 'TI_E'), 0)",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "COALESCE(SUM(value_tj) FILTER(WHERE nrg_bal = 'NRG_E'), 0)",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s10",
+   "fragment": "COALESCE(SUM(value_tj) FILTER(WHERE nrg_bal = 'DL'), 0)",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "SUM(value_tj)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m18",
+    "m19",
+    "m20",
+    "m21",
+    "m22",
+    "m29",
+    "m30",
+    "m31",
+    "m32",
+    "m33",
+    "m35",
+    "m36",
+    "m37",
+    "m38",
+    "m39",
+    "m41",
+    "m42",
+    "m43",
+    "m44",
+    "m45",
+    "m47",
+    "m48",
+    "m49",
+    "m50",
+    "m51"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s12",
+   "fragment": "SUM(value_tj) FILTER(WHERE nrg_bal = 'FC_E')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m24"
+   ],
+   "tids": [
+    "t01",
+    "t02",
+    "t03",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s13",
+   "fragment": "SUM(value_tj) FILTER(WHERE nrg_bal = 'TI_E')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m25"
+   ],
+   "tids": [
+    "t00",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s14",
+   "fragment": "SUM(value_tj) FILTER(WHERE nrg_bal = 'NRG_E')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m26"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s15",
+   "fragment": "SUM(value_tj) FILTER(WHERE nrg_bal = 'DL')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m27"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s16",
+   "fragment": "nrg_bal = 'GIC'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m28"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s17",
+   "fragment": "nrg_bal = 'FC_E'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m53"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s18",
+   "fragment": "nrg_bal = 'TI_E'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m54"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s19",
+   "fragment": "nrg_bal = 'NRG_E'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m55"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s20",
+   "fragment": "nrg_bal = 'DL'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m56"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s21",
+   "fragment": "regulation_eurostat.nrg_bal",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s22",
+   "fragment": "regulation_eurostat.siec",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

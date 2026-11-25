@@ -1,0 +1,126 @@
+{
+ "det": [
+  {
+   "id": "us_contacts",
+   "field": "us_contacts",
+   "check": "numeric_tolerance",
+   "expected": 3698,
+   "critical": true,
+   "atol": 0.5
+  },
+  {
+   "id": "us_hours",
+   "field": "us_hours",
+   "check": "numeric_tolerance",
+   "expected": 739.6,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "foreign_contacts",
+   "field": "foreign_contacts",
+   "check": "numeric_tolerance",
+   "expected": 2413,
+   "critical": true,
+   "atol": 0.5
+  },
+  {
+   "id": "foreign_hours",
+   "field": "foreign_hours",
+   "check": "numeric_tolerance",
+   "expected": 482.6,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "intake_categories",
+   "field": "intake_categories",
+   "check": "set_equals",
+   "expected": [
+    "Complaints"
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_p1.other_rule.us_contacts",
+   "kind": "naive",
+   "tag": "misapplied_later_measure",
+   "naive": 4179,
+   "detect": {
+    "field": "us_contacts",
+    "value": 4179,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_p1.other_rule.us_hours",
+   "kind": "naive",
+   "tag": "misapplied_later_measure",
+   "naive": 835.8,
+   "detect": {
+    "field": "us_hours",
+    "value": 835.8,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_p1.other_rule.foreign_contacts",
+   "kind": "naive",
+   "tag": "misapplied_later_measure",
+   "naive": 2530,
+   "detect": {
+    "field": "foreign_contacts",
+    "value": 2530,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_p1.other_rule.foreign_hours",
+   "kind": "naive",
+   "tag": "misapplied_later_measure",
+   "naive": 506,
+   "detect": {
+    "field": "foreign_hours",
+    "value": 506,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_p1.other_rule.intake_categories",
+   "kind": "naive",
+   "tag": "misapplied_later_measure",
+   "naive": [
+    "Complaints",
+    "Inquiries",
+    "Opinions"
+   ],
+   "detect": {
+    "field": "intake_categories",
+    "value": [
+     "Complaints",
+     "Inquiries",
+     "Opinions"
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "us_contacts": 3698,
+   "us_hours": 739.6,
+   "foreign_contacts": 2413,
+   "foreign_hours": 482.6,
+   "intake_categories": [
+    "Complaints"
+   ]
+  },
+  "program": "reference/gold.py"
+ }
+}

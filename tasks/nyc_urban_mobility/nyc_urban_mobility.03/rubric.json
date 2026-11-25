@@ -1,0 +1,81 @@
+{
+ "task_id": "nyc_urban_mobility.03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The recorded CBD ledger total sums cbd_congestion_fee with its original signs, allowing negative adjustments to reduce the net amount.",
+   "fails_when": "The recorded total uses absolute fee values, drops negative rows, or floors them before summation."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Adjustment observations are counted where the original, observed cbd_congestion_fee is negative before the zero-floor comparison is constructed.",
+   "fails_when": "The affected-row count is taken from an already clamped fee column, making the negative adjustments disappear."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Negative yellow CBD fee entries are described as signed ledger adjustments rather than invalid records to be deleted during data cleaning.",
+   "fails_when": "The finding declares all negative CBD fees corrupt and recommends removing them from the official ledger."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The comparison amount applies a zero floor only to negative cbd_congestion_fee values and leaves each nonnegative observed charge unchanged.",
+   "fails_when": "The comparison flips negative charges to positive amounts or changes valid nonnegative charges."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The observed-record population for the CBD finding excludes NULL cbd_congestion_fee entries introduced by the older yellow schemas while retaining observed zero charges.",
+   "fails_when": "COALESCE expands the observed-fee population to all historical yellow rows, or a positive-fee filter excludes observed zeros."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The finding's overstatement_if_clamped measures comparison_total minus recorded_total in USD, so its direction represents the effect of suppressing signed adjustments.",
+   "fails_when": "The finding reverses the subtraction or describes a dollar difference as a record count."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The structured finding locates the signed-adjustment issue in yellow.cbd_congestion_fee for non-NULL observed fees and includes the observed population, affected population, and both monetary totals in its magnitude.",
+   "fails_when": "The finding attributes the adjustment to congestion_surcharge or omits the observed-fee population needed to interpret the affected count."
+  }
+ ]
+}

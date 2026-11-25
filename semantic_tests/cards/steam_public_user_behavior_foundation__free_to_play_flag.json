@@ -1,0 +1,197 @@
+{
+ "card_id": "steam_public_user_behavior_foundation__free_to_play_flag",
+ "space": "steam_public_user_behavior_foundation",
+ "key_cols": [
+  "release_year"
+ ],
+ "metric": {
+  "name": "Free-to-play games by release year",
+  "description": "Number of free-to-play games in the game catalog per release-year bucket, plus one literal 'ALL' row holding the total across all buckets (including 'UNKNOWN'). One value (output column `value`) answers: how many distinct Steam games in the catalog that were first released in that year carry the free flag. It is a plain count, never a share or percentage, and is stored as DOUBLE.",
+  "unit": "count of games (DOUBLE)",
+  "grain": [
+   {
+    "column": "release_year",
+    "meaning": "One row per distinct release-year bucket plus one extra literal row release_year = 'ALL'. For each deduplicated game, the year is the first run of four consecutive digits found anywhere in dim_game.release_date (first match only, e.g. '21 Dec 2019' gives '2019'); when several catalog rows share the same appid, the earliest such year is kept (min). Games whose kept year is NULL (no four-digit run extractable from any surviving row) or the empty string are bucketed under the literal value 'UNKNOWN'. The 'ALL' row repeats the sum over every bucket, 'UNKNOWN' included."
+   }
+  ],
+  "tables": [
+   "dim_game"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Game identity and scope. A game is one unique Steam AppID: dim_game.steam_appid with surrounding whitespace trimmed off. First, every row whose raw steam_appid is NULL is dropped (the NULL test is on the raw column, before trimming). Remaining rows are then collapsed by trimmed appid so each game is counted exactly once; for duplicates the code keeps max(is_free_flag), i.e. the alphabetically last value among the whitespace-trimmed, lowercased flags (among common values 'true' beats 'false', '1' and '0', but 'false' beats '1'), and min(release_year), the earliest year among the duplicates. NULL values are ignored by max/min; if all duplicate values are NULL the kept value is NULL.",
+   "misreading": "Count raw dim_game rows so games listed several times are counted several times; include rows without an AppID; or resolve duplicates differently, e.g. keep the first or last row, treat the flag as a logical OR (so '1' would beat 'false'), or keep the most recent release year instead of the earliest.",
+   "sites": [
+    "s1",
+    "s6"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Free-to-play definition. Free status comes only from the catalog flag dim_game.is_free, read after trimming whitespace and lowercasing. The game counts as free-to-play only when that value is exactly 'true' or '1' (so 'True', 'TRUE' or ' 1 ' all qualify). Any other value, including 'false', '0', NULL, the empty string or any other text, means not free-to-play. A missing or zero price never implies free; no price data is consulted at all.",
+   "misreading": "Infer free-to-play from the game's price being zero or absent, accept only a case-sensitive 'true' (missing '1', 'True' or 'TRUE'), or treat a NULL or unknown flag as free.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Aggregation. Each deduplicated game contributes exactly 1 when free-to-play and 0 otherwise (the CASE has an ELSE 0, so no game ever contributes NULL). The metric value for a bucket is the sum of these contributions over its games, i.e. a plain count of free-to-play games, cast to DOUBLE. Non-free games contribute 0; there is no denominator, so the value is never a share, ratio or average.",
+   "misreading": "Read the value as the share or percentage of free games among all games released that year, as a count of all games released that year, or as an average of the free flags.",
+   "sites": [
+    "s3",
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t10"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Unknown release dates. A game's release year is the first run of four consecutive digits appearing anywhere in dim_game.release_date. If after deduplication the kept year is NULL (no such run existed in any surviving row for that appid) or is the empty string, the game is neither dropped nor given a default year: it is bucketed under the literal value 'UNKNOWN', which appears as its own row in the output and is included in the 'ALL' total.",
+   "misreading": "Drop games with missing or unparseable release dates (so the 'ALL' row no longer matches the sum of the per-year rows, or the total undercounts), bucket them under a different label such as NULL, '', 'N/A' or a default like '1970', or parse full dates instead of taking the first four-digit run.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT steam_appid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m01"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "COALESCE(NULLIF(release_year, ''), 'UNKNOWN')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "CASE WHEN is_free_flag IN ('true', '1') THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "SUM(is_free_to_play)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t10"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "is_free_flag IN ('true', '1')",
+   "ops": [
+    "drop_in_item"
+   ],
+   "mids": [
+    "m14",
+    "m15"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "dim_game.steam_appid",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 11,
+  "tests_run": 11
+ }
+}

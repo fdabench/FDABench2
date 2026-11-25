@@ -1,0 +1,185 @@
+{
+ "card_id": "us_power_sector__ferc_dollar_units",
+ "space": "us_power_sector",
+ "key_cols": [
+  "report_year",
+  "utility_type",
+  "income_type"
+ ],
+ "metric": {
+  "name": "FERC Form 1 income-statement amount (USD)",
+  "description": "The US-dollar amount that a utility reported on its FERC Form 1 income statement for one report year, one income-statement line, and one department (utility_type). The company-wide figure for a line is the row with utility_type 'total'. Each value is in whole dollars and is not scaled to thousands.",
+  "unit": "USD (whole dollars)",
+  "grain": [
+   {
+    "column": "report_year",
+    "meaning": "The report year of the Form 1 filing, taken from fact_ferc1_income_statement.report_year and cast to a 64-bit integer. Used as-is."
+   },
+   {
+    "column": "utility_type",
+    "meaning": "The department the amount belongs to, taken from fact_ferc1_income_statement.utility_type and cast to text. Only these values occur: 'total', 'electric', 'gas', 'other', 'other1'. 'total' is the company-wide roll-up of the four departments. Values are used exactly as stored, with no trimming, case change, or mapping."
+   },
+   {
+    "column": "income_type",
+    "meaning": "The income-statement line, taken from fact_ferc1_income_statement.income_type and cast to text. Used exactly as stored, with no trimming, case change, mapping, or regrouping of lines."
+   }
+  ],
+  "tables": [
+   "fact_ferc1_income_statement"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only source rows whose dollar_value is not NULL are used. A dollar_value of 0 is a real reported amount and is kept. A (report_year, utility_type, income_type) combination with no non-NULL dollar_value produces no output row at all; it is not output as 0. The NULL filter runs before any grouping or summing.",
+   "misreading": "An analyst may keep NULL rows and treat them as zero, which changes row counts, presence of a combination, or any 'missing line' check. Another may fill missing amounts from another table or from a prior year, or report a missing combination as zero.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The stored dollar_value is read as a floating-point number and multiplied by 1.0. The value is already in whole US dollars, so it must not be multiplied by 1000 or otherwise scaled. This applies even though many FERC Form 1 schedules are reported in thousands, because the Form 1 General Instructions require whole numbers for this figure.",
+   "misreading": "An analyst who knows that many Form 1 schedules are in thousands of dollars may multiply each amount by 1000 to convert it to dollars. That inflates the metric by a factor of 1000.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The value for each (report_year, utility_type, income_type) combination is the sum of the dollar amounts of all non-NULL source rows in that combination. Each combination yields exactly one value. Amounts are not averaged, not taken as the maximum or first row, and not summed across utility_type or income_type.",
+   "misreading": "An analyst may average the rows, take the first or largest amount, or sum across income_type to get a total that the metric does not define.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "utility_type is a hierarchy. 'total' equals the sum of the 'electric', 'gas', 'other', and 'other1' values for the same report_year and income_type. A company-wide figure is the row with utility_type = 'total'. Never add a 'total' row to department rows, and never sum over utility_type to get a company figure.",
+   "misreading": "An analyst who wants the company-wide figure may sum all utility_type rows. That counts the 'total' row together with its departments and double-counts the amount.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "income_type is the key for the output line and is used exactly as stored text. Each distinct stored income_type text is its own line. Subtotals, totals such as net income, and similar labels are not recomputed or merged from other lines; the metric returns only the stored rows.",
+   "misreading": "An analyst may derive a subtotal or net income by adding up lines, merge labels that look alike (for example, differing only by case or whitespace), or assume that a line is a subtotal of others, which changes the values and the set of lines.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t03",
+    "t05"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(amount_dollars)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT dollar_value IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "fact_ferc1_income_statement.income_type",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t03",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "fact_ferc1_income_statement.utility_type",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t02",
+    "t04"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

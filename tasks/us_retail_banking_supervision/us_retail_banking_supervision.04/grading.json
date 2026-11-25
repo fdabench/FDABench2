@@ -1,0 +1,78 @@
+{
+ "det": [
+  {
+   "field": "dimension_entities",
+   "check": "numeric_tolerance",
+   "expected": 7746,
+   "critical": false
+  },
+  {
+   "field": "source_variant_rows",
+   "check": "numeric_tolerance",
+   "expected": 7897,
+   "critical": false
+  },
+  {
+   "field": "bridge_rows",
+   "check": "numeric_tolerance",
+   "expected": 7932,
+   "critical": true
+  },
+  {
+   "field": "names_requiring_resolution",
+   "check": "numeric_tolerance",
+   "expected": 35,
+   "critical": true
+  },
+  {
+   "field": "affiliate_review_rows",
+   "check": "numeric_tolerance",
+   "expected": 285,
+   "critical": false
+  },
+  {
+   "field": "canonical_name_matches",
+   "check": "numeric_tolerance",
+   "expected": 6953,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.04.trap_1",
+   "kind": "naive",
+   "tag": "joining only exact canonical company strings",
+   "detect": {
+    "field": "bridge_rows",
+    "value": 6953,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.04.trap_2",
+   "kind": "naive",
+   "tag": "dropping unresolved complaint names",
+   "detect": {
+    "field": "names_requiring_resolution",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "dimension_entities": 7746,
+   "source_variant_rows": 7897,
+   "bridge_rows": 7932,
+   "names_requiring_resolution": 35,
+   "affiliate_review_rows": 285,
+   "canonical_name_matches": 6953
+  },
+  "cross_check": "agree:dimension variant census and unresolved left anti-join",
+  "program": "reference/gold.py"
+ }
+}

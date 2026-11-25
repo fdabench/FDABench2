@@ -1,0 +1,85 @@
+{
+ "task_id": "uk_gcloud_saas.02",
+ "title": "Protect spend-line grain",
+ "type": "analyze",
+ "question": "Finance needs a sales reconciliation for the April 2012-December 2018 G-Cloud baseline. Prepare the board-pack totals, quantify the activity behind the comparison, and explain the basis for the amount we should publish.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "prior_summary_total_gbp": {
+     "type": "number",
+     "desc": "Total represented by the prior comparison summary, in GBP to two decimals."
+    },
+    "group_count": {
+     "type": "number",
+     "desc": "Number of commercial groups included in the grouped activity review."
+    },
+    "complete_sales_total_gbp": {
+     "type": "number",
+     "desc": "Total sales value represented by the complete evidence, in GBP."
+    },
+    "comparison_gap_pct": {
+     "type": "number",
+     "desc": "Difference between the complete evidence total and prior summary total as a percentage of the complete evidence total, to four decimals."
+    },
+    "sales_line_count": {
+     "type": "number",
+     "desc": "Number of sales lines represented in the evidence."
+    },
+    "comparison_gap_gbp": {
+     "type": "number",
+     "desc": "Difference between the complete evidence total and the prior comparison total, in GBP to two decimals."
+    },
+    "largest_groups": {
+     "type": "list",
+     "desc": "Five largest commercial group summaries, each with its business labels, line count, and sales amount; order by line count descending then the group labels. Each item carries the keys customer, framework, lines, month, sales_gbp, supplier.",
+     "item_fields": {
+      "customer": {
+       "type": "string",
+       "desc": "Customer of the item."
+      },
+      "framework": {
+       "type": "string",
+       "desc": "Framework of the item."
+      },
+      "lines": {
+       "type": "number",
+       "desc": "Lines of the item."
+      },
+      "month": {
+       "type": "string",
+       "desc": "Month of the item."
+      },
+      "sales_gbp": {
+       "type": "number",
+       "desc": "Sales gbp of the item."
+      },
+      "supplier": {
+       "type": "string",
+       "desc": "Supplier of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 29,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

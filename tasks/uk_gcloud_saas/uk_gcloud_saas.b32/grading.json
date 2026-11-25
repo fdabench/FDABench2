@@ -1,0 +1,203 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "compliant_fraction",
+   "expected": 0.946005,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_notices",
+   "expected": 17323,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "duration_cohorts",
+   "expected": [
+    {
+     "cohort": "within_cap",
+     "notices": 16329,
+     "value_gbp": 61030137761.82
+    },
+    {
+     "cohort": "over_cap",
+     "notices": 932,
+     "value_gbp": 13186695804.73
+    },
+    {
+     "cohort": "missing",
+     "notices": 62,
+     "value_gbp": 12162812.49
+    }
+   ],
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "maximum_months",
+   "expected": 48,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "missing_duration_awards",
+   "expected": 62,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "numeric_duration_awards",
+   "expected": 17261,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "over_horizon_awards",
+   "expected": 932,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "publication_assessment",
+   "expected": "panel_is_exact_duplicate",
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "panel_match_rate_pct",
+   "expected": 100.0,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "panel_matching_rows",
+   "expected": 18020,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "panel_rows",
+   "expected": 18020,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "permitted_value_gbp",
+   "expected": 61030137761.82,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "raw_rows",
+   "expected": 18020,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "record_count_difference",
+   "expected": 697,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.b32.trap.distinct_notices",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "distinct_notices",
+    "value": 18020,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.b32.trap.duration_cohorts",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "duration_cohorts",
+    "value": [
+     {
+      "cohort": "all_numeric",
+      "notices": 17261,
+      "value_gbp": 74216833566.55
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.b32.trap.panel_matching_rows",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "panel_matching_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.b32.trap.permitted_value_gbp",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "permitted_value_gbp",
+    "value": 18849239439.21,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "compliant_fraction": 0.946005,
+   "distinct_notices": 17323,
+   "duration_cohorts": [
+    {
+     "cohort": "within_cap",
+     "notices": 16329,
+     "value_gbp": 61030137761.82
+    },
+    {
+     "cohort": "over_cap",
+     "notices": 932,
+     "value_gbp": 13186695804.73
+    },
+    {
+     "cohort": "missing",
+     "notices": 62,
+     "value_gbp": 12162812.49
+    }
+   ],
+   "maximum_months": 48,
+   "missing_duration_awards": 62,
+   "numeric_duration_awards": 17261,
+   "over_horizon_awards": 932,
+   "publication_assessment": "panel_is_exact_duplicate",
+   "panel_match_rate_pct": 100.0,
+   "panel_matching_rows": 18020,
+   "panel_rows": 18020,
+   "permitted_value_gbp": 61030137761.82,
+   "raw_rows": 18020,
+   "record_count_difference": 697
+  },
+  "script": "reference/gold.py"
+ }
+}

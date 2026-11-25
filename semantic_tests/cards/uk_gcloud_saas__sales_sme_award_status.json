@@ -1,0 +1,242 @@
+{
+ "card_id": "uk_gcloud_saas__sales_sme_award_status",
+ "space": "uk_gcloud_saas",
+ "key_cols": [
+  "return_year"
+ ],
+ "metric": {
+  "name": "SME share of G-Cloud evidenced sales spend (pre-2019)",
+  "description": "Share of a return year's total evidenced G-Cloud sales spend that went to suppliers who were SMEs at the time of the award: one value = SME-attributed evidenced spend divided by all evidenced spend for that year. The output also contains one row labeled 'ALL' giving the same share pooled across every year. It is computed from a single table with no joins.",
+  "unit": "ratio of spend amounts (a fraction between 0 and 1, not a percentage; evidenced_spend is read as a double, with no scaling or rounding applied)",
+  "grain": [
+   {
+    "column": "return_year",
+    "meaning": "One row per calendar year of fact_gcloud_sales_pre2019.return_month_start (the year part of the return-month start date, cast to text, e.g. '2014'), plus one extra row carrying the literal label 'ALL' whose two sums are taken over all years before the division."
+   }
+  ],
+  "tables": [
+   "fact_gcloud_sales_pre2019"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only rows with a non-NULL evidenced_spend are in scope; rows with NULL evidenced_spend are excluded from both the numerator and the denominator. The metric is a share of evidenced spend, not of all reported sales.",
+   "misreading": "An analyst might keep every sales row and treat missing spend as zero, or assume the denominator is all G-Cloud sales, silently widening or shifting the metric's coverage.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "SME attribution uses the supplier's SME status recorded at the time of the award, the column sme_status_at_time; the supplier's current register status (current_sme_status) is never used, so a supplier that is an SME today but was not at award time does not count as SME for those historical sales, and vice versa.",
+   "misreading": "An analyst might re-attribute past spend using the supplier's current SME status or a fresh register lookup, rewriting the SME share of earlier years.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "A row counts as SME spend only when its status is exactly one of 'Micro', 'Small', 'Medium' or 'SME (Unclassified)'; then its full evidenced_spend goes into the numerator. Any other status value (for example 'Large' or any other label) contributes 0 to the numerator while the row's evidenced_spend still counts in the denominator.",
+   "misreading": "An analyst might drop 'SME (Unclassified)' as unverified, or define SME as 'not Large' so that unknown or blank statuses count as SME, changing the share.",
+   "sites": [
+    "s2",
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Unknown SME status is treated as non-SME, not as missing data: NULL in sme_status_at_time is replaced by an empty string and the status text is trimmed of surrounding whitespace before matching, so NULL, empty and whitespace-only statuses contribute 0 to the numerator but their evidenced_spend stays in the denominator; trimming also means a value like ' Micro ' still matches 'Micro'.",
+   "misreading": "An analyst might run a complete-case analysis and drop returns with unknown SME status entirely, which inflates the SME share because that non-SME spend vanishes from the denominator.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The value is a spend-weighted share over the same filtered rows: the numerator is the sum of per-row SME-attributed spend (each row contributes its full evidenced_spend when it is SME, else 0) and the denominator is the sum of evidenced_spend; the division is a plain ratio with no zero-denominator guard and no conversion to percent.",
+   "misreading": "An analyst might compute a count-based share (SME returns divided by all returns) or an average of per-return percentages, both of which differ from the spend-weighted share.",
+   "sites": [
+    "s3",
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Rows are grouped by the calendar year of return_month_start (cast to text). The output also includes one pooled row labeled 'ALL' whose numerator and denominator are summed over every year before dividing, so it is the overall share, not an average of the yearly values; a NULL return_month_start would form its own NULL-year row rather than fold into 'ALL'.",
+   "misreading": "An analyst might group by award date, invoice date or a financial year (e.g., April to March) instead of the calendar year of the return month, or derive the overall figure by averaging the yearly values or ignoring the 'ALL' row in downstream use.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT evidenced_spend IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "CASE WHEN sme_status_at_award IN ('Micro', 'Small', 'Medium', 'SME (Unclassified",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "SUM(sme_spend)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m13",
+    "m14",
+    "m15",
+    "m16",
+    "m17"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "SUM(evidenced_spend)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m18",
+    "m19",
+    "m20",
+    "m21",
+    "m22"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "COALESCE(sme_status_at_time, '')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m23"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "sme_status_at_award IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)')",
+   "ops": [
+    "drop_in_item"
+   ],
+   "mids": [
+    "m24",
+    "m25",
+    "m26",
+    "m27"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_gcloud_sales_pre2019.return_month_start",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "fact_gcloud_sales_pre2019.sme_status_at_time",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

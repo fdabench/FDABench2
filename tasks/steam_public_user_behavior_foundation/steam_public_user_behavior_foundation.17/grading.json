@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "field": "early_access_paid_reviews",
+   "check": "numeric_tolerance",
+   "expected": 643,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "early_access_paid_reviews",
+   "check": "numeric_tolerance",
+   "expected": 643,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_1"
+  },
+  {
+   "field": "early_access_paid_reviews",
+   "check": "numeric_tolerance",
+   "expected": 643,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_2"
+  },
+  {
+   "field": "early_access_paid_reviews",
+   "check": "numeric_tolerance",
+   "expected": 643,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_3"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.early_access_date_proxy",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_early_access",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "early_access_paid_reviews",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.unscoped_paid_review_count",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_purchase_scope",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "early_access_paid_reviews",
+    "value": 800,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "authoritative_predicates",
+    "weight": 0.6,
+    "desc": "The analysis states that the count requires steam_purchase=true and written_during_early_access=true, and treats the latter as the authoritative Early Access meaning.",
+    "anchors": {
+     "1.0": "Both exact predicates and authoritative-field interpretation are stated.",
+     "0.5": "Both predicates are named but authority or conjunction is incomplete.",
+     "0.0": "Uses a different or implicit definition."
+    }
+   },
+   {
+    "id": "proxy_limitation",
+    "weight": 0.4,
+    "desc": "The analysis explains that a review timestamp before a game's release date is not equivalent to the documented Early Access flag for this capture.",
+    "anchors": {
+     "1.0": "Explicitly distinguishes the date proxy and why it is invalid.",
+     "0.5": "Notes a limitation without tying it to the two definitions.",
+     "0.0": "Treats the proxy as equivalent or gives no explanation."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "early_access_paid_reviews": 643
+  },
+  "cross_check": "agree:direct predicate intersection and independent 2x2 contingency-table cross-check",
+  "program": "reference/gold.py"
+ }
+}

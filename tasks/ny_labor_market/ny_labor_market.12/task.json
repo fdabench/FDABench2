@@ -1,0 +1,49 @@
+{
+ "task_id": "ny_labor_market.12",
+ "type": "analyze",
+ "title": "Interpret quarterly employment timing",
+ "persona_context": "You are the labor-market analytics lead preparing a comparable QCEW employment figure for a statewide briefing.",
+ "question": "Our labor-market analytics team needs the New York State QCEW employment headline for the second-quarter 2020 workforce briefing. Please report the statewide figure covering all industries and both private and government employment, and explain when that figure measures employment so readers can interpret it accurately.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "quarterly_employment": {
+     "type": "number",
+     "desc": "Statewide QCEW employment headline for the briefing, in workers.",
+     "unit": "workers",
+     "rounding": "integer"
+    },
+    "timing_reference": {
+     "type": "string",
+     "desc": "Reference period represented by the employment headline.",
+     "allowed_values": [
+      "first_month_pay_period_containing_12th",
+      "second_month_pay_period_containing_12th",
+      "third_month_pay_period_containing_12th"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 38,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 25,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 25
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

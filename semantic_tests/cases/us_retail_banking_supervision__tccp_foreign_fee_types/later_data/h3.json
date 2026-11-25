@@ -1,0 +1,7 @@
+{
+ "description": "Two additional Top-25 unsecured plans using the calculation option (percentage subject to a minimum), plus one no-foreign-fee plan, cloned from existing rows. Product names reused, as plans are re-reported in the survey.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * FROM fact_cc_terms_survey WHERE \"Issued by Top 25 Institution\" = 'True' AND \"Secured Card\" = 'No' AND \"Foreign Transaction Fees Types\" LIKE '4.%' ORDER BY \"Institution Name\", \"Product Name\" LIMIT 2",
+  "INSERT INTO fact_cc_terms_survey SELECT * FROM fact_cc_terms_survey WHERE \"Issued by Top 25 Institution\" = 'True' AND \"Secured Card\" = 'No' AND \"Foreign Transaction Fees Types\" IS NULL ORDER BY \"Institution Name\", \"Product Name\" LIMIT 1"
+ ]
+}

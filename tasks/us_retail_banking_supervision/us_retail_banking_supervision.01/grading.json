@@ -1,0 +1,103 @@
+{
+ "det": [
+  {
+   "field": "survey_rows",
+   "check": "numeric_tolerance",
+   "expected": 663,
+   "critical": true
+  },
+  {
+   "field": "expanded_offerings",
+   "check": "numeric_tolerance",
+   "expected": 609,
+   "critical": true
+  },
+  {
+   "field": "top25_offerings",
+   "check": "numeric_tolerance",
+   "expected": 490,
+   "critical": false
+  },
+  {
+   "field": "non_top25_offerings",
+   "check": "numeric_tolerance",
+   "expected": 119,
+   "critical": false
+  },
+  {
+   "field": "top_states",
+   "check": "list_exact",
+   "expected": [
+    {
+     "state": "FL",
+     "offering_count": 25
+    },
+    {
+     "state": "NC",
+     "offering_count": 24
+    },
+    {
+     "state": "SC",
+     "offering_count": 23
+    },
+    {
+     "state": "KY",
+     "offering_count": 20
+    },
+    {
+     "state": "VA",
+     "offering_count": 20
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.01.trap_1",
+   "kind": "naive",
+   "tag": "counting each non-null multi-jurisdiction row once",
+   "detect": {
+    "field": "expanded_offerings",
+    "value": 61,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "survey_rows": 663,
+   "expanded_offerings": 609,
+   "top25_offerings": 490,
+   "non_top25_offerings": 119,
+   "top_states": [
+    {
+     "state": "FL",
+     "offering_count": 25
+    },
+    {
+     "state": "NC",
+     "offering_count": 24
+    },
+    {
+     "state": "SC",
+     "offering_count": 23
+    },
+    {
+     "state": "KY",
+     "offering_count": 20
+    },
+    {
+     "state": "VA",
+     "offering_count": 20
+    }
+   ]
+  },
+  "cross_check": "agree:token expansion and grouped ranking",
+  "program": "reference/gold.py"
+ }
+}

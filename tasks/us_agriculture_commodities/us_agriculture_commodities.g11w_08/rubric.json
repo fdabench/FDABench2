@@ -1,0 +1,67 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_08",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports every requested slice identifier and reconciled complete, observed, and missing counts.",
+   "fails_when": "The answer omits the requested identifiers or gives a value that conflicts with the request."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports sum and mean computed from numeric observations only, with the requested precision.",
+   "fails_when": "A required numeric result is absent, nonnumeric, or uses the wrong unit."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "Shows trajectory evidence of filtering the named NASS table and checking nulls directly.",
+   "fails_when": "The trajectory labels a forecast row as completed or otherwise mixes annual and forecast records."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Keeps commodity, year, location, and reference period identical to the request.",
+   "fails_when": "The computation includes rows outside the requested slice or snapshot scope."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Labels each measure with its dollar-per-bushel unit and precision.",
+   "fails_when": "A reported number lacks a label that identifies its measure and unit."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Displays missing-observation count separately from observed records.",
+   "fails_when": "The answer is not parseable JSON or contains mutually conflicting values."
+  }
+ ],
+ "rubric_id": "us_agriculture_commodities.g11w_08"
+}

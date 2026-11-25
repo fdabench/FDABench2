@@ -1,0 +1,1137 @@
+scenario_id: nyc_urban_mobility
+sources:
+- id: tlc_yellow_trips
+  name: NYC TLC Yellow Taxi Trip Records
+  layer: trip_event
+  official_url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  description: 'Monthly Parquet of yellow medallion taxi trips. Pickup/dropoff timestamps + taxi-zone
+    IDs + fare components + payment type. Anchor for legacy taxi analytics. Cloudfront origin d37ci6vzurychx.cloudfront.net
+    (AWS Open Data Registry mirror).
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: parquet
+  cadence: monthly
+  refresh_strategy: append
+  priority: critical
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - trip
+  - taxi_zone
+  - time
+  - service_class
+  join_keys:
+  - pulocationid
+  - dolocationid
+  - tpep_pickup_datetime
+  - tpep_dropoff_datetime
+  - year_month
+  join_strength: strong
+  supports_tables:
+  - fact_trip_yellow
+  outputs:
+  - output/datasets/trip_event/raw/yellow/
+  - output/datasets/trip_event/tables/yellow/
+  script: scripts/tlc_trips.py
+  implementation_status: implemented
+  notes:
+  - 'URL pattern: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_{YYYY-MM}.parquet
+
+    '
+  - "Schema drifts twice in window: airport_fee column added 2022-01; cbd_congestion_fee column added\
+    \ 2025-01 (Manhattan CBD congestion-pricing surcharge effective 2025-01-05). Earlier months load with\
+    \ NULL for these columns under parquet schema evolution. Treat as deliberate imperfection \u2014 see\
+    \ task hook 2.\n"
+  - 'Source columns kept as-is on ingest (parquet copy). An agent-introduced `report_year_month` partition
+    column is the only added field.
+
+    '
+- id: tlc_green_trips
+  name: NYC TLC Green (Boro) Taxi Trip Records
+  layer: trip_event
+  official_url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  description: 'Monthly Parquet of green boro-taxi trips (street-hail livery restricted to outer boroughs
+    + upper Manhattan). Same fare/zone schema family as Yellow but separate column set (lpep_pickup_datetime).
+    Volume is ~50x smaller than Yellow.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: parquet
+  cadence: monthly
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - trip
+  - taxi_zone
+  - time
+  - service_class
+  join_keys:
+  - pulocationid
+  - dolocationid
+  - lpep_pickup_datetime
+  - lpep_dropoff_datetime
+  - year_month
+  join_strength: strong
+  supports_tables:
+  - fact_trip_green
+  outputs:
+  - output/datasets/trip_event/raw/green/
+  - output/datasets/trip_event/tables/green/
+  script: scripts/tlc_trips.py
+  implementation_status: implemented
+  notes:
+  - 'URL pattern: https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_{YYYY-MM}.parquet
+
+    '
+- id: tlc_fhv_trips
+  name: NYC TLC For-Hire Vehicle (FHV) Trip Records
+  layer: trip_event
+  official_url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  description: "Monthly Parquet of FHV trip records (community-car, livery, black car, luxury limo bases\
+    \ \u2014 excludes high-volume FHVHV which is reported separately). Lean schema: dispatching_base_num\
+    \ + pickup datetime + zones; no fare columns.\n"
+  acquisition_mode: structured_download
+  artifact_format: parquet
+  cadence: monthly
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - trip
+  - taxi_zone
+  - tlc_base
+  - time
+  - service_class
+  join_keys:
+  - pulocationid
+  - dolocationid
+  - pickup_datetime
+  - dropoff_datetime
+  - dispatching_base_num
+  - year_month
+  join_strength: strong
+  supports_tables:
+  - fact_trip_fhv
+  outputs:
+  - output/datasets/trip_event/raw/fhv/
+  - output/datasets/trip_event/tables/fhv/
+  script: scripts/tlc_trips.py
+  implementation_status: implemented
+  notes:
+  - 'URL pattern: https://d37ci6vzurychx.cloudfront.net/trip-data/fhv_tripdata_{YYYY-MM}.parquet
+
+    '
+  - 'dispatching_base_num joins to dim_tlc_base via tlc_base_licenses source.
+
+    '
+- id: tlc_fhvhv_trips
+  name: NYC TLC High-Volume For-Hire Vehicle (FHVHV) Trip Records
+  layer: trip_event
+  official_url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  description: 'Monthly Parquet of high-volume FHV (Uber, Lyft, Via) trip records. Started 2019-02. Largest
+    single fact table by row count and bytes; ~500 MB per month. Carries hvfhs_license_num (operator code:
+    HV0002 Juno, HV0003 Uber, HV0004 Via, HV0005 Lyft).
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: parquet
+  cadence: monthly
+  refresh_strategy: append
+  priority: critical
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - trip
+  - taxi_zone
+  - tlc_base
+  - time
+  - service_class
+  join_keys:
+  - pulocationid
+  - dolocationid
+  - pickup_datetime
+  - dropoff_datetime
+  - hvfhs_license_num
+  - dispatching_base_num
+  - year_month
+  join_strength: strong
+  supports_tables:
+  - fact_trip_fhvhv
+  outputs:
+  - output/datasets/trip_event/raw/fhvhv/
+  - output/datasets/trip_event/tables/fhvhv/
+  script: scripts/tlc_trips.py
+  implementation_status: implemented
+  notes:
+  - 'URL pattern: https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_{YYYY-MM}.parquet
+
+    '
+  - 'Includes congestion_surcharge (NYS, since 2019), airport_fee, and post-2024 cbd_congestion_fee. driver_pay
+    + tips reflect the 2023 TLC minimum-pay rule.
+
+    '
+- id: tlc_zones
+  name: NYC TLC Taxi Zone Lookup + Shapefile
+  layer: geography_zone
+  official_url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  description: "Geographic dimension for trip records. CSV lookup maps LocationID (1..265) to zone name,\
+    \ borough, and service zone. Companion shapefile gives polygons in EPSG:2263 (NY State Plane). Snapshot\
+    \ \u2014 TLC publishes one current version; zone IDs are stable since the 2017 redesign.\n"
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: critical
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - taxi_zone
+  - borough
+  join_keys:
+  - locationid
+  join_strength: strong
+  supports_tables:
+  - dim_taxi_zone
+  - dim_borough
+  outputs:
+  - output/datasets/geography_zone/raw/zones/
+  - output/datasets/geography_zone/tables/zones/
+  script: scripts/tlc_zones.py
+  implementation_status: implemented
+  notes:
+  - 'CSV: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv Shapefile zip: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip
+
+    '
+- id: tlc_base_licenses
+  name: NYC TLC Base & Vehicle License Registry (NYC Open Data)
+  layer: vehicle_license
+  official_url: https://data.cityofnewyork.us/Transportation/For-Hire-Vehicles-FHV-Active-/8wbx-tsch
+  description: 'Active FHV bases and vehicles registered with TLC. Snapshot of the regulator-side dimension;
+    joins to FHV/FHVHV trip records via dispatching_base_num. Sourced via Socrata API (no API key required;
+    app-token recommended but optional).
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2026-04
+    end: 2026-04
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - tlc_base
+  - vehicle_license
+  join_keys:
+  - base_number
+  - vehicle_license_number
+  join_strength: moderate
+  supports_tables:
+  - dim_tlc_base
+  - dim_vehicle_license
+  outputs:
+  - output/datasets/vehicle_license/raw/socrata/
+  - output/datasets/vehicle_license/tables/socrata/
+  script: scripts/tlc_licenses.py
+  implementation_status: implemented
+  notes:
+  - 'Two endpoints captured. For-Hire Vehicles (Active): https://data.cityofnewyork.us/resource/8wbx-tsch.csv
+    For-Hire Bases: https://data.cityofnewyork.us/resource/bft5-2dnq.csv
+
+    '
+  - 'DELIBERATE IMPERFECTION: the registry is a current-state snapshot; TLC does not publish historical
+    base-vehicle linkages. Joining FHV trips by dispatching_base_num across the full 60-month window is
+    moderate-strength because bases that closed mid-window may not appear. See notes/task_design_hooks.md
+    Hook 4.
+
+    '
+- id: noaa_lcd_weather
+  name: "NOAA Local Climatological Data (LCD) \u2014 NYC Stations"
+  layer: weather
+  official_url: https://www.ncei.noaa.gov/access/services/data/v1
+  description: "Hourly observations from NWS METAR stations. Three NYC anchors captured: Central Park\
+    \ (USW00094728), LaGuardia (USW00014732), JFK (USW00094789). Joinable to trip records via timestamp\
+    \ + zone \u2192 station mapping (zones are assigned the nearest station; a bridge_zone_station is\
+    \ built from zone centroids in the shapefile).\n"
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - weather_station
+  - time
+  join_keys:
+  - station
+  - date
+  join_strength: strong
+  supports_tables:
+  - fact_lcd_observations
+  - dim_weather_station
+  outputs:
+  - output/datasets/weather/raw/lcd/
+  - output/datasets/weather/tables/lcd/
+  script: scripts/noaa_lcd.py
+  implementation_status: partial
+  notes:
+  - 'Endpoint: https://www.ncei.noaa.gov/access/services/data/v1?dataset=local-climatological-data &stations={ID}&startDate={YYYY-MM-DD}&endDate={YYYY-MM-DD}&format=csv
+    &includeStationName=true&units=standard
+
+    '
+  - 'Native grain is event-stream (METAR every ~hour plus SPECI on weather change). Preserve raw rows;
+    an hourly rollup view can be derived downstream.
+
+    '
+- id: mta_subway_ridership
+  name: MTA Subway Hourly Ridership (NYC Open Data, Beginning 2020)
+  layer: transit_baseline
+  official_url: https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-July-2020/wujg-7c2s
+  description: 'Hourly station-level subway ridership counts published by MTA. The modal-shift baseline
+    for trip-records analyses (e.g., does taxi demand spike when a subway line is suspended?). Sourced
+    via Socrata API; ~150M rows over the 60-month window.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - mta_station
+  - time
+  join_keys:
+  - station_complex_id
+  - transit_timestamp
+  join_strength: moderate
+  supports_tables:
+  - fact_mta_subway_hourly
+  - dim_mta_station
+  outputs:
+  - output/datasets/transit_baseline/raw/mta_subway/
+  - output/datasets/transit_baseline/tables/mta_subway/
+  script: scripts/mta_subway.py
+  implementation_status: implemented
+  notes:
+  - 'Endpoint: https://data.ny.gov/resource/wujg-7c2s.csv Filter via $where=transit_timestamp between
+    ''{start}'' and ''{end}'' and paginate via $limit/$offset (Socrata default cap 50k).
+
+    '
+  - "Joins to taxi-zones via station GTFS lat/lon \u2192 spatial-within polygon match (preserved as bridge_mta_station_taxi_zone).\
+    \ Moderate-strength join because some stations sit on zone boundaries.\n"
+- id: nyc_311_requests
+  name: NYC 311 Service Requests (Socrata, mobility-relevant subset)
+  layer: civic_event
+  official_url: https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9
+  description: "311 service requests filtered to mobility-relevant complaint types (Street Condition,\
+    \ Traffic Signal Condition, Blocked Driveway, Illegal Parking, Curb Condition, Highway Condition,\
+    \ Taxi Complaint, For Hire Vehicle Complaint). Joinable to taxi-zones via reported lat/lon \u2192\
+    \ polygon containment.\n"
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - civic_request
+  - taxi_zone
+  - time
+  join_keys:
+  - unique_key
+  - created_date
+  join_strength: moderate
+  supports_tables:
+  - fact_311_request
+  outputs:
+  - output/datasets/civic_event/raw/nyc_311/
+  - output/datasets/civic_event/tables/nyc_311/
+  script: scripts/nyc_311.py
+  implementation_status: implemented
+  notes:
+  - 'Endpoint: https://data.cityofnewyork.us/resource/erm2-nwe9.csv Filtered by complaint_type IN (...)
+    and created_date in window.
+
+    '
+- id: tlc_trip_records_docs
+  name: TLC Trip Records User Guide + Data Dictionaries
+  layer: regulation
+  official_url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  description: 'Per-service-class data dictionaries published as PDFs alongside the trip-records page.
+    Documents column meanings, payment_type codes, RatecodeID values, store_and_fwd_flag semantics. Required
+    for any analysis that needs to reason about fare-component categoricals.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/regulation/tlc_data_dictionaries/
+  script: scripts/tlc_docs.py
+  implementation_status: implemented
+  notes:
+  - "Captured PDFs:\n  data_dictionary_trip_records_yellow.pdf\n  data_dictionary_trip_records_green.pdf\n\
+    \  data_dictionary_trip_records_fhv.pdf\n  data_dictionary_trip_records_hvfhs.pdf\n  trip_record_user_guide.pdf\n\
+    Hosted under https://www.nyc.gov/assets/tlc/downloads/pdf/\n"
+- id: tlc_commission_actions
+  name: TLC Commission Orders / Rule Pages (CBD Surcharge, Fare Updates)
+  layer: regulation
+  official_url: https://www.nyc.gov/site/tlc/about/rules.page
+  description: 'HTML capture of TLC rule and commission-order pages relevant to the 2025 CBD congestion
+    surcharge, the 2023 minimum-pay rule for FHVHV drivers, and any other fare/zone changes within the
+    window. Provides regulatory evidence material for events that visibly shift trip-records measures.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: event
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-27T06:38:55.217500+00:00'
+  entities:
+  - document
+  - regulator
+  - policy_event
+  join_keys:
+  - policy_id
+  - effective_date
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_policy_event
+  outputs:
+  - output/documents/regulation/tlc_actions/
+  script: scripts/tlc_actions.py
+  implementation_status: partial
+  notes:
+  - "Captured pages:\n  https://www.nyc.gov/site/tlc/about/congestion-surcharge.page\n  https://www.nyc.gov/site/tlc/passengers/taxi-fare.page\n\
+    \  https://www.nyc.gov/site/tlc/about/rules.page\n  https://www.nyc.gov/site/tlc/businesses/high-volume-services.page\n\
+    Plus targeted MTA/CBD tolling references where TLC links to them.\n"
+- id: tlc_press_releases
+  name: NYC TLC Press Releases (2023+)
+  layer: regulation
+  official_url: https://www.nyc.gov/site/tlc/about/press-releases.page
+  description: 'Press release PDFs published by NYC TLC. Filtered to 2023+ to align with scenario time
+    scope. Captures regulator-side announcements on minimum-pay rule, fare changes, vehicle licensing.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: event
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/regulation/tlc_press_releases/
+  script: scripts/patch_docs.py
+  implementation_status: implemented
+  notes:
+  - 'Hosted under https://www.nyc.gov/assets/tlc/downloads/pdf/press_releases/ Filenames follow press_release_MM_DD_YYYY.pdf
+    or press-release-MM-DD-YYYY.pdf.
+
+    '
+- id: tlc_commission_minutes
+  name: NYC TLC Commission Meeting Transcripts / Minutes / Presentations (2023-2025)
+  layer: regulation
+  official_url: https://www.nyc.gov/site/tlc/about/commission-meetings.page
+  description: 'Transcripts, minutes, and presentations from monthly TLC Commission public meetings 2023-2025.
+    These document the deliberation behind rule changes within the scenario window (FHVHV minimum-pay
+    rule, CBD congestion surcharge implementation guidance, fare actions).
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: event
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  - policy_event
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_policy_event
+  outputs:
+  - output/documents/regulation/tlc_commission_minutes/
+  script: scripts/patch_docs.py
+  implementation_status: implemented
+  notes:
+  - '60 PDFs spanning 2023-01 .. 2025-12 (transcripts, minutes, slide decks). Hosted under https://www.nyc.gov/assets/tlc/downloads/About/commission_meeting_transcript/
+    and https://www.nyc.gov/assets/tlc/downloads/pdf/.
+
+    '
+- id: mta_cbd_pricing_docs
+  name: MTA Central Business District Tolling Program (CBD) Official Documents
+  layer: regulation
+  official_url: https://congestionreliefzone.mta.info/home
+  description: 'MTA-issued official documents on the Manhattan CBD congestion-pricing program: Final Environmental
+    Assessment, Finding of No Significant Impact (FONSI), Traffic Mobility Review Board report, CBD Tolling
+    Program reevaluation Executive Summary, and program announcement press releases. The 2025-01-05 rollout
+    is the central regime shift in the scenario time scope.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: mixed
+  cadence: event
+  refresh_strategy: append
+  priority: critical
+  time_scope:
+    start: 2023-05
+    end: 2026-01
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  - policy_event
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_policy_event
+  outputs:
+  - output/documents/regulation/mta_cbd_pricing_docs/
+  script: scripts/patch_docs.py
+  implementation_status: partial
+  notes:
+  - 'mta.info responds 403 to non-browser User-Agents; most documents fetched via Wayback Machine (id_
+    raw mode). Recorded with via=wayback in the regulation manifest. 3 of 11 URLs persistently unreachable
+    even via Wayback (draft FONSI, TMRB recommendations PR page, congestionreliefzone home).
+
+    '
+- id: federal_register_cbd_actions
+  name: Federal Register Notice on CBD Tolling Program Final Federal Agency Actions
+  layer: regulation
+  official_url: https://www.federalregister.gov/documents/2023/06/28/2023-13709/notice-of-final-federal-agency-actions-on-the-central-business-district-tolling-program-new-york-new
+  description: 'FHWA Federal Register notice (June 28, 2023) recording final Federal agency actions for
+    the Central Business District Tolling Program under the Value Pricing Pilot Program (VPPP). Establishes
+    the federal regulatory anchor for the 2025-01-05 rollout.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: event
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2023-06
+    end: 2023-06
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  - policy_event
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_policy_event
+  outputs:
+  - output/documents/regulation/federal_register_cbd_actions/
+  script: scripts/patch_docs.py
+  implementation_status: implemented
+- id: nys_governor_cbd_actions
+  name: NY State Governor Press Releases on CBD Congestion Pricing
+  layer: regulation
+  official_url: https://www.governor.ny.gov/
+  description: 'Governor Hochul press releases bracketing the CBD congestion pricing program: 2023 first-in-nation
+    announcement, 2023 final EA/FONSI announcement, 2024-06 program pause, 2025-07 six-month review,
+    2026-01 first-anniversary celebration. Provides executive-branch narrative around the regime shift
+    visible in trip-records measures.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: event
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2023-05
+    end: 2026-01
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  - policy_event
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_policy_event
+  outputs:
+  - output/documents/regulation/nys_governor_cbd_actions/
+  script: scripts/patch_docs.py
+  implementation_status: implemented
+- id: cbd_pricing_litigation
+  name: CBD Congestion Pricing Litigation Filings
+  layer: regulation
+  official_url: https://www.nj.gov/governor/news/
+  description: 'Court filings and state-level press releases for CBD congestion-pricing litigation: New
+    Jersey v. US DOT/FHWA complaint, Sokolich v. DOT complaint, NJ amended-complaint announcements, NJ
+    brief / order to show cause, and SDNY 25-cv-1413 opinion (March 2026). These document the legal challenges
+    that delayed and shaped the rollout schedule.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: mixed
+  cadence: event
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2023-07
+    end: 2026-03
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  - policy_event
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_policy_event
+  outputs:
+  - output/documents/regulation/cbd_pricing_litigation/
+  script: scripts/patch_docs.py
+  implementation_status: implemented
+  notes:
+  - 'NJ.gov press releases and newjerseymonitor PDFs fetched via Wayback Machine. SDNY opinion fetched
+    direct from nysd.uscourts.gov.
+
+    '
+- id: nyc_ibo_mobility_reports
+  name: NYC IBO Reports on FHV / Yellow Taxi & Congestion Pricing
+  layer: regulation
+  official_url: https://ibo.nyc.ny.us/
+  description: 'NYC Independent Budget Office fiscal briefs and press releases analyzing the for-hire
+    vehicle economy and congestion-pricing exemption considerations (Feb 2024). Independent fiscal-analyst
+    perspective on the same regulatory regime.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: event
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2024-02
+    end: 2024-02
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/regulation/nyc_ibo_mobility_reports/
+  script: scripts/patch_docs.py
+  implementation_status: implemented
+- id: nys_comptroller_mta_reports
+  name: NY State Comptroller (DiNapoli) Reports on MTA Capital Funding & Congestion Pricing
+  layer: regulation
+  official_url: https://www.osc.ny.gov/
+  description: 'NY State Comptroller press releases on MTA capital funding risks, options after the 2024-06
+    congestion-pricing pause, and budget-gap analyses. Independent state-auditor perspective on financial
+    impact of the regime shift.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: event
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2024-05
+    end: 2024-10
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/regulation/nys_comptroller_mta_reports/
+  script: scripts/patch_docs.py
+  implementation_status: partial
+  notes:
+  - 'osc.ny.gov returns 403 to non-browser UAs; press releases fetched via Wayback Machine. 1 of 5 URLs
+    (annual-update MTA debt profile) unreachable even via Wayback; recorded as fail in manifest.
+
+    '
+- id: tlc_industry_notices
+  name: NYC TLC Industry Notices (English, 2023-2026)
+  layer: regulation
+  official_url: https://www.nyc.gov/site/tlc/about/industry-notices.page
+  description: 'Canonical TLC channel for industry-facing notices: FHVHV minimum-pay annual rate adjustments
+    (CPI-W indexed under Rule §59D-22), license window announcements, lease-cap changes, fee schedule
+    updates, and policy implementation guidance. These notices directly explain step-changes in the trip-records
+    `driver_pay`, `base_passenger_fare`, and lease-related fields. 24 English-language notices spanning
+    2023-01..2026-03.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: event
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2026-03
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  - policy_event
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_policy_event
+  outputs:
+  - output/documents/regulation/tlc_industry_notices/
+  script: scripts/patch_docs.py
+  implementation_status: implemented
+  notes:
+  - 'URL pattern: https://www.nyc.gov/assets/tlc/downloads/pdf/industry-notices/industry_notice_{YY}_{NN}_english.pdf
+    where YY is the 2-digit year and NN is the sequential notice number for that year.
+
+    '
+- id: tlc_rule_books_and_minpay
+  name: NYC TLC Rule Books (Chapter 59 / 80) and FHVHV Minimum-Pay Rule Trail
+  layer: regulation
+  official_url: https://rules.cityofnewyork.us/agency/tlc/
+  description: 'TLC current rule books (Chapter 59 For-Hire Service, Chapter 80 Drivers) plus the chronological
+    rule trail for the FHVHV driver minimum-pay rule: 2022-11-15 adopted rule, 2024 proposed amendment,
+    2024-12 Parrott driver expense report, 2025-06 amendment, plus NYC Rules portal HTML rule pages and
+    the TLC 2024 Annual Report. This is the primary document set explaining year-over-year shifts in
+    the trip-records `driver_pay` and `base_passenger_fare` columns.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: mixed
+  cadence: event
+  refresh_strategy: append
+  priority: critical
+  time_scope:
+    start: 2022-11
+    end: 2025-06
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  - policy_event
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_policy_event
+  outputs:
+  - output/documents/regulation/tlc_rule_books_and_minpay/
+  script: scripts/patch_docs.py
+  implementation_status: implemented
+  notes:
+  - 'Chapter 59 = For-Hire Service rules. Chapter 80 = Driver licensing & conduct. The 2022-11-15 adopted
+    rule (FHV_Driver_Pay_Adopted_Rule_11_15_22.pdf) modified §59D-22 of Subchapter 59D and is the foundation
+    of the FHVHV minimum-pay regime visible in the trip records.
+
+    '
+- id: mta_fare_service_changes
+  name: MTA Fare Changes and Major Subway Service Changes
+  layer: regulation
+  official_url: https://www.mta.info/
+  description: 'MTA-issued documents on fare and service changes that visibly shift the `fact_mta_subway_hourly`
+    modal-shift baseline used in trip-record analyses: 2023-08-20 base-fare hike to $2.90, 2025 MetroCard
+    sunset / OMNY-only transition, 2026-01 fare hike, and major weekend/weeknight subway service-change
+    notices (A/C/D Dec 2024, 4-5-6 Aug 2025, G line Summer 2025). Without these, ridership dips look
+    unexplained.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: mixed
+  cadence: event
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2023-07
+    end: 2026-01
+    last_extracted: '2026-04-30T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  - policy_event
+  join_keys:
+  - source_id
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - dim_policy_event
+  outputs:
+  - output/documents/regulation/mta_fare_service_changes/
+  script: scripts/patch_docs.py
+  implementation_status: partial
+  notes:
+  - 'mta.info responds 403 to non-browser User-Agents; pages and PDFs fetched via Wayback Machine. 1
+    of 10 URLs (G-line summer 2025 article) unreachable even via Wayback; recorded as fail in manifest.
+
+    '
+
+- id: nypd_mv_collisions
+  name: NYPD Motor Vehicle Collisions
+  layer: safety
+  official_url: https://data.cityofnewyork.us/d/h9gi-nx95
+  description: >
+    NYC Open Data crash-level motor vehicle collision records with
+    location, vehicle factors, contributing factors, and injury/fatality
+    counts. Added in P2 to give the urban mobility scenario a safety
+    layer alongside trip, subway, 311, and regulation facts.
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: daily
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: '2026-05-08T08:49:45+00:00'
+  entities:
+  - collision
+  - borough
+  - street
+  - time
+  join_keys:
+  - collision_id
+  - crash_date
+  - crash_time
+  join_strength: strong
+  supports_tables:
+  - fact_nypd_collision_event
+  outputs:
+  - output/datasets/safety/raw/nypd_mv_collisions/
+  - output/datasets/safety/tables/fact_nypd_collision_event/
+  script: ../scripts/p2_data_collect.py --only collisions
+  implementation_status: implemented
+  notes:
+  - 'P2 fill produced 273,466 rows for 2023-01-01..2025-12-31 from Socrata resource h9gi-nx95.'
+
+- id: prov_dim_taxi_zone_materialized_2026_07
+  source_id: tlc_zones
+  name: Provenance supplement for dim_taxi_zone materialization
+  layer: geography_zone
+  official_url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  source_url: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv
+  license: unverified
+  description: >
+    Stage-1 provenance supplement for the materialized dim_taxi_zone table.
+    The table was built from the locally collected TLC taxi zone lookup CSV,
+    preserving LocationID, zone, borough, and service-zone join fields.
+  acquisition_mode: local_materialization_from_collected_raw
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: critical
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: unverified
+  entities:
+  - taxi_zone
+  - borough
+  join_keys:
+  - locationid
+  join_strength: strong
+  supports_tables:
+  - dim_taxi_zone
+  outputs:
+  - output/datasets/_derived/tables/dim_taxi_zone/
+  - output/datasets/geography_zone/raw/zones/
+  script: output/audit/provenance/materialize_nyc_urban_mobility.py
+  implementation_status: implemented
+  caveat: >
+    TLC taxi zone lookup supports locationid joins, but the collected raw CSV
+    is not the taxi_zones shapefile. centroid_lat, centroid_lon, and
+    zone_geom_wkt were padded as NULL and must not be used as spatial geometry.
+  notes:
+  - 'Recorded from output/audit/provenance/materialize_nyc_urban_mobility.json.'
+
+- id: prov_dim_time_hour_opm_materialized_2026_07
+  source_id: opm_federal_holidays
+  name: Provenance supplement for dim_time_hour materialization
+  layer: time
+  official_url: https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+  source_url: https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+  license: unverified
+  description: >
+    Stage-1 provenance supplement for the materialized dim_time_hour table.
+    The hourly NYC calendar was generated locally and merged with an OPM
+    federal holiday extract for observed U.S. federal holidays.
+  acquisition_mode: local_generation_plus_official_holiday_extract
+  artifact_format: parquet
+  cadence: generated_snapshot
+  refresh_strategy: rebuild
+  priority: critical
+  time_scope:
+    start: 2021-01-01
+    end: 2025-12-31
+    last_extracted: unverified
+  entities:
+  - time
+  - holiday
+  join_keys:
+  - datetime_hour
+  - date
+  join_strength: strong
+  supports_tables:
+  - dim_time_hour
+  outputs:
+  - output/datasets/_derived/tables/dim_time_hour/dim_time_hour.parquet
+  - output/datasets/_derived/tables/dim_time_hour/dim_time_hour.csv
+  - output/datasets/_derived/tables/dim_time_hour/opm_federal_holidays_2021_2025.csv
+  script: output/audit/provenance/materialize_nyc_urban_mobility.py
+  implementation_status: implemented
+  caveat: >
+    Hourly calendar rows are generated locally, not downloaded as an official
+    hourly dataset. Holiday flags come from the OPM federal-holidays page and
+    should be treated as an official holiday extract, not a realtime API.
+  notes:
+  - '43,824 hourly rows from 2021-01-01 00:00 through 2025-12-31 23:00 local NYC time.'
+
+- id: prov_dim_tlc_base_from_vehicle_license_2026_07
+  source_id: tlc_base_licenses
+  name: Provenance supplement for dim_tlc_base materialization
+  layer: vehicle_license
+  official_url: https://data.cityofnewyork.us/Transportation/For-Hire-Vehicles-FHV-Active-/8wbx-tsch
+  source_url: https://data.cityofnewyork.us/Transportation/For-Hire-Vehicles-FHV-Active-/8wbx-tsch
+  license: unverified
+  description: >
+    Stage-1 provenance supplement for dim_tlc_base. The table was derived by
+    deduplicating base_number/base_name fields from a locally collected TLC FHV
+    vehicle-license snapshot.
+  acquisition_mode: local_materialization_from_collected_raw
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: rebuild_from_vehicle_license_snapshot
+  priority: high
+  time_scope:
+    start: snapshot
+    end: snapshot
+    last_extracted: unverified
+  entities:
+  - tlc_base
+  - vehicle_license
+  join_keys:
+  - base_number
+  join_strength: weak
+  supports_tables:
+  - dim_tlc_base
+  outputs:
+  - output/datasets/_derived/tables/dim_tlc_base/
+  script: output/audit/provenance/materialize_nyc_urban_mobility.py
+  implementation_status: implemented
+  caveat: >
+    This is a substitute dimension. The upstream file is an FHV vehicle-license
+    snapshot, not a complete historical TLC base registry. It covers only bases
+    appearing in the 1000 collected vehicle-license rows, so closed or absent
+    bases may be missing.
+  notes:
+  - 'Recorded row count: 107 deduplicated base_number rows.'
+
+- id: prov_dim_hvfhs_operator_from_dictionary_2026_07
+  source_id: tlc_trip_records_docs
+  name: Provenance supplement for dim_hvfhs_operator materialization
+  layer: regulation
+  official_url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+  source_url: https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_hvfhs.pdf
+  license: unverified
+  description: >
+    Stage-1 provenance supplement for dim_hvfhs_operator. The HV0002-HV0005
+    license-to-operator mapping was parsed from the TLC HVFHS trip-record data
+    dictionary.
+  acquisition_mode: document_parse_from_collected_raw
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: rebuild_on_dictionary_change
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: unverified
+  entities:
+  - hvfhs_operator
+  - document
+  join_keys:
+  - hvfhs_license_num
+  join_strength: strong
+  supports_tables:
+  - dim_hvfhs_operator
+  outputs:
+  - output/datasets/_derived/tables/dim_hvfhs_operator/
+  - output/documents/regulation/tlc_data_dictionaries/data_dictionary_trip_records_hvfhs.pdf
+  script: output/audit/provenance/materialize_nyc_urban_mobility.py
+  implementation_status: implemented
+  caveat: >
+    The locally collected raw file had a .dat extension but PDF content. The
+    operator mapping was extracted from PDF text; Juno is retained and marked
+    discontinued in the materialized dimension.
+  notes:
+  - 'Recorded row count: 4 HVFHS license mappings.'
+
+- id: prov_dim_weather_station_from_lcd_2026_07
+  source_id: noaa_lcd_weather
+  name: Provenance supplement for dim_weather_station materialization
+  layer: weather
+  official_url: https://www.ncei.noaa.gov/access/services/data/v1
+  source_url: https://www.ncei.noaa.gov/access/services/data/v1
+  license: unverified
+  description: >
+    Stage-1 provenance supplement for dim_weather_station. The station
+    dimension was materialized from the locally collected NOAA LCD station CSV
+    for the NYC-area weather stations used by the scenario.
+  acquisition_mode: local_materialization_from_collected_raw
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: unverified
+  entities:
+  - weather_station
+  join_keys:
+  - station_id
+  join_strength: strong
+  supports_tables:
+  - dim_weather_station
+  outputs:
+  - output/datasets/_derived/tables/dim_weather_station/
+  script: output/audit/provenance/materialize_nyc_urban_mobility.py
+  implementation_status: implemented
+  caveat: >
+    Station dimension is a local collected CSV covering three NYC-area
+    LCD/METAR stations: Central Park, LaGuardia, and JFK. It supports station_id
+    joins but is not a complete NOAA station inventory.
+  notes:
+  - 'Recorded row count: 3 station rows.'
+
+- id: prov_dim_mta_station_from_hourly_ridership_2026_07
+  source_id: mta_subway_ridership
+  name: Provenance supplement for dim_mta_station materialization
+  layer: transit_baseline
+  official_url: https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-July-2020/wujg-7c2s
+  source_url: https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-July-2020/wujg-7c2s
+  license: unverified
+  description: >
+    Stage-1 provenance supplement for dim_mta_station. The station dimension
+    was derived by collapsing locally collected MTA subway hourly ridership
+    rows to station_complex_id.
+  acquisition_mode: local_derivation_from_fact_rows
+  artifact_format: csv
+  cadence: derived_snapshot
+  refresh_strategy: rebuild_from_hourly_ridership
+  priority: high
+  time_scope:
+    start: 2023-01
+    end: 2025-12
+    last_extracted: unverified
+  entities:
+  - station_complex
+  - subway_station
+  join_keys:
+  - station_complex_id
+  join_strength: soft
+  supports_tables:
+  - dim_mta_station
+  outputs:
+  - output/datasets/_derived/tables/dim_mta_station/
+  script: output/audit/provenance/materialize_nyc_urban_mobility.py
+  implementation_status: implemented
+  caveat: >
+    This is a substitute dimension derived from observed MTA hourly ridership
+    rows, not an authoritative station-complex master list. Coverage depends on
+    the station_complex_id values present in the collected hourly ridership
+    sample.
+  notes:
+  - 'Recorded row count: 382 station_complex_id values from the 1000 collected hourly ridership rows.'

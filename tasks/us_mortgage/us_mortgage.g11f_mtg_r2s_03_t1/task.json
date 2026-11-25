@@ -1,0 +1,45 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_03_t1",
+ "title": "Large lender market exposure",
+ "type": "analyze",
+ "question": "Strategy needs the 2020 footprint of lenders reporting at least $10 billion in assets that year. Within all 2020 HMDA originations, how many loans and how much principal came from those lenders? Show their shares of total origination count and principal for the market briefing.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "large_lender_originations": {
+     "type": "number",
+     "desc": "Originations associated with the large-lender segment.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": false
+    },
+    "large_lender_principal_usd": {
+     "type": "number",
+     "desc": "Principal associated with the large-lender segment.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    },
+    "large_lender_count_share_pct": {
+     "type": "number",
+     "desc": "Large-lender share of the market's origination count.",
+     "unit": "percent",
+     "rounding": "four decimals",
+     "critical": true
+    },
+    "large_lender_dollar_share_pct": {
+     "type": "number",
+     "desc": "Large-lender share of the market's originated principal.",
+     "unit": "percent",
+     "rounding": "four decimals",
+     "critical": false
+    }
+   }
+  }
+ }
+}

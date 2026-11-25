@@ -1,0 +1,6 @@
+{
+ "description": "An existing BENTLEY communication (11012453) is found to also apply to an AUDI product: one product row is added under the same ID with make AUDI and model A8.",
+ "sql": [
+  "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_h3_' || substr(communication_row_id, 6) AS communication_row_id, 'AUDI' AS make, 'A8' AS model) FROM fact_manufacturer_communication WHERE nhtsa_id_number = '11012453' AND make = 'BENTLEY' LIMIT 1"
+ ]
+}

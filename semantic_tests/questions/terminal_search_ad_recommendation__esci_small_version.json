@@ -1,0 +1,74 @@
+{
+ "case": "terminal_search_ad_recommendation__esci_small_version",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "For ESCI Task 1 ranking in the Spanish ('es') locale, how many more Exact ('E') query-product examples are in the train split than in the test split?",
+   "gold": "SELECT SUM(CASE WHEN split = 'train' THEN 1 ELSE 0 END) - SUM(CASE WHEN split = 'test' THEN 1 ELSE 0 END)\nFROM search_query_amazon_query_product\nWHERE product_locale = 'es'\n  AND esci_label = 'E'\n  AND small_version = '1'",
+   "gold_base": 36057.0,
+   "naive": "SELECT SUM(CASE WHEN split = 'train' THEN 1 ELSE 0 END) - SUM(CASE WHEN split = 'test' THEN 1 ELSE 0 END)\nFROM search_query_amazon_query_product\nWHERE product_locale = 'es'\n  AND esci_label = 'E'",
+   "naive_reason": "The analyst computes the difference between train and test Exact ('E') examples in the Spanish locale across the entire table, forgetting that ESCI Task 1 ranking uses only the reduced dataset (`small_version = '1'`).",
+   "naive_base": 102758.0,
+   "heldout": {
+    "description": "Late batch load of additional Spanish train examples from the full dataset that are not part of the Task 1 reduced dataset.",
+    "sql": [
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9900001' AS example_id) FROM search_query_amazon_query_product WHERE example_id = '3289' LIMIT 1",
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9900002' AS example_id) FROM search_query_amazon_query_product WHERE example_id = '3290' LIMIT 1"
+    ]
+   },
+   "gold_held": 36057.0,
+   "naive_held": 102760.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the US ('us') test split for ESCI Task 1 ranking, how many distinct queries (`query_id`) have at least 30 evaluated query-product examples?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT query_id\n    FROM search_query_amazon_query_product\n    WHERE product_locale = 'us'\n      AND split = 'test'\n      AND small_version = '1'\n    GROUP BY query_id\n    HAVING COUNT(*) >= 30\n)",
+   "gold_base": 1596.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT query_id\n    FROM search_query_amazon_query_product\n    WHERE product_locale = 'us'\n      AND split = 'test'\n    GROUP BY query_id\n    HAVING COUNT(*) >= 30\n)",
+   "naive_reason": "The analyst counts queries with 30 or more examples in the US test split across all rows in the table without filtering to the Task 1 reduced dataset (`small_version = '1'`).",
+   "naive_base": 2654.0,
+   "heldout": {
+    "description": "Additional US test examples arrive for non-Task-1 queries, pushing another full-dataset query to the 30-example threshold.",
+    "sql": [
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9900003' AS example_id, 'B07B4F7TNC' AS product_id) FROM search_query_amazon_query_product WHERE example_id = '1419284' LIMIT 1"
+    ]
+   },
+   "gold_held": 1596.0,
+   "naive_held": 2655.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For ESCI Task 1 ranking in the US ('us') locale, among queries containing the phrase 'office chair without wheels', how many distinct products (`product_id`) are labeled as a Substitute ('S') for at least 3 distinct queries (`query_id`)?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT product_id\n    FROM search_query_amazon_query_product\n    WHERE product_locale = 'us'\n      AND query LIKE '%office chair without wheels%'\n      AND esci_label = 'S'\n      AND small_version = '1'\n    GROUP BY product_id\n    HAVING COUNT(DISTINCT query_id) >= 3\n)",
+   "gold_base": 3.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT product_id\n    FROM search_query_amazon_query_product\n    WHERE product_locale = 'us'\n      AND query LIKE '%office chair without wheels%'\n      AND esci_label = 'S'\n    GROUP BY product_id\n    HAVING COUNT(DISTINCT query_id) >= 3\n)",
+   "naive_reason": "The analyst does not filter for `small_version = '1'`. Because all existing rows for queries matching '%office chair without wheels%' currently belong to the reduced dataset (`small_version = '1'`), the naive query returns the same count as the gold query today.",
+   "naive_base": 3.0,
+   "heldout": {
+    "description": "New full-dataset annotations (`small_version = '0'`) arrive for 'office chair without wheels' queries, giving two additional products a third Substitute ('S') label outside of Task 1.",
+    "sql": [
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9900004' AS example_id, '94817' AS query_id, 'small office chair without wheels' AS query, '0' AS small_version) FROM search_query_amazon_query_product WHERE example_id = '762130' LIMIT 1",
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9900005' AS example_id, '94817' AS query_id, 'small office chair without wheels' AS query, '0' AS small_version) FROM search_query_amazon_query_product WHERE example_id = '762125' LIMIT 1"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 5.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across the full ESCI dataset (`large_version = '1'`) in the Japanese ('jp') test split, how many distinct queries (`query_id`) have at least 5 Complement ('C') query-product examples?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT query_id\n    FROM search_query_amazon_query_product\n    WHERE product_locale = 'jp'\n      AND split = 'test'\n      AND large_version = '1'\n    GROUP BY query_id\n    HAVING COUNT(CASE WHEN esci_label = 'C' THEN 1 END) >= 5\n)",
+   "gold_base": 287.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

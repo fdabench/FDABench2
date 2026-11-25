@@ -1,0 +1,97 @@
+{
+ "det": [
+  {
+   "id": "priced_applications",
+   "field": "priced_applications",
+   "check": "numeric_tolerance",
+   "expected": 1879021,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "priced_loan_dollars",
+   "field": "priced_loan_dollars",
+   "check": "numeric_tolerance",
+   "expected": 817612645000,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "rate_coverage_pct",
+   "field": "rate_coverage_pct",
+   "check": "numeric_tolerance",
+   "expected": 66.28,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "weighted_rate_pct",
+   "field": "weighted_rate_pct",
+   "check": "numeric_tolerance",
+   "expected": 4.2572,
+   "critical": false,
+   "atol": 0.0001
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_34.trap.priced_applications",
+   "kind": "naive",
+   "tag": "priced_applications",
+   "detect": {
+    "field": "priced_applications",
+    "value": 2835026,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_34.trap.weighted_rate_pct",
+   "kind": "naive",
+   "tag": "weighted_rate_pct",
+   "detect": {
+    "field": "weighted_rate_pct",
+    "value": 2.4254,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "priced_applications": 1879021,
+   "priced_loan_dollars": 817612645000,
+   "rate_coverage_pct": 66.28,
+   "weighted_rate_pct": 4.2572
+  },
+  "fingerprints": {
+   "priced_applications": {
+    "context": "priced_applications",
+    "correct": 1879021,
+    "naive": 2835026,
+    "tol": 0
+   },
+   "priced_loan_dollars": {
+    "context": "priced_loan_dollars",
+    "correct": 817612645000,
+    "naive": null,
+    "tol": 0
+   },
+   "rate_coverage_pct": {
+    "context": "rate_coverage_pct",
+    "correct": 66.28,
+    "naive": null,
+    "tol": 0.01
+   },
+   "weighted_rate_pct": {
+    "context": "weighted_rate_pct",
+    "correct": 4.2572,
+    "naive": 2.4254,
+    "tol": 0.0001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

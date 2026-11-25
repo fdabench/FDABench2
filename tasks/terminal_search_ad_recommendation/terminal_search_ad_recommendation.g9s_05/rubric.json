@@ -1,0 +1,64 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g9s_05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The source timestamps are identified as Unix seconds."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported epoch summary is kept in the source unit rather than divided by a thousand."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The analysis restricts the epoch statistics to rating observations."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The analysis sanity-checks minimum, maximum, and mean magnitudes before date conversion."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation connects epoch magnitude to the documented time-unit rule."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The unit label is explicit enough for downstream parsers to avoid a scale error."
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11t_aut_rev_02_n1",
+ "title": "Size the body-class editorial review",
+ "type": "analyze",
+ "persona_context": "You support copy editing and quality assurance for a supplier onboarding portal.",
+ "question": "For the December 18, 2025 supplier portal briefing, the editorial lead wants a punctuation profile of the body-class menu we now publish. How many choices are there, how many contain notes in round parentheses or square brackets, and what percentage of the menu contains round parentheses?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "menu_choices": {
+     "type": "number",
+     "desc": "How many choices belong in the requested body-class menu?",
+     "critical": false
+    },
+    "parenthetical_choices": {
+     "type": "number",
+     "desc": "How many menu choices contain a note in round parentheses?",
+     "critical": true
+    },
+    "bracketed_choices": {
+     "type": "number",
+     "desc": "How many menu choices contain a note in square brackets?",
+     "critical": false
+    },
+    "parenthetical_share_pct": {
+     "type": "number",
+     "desc": "What percentage of all menu choices contain a note in round parentheses?",
+     "critical": false
+    }
+   }
+  }
+ }
+}

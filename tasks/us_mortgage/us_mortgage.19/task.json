@@ -1,0 +1,55 @@
+{
+ "task_id": "us_mortgage.19",
+ "title": "Size the observed-rate denominator",
+ "type": "analyze",
+ "persona_context": "You are a fair-lending analyst validating the denominator used by a mortgage-pricing dashboard.",
+ "question": "For the 2020–2024 HMDA pricing dashboard, establish the rate-coverage denominator across originated and approved-but-not-accepted applications. Report the applications with usable observed rates and explain how unavailable values affect the comparison.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "observed_rate_count": {
+     "type": "number",
+     "desc": "Applications in the 2020–2024 comparison population with usable observed rate information.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "pricing_population_count": {
+     "type": "number",
+     "desc": "Applications considered for the pricing comparison, including those without usable rates.",
+     "rounding": "integer"
+    },
+    "missing_rate_count": {
+     "type": "number",
+     "desc": "Applications without usable rates in the pricing comparison.",
+     "rounding": "integer"
+    },
+    "rate_coverage_pct": {
+     "type": "number",
+     "desc": "Percentage of the pricing comparison population with usable rates.",
+     "rounding": "six decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 26,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

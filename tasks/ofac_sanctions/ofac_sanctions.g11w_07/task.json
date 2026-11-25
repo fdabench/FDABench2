@@ -1,0 +1,57 @@
+{
+ "task_id": "ofac_sanctions.g11w_07",
+ "title": "Summarize the 2024 enforcement settlements",
+ "type": "report",
+ "persona_context": "You are international counsel preparing the weekly Treasury operations meeting.",
+ "question": "Please summarize the 2024 enforcement settlements for the weekly operations meeting, including case volume, financial scale, disclosure and severity mix, and the predominant action category.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "settlement_cases": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "Enforcement settlement cases in the 2024 reporting year."
+    },
+    "penalty_total_usd": {
+     "type": "number",
+     "unit": "USD",
+     "rounding": "0.01",
+     "desc": "Total published penalties for 2024 enforcement settlements."
+    },
+    "average_penalty_usd": {
+     "type": "number",
+     "unit": "USD",
+     "rounding": "0.01",
+     "desc": "Average published penalty per 2024 enforcement settlement case."
+    },
+    "voluntary_disclosure_cases": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "2024 settlement cases marked as voluntary self-disclosures."
+    },
+    "egregious_cases": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "2024 settlement cases marked egregious."
+    },
+    "dominant_action_type": {
+     "type": "string",
+     "unit": "classification",
+     "desc": "Most common enforcement action category among the 2024 settlement cases.",
+     "allowed_values": [
+      "settlement",
+      "other"
+     ]
+    }
+   }
+  }
+ }
+}

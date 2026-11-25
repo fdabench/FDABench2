@@ -1,0 +1,6 @@
+{
+ "description": "Additional futures-only rows for the 2026-04-14 report week are loaded for 11 markets, cloned from the 2026-04-21 rows (positions and trader counts carried over).",
+ "sql": [
+  "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('260414' AS As_of_Date_In_Form_YYMMDD, '2026-04-14' AS \"Report_Date_as_YYYY-MM-DD\") FROM cftc_cot_weekly_disagg WHERE \"Report_Date_as_YYYY-MM-DD\" = '2026-04-21' LIMIT 11"
+ ]
+}

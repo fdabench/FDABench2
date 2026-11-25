@@ -1,0 +1,6 @@
+{
+ "description": "The KORD feed delivers 30 extra FM-15 hourly reports with blank precipitation (dry hours), cloned from existing blank KORD reports at timestamps that occur in the feed for other airports.",
+ "sql": [
+  "INSERT INTO fact_weather_hourly SELECT s.* EXCLUDE (rn) REPLACE (t.observation_datetime_utc AS observation_datetime_utc) FROM (SELECT *, row_number() OVER (ORDER BY observation_datetime_utc) AS rn FROM fact_weather_hourly WHERE airport_icao = 'KORD' AND report_type = 'FM-15' AND hourly_precipitation_inches IS NULL AND observation_datetime_utc > '2024-01-01') s JOIN (SELECT observation_datetime_utc, row_number() OVER (ORDER BY observation_datetime_utc) AS rn FROM (SELECT DISTINCT observation_datetime_utc FROM fact_weather_hourly WHERE airport_icao <> 'KORD' AND observation_datetime_utc > '2024-01-01' EXCEPT SELECT observation_datetime_utc FROM fact_weather_hourly WHERE airport_icao = 'KORD')) t ON s.rn = t.rn WHERE s.rn <= 30"
+ ]
+}

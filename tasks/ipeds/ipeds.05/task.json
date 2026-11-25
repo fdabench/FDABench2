@@ -1,0 +1,71 @@
+{
+ "task_id": "ipeds.05",
+ "title": "Audit state-to-region join cardinality",
+ "type": "audit",
+ "question": "Before the 2024 regional enrollment rollup is released, audit the directory-to-reference join and reconcile the institution, matched-row, and additional-row totals for sign-off.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "cardinality_verdict": {
+     "type": "string",
+     "desc": "Reference-match outcome for the institution population.",
+     "allowed_values": [
+      "Single-reference outcome",
+      "Multiple-reference outcome"
+     ]
+    },
+    "institution_rows": {
+     "type": "number",
+     "desc": "Number of institutions in the 2024 directory.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "joined_rows": {
+     "type": "number",
+     "desc": "Rows in the joined result for the requested population.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "extra_rows": {
+     "type": "number",
+     "desc": "Additional rows in the joined result.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "lookup_rows": {
+     "type": "number",
+     "desc": "Rows in the state-to-region reference used by the join.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "reference_code_audit_count": {
+     "type": "number",
+     "desc": "Count reported for the state-reference audit.",
+     "unit": "state codes",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 17,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

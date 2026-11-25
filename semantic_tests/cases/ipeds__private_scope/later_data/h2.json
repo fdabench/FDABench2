@@ -1,0 +1,6 @@
+{
+ "description": "Four Texas private nonprofit institutions open branch campuses (cloned rows, new unitids) with reported earnings; both nonprofit-only and full-private analyses see them.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('8' || unitid AS unitid) FROM fact_scorecard_institution WHERE state = 'TX' AND control = '2' AND TRY_CAST(earnings_md_10yr AS DOUBLE) IS NOT NULL ORDER BY TRY_CAST(earnings_md_10yr AS DOUBLE) ASC, unitid LIMIT 4"
+ ]
+}

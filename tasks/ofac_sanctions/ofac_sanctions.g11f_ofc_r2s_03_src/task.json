@@ -1,0 +1,47 @@
+{
+ "task_id": "ofac_sanctions.g11f_ofc_r2s_03_src",
+ "title": "Prepare the Mashreqbank case intake",
+ "type": "query",
+ "persona_context": "You support sanctions research and operational planning.",
+ "question": "Legal Operations needs a case-intake record for the November 2021 Mashreqbank enforcement action. What disposition did OFAC issue and how much did OFAC assess? Include the number of outgoing payments at issue and the beginning of the conduct period so counsel can identify the matter.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "action_outcome": {
+     "type": "string",
+     "desc": "Disposition issued by OFAC in this matter.",
+     "allowed_values": [
+      "Finding of Violation",
+      "Settlement",
+      "Civil monetary penalty"
+     ],
+     "critical": true
+    },
+    "assessed_usd": {
+     "type": "number",
+     "desc": "Monetary amount assessed by OFAC for this disposition.",
+     "unit": "USD",
+     "tolerance": 0.01,
+     "rounding": "two decimal places",
+     "critical": true
+    },
+    "payment_count": {
+     "type": "number",
+     "desc": "Outgoing payments described in the enforcement release.",
+     "unit": "payments",
+     "tolerance": 0,
+     "rounding": "integer"
+    },
+    "conduct_start": {
+     "type": "string",
+     "desc": "Beginning of the conduct period, as YYYY-MM-DD."
+    }
+   }
+  }
+ }
+}

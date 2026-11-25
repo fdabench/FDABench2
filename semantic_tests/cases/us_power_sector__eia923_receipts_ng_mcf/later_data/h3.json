@@ -1,0 +1,6 @@
+{
+ "description": "2023 Louisiana NG receipt rows re-reported under 2024 Texas plants (reassignment of ownership): 10 cloned rows moved to TX for report year 2024.",
+ "sql": [
+  "INSERT INTO fact_eia923_fuel_receipts SELECT * REPLACE ('TX' AS \"Plant State\", 2024 AS report_year, '2024' AS report_year_src, 2024 AS year) FROM fact_eia923_fuel_receipts WHERE energy_source_code = 'NG' AND report_year = 2023 AND \"Plant State\" = 'LA' LIMIT 10"
+ ]
+}

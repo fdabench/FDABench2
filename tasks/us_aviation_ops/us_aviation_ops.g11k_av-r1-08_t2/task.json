@@ -1,0 +1,49 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r1-08_t2",
+ "title": "American April 2025 manufacturing-cohort reserve",
+ "type": "query",
+ "persona_context": "Fleet investment is comparing maintenance exposure before a refurbishment decision.",
+ "question": "Fleet investment is comparing maintenance exposure before a refurbishment decision. Using the current FAA registry, identify aircraft manufactured before 2005 that operated American flights in April 2025. For their noncancelled departures, report the number of departures, distinct aircraft, total reported flight miles and a reserve of $0.03 per mile.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "eligible_departures": {
+     "type": "number",
+     "desc": "Noncancelled departures flown by aircraft within the requested manufacturing cohort.",
+     "unit": "departures",
+     "rounding": "integer"
+    },
+    "aircraft_in_scope": {
+     "type": "number",
+     "desc": "Distinct aircraft responsible for those departures.",
+     "unit": "aircraft",
+     "rounding": "integer"
+    },
+    "distance_exposure_miles": {
+     "type": "number",
+     "desc": "Total reported flight distance for those departures.",
+     "unit": "miles",
+     "rounding": "integer",
+     "critical": true
+    },
+    "maintenance_reserve_usd": {
+     "type": "number",
+     "desc": "Maintenance reserve for the requested mileage exposure.",
+     "unit": "USD",
+     "rounding": "2 decimals",
+     "critical": true
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  }
+ }
+}

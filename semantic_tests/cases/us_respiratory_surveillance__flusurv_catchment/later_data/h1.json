@@ -1,0 +1,6 @@
+{
+ "description": "A new FluSurv-NET site in Florida (state 12) starts reporting: 5 weekly flu rows cloned from California's 2025 rows with state_code changed to an existing dim_state code. Expands the true catchment to 16; the nationwide-frame count is unchanged.",
+ "sql": [
+  "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('12' AS state_code) FROM fact_hospitalization_weekly WHERE surveillance_network = 'FluSurv-NET' AND state_code = '06' AND mmwr_year = 2025 ORDER BY mmwr_week LIMIT 5"
+ ]
+}

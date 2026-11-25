@@ -1,0 +1,72 @@
+{
+ "task_id": "us_power_sector.02",
+ "title": "Align plants",
+ "type": "reconcile",
+ "persona_context": "You are a utility analytics lead certifying a year-aligned generation handoff for planning review.",
+ "question": "Planning found that the historical plant handoff changes when old directory records are included. For filings from 2018 through 2025, reconcile covered and uncovered generation, quantify coverage, and state the matching basis used for the handoff.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "matched_generation_mwh": {
+     "type": "number",
+     "desc": "Generation linked to a plant snapshot",
+     "unit": "MWh",
+     "rounding": "1 decimal"
+    },
+    "matched_record_count": {
+     "type": "number",
+     "desc": "Generation rows linked to a plant snapshot",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unmatched_generation_mwh": {
+     "type": "number",
+     "desc": "Generation without a linked plant snapshot",
+     "unit": "MWh",
+     "rounding": "1 decimal"
+    },
+    "unmatched_record_count": {
+     "type": "number",
+     "desc": "Generation rows without a linked plant snapshot",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "coverage_percent": {
+     "type": "number",
+     "desc": "Share of generation rows linked to a plant snapshot",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    },
+    "join_rule": {
+     "type": "string",
+     "desc": "Historical matching basis used for the handoff",
+     "unit": "label",
+     "rounding": "none",
+     "allowed_values": [
+      "Standard filing basis",
+      "Expanded archive basis"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "rebuild budget"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "rebuild budget"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "us_power_sector.16",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports all three heat totals as an interval derived from the published fuel-specific heat-content bounds.",
+   "fails_when": "Fails when the report gives one unqualified heat total or uses a single unrelated conversion factor."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The filing period token is parsed as a nonnumeric sentinel and counted before arithmetic.",
+   "fails_when": "Fails when marked rows are silently coerced to zero or omitted from the quality count."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The source, plant, and composite plant-boiler populations are reported at their respective grains.",
+   "fails_when": "Fails when a row count or boiler label alone is substituted for the distinct plant-boiler identity population."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The requested Texas and 2024 restrictions are applied before joins, parsing, and aggregation.",
+   "fails_when": "Fails when another state or filing year enters the heat range."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Each fuel quantity is multiplied by its documented lower and upper heat-content bounds, with a midpoint cross-check.",
+   "fails_when": "Fails when heterogeneous physical quantities are added without fuel-specific heat content."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The midpoint is labelled as a diagnostic between the lower and upper bounds rather than as an observed filing field.",
+   "fails_when": "Fails when the midpoint is presented as a source-reported value or when interval units are missing."
+  }
+ ]
+}

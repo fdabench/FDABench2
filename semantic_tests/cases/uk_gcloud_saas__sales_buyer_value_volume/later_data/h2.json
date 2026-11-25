@@ -1,0 +1,6 @@
+{
+ "description": "Five of the largest 2017 Health / Wider Public Sector contracts are reported again by their suppliers (clones of existing lines). Non-central value grows a lot; line counts hardly change.",
+ "sql": [
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * FROM fact_gcloud_sales_pre2019 WHERE sector IN ('Health','Wider Public Sector') AND substr(return_month_iso,1,4) = '2017' ORDER BY evidenced_spend DESC, supplier_name, customer_name, return_month_iso, lot_description LIMIT 5"
+ ]
+}

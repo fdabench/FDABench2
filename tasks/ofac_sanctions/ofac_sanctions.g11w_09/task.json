@@ -1,0 +1,53 @@
+{
+ "task_id": "ofac_sanctions.g11w_09",
+ "title": "Please provide the year-end identity-document quality snapsh",
+ "type": "report",
+ "persona_context": "You support Treasury sanctions screening controls and provide review-ready data reports.",
+ "question": "Please provide the year-end identity-document quality snapshot for screening controls, separating records that contain a usable exact-match value from missing and unusable entries.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "document_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Identity-document records included in the snapshot."
+    },
+    "usable_document_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Records with a finite numeric reading in the supplied identity-document feed."
+    },
+    "missing_document_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Records with no stored document value."
+    },
+    "unusable_document_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Records whose stored value is infinite and unsuitable for exact matching."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 12
+  },
+  "efficiency": {
+   "max_tool_calls": 9
+  },
+  "capped": {
+   "max_tool_calls": 9
+  }
+ }
+}

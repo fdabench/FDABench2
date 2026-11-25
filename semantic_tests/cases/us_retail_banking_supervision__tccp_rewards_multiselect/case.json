@@ -1,0 +1,22 @@
+{
+ "case_id": "us_retail_banking_supervision__tccp_rewards_multiselect",
+ "space": "us_retail_banking_supervision",
+ "def_id": "us_retail_banking_supervision.doc.tccp_rewards_multiselect",
+ "rule": "A card product counts as offering cashback whenever 'Cashback rewards' is one of the options selected in the multi-select Rewards field, even if other reward types are also selected.",
+ "quote": "Rewards that are offered by the card issuer, through a card network, or by other partners",
+ "doc_path": "output/documents/card_terms/tccp_data_dictionary.html",
+ "db": "${DATA_ROOT}/us_retail_banking_supervision/output/duckdb/us_retail_banking_supervision.duckdb",
+ "tables": [
+  "fact_cc_terms_survey"
+ ],
+ "key_cols": [
+  "report_date",
+  "top25_issuer",
+  "plan_availability"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The TCCP data dictionary defines Rewards as a multiple-selection field; any count of cashback products must test option membership. An analyst filtering with equality on the stored semicolon-joined string silently drops over half of the cashback products."
+ },
+ "definition": "TCCP Rewards is a multiple-selection field, so a product can simultaneously provide cashback and other reward types."
+}

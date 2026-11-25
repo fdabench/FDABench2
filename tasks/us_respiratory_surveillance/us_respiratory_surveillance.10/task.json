@@ -1,0 +1,72 @@
+{
+ "task_id": "us_respiratory_surveillance.10",
+ "title": "Recover the current ILI baseline",
+ "type": "semantic",
+ "persona_context": "You are a surveillance-methodology analyst preparing a seasonal brief that must use the CDC definition in force for 2025–26.",
+ "question": "The seasonal brief needs the national ILI reference level used for the 2025–26 influenza season. Consult the CDC methodology and return the percentage together with its intended interpretation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "baseline_percent": {
+     "type": "number",
+     "desc": "Season-specific national ILI baseline for the 2025-2026 influenza season, in percent; round to 1 decimal place",
+     "unit": "percent",
+     "rounding": "1 decimal place"
+    },
+    "audit_latest_national_week_rows": {
+     "type": "number",
+     "desc": "Runtime-derived reconciliation diagnostic retained for this task review.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_parquet_crosscheck_weeks": {
+     "type": "number",
+     "desc": "Runtime-derived reconciliation diagnostic retained for this task review.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_season_baseline_percent": {
+     "type": "number",
+     "desc": "Retain the task-specific audit season baseline percent diagnostic derived from the source reconciliation.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_weeks_above_season_baseline": {
+     "type": "number",
+     "desc": "Retain the task-specific audit weeks above season baseline diagnostic derived from the source reconciliation.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "interpretation": {
+     "type": "string",
+     "desc": "Business role of the percentage in the seasonal brief.",
+     "unit": "",
+     "rounding": "none",
+     "allowed_values": [
+      "Reference option",
+      "Screening option"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 19,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

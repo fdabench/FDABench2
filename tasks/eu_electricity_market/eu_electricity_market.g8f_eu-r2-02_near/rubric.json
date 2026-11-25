@@ -1,0 +1,83 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r2-02_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Production names are compared in the direction FR__y2026.json minus FR__y2025.json, using each raw production_types array.",
+   "fails_when": "Fails when the earlier rollout’s added labels are repeated, the difference is reversed, or a timeless production dimension substitutes for the two payload vocabularies."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The combined French storage contribution adds discharge to the source-signed Battery Consumption energy.",
+   "fails_when": "Fails when charging is omitted, made positive, or subtracted again despite already being negative."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Successive unix_seconds values in the newer French download determine the MW-to-MWh duration used for both storage arrays.",
+   "fails_when": "Fails when one raw reading is assigned an hour merely because the warehouse exposes hourly generation tables."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The release review separates a category’s continued presence in the 2026 schema from whether that category is newly introduced relative to 2025.",
+   "fails_when": "Fails when an unchanged vocabulary is interpreted as missing Battery activity or when an empty category difference causes storage integration to be skipped."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The storage totals describe the entire downloaded 2026 payload, retaining its terminal reading rather than imposing a calendar cutoff.",
+   "fails_when": "Fails when the last timestamp is dropped solely for falling outside the nominal quarter or the file totals are replaced by a monthly table."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Only the raw Battery and Battery Consumption series enter this storage summary; Hydro pumped storage consumption remains a distinct technology.",
+   "fails_when": "Fails when a generic storage or consumption text match adds pumped-hydro charging to the battery contribution."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Each Battery data position is paired with its corresponding timestamp, and null readings are excluded from energy summation without shifting the remaining values.",
+   "fails_when": "Fails when nulls are removed from only one parallel array before pairing, or when timestamp count is substituted for measured energy."
+  }
+ ]
+}

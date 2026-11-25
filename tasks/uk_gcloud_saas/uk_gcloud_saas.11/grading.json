@@ -1,0 +1,121 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "sales_lines",
+   "expected": 1242,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "award_time_sme_lines",
+   "expected": 790,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "award_time_sme_sales_gbp",
+   "expected": 36789086.45,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "current_sme_sales_gbp",
+   "expected": 36231572.91,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "all_sales_gbp",
+   "expected": 74213994.07,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "value_share_pct",
+   "expected": 49.5716,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "line_share_pct",
+   "expected": 63.6071,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "status_shift_gbp",
+   "expected": -557513.54,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "repeated_business_groups",
+   "expected": 29,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.11.value_share_pct",
+   "tag": "line_denominator",
+   "kind": "naive",
+   "description": "Spend-line denominator used for value share",
+   "detect": {
+    "field": "value_share_pct",
+    "value": 63.6071,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.11.award_time_sme_sales_gbp",
+   "tag": "current_status",
+   "kind": "naive",
+   "description": "Current status substituted for award status",
+   "detect": {
+    "field": "award_time_sme_sales_gbp",
+    "value": 36231572.91,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.11.sales_lines",
+   "tag": "business_group_grain",
+   "kind": "naive",
+   "description": "Business-key groups substituted for spend lines",
+   "detect": {
+    "field": "sales_lines",
+    "value": 1207,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "all_sales_gbp": 74213994.07,
+   "award_time_sme_lines": 790,
+   "award_time_sme_sales_gbp": 36789086.45,
+   "business_groups": 1207,
+   "current_sme_sales_gbp": 36231572.91,
+   "line_share_pct": 63.6071,
+   "repeated_business_groups": 29,
+   "sales_lines": 1242,
+   "status_shift_gbp": -557513.54,
+   "value_share_pct": 49.5716
+  },
+  "script": "reference/gold.py"
+ }
+}

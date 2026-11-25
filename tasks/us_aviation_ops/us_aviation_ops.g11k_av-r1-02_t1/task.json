@@ -1,0 +1,49 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r1-02_t1",
+ "title": "Southwest August 2025 prolonged-arrival escalations",
+ "type": "query",
+ "persona_context": "Customer recovery is sizing the prolonged-disruption escalation queue for Southwest in August 2025.",
+ "question": "Customer recovery is sizing the prolonged-disruption escalation queue for Southwest in August 2025. Identify flights that reached their scheduled destination more than six hours late. Report the number of cases, total delay minutes beyond that six-hour allowance, and how many scheduled flight dates and destination airports were affected. Use flights with a recorded arrival delay.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "escalation_cases": {
+     "type": "number",
+     "desc": "Flights whose recorded arrival delay exceeds the escalation threshold.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "excess_delay_minutes": {
+     "type": "number",
+     "desc": "Total arrival-delay minutes beyond the allowance across qualifying flights.",
+     "unit": "minutes",
+     "rounding": "2 decimals",
+     "critical": true
+    },
+    "service_days_affected": {
+     "type": "number",
+     "desc": "Distinct scheduled flight dates represented by the qualifying flights.",
+     "unit": "days",
+     "rounding": "integer"
+    },
+    "destination_teams_affected": {
+     "type": "number",
+     "desc": "Distinct scheduled destination airports represented by the qualifying flights.",
+     "unit": "airports",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  }
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "task_id": "us_respiratory_surveillance.g11x_rs-r1-04_i2",
+ "title": "Reconcile the 2024 vaccination migration slice",
+ "type": "analyze",
+ "persona_context": "You are a surveillance analyst preparing a source-aware vaccination coverage trend for communications staff.",
+ "question": "Before migrating the United States vaccination report for weeks 27–52 of 2024, the release desk needs a source reconciliation. Summarize the product streams, compare the COVID records with the standalone extract, describe repeated observations as matches or disagreements, and recommend whether the products can support one combined total.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "product_rows": {
+     "type": "list",
+     "desc": "Vaccination products recorded by source and pathogen for United States reporting weeks 27–52 of 2024, including repeated records and the row count for each stream.",
+     "unit": "rows",
+     "rounding": "none",
+     "item_fields": {
+      "pathogen_label": {
+       "type": "string",
+       "desc": "Pathogen represented by the product stream."
+      },
+      "row_count": {
+       "type": "number",
+       "desc": "Number of records in the product stream."
+      },
+      "source_label": {
+       "type": "string",
+       "desc": "Source that supplied the product records."
+      }
+     }
+    },
+    "covid_distinct_keys": {
+     "type": "number",
+     "desc": "Count of jurisdiction observation groups represented in the matched COVID records for the requested United States period.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "covid_conflicting_keys": {
+     "type": "number",
+     "desc": "Count of matched COVID jurisdiction groups in the period in scope that need measurement reconciliation.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "standalone_unmatched_rows": {
+     "type": "number",
+     "desc": "Number of standalone extract records from the period in scope without a corresponding record in the combined extract.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "union_caveat": {
+     "type": "string",
+     "desc": "State the release team’s conclusion about whether the two feeds in this period can be treated as one dataset.",
+     "unit": "",
+     "rounding": "none",
+     "allowed_values": [
+      "Keep products separate and resolve conflicting observations",
+      "Combine products after validation",
+      "Use the combined product as provided"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 31,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

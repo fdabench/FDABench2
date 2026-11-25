@@ -1,0 +1,7 @@
+{
+ "description": "Regional top-25 products are re-filed as National: 3 with first-late-fee-only policies and 2 with repeat fee plus policy details (cloned rows).",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('National' AS \"Availability of Credit Card Plan\") FROM fact_cc_terms_survey WHERE \"Availability of Credit Card Plan\" = 'Regional' AND \"Issued by Top 25 Institution\" = 'True' AND \"Late Fee Types\" = '1. What is the amount of the first late fee on the account?' ORDER BY \"Institution Name\", \"Product Name\" LIMIT 3",
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('National' AS \"Availability of Credit Card Plan\") FROM fact_cc_terms_survey WHERE \"Availability of Credit Card Plan\" <> 'National' AND \"Late Fee Types\" LIKE '%(repeat late fee)?; 3.%' ORDER BY \"Institution Name\", \"Product Name\" LIMIT 2"
+ ]
+}

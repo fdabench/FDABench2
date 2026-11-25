@@ -1,0 +1,6 @@
+{
+ "description": "New private for-profit institutions in CA report numeric completion rates (cloned from existing CA for-profit reporters with new unitids and a low completion value seen in the column). Moves the private rate but not the nonprofit-only naive rate.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 90000000 AS VARCHAR) AS unitid, (SELECT MIN(completion_c150_4) FROM fact_scorecard_institution WHERE control='3' AND TRY_CAST(completion_c150_4 AS DOUBLE) IS NOT NULL) AS completion_c150_4) FROM fact_scorecard_institution WHERE state='CA' AND control='3' AND TRY_CAST(completion_c150_4 AS DOUBLE) IS NOT NULL ORDER BY unitid LIMIT 10"
+ ]
+}

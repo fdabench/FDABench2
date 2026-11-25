@@ -1,0 +1,69 @@
+{
+ "task_id": "nyc_urban_mobility.07",
+ "title": "Choose a weather observation grain",
+ "type": "semantic",
+ "question": "Forecasting is standardising an hourly weather layer for trip models. Use the NOAA reporting guidance to separate routine hourly observations from special reports and quantify the raw and retained coverage across the delivered 2023–2025 files.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "source_rows": {
+     "type": "number",
+     "desc": "Rows retained after selecting routine FM-15 METAR reports across all delivered weather files.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "station_hour_keys": {
+     "type": "number",
+     "desc": "Distinct station plus local date-hour keys among retained FM-15 rows.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "raw_rows": {
+     "type": "number",
+     "desc": "Rows across all delivered LCD weather files before report-family filtering.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "raw_station_hour_keys": {
+     "type": "number",
+     "desc": "Distinct station plus local date-hour keys before report-family filtering.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "special_report_rows": {
+     "type": "number",
+     "desc": "Rows identified as FM-16 SPECI reports in the raw weather files.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "additional_retained_rows": {
+     "type": "number",
+     "desc": "Additional retained records in the hourly weather coverage.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.09",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The registry agrees with the reference counts for all four portfolio populations.",
+   "fails_when": "Any population is missing, duplicated, or has a count different from the scoped reference."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The disclosed named-transition overlap agrees with the reference count for the vendor slice.",
+   "fails_when": "The overlap is omitted or differs from the reference."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The classification assigns state-change rows before testing loan identifiers and deal names.",
+   "fails_when": "A row with transition-state information is counted as a deal summary or loan-month record."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The vendor slice excludes deal 25SPL2 and retains records with no deal assignment.",
+   "fails_when": "Commands or the report retain the excluded deal or remove null deal names."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The JSON and CSV registries give matching labels and counts for the four populations.",
+   "fails_when": "Either export is missing or corresponding population counts disagree across exports."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The population sum equals the scoped feed total without counting the overlap again.",
+   "fails_when": "The reconciled sum differs from the scoped total or adds named transitions a second time."
+  }
+ ]
+}

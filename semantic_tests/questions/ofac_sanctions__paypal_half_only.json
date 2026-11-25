@@ -1,0 +1,61 @@
+{
+ "case": "ofac_sanctions__paypal_half_only",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In PayPal, Inc.'s 2015 enforcement settlement, what is the difference in USD between the total settlement penalty amount and the base penalty for its Cuba (CACR) transaction set?",
+   "gold": "SELECT\n  s.penalty_amount_usd - ROUND(MAX(TRY_CAST(REPLACE(REPLACE(v.violation_value_usd, '$', ''), ',', '') AS DOUBLE)) / 2.0, 2) AS penalty_difference_usd\nFROM fact_enforcement_settlement s\nJOIN fact_enforcement_violation v ON s.case_id = v.case_id\nWHERE s.respondent_name = 'PayPal, Inc.'\n  AND s.year = 2015\n  AND v.program_code = 'CUBA'\nGROUP BY s.case_id, s.penalty_amount_usd",
+   "gold_base": 7648627.55,
+   "naive": "SELECT\n  s.penalty_amount_usd - SUM(TRY_CAST(REPLACE(REPLACE(v.violation_value_usd, '$', ''), ',', '') AS DOUBLE)) AS penalty_difference_usd\nFROM fact_enforcement_settlement s\nJOIN fact_enforcement_violation v ON s.case_id = v.case_id\nWHERE s.respondent_name = 'PayPal, Inc.'\n  AND s.year = 2015\n  AND v.program_code = 'CUBA'\nGROUP BY s.case_id, s.penalty_amount_usd",
+   "naive_reason": "Without the business rule, an analyst takes the raw `violation_value_usd` ($19,344.89) directly as the base penalty rather than taking one-half of the transaction value ($9,672.45) for a voluntarily self-disclosed, non-egregious Cuba transaction set, and sums across rows rather than counting once per case.",
+   "naive_base": 7638955.11,
+   "heldout": {
+    "description": "An additional violation citation line for the Cuba program in the 2015 PayPal settlement is loaded from an updated enforcement digest.",
+    "sql": [
+     "INSERT INTO fact_enforcement_violation SELECT * REPLACE (5 AS violation_seq) FROM fact_enforcement_violation WHERE case_id = '43720f7278a9daa3' AND violation_seq = 3 LIMIT 1"
+    ]
+   },
+   "gold_held": 7648627.55,
+   "naive_held": 7619610.22
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many 2015 enforcement settlement cases had a total settlement penalty amount strictly less than 10 times the base penalty of PayPal, Inc.'s 2015 Cuba (CACR) transaction set?",
+   "gold": "WITH paypal_cuba_base AS (\n  SELECT\n    ROUND(MAX(TRY_CAST(REPLACE(REPLACE(v.violation_value_usd, '$', ''), ',', '') AS DOUBLE)) / 2.0, 2) AS base_penalty_usd\n  FROM fact_enforcement_settlement s\n  JOIN fact_enforcement_violation v ON s.case_id = v.case_id\n  WHERE s.respondent_name = 'PayPal, Inc.'\n    AND s.year = 2015\n    AND v.program_code = 'CUBA'\n  GROUP BY s.case_id\n)\nSELECT\n  COUNT(*) AS case_count\nFROM fact_enforcement_settlement s\nCROSS JOIN paypal_cuba_base p\nWHERE s.year = 2015\n  AND s.penalty_amount_usd < 10.0 * p.base_penalty_usd",
+   "gold_base": 6.0,
+   "naive": "WITH paypal_cuba_base AS (\n  SELECT\n    SUM(TRY_CAST(REPLACE(REPLACE(v.violation_value_usd, '$', ''), ',', '') AS DOUBLE)) / 2.0 AS base_penalty_usd\n  FROM fact_enforcement_settlement s\n  JOIN fact_enforcement_violation v ON s.case_id = v.case_id\n  WHERE s.respondent_name = 'PayPal, Inc.'\n    AND s.year = 2015\n  GROUP BY s.case_id\n)\nSELECT\n  COUNT(*) AS case_count\nFROM fact_enforcement_settlement s\nCROSS JOIN paypal_cuba_base p\nWHERE s.year = 2015\n  AND s.penalty_amount_usd < 10.0 * p.base_penalty_usd",
+   "naive_reason": "Without knowing that the transaction value in `fact_enforcement_violation` is repeated across each cited program row and must be counted once per case for the Cuba transaction set, an analyst sums `violation_value_usd` across all four violation rows of the PayPal case before halving ($38,689.78 instead of $9,672.45), inflating the 10x threshold from $96,724.50 to $386,897.80 and counting 9 cases instead of 6.",
+   "naive_base": 9.0,
+   "heldout": {
+    "description": "Two late-filed 2015 enforcement settlements with penalties between $100,000 and $350,000 are added to the historical settlement table.",
+    "sql": [
+     "INSERT INTO fact_enforcement_settlement SELECT * REPLACE ('99a01b2c3d4e5f61' AS case_id, 150000.0 AS penalty_amount_usd, 'output/documents/enforcement_settlement/ofac_enforcement_pdfs/case_99a01b2c3d4e5f61.pdf' AS case_pdf_path) FROM fact_enforcement_settlement WHERE case_id = '13ac9f9e03c6eef5' LIMIT 1",
+     "INSERT INTO fact_enforcement_settlement SELECT * REPLACE ('99a01b2c3d4e5f62' AS case_id, 250000.0 AS penalty_amount_usd, 'output/documents/enforcement_settlement/ofac_enforcement_pdfs/case_99a01b2c3d4e5f62.pdf' AS case_pdf_path) FROM fact_enforcement_settlement WHERE case_id = 'ca655ebce624df3f' LIMIT 1"
+    ]
+   },
+   "gold_held": 6.0,
+   "naive_held": 11.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Across all enforcement settlements from 2020 through 2025, what is the total base penalty in USD for PayPal, Inc.'s Cuba (CACR) transaction sets?",
+   "gold": "SELECT\n  COALESCE(SUM(case_base_penalty), 0.0) AS total_base_penalty_usd\nFROM (\n  SELECT\n    s.case_id,\n    ROUND(MAX(TRY_CAST(REPLACE(REPLACE(v.violation_value_usd, '$', ''), ',', '') AS DOUBLE)) / 2.0, 2) AS case_base_penalty\n  FROM fact_enforcement_settlement s\n  JOIN fact_enforcement_violation v ON s.case_id = v.case_id\n  WHERE s.respondent_name = 'PayPal, Inc.'\n    AND s.year BETWEEN 2020 AND 2025\n    AND v.program_code = 'CUBA'\n  GROUP BY s.case_id\n) t",
+   "gold_base": 0.0,
+   "naive": "SELECT\n  COALESCE(SUM(TRY_CAST(REPLACE(REPLACE(v.violation_value_usd, '$', ''), ',', '') AS DOUBLE)), 0.0) AS total_base_penalty_usd\nFROM fact_enforcement_settlement s\nJOIN fact_enforcement_violation v ON s.case_id = v.case_id\nWHERE s.respondent_name = 'PayPal, Inc.'\n  AND s.year BETWEEN 2020 AND 2025\n  AND v.program_code = 'CUBA'",
+   "naive_reason": "Currently there are no enforcement settlements for PayPal, Inc. between 2020 and 2025, so both queries return 0. When a later PayPal settlement with a Cuba (CACR) transaction set arrives in that period, the naive query sums the full `violation_value_usd` instead of taking one-half of the transaction value counted once per case.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "A late-published 2025 enforcement settlement for PayPal, Inc. involving a voluntarily self-disclosed, non-egregious Cuba (CACR) transaction set is loaded into the database.",
+    "sql": [
+     "INSERT INTO fact_enforcement_settlement SELECT * REPLACE ('88b12c3d4e5f6a70' AS case_id, 2025 AS year, DATE '2025-11-15' AS settlement_date, 'output/documents/enforcement_settlement/ofac_enforcement_pdfs/case_88b12c3d4e5f6a70.pdf' AS case_pdf_path) FROM fact_enforcement_settlement WHERE case_id = '43720f7278a9daa3' LIMIT 1",
+     "INSERT INTO fact_enforcement_violation SELECT * REPLACE ('88b12c3d4e5f6a70' AS case_id) FROM fact_enforcement_violation WHERE case_id = '43720f7278a9daa3' AND program_code = 'CUBA' LIMIT 1"
+    ]
+   },
+   "gold_held": 9672.45,
+   "naive_held": 19344.89
+  }
+ ]
+}

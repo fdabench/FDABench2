@@ -1,0 +1,6 @@
+{
+ "description": "Taxonomy update adds 3 new Purchase Intent segments under Consumer Electronics (cloned, new ids 6001-6003).",
+ "sql": [
+  "INSERT INTO audience_taxonomy_iab_audience_taxonomy SELECT * EXCLUDE (rn) REPLACE (CAST(6000 + rn AS VARCHAR) AS unique_id) FROM (SELECT *, row_number() OVER (ORDER BY try_cast(unique_id AS INTEGER)) AS rn FROM audience_taxonomy_iab_audience_taxonomy WHERE tier_1 = 'Purchase Intent*' AND tier_2 = 'Consumer Electronics' AND tier_3 IS NOT NULL) s WHERE s.rn <= 3"
+ ]
+}

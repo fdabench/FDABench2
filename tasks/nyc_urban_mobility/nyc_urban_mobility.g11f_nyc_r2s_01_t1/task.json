@@ -1,0 +1,44 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t1",
+ "title": "Special tariff rebate",
+ "type": "analysis",
+ "question": "Rider Benefits is considering a $3 credit for each ride with an identified nonstandard tariff in the February 2025 yellow-taxi filing. How many rides would qualify, what share of the filing would the program reach, how much funding would it need, and what metered fares did those riders pay?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "rebate_rides": {
+     "type": "integer",
+     "desc": "Rides qualifying for the proposed credit.",
+     "critical": true,
+     "unit": "rides"
+    },
+    "rebate_reach_pct": {
+     "type": "number",
+     "desc": "Percentage of the filing reached by the program.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals"
+    },
+    "rebate_budget_usd": {
+     "type": "number",
+     "desc": "Funding needed for the proposed credits.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "metered_fares_usd": {
+     "type": "number",
+     "desc": "Total metered fares for qualifying rides.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "2 decimals"
+    }
+   }
+  }
+ }
+}

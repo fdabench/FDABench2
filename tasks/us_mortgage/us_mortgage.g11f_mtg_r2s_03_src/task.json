@@ -1,0 +1,46 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_03_src",
+ "title": "Annual lender assets coverage",
+ "type": "analyze",
+ "question": "Data Governance is signing off annual lender-assets coverage for the 2022 HMDA originations. What percentage of those originations can be linked to a same-year lender-assets record? Identify the lender IDs needing follow-up and quantify the affected originations and principal so we can prioritize the reconciliation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "unmatched_lender_ids": {
+     "type": "array",
+     "desc": "Lender identifiers requiring reconciliation.",
+     "items": {
+      "type": "string"
+     },
+     "critical": true
+    },
+    "unlinked_originations": {
+     "type": "number",
+     "desc": "Originations requiring lender-record reconciliation.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": false
+    },
+    "unlinked_principal_usd": {
+     "type": "number",
+     "desc": "Principal associated with the reconciliation workload.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    },
+    "annual_asset_coverage_pct": {
+     "type": "number",
+     "desc": "Percentage of originations covered by the annual lender-assets records.",
+     "unit": "percent",
+     "rounding": "four decimals",
+     "critical": false
+    }
+   }
+  }
+ }
+}

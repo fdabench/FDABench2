@@ -1,0 +1,65 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.07",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The crosswalk retains one output row for every in-scope recall record.",
+   "fails_when": "Fails when any source recall row is dropped or duplicated."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports the matched-row total and row coverage consistently with the artifact.",
+   "fails_when": "Fails when either total disagrees with the submitted crosswalk."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Each matched row contains a traceable dimension identifier.",
+   "fails_when": "Fails when a match lacks its reference identifier."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The crosswalk preserves the reported make when no reference match exists.",
+   "fails_when": "Fails when an unmatched make is overwritten or discarded."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Match status distinguishes matched and unmatched records.",
+   "fails_when": "Fails when status is missing or cannot be interpreted."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The artifact columns identify source row, source make, normalized make, dimension id, and status.",
+   "fails_when": "Fails when any required column is absent."
+  }
+ ]
+}

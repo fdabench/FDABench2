@@ -1,0 +1,7 @@
+{
+ "description": "Plant 3612 (TX) unit CGT4 reports 30 full operating hours in 2023 plus 10 hourly records with a missing operating-time value.",
+ "sql": [
+  "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE ('CGT4' AS emissions_unit_id_epa, 1.0 AS operating_time_hours) FROM fact_cems_hourly_emissions WHERE year = 2023 AND state = 'TX' AND plant_id_epa = 3612 AND emissions_unit_id_epa = 'CGT5' AND operating_time_hours = 1.0 ORDER BY operating_datetime_utc LIMIT 30",
+  "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE ('CGT4' AS emissions_unit_id_epa, NULL::DOUBLE AS operating_time_hours) FROM fact_cems_hourly_emissions WHERE year = 2023 AND state = 'TX' AND plant_id_epa = 3612 AND emissions_unit_id_epa = 'CGT6' ORDER BY operating_datetime_utc LIMIT 10"
+ ]
+}

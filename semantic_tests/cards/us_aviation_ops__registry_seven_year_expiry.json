@@ -1,0 +1,203 @@
+{
+ "card_id": "us_aviation_ops__registry_seven_year_expiry",
+ "space": "us_aviation_ops",
+ "key_cols": [
+  "registrant_state"
+ ],
+ "metric": {
+  "name": "current_registration_share_by_state",
+  "description": "Share of FAA aircraft registry records whose registration certificate is still valid at the record's own snapshot date (recorded expiration_date on or after that record's snapshot_date), grouped by the registrant's state. The input is the single table dim_aircraft_registry, one row per FAA registry record; there are no joins and no filters - every row of the table participates. The output has one row per state value plus one overall row labeled 'ALL'.",
+  "unit": "fraction (0 to 1) of registry records that are currently registered",
+  "grain": [
+   {
+    "column": "registrant_state",
+    "meaning": "The registrant's state taken from dim_aircraft_registry.registrant_state, trimmed of surrounding whitespace; if the trimmed value is empty it becomes the literal 'UNKNOWN'. One output row per distinct resulting state value, plus one extra row whose registrant_state is the literal 'ALL' holding the same share computed over all states combined."
+   }
+  ],
+  "tables": [
+   "dim_aircraft_registry"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Grouping uses the registrant's state exactly as recorded in dim_aircraft_registry.registrant_state, after trimming surrounding whitespace; a value that is empty after trimming is set to the literal 'UNKNOWN'. Records are never dropped for a blank or missing state - they are counted under 'UNKNOWN' in both numerator and denominator.",
+   "misreading": "An analyst would group on the raw registrant_state string, splitting values that differ only by padding, or would exclude records with a blank state, silently removing those aircraft from the metric.",
+   "sites": [
+    "s7",
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The end of validity is the recorded dim_aircraft_registry.expiration_date. Although 14 CFR 47.40 says a certificate expires 7 years after the last day of its issue month, the metric never derives expiry from registration_date; the stored expiration_date (which reflects renewals and reissuance) is authoritative.",
+   "misreading": "An analyst would recompute expiry as registration_date plus 7 years (or last day of the issue month plus 7 years) and classify records from that, misclassifying certificates that were renewed or reissued and whose recorded expiration_date differs.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "A record counts as current only when its expiration_date (typed as DATE) falls on or after its own snapshot_date (typed as DATE). The comparison is inclusive: a certificate expiring exactly on the snapshot date is still current. Each record is compared to its own snapshot_date, not to one global as-of date. If the comparison does not evaluate as true (e.g. a missing snapshot_date), the record is not current.",
+   "misreading": "An analyst would use a strict 'after' comparison, treating certificates that expire exactly on the snapshot date as expired, or compare expiration_date against a single report-wide as-of date instead of each record's snapshot_date.",
+   "sites": [
+    "s2",
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A record with a missing (NULL) expiration_date has no established status: it is counted as not current (flag value 0) and remains in its group's denominator. A missing expiration_date never counts as current and is never filtered out of the calculation.",
+   "misreading": "An analyst would drop records with a missing expiration_date before computing the share, which inflates the current share, or would count them as current because the record otherwise looks active.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The value is a share, not a count: the sum of the 0/1 current flags (numerator), cast to double so the division is fractional, divided by the total number of records in the group (denominator), where the denominator includes every record - current, expired, and missing-expiration alike. The identical computation over all states combined produces the extra 'ALL' row, which is appended to the per-state rows.",
+   "misreading": "An analyst would report the number of current certificates instead of a share, or divide only by records with a known expiration date, producing a higher value than the certified metric.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "COALESCE(NULLIF(TRIM(registrant_state), ''), 'UNKNOWN')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "CASE WHEN NOT expiration_date IS NULL AND expiration_date >= snapshot_date THEN ",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "SUM(is_current)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m02",
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT expiration_date IS NULL",
+   "ops": [
+    "drop_not"
+   ],
+   "mids": [
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "expiration_date >= snapshot_date",
+   "ops": [
+    "flip_bound"
+   ],
+   "mids": [
+    "m13"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "dim_aircraft_registry.expiration_date",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "dim_aircraft_registry.registrant_state",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_32",
+ "title": "Corn receipts review for the August regional planning meeting",
+ "persona_context": "A stakeholder in agricultural lending strategy needs a regional receipts comparison for the desk’s August 2026 planning meeting.",
+ "question": "For our August 2026 regional planning meeting, please compare 2024 corn cash receipts in Iowa, Illinois, and Nebraska using the archived ERS estimates. Show the combined receipts in US dollars, identify the leading state and its receipts, and report its regional share. Compare the combined receipts with the prior annual estimate and report the percentage change. Add a short source note for our regional lending discussion.",
+ "inputs": [
+  "output/duckdb/us_agriculture_commodities.duckdb",
+  "output/documents/farm_income/ers_farm_income_annual/schema/general-documentation.html"
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/source_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "combined_corn_receipts_usd": {
+     "type": "number",
+     "desc": "Combined corn cash receipts for the three states in 2024, expressed in whole US dollars.",
+     "critical": true,
+     "unit": "US dollars"
+    },
+    "leading_corn_receipts_state": {
+     "type": "string",
+     "desc": "State with the largest corn cash receipts among the three states in 2024.",
+     "critical": false,
+     "allowed_values": [
+      "Iowa",
+      "Illinois",
+      "Nebraska"
+     ]
+    },
+    "leading_state_corn_receipts_usd": {
+     "type": "number",
+     "desc": "Corn cash receipts for the leading state in 2024, expressed in whole US dollars.",
+     "critical": false,
+     "unit": "US dollars"
+    },
+    "leading_state_receipts_share_pct": {
+     "type": "number",
+     "desc": "Leading state’s regional corn receipts share in 2024, expressed as a percentage rounded to two decimal places.",
+     "critical": true,
+     "unit": "percent"
+    },
+    "combined_corn_receipts_change_pct": {
+     "type": "number",
+     "desc": "Percentage change across the compared annual estimates, rounded to two decimal places.",
+     "critical": false,
+     "unit": "percent"
+    }
+   }
+  }
+ }
+}

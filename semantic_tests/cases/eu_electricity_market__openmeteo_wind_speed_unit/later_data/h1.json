@@ -1,0 +1,6 @@
+{
+ "description": "Storm-hour re-delivery: 12 hourly rows of 2026-03-31 are re-sent by the feed with the 2026 peak 10 m wind reading (an existing value) as a revised observation.",
+ "sql": [
+  "INSERT INTO openmeteo_de SELECT * REPLACE ((SELECT MAX(wind_speed_10m) FROM openmeteo_de WHERE year = 2026) AS wind_speed_10m) FROM openmeteo_de WHERE ts_utc LIKE '2026-03-31T%' ORDER BY ts_utc LIMIT 12"
+ ]
+}

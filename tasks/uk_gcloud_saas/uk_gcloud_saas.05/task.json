@@ -1,0 +1,77 @@
+{
+ "task_id": "uk_gcloud_saas.05",
+ "title": "Prepare the historical framework crosswalk",
+ "type": "analyze",
+ "question": "The integration team is migrating the April 2012-December 2018 sales archive into the current framework register. Prepare a historical crosswalk and assess its coverage and financial impact so we have a reconciled baseline before approving the migration.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "at_risk_sales_gbp": {
+     "type": "number",
+     "desc": "Sales value that could be lost when historical labels are reconciled with the current framework register."
+    },
+    "crosswalk": {
+     "type": "list",
+     "desc": "A historical-to-current framework crosswalk showing each label pairing, line count, and sales value in GBP to two decimals. Each item carries the keys framework, lines, raw_label, sales_gbp.",
+     "item_fields": {
+      "framework": {
+       "type": "string",
+       "desc": "Framework of the item."
+      },
+      "lines": {
+       "type": "number",
+       "desc": "Lines of the item."
+      },
+      "raw_label": {
+       "type": "string",
+       "desc": "Raw label of the item."
+      },
+      "sales_gbp": {
+       "type": "number",
+       "desc": "Sales gbp of the item."
+      }
+     }
+    },
+    "retained_lines": {
+     "type": "number",
+     "desc": "Number of sales lines included in the historical extract."
+    },
+    "retained_sales_gbp": {
+     "type": "number",
+     "desc": "Total sales value represented in the historical extract, in GBP."
+    },
+    "unmatched_lines": {
+     "type": "number",
+     "desc": "Sales lines whose historical labels do not have a corresponding current framework entry."
+    },
+    "canonical_frameworks": {
+     "type": "list",
+     "desc": "Current framework entries represented in the historical crosswalk."
+    },
+    "value_coverage_pct": {
+     "type": "number",
+     "desc": "Percentage of historical sales value covered by the requested framework crosswalk, rounded to four decimals."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 16,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 10,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 10
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

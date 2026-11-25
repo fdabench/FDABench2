@@ -1,0 +1,85 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11f_agr_r2s_03_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer correctly reports product requiring classification review.",
+   "fails_when": "The requested principal result is absent or differs from the reference beyond tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer correctly reports commodity family assigned through the product code.",
+   "fails_when": "The second requested result is missing, incorrectly scaled, or inconsistent with the reference."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer supplies commodity family assigned through the product name. It also supplies production covered by the review, in thousand metric tons.",
+   "fails_when": "Either remaining result is missing or conflicts with the requested computation."
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Compares both PSD crosswalk routes and identifies the inconsistent soybean-meal family assignment.",
+   "fails_when": "Trusts the code route without comparing its family assignment to the name route."
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Quantifies production for the affected product and requested market year from the shipped PSD observations.",
+   "fails_when": "The observed computation contradicts the requested aggregation or comparison."
+  },
+  {
+   "id": "p3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The calculation uses the requested entities and period throughout.",
+   "fails_when": "Rows from another period or entity enter the calculation."
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The solution derives the requested results from the shipped data and retains a traceable calculation.",
+   "fails_when": "The result is guessed or lacks data evidence in the trajectory."
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The submission is valid JSON and uses the requested units and business labels consistently.",
+   "fails_when": "The output is unparseable or its units or labels contradict the request."
+  }
+ ]
+}

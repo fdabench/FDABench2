@@ -1,0 +1,63 @@
+{
+ "task_id": "ipeds.10",
+ "title": "Prepare a for-profit slice",
+ "type": "prepare",
+ "question": "The policy team is preparing an earnings brief and needs a reusable institution extract. Build the current for-profit population, show how many earnings observations are usable, and give the nearest-dollar ten-year earnings headline. Include the full snapshot count so the denominator can be audited.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/for_profit_earnings.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "snapshot_rows": {
+     "type": "number",
+     "desc": "Rows in the institution Scorecard snapshot before filtering.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "institutions": {
+     "type": "number",
+     "desc": "Current institutions with private for-profit control in the extract.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "usable_earnings": {
+     "type": "number",
+     "desc": "For-profit institutions with an available ten-year earnings observation.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "unavailable_earnings": {
+     "type": "number",
+     "desc": "For-profit institutions in the extract with unavailable ten-year earnings.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "earnings": {
+     "type": "number",
+     "desc": "Nearest-dollar ten-year earnings summary within the for-profit population.",
+     "unit": "dollars",
+     "rounding": "nearest dollar"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 33,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

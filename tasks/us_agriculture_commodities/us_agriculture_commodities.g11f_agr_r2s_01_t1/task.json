@@ -1,0 +1,37 @@
+{
+ "task_id": "us_agriculture_commodities.g11f_agr_r2s_01_t1",
+ "title": "Wheat exposure servicing budget",
+ "type": "query",
+ "question": "Operations is pricing a weekly servicing charge of $2 per contract held on either side of managed-money Chicago SRW wheat futures positions. Using the 2023 weekly reports, estimate the average exposure and average weekly bill, the largest weekly bill, and how many observations support the estimate.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "mean_contract_sides": {
+     "type": "number",
+     "desc": "Average weekly holdings across both sides, in contracts.",
+     "critical": true
+    },
+    "mean_weekly_fee_usd": {
+     "type": "number",
+     "desc": "Average weekly servicing bill, in dollars.",
+     "critical": false
+    },
+    "peak_weekly_fee_usd": {
+     "type": "integer",
+     "desc": "Largest weekly servicing bill, in dollars.",
+     "critical": false
+    },
+    "weekly_observations": {
+     "type": "integer",
+     "desc": "Number of weekly reports supporting the estimate.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11k_stm-r1-03_t2",
+ "title": "Size genre review workload",
+ "type": "analyze",
+ "persona_context": "You are a Steam community operations analyst planning genre moderation capacity.",
+ "question": "Community operations is sizing moderation work for Rust (252490), Terraria (105600), and Apex Legends (1172470). Report whole-number counts of distinct review records, distinct review authors, and game–genre relationships, plus the average number of review records represented per game–genre relationship rounded to two decimal places.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "distinct_review_count": {
+     "type": "number",
+     "desc": "Distinct review records for Rust, Terraria, and Apex Legends.",
+     "unit": "reviews",
+     "rounding": "0 decimal places",
+     "critical": true
+    },
+    "distinct_reviewer_count": {
+     "type": "number",
+     "desc": "Distinct review authors for Rust, Terraria, and Apex Legends.",
+     "unit": "reviewers",
+     "rounding": "0 decimal places",
+     "critical": false
+    },
+    "genre_relationship_count": {
+     "type": "number",
+     "desc": "Game–genre relationships attached to Rust, Terraria, and Apex Legends.",
+     "unit": "relationships",
+     "rounding": "0 decimal places",
+     "critical": false
+    },
+    "average_reviews_per_relationship": {
+     "type": "number",
+     "desc": "Average review records represented per game–genre relationship for the selected games.",
+     "unit": "reviews per relationship",
+     "rounding": "2 decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

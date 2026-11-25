@@ -1,0 +1,49 @@
+{
+ "task_id": "us_power_sector.g11f_pw_r2s_03_t2",
+ "title": "National nuclear production shortlist",
+ "type": "analysis",
+ "question": "The national portfolio team is shortlisting nuclear stations that produced more than 8 TWh of net electricity in 2024. How many stations qualify, how much did they generate together in TWh, what percentage of the fleet’s nuclear output did they provide, and what was their average annual production in TWh?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "qualifying_station_count": {
+     "type": "number",
+     "description": "Number of nuclear stations exceeding the annual production threshold.",
+     "critical": true,
+     "unit": "count",
+     "rounding": "integer",
+     "desc": "Qualifying station count for the scope stated in the request."
+    },
+    "qualifying_generation_twh": {
+     "type": "number",
+     "description": "Combined annual net generation of qualifying stations.",
+     "critical": true,
+     "unit": "TWh",
+     "rounding": "6 decimals",
+     "desc": "Qualifying generation twh for the scope stated in the request."
+    },
+    "qualifying_fleet_share_pct": {
+     "type": "number",
+     "description": "Percentage of national nuclear net generation produced by qualifying stations.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals",
+     "desc": "Qualifying fleet share percent for the scope stated in the request."
+    },
+    "qualifying_mean_generation_twh": {
+     "type": "number",
+     "description": "Mean annual net generation per qualifying station.",
+     "critical": false,
+     "unit": "TWh",
+     "rounding": "6 decimals",
+     "desc": "Qualifying mean generation twh for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

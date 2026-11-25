@@ -1,0 +1,45 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_01_t1",
+ "title": "Income assistance sizing",
+ "type": "analyze",
+ "question": "Community Lending is sizing an assistance program for borrowers with annual income up to $100,000. Using 2023 HMDA originations with positive reported income, how many loans would qualify and what share of that population is that? Give the qualifying principal total and average loan size so we can estimate the program's reach.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "eligible_originations": {
+     "type": "number",
+     "desc": "Originations qualifying for the assistance program.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": true
+    },
+    "eligible_principal_usd": {
+     "type": "number",
+     "desc": "Combined principal of qualifying loans.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    },
+    "eligible_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the assessment population qualifying for assistance.",
+     "unit": "percent",
+     "rounding": "four decimals",
+     "critical": false
+    },
+    "average_eligible_loan_usd": {
+     "type": "number",
+     "desc": "Average principal per qualifying loan.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    }
+   }
+  }
+ }
+}

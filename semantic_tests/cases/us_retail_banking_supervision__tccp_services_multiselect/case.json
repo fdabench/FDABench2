@@ -1,0 +1,21 @@
+{
+ "case_id": "us_retail_banking_supervision__tccp_services_multiselect",
+ "space": "us_retail_banking_supervision",
+ "def_id": "us_retail_banking_supervision.doc.tccp_services_multiselect",
+ "rule": "A card product counts as offering free credit scores whenever 'Access to Free Credit Scores' is one of the options selected in the multi-select TCCP Services field, even if other services are also listed.",
+ "quote": "Services that are offered by the card issuer, through a card network, or by other partners",
+ "doc_path": "output/documents/card_terms/tccp_data_dictionary.html",
+ "db": "${DATA_ROOT}/us_retail_banking_supervision/output/duckdb/us_retail_banking_supervision.duckdb",
+ "tables": [
+  "fact_cc_terms_survey"
+ ],
+ "key_cols": [
+  "availability",
+  "top25_issuer"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Services is stored as a ';'-joined multi-select string; the data dictionary defines it as a multiple-selection field, so membership must be tested per option. An analyst filtering with equality silently drops 343 of 362 free-score products."
+ },
+ "definition": "TCCP Services is a multiple-selection field, so a product remains a free-credit-score product when it lists that service alongside others."
+}

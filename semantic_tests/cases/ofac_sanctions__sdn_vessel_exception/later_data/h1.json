@@ -1,0 +1,15 @@
+{
+ "description": "Five new blocked vessels designated under RUSSIA-EO14024 in the current release (cloned from existing Russia-only vessels with new unused UIDs). Naive count rises by 5; ordinary blocked-asset count is unchanged.",
+ "sql": [
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57415' AS entity_uid) FROM fact_sdn_entity WHERE entity_uid = '34940'",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57415' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '34940' AND program_code = 'RUSSIA-EO14024'",
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57416' AS entity_uid) FROM fact_sdn_entity WHERE entity_uid = '34941'",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57416' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '34941' AND program_code = 'RUSSIA-EO14024'",
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57417' AS entity_uid) FROM fact_sdn_entity WHERE entity_uid = '34942'",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57417' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '34942' AND program_code = 'RUSSIA-EO14024'",
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57418' AS entity_uid) FROM fact_sdn_entity WHERE entity_uid = '35301'",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57418' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '35301' AND program_code = 'RUSSIA-EO14024'",
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57419' AS entity_uid) FROM fact_sdn_entity WHERE entity_uid = '35740'",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57419' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '35740' AND program_code = 'RUSSIA-EO14024'"
+ ]
+}

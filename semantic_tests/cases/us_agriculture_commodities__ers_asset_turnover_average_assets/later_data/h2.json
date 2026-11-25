@@ -1,0 +1,6 @@
+{
+ "description": "Revised (higher) 2026 US total government payments row appended by an ERS forecast update.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (46000000.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'US' AND VariableDescriptionPart1 = 'Government payments' AND VariableDescriptionPart2 = 'Total' AND Year = 2026 LIMIT 1"
+ ]
+}

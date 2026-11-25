@@ -1,0 +1,89 @@
+{
+ "det": [
+  {
+   "field": "production_mbu",
+   "check": "numeric_tolerance",
+   "expected": 16752.0,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "harvested_area_million_acres",
+   "check": "numeric_tolerance",
+   "expected": 90.0,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "yield_bushels_per_acre",
+   "check": "numeric_tolerance",
+   "expected": 186.0,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "field": "production_change_mbu",
+   "check": "numeric_tolerance",
+   "expected": 0.0,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11v_agr_rev_01_p1.trap.other_vintage_production_mbu",
+   "kind": "naive",
+   "tag": "other_vintage_production",
+   "field": "production_mbu",
+   "naive": 17021.0,
+   "detect": {
+    "field": "production_mbu",
+    "value": 17021.0
+   },
+   "description": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11v_agr_rev_01_p1.trap.other_vintage_production_change_mbu",
+   "kind": "naive",
+   "tag": "other_vintage_production",
+   "field": "production_change_mbu",
+   "naive": 269.0,
+   "detect": {
+    "field": "production_change_mbu",
+    "value": 269.0
+   },
+   "description": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "production_mbu": 16752.0,
+   "harvested_area_million_acres": 90.0,
+   "yield_bushels_per_acre": 186.0,
+   "production_change_mbu": 0.0
+  },
+  "fingerprints": {
+   "production_mbu": {
+    "correct": 16752.0,
+    "naive": 17021.0,
+    "tol": 0.001,
+    "context": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+   },
+   "production_change_mbu": {
+    "correct": 0.0,
+    "naive": 269.0,
+    "tol": 0.001,
+    "context": "December WASDE, U.S. corn 2025/26; substitute only January production, retaining all other requested-vintage inputs."
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

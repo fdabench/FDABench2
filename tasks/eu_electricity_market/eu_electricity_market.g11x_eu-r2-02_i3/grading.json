@@ -1,0 +1,154 @@
+{
+ "det": [
+  {
+   "check": "list_exact",
+   "field": "new_types",
+   "expected": [
+    "Battery",
+    "Battery Consumption"
+   ],
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "net_rule",
+   "expected": "combine the signed readings",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "battery_charge_mwh",
+   "expected": -75507.425,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "battery_discharge_mwh",
+   "expected": 49443.375,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "storage_nonnull_rows",
+   "expected": 46998,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.g11x_eu-r2-02_i3.stable_vocabulary",
+   "ku_id": "eu_electricity_market.b.vintage_category_vocabulary",
+   "kind": "overgeneralization",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "new_types",
+    "value": [],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.g11x_eu-r2-02_i3.use_discharge_only",
+   "ku_id": "eu_electricity_market.b.vintage_category_vocabulary",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "net_rule",
+    "value": "use discharge only",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.g11x_eu-r2-02_i3.count_missing",
+   "ku_id": "eu_electricity_market.b.vintage_category_vocabulary",
+   "kind": "naive",
+   "tag": "missing_data",
+   "detect": {
+    "field": "storage_nonnull_rows",
+    "value": 70082,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "vintage_boundary",
+    "weight": 0.5,
+    "desc": "The response identifies the production-category additions in the 2025 France download compared with 2023.",
+    "anchors": {
+     "1.0": "Lists exactly Battery and Battery Consumption as additions.",
+     "0.5": "Recognizes a category change but omits one addition.",
+     "0.0": "Reports no additions or treats the vocabularies as identical."
+    }
+   },
+   {
+    "id": "signed_storage",
+    "weight": 0.5,
+    "desc": "The response preserves the source signs when describing the storage energy reconciliation.",
+    "anchors": {
+     "1.0": "Uses the signed-reading combination and retains positive discharge with negative charging.",
+     "0.5": "Mentions both series but leaves the sign treatment unclear.",
+     "0.0": "Uses discharge only or makes charging positive."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "new_types": [
+    "Battery",
+    "Battery Consumption"
+   ],
+   "net_rule": "combine the signed readings",
+   "battery_discharge_mwh": 49443.375,
+   "battery_charge_mwh": -75507.425,
+   "storage_nonnull_rows": 46998
+  },
+  "cross_check": "agree:JSON arrays and DuckDB read_json_auto sums",
+  "fingerprints": {
+   "new_storage_type_count": {
+    "correct": 2,
+    "naive": 0,
+    "tol": 0,
+    "context": "New categories in the 2025 France download relative to 2023"
+   },
+   "battery_charge_mwh": {
+    "correct": -75507.425,
+    "naive": 0.0,
+    "tol": 0.001,
+    "context": "Charging energy omitted from storage accounting"
+   },
+   "net_storage_mwh": {
+    "correct": -26064.05,
+    "naive": 49443.375,
+    "tol": 0.001,
+    "context": "Discharge-only storage reconciliation in MWh"
+   },
+   "unsigned_charging_mwh": {
+    "correct": -75507.425,
+    "naive": 75507.425,
+    "tol": 0.001,
+    "context": "Charging energy with its source sign discarded"
+   },
+   "storage_nonnull_rows": {
+    "correct": 46998,
+    "naive": 70082,
+    "tol": 0,
+    "context": "Counting missing storage readings as observations"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

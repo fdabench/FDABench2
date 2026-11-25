@@ -1,0 +1,72 @@
+{
+ "case": "ofac_sanctions__nonlatin_latin_duplicate",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "How many OFAC sanctions programs on the SDN list have a non-Latin coverage of at least 25?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT p.program_code\n    FROM fact_sdn_program_designation p\n    JOIN fact_sdn_alias a ON p.entity_uid = a.entity_uid\n    WHERE a.alias_script <> 'Latin'\n    GROUP BY p.program_code\n    HAVING COUNT(DISTINCT a.entity_uid) >= 25\n) t",
+   "gold_base": 10.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT p.program_code\n    FROM fact_sdn_program_designation p\n    JOIN fact_sdn_alias a ON p.entity_uid = a.entity_uid\n    WHERE a.alias_script <> 'Latin'\n    GROUP BY p.program_code\n    HAVING COUNT(*) >= 25\n) t",
+   "naive_reason": "The analyst counts non-Latin alias rows (`COUNT(*)`) per program rather than distinct SDN entities (`COUNT(DISTINCT a.entity_uid)`), inflating coverage for programs like IRGC, IRAN-EO13846, and HK-EO13936 where entities have multiple non-Latin aliases.",
+   "naive_base": 13.0,
+   "heldout": {
+    "description": "Additional Cyrillic alias representations are linked to an existing SDN entity designated under the UKRAINE-EO13660 program.",
+    "sql": [
+     "INSERT INTO fact_sdn_alias SELECT * REPLACE ('19030' AS entity_uid) FROM fact_sdn_alias WHERE alias_uid IN ('0375573b66bd', '55cb12577e39')"
+    ]
+   },
+   "gold_held": 10.0,
+   "naive_held": 14.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For individuals on the OFAC SDN list, what is the difference between Cyrillic coverage and Arabic coverage (Cyrillic minus Arabic)?",
+   "gold": "SELECT COUNT(DISTINCT CASE WHEN a.alias_script = 'Cyrillic' THEN a.entity_uid END)\n     - COUNT(DISTINCT CASE WHEN a.alias_script = 'Arabic' THEN a.entity_uid END)\nFROM fact_sdn_alias a\nJOIN fact_sdn_entity e ON a.entity_uid = e.entity_uid\nWHERE e.entity_type = 'individual'",
+   "gold_base": 157.0,
+   "naive": "SELECT COUNT(CASE WHEN a.alias_script = 'Cyrillic' THEN 1 END)\n     - COUNT(CASE WHEN a.alias_script = 'Arabic' THEN 1 END)\nFROM fact_sdn_alias a\nJOIN fact_sdn_entity e ON a.entity_uid = e.entity_uid\nWHERE e.entity_type = 'individual'",
+   "naive_reason": "The analyst counts the number of Cyrillic and Arabic alias rows in `fact_sdn_alias` instead of counting distinct SDN entities (`entity_uid`) covered by each script.",
+   "naive_base": 195.0,
+   "heldout": {
+    "description": "An additional Cyrillic alias record is linked to an existing SDN individual.",
+    "sql": [
+     "INSERT INTO fact_sdn_alias SELECT * REPLACE ('28344' AS entity_uid) FROM fact_sdn_alias WHERE alias_uid = '27d53ade7f36' LIMIT 1"
+    ]
+   },
+   "gold_held": 157.0,
+   "naive_held": 196.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What is the percentage of SDNs designated under the LEBANON program that have non-Latin coverage (expressed as a percentage from 0 to 100)?",
+   "gold": "SELECT COUNT(DISTINCT CASE WHEN a.alias_script <> 'Latin' THEN a.entity_uid END) * 100.0\n     / COUNT(DISTINCT p.entity_uid)\nFROM fact_sdn_program_designation p\nLEFT JOIN fact_sdn_alias a ON p.entity_uid = a.entity_uid\nWHERE p.program_code = 'LEBANON'",
+   "gold_base": 43.75,
+   "naive": "SELECT COUNT(CASE WHEN a.alias_script <> 'Latin' THEN 1 END) * 100.0\n     / COUNT(DISTINCT p.entity_uid)\nFROM fact_sdn_program_designation p\nLEFT JOIN fact_sdn_alias a ON p.entity_uid = a.entity_uid\nWHERE p.program_code = 'LEBANON'",
+   "naive_reason": "The analyst counts non-Latin alias rows in the numerator instead of distinct SDN entities with non-Latin coverage; currently each of the 7 LEBANON entities with non-Latin script has exactly one non-Latin alias row, so both queries return 43.75.",
+   "naive_base": 43.75,
+   "heldout": {
+    "description": "Subsequent OFAC list updates link additional Arabic alias records to SDNs already designated under the LEBANON program.",
+    "sql": [
+     "INSERT INTO fact_sdn_alias SELECT * REPLACE ('44584' AS entity_uid) FROM fact_sdn_alias WHERE alias_uid IN ('42c805461cfa', '903296dc2b3a')"
+    ]
+   },
+   "gold_held": 43.75,
+   "naive_held": 56.25
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the BELARUS-EO14038 sanctions program, how many more strong Latin alias records exist on the SDN list than weak Latin alias records (strong minus weak)?",
+   "gold": "SELECT COUNT(CASE WHEN a.alias_strength = 'strong' THEN 1 END)\n     - COUNT(CASE WHEN a.alias_strength = 'weak' THEN 1 END)\nFROM fact_sdn_alias a\nJOIN fact_sdn_program_designation p ON a.entity_uid = p.entity_uid\nWHERE p.program_code = 'BELARUS-EO14038'\n  AND a.alias_script = 'Latin'",
+   "gold_base": 440.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

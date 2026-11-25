@@ -1,0 +1,124 @@
+{
+ "det": [
+  {
+   "field": "weeks_in_2025",
+   "check": "numeric_tolerance",
+   "expected": 53,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "additional_week_rows",
+   "check": "numeric_tolerance",
+   "expected": 1717,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "calendar_join_rows",
+   "check": "numeric_tolerance",
+   "expected": 227494,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "additional_week_calendar_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "findings",
+   "check": "findings_match",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "defect_kind",
+    "location"
+   ],
+   "magnitude_field": "magnitude",
+   "magnitude_rtol": 0.0,
+   "min_recall": 1.0,
+   "min_precision": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.fixed_52_calendar",
+   "ku_id": "us_respiratory_surveillance.mmwr_week_53",
+   "kind": "naive",
+   "detect": {
+    "field": "weeks_in_2025",
+    "value": 52,
+    "atol": 0
+   },
+   "tag": "schema_drift"
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.trap.drop_week_53_rows",
+   "ku_id": "us_respiratory_surveillance.mmwr_week_53",
+   "kind": "naive",
+   "detect": {
+    "field": "additional_week_rows",
+    "value": 0,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "calendar_join_rows": 227494,
+   "findings": [
+    {
+     "defect_kind": "fixed_52_calendar_omission",
+     "expected_treatment": "Use the authoritative calendar and retain valid 2025 week 53 instead of hard-coding a 52-week year.",
+     "location": "dim_mmwr_week.mmwr_week",
+     "magnitude": 1
+    },
+    {
+     "defect_kind": "dropped_ilinet_rows",
+     "expected_treatment": "Include all ILINet rows joined to valid 2025 week 53 in annual rollups.",
+     "location": "fact_ili_weekly.mmwr_week",
+     "magnitude": 1717
+    }
+   ],
+   "additional_week_calendar_rows": 1,
+   "additional_week_rows": 1717,
+   "weeks_in_2025": 53
+  },
+  "cross_check": "agree:calendar-count-and-independent-fact-join",
+  "fingerprints": {
+   "calendar_2025_valid_weeks": {
+    "context": "weeks",
+    "correct": 53,
+    "naive": 52,
+    "tol": 0
+   },
+   "calendar_join_2025_rows": {
+    "context": "2025 rows",
+    "correct": 227494,
+    "naive": 225777,
+    "tol": 0
+   },
+   "valid_week53_calendar_rows": {
+    "context": "calendar rows",
+    "correct": 1,
+    "naive": 0,
+    "tol": 0
+   },
+   "week53_ilinet_observation_rows": {
+    "context": "ILINet rows",
+    "correct": 1717,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

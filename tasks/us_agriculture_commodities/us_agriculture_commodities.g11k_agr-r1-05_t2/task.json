@@ -1,0 +1,46 @@
+{
+ "task_id": "us_agriculture_commodities.g11k_agr-r1-05_t2",
+ "title": "Winter wheat purchase allocation",
+ "type": "query",
+ "persona_context": "You support Flour Procurement with a concise allocation decision.",
+ "question": "Flour Procurement is testing a March 2024 winter-wheat buying plan using NASS state prices received in the annual production table. Place one 100,000-bushel order in each state priced below $5.50 per bushel. Report how many states qualify, the total bushels and estimated purchase cost, and whether the plan meets the one-million-bushel sourcing target.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "purchase_states": {
+     "type": "integer",
+     "desc": "Number of states qualifying for a grain order.",
+     "critical": true,
+     "unit": "states"
+    },
+    "contracted_bushels": {
+     "type": "integer",
+     "desc": "Total grain volume covered by the proposed orders.",
+     "critical": true,
+     "unit": "bushels"
+    },
+    "purchase_cost_usd": {
+     "type": "number",
+     "desc": "Estimated combined cost of the proposed grain orders.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "2 decimal places"
+    },
+    "procurement_decision": {
+     "type": "string",
+     "desc": "Whether the proposed orders meet the sourcing target.",
+     "critical": false,
+     "allowed_values": [
+      "Target met",
+      "More sourcing needed"
+     ]
+    }
+   }
+  }
+ }
+}

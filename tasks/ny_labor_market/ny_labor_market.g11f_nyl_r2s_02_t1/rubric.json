@@ -1,0 +1,97 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_02_t1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports total separations during the planning period.",
+   "fails_when": "The requested result is absent or fails its deterministic check."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports mean monthly separations during the planning period.",
+   "fails_when": "The requested result is absent or fails its deterministic check."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports reserve at the requested allowance per separation.",
+   "fails_when": "The requested result is absent or fails its deterministic check."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports months represented in the plan.",
+   "fails_when": "The requested result is absent or fails its deterministic check."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Aggregates total separations over the requested half-year.",
+   "fails_when": "The computation uses a different procedure or reporting period."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Converts published levels into individual separations before applying the allowance.",
+   "fails_when": "The calculation uses inconsistent units, denominators or operations."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Preserves one observation per series and month across overlapping JOLTS source extracts.",
+   "fails_when": "Copies from AllItems and the topical extracts are counted as additional economic activity."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Grounds the requested population and measures in the cited publisher data.",
+   "fails_when": "Values are invented or refer to another population, measure or adjustment basis."
+  }
+ ]
+}

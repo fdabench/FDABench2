@@ -1,0 +1,46 @@
+{
+ "task_id": "uk_gcloud_saas.g11f_uk_r2s_01_t2",
+ "title": "Purchasing runway",
+ "type": "query",
+ "question": "The planning team has GBP 300 million in cash and wants to buy at the average monthly pace of 2018 G-Cloud sales. Assume every sale attracts 20% VAT with no recovery. How long would the money last at that pace? Please give the monthly cash requirement and runway in both fractional and complete months, together with the cash left after the complete months.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "monthly_cash_run_rate_gbp": {
+     "type": "number",
+     "description": "Average monthly cash needed at the historical purchasing pace.",
+     "unit": "GBP",
+     "rounding": "2 decimals",
+     "critical": true,
+     "desc": "Monthly cash run rate gbp for the scope stated in the request."
+    },
+    "months_affordable": {
+     "type": "number",
+     "description": "Months of purchasing supported by the cash budget, including a partial month.",
+     "unit": "months",
+     "rounding": "2 decimals",
+     "desc": "Months affordable for the scope stated in the request."
+    },
+    "complete_months_affordable": {
+     "type": "integer",
+     "description": "Complete months of purchasing supported by the cash budget.",
+     "unit": "months",
+     "rounding": "integer",
+     "desc": "Complete months affordable for the scope stated in the request."
+    },
+    "cash_after_complete_months_gbp": {
+     "type": "number",
+     "description": "Cash remaining after funding all affordable complete months.",
+     "unit": "GBP",
+     "rounding": "2 decimals",
+     "desc": "Cash after complete months gbp for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "duckdb": "${DATA_ROOT}/us_automotive_quality_supply_chain/output/duckdb/us_automotive_quality_supply_chain.duckdb",
+  "cases": [
+    {"id": "build_all_rows", "call": {"mode": "build_all_rows"}, "expected": 221023},
+    {"id": "dated_rows", "call": {"mode": "dated_rows"}, "expected": 221023},
+    {"id": "known_year_rows", "call": {"mode": "known_year_rows"}, "expected": 217573},
+    {"id": "unknown_year_rows", "call": {"mode": "unknown_year_rows"}, "expected": 3450},
+    {"id": "campaign_count_non_regression", "call": {"mode": "campaign_count"}, "expected": 3814},
+    {"id": "dedup_units_non_regression", "call": {"mode": "dedup_units"}, "expected": 155453602},
+    {"id": "campaign_year_2020_partition", "call": {"mode": "campaign_year_20"}, "expected": 50383},
+    {"id": "campaign_year_2024_partition", "call": {"mode": "campaign_year_24"}, "expected": 34015},
+    {"id": "explicit_date_normalization", "call": {"mode": "explicit_date_normalization", "records": [{"NHTSA ID": "24V001", "RCDATE": "20240315", "MODEL YEAR": "2023"}]}, "expected": 1},
+    {"id": "unknown_sentinel_preserved", "call": {"mode": "unknown_sentinel_preserved", "records": [{"NHTSA ID": "24V002", "MODEL YEAR": "9999"}]}, "expected": 1}
+  ]
+}

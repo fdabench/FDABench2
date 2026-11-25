@@ -1,0 +1,245 @@
+{
+ "card_id": "us_mortgage__first_lien_scope",
+ "space": "us_mortgage",
+ "key_cols": [
+  "activity_year",
+  "county_code"
+ ],
+ "metric": {
+  "name": "First-lien application loan volume by county and year (HMDA)",
+  "description": "One value is the total dollar amount requested across home-mortgage applications secured by a first lien (lien_status = '1') in one county during one activity year; every included application contributes its full loan_amount exactly once to its county-year bucket.",
+  "unit": "US dollars (sum of per-application loan_amount values, each converted from text to a floating-point number)",
+  "grain": [
+   {
+    "column": "activity_year",
+    "meaning": "Copied unchanged from fact_hmda_applications.activity_year, the HMDA activity/reporting year of the application; one output row per distinct year that has at least one included application."
+   },
+   {
+    "column": "county_code",
+    "meaning": "The application's county, obtained by inner-joining dim_geography to the application on geography_id and taking dim_geography.county_code; NULL county codes are replaced by the literal 'UNKNOWN'. One output row per distinct resulting county code within the year."
+   }
+  ],
+  "tables": [
+   "fact_hmda_applications",
+   "dim_loan_features",
+   "dim_geography"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Scope is first liens only: the lien status is read from dim_loan_features.lien_status (the dimension matched to the application on loan_feature_id), is compared after trimming leading and trailing whitespace, and must equal the literal '1' (secured by a first lien). Subordinate liens ('2') and any other, empty, or NULL lien status are excluded.",
+   "misreading": "An analyst would plausibly total all applications regardless of lien position (mixing first and subordinate liens into one volume), or compare lien_status exactly as stored so records with stray whitespace around '1' are wrongly dropped.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t10"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The value is a dollar sum, not a count: for each activity_year and county_code group it is the arithmetic sum of the application's loan_amount (converted to a floating-point number); each included application contributes its full amount once, and no count, average, or distinct-application figure is produced.",
+   "misreading": "An analyst would plausibly report the number of applications or the average loan size instead of total dollar volume.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Applications whose raw loan_amount in fact_hmda_applications is NULL are removed before any join or aggregation (the filter is on the raw text column, prior to the cast). Consequently, a year-county whose only applications have no reported loan amount produces no output row at all.",
+   "misreading": "An analyst would plausibly keep null-amount applications and expect a zero or NULL total row for their county-year, or include them when rebuilding the metric as a count of applications.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "loan_amount is stored as text and is converted to a floating-point number with a lenient cast (TRY_CAST): values that cannot be parsed become NULL and are silently ignored by the sum. The query never raises an error on dirty values and never substitutes zero; unparsable amounts simply contribute nothing.",
+   "misreading": "An analyst would plausibly assume loan_amount is already numeric, or use a strict cast that fails the whole query on unparsable values, or treat unparsable amounts as zero dollars.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The county comes from the geography dimension, not from the application: dim_geography is joined to the application on geography_id with an inner join (one dimension row per geography_id), and county_code is taken from dim_geography. Applications whose geography_id has no matching dim_geography row are dropped from the metric entirely.",
+   "misreading": "An analyst would plausibly read a county column directly off the application fact table, or use a left join and bucket unmatched applications under a NULL or 'UNKNOWN' county instead of excluding them.",
+   "sites": [
+    "s1",
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Geographies whose county_code is NULL are not dropped: the NULL is replaced by the literal label 'UNKNOWN', so the loan amounts of applications in county-less geographies are reported in an explicit 'UNKNOWN' county bucket.",
+   "misreading": "An analyst would plausibly exclude applications in geographies with a missing county code, or group them under NULL or an empty string, losing or fragmenting that total instead of showing it as 'UNKNOWN'.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The lien status is looked up from dim_loan_features via an inner join on loan_feature_id; applications whose loan_feature_id has no matching row in dim_loan_features are excluded from the metric, because they can never be classified as first liens.",
+   "misreading": "An analyst would plausibly left-join the loan features and keep unmatched applications, for example treating a missing lien status as a first lien or reporting it as a separate 'unknown lien' bucket.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "JOIN stg_geography AS g ON g.geography_id = f.geography_id",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "SUM(f.loan_amount)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m01",
+    "m02",
+    "m03",
+    "m04",
+    "m05"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT loan_amount IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m06",
+    "m10"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "JOIN stg_loan_features AS lf ON lf.loan_feature_id = a.loan_feature_id",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "lf.lien_status = '1'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m08",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t10"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "TRY_CAST(loan_amount AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "COALESCE(county_code, 'UNKNOWN')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m11"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "dim_geography.county_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 11,
+  "tests_run": 11
+ }
+}

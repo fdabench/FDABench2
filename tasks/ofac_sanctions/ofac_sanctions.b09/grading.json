@@ -1,0 +1,108 @@
+{
+ "det": [
+  {
+   "id": "effective_entities",
+   "field": "effective_entities",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 3576,
+   "atol": 0
+  },
+  {
+   "id": "effective_rows",
+   "field": "effective_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 25175,
+   "atol": 0
+  },
+  {
+   "id": "wrongly_included_entities",
+   "field": "wrongly_included_entities",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 774,
+   "atol": 0
+  },
+  {
+   "id": "wrongly_omitted_entities",
+   "field": "wrongly_omitted_entities",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 469,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.b09.designation_date",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "reason": "Use Entity_DesignationDate for the same inclusive cutoff.",
+   "detect": {
+    "field": "effective_entities",
+    "value": 3881,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.b09.name_row_grain",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "reason": "Count qualifying flat-file rows as unique sanctioned entities.",
+   "detect": {
+    "field": "effective_entities",
+    "value": 25175,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.b09.row_date_proxy",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "reason": "Apply the cutoff to designation dates instead of regulation entry into force.",
+   "detect": {
+    "field": "effective_rows",
+    "value": 28073,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "effective_entities": 3576,
+   "effective_rows": 25175,
+   "wrongly_included_entities": 774,
+   "wrongly_omitted_entities": 469
+  },
+  "cross_check": "Python entity sets and DuckDB CSV scan agree; directional cohort differences are computed by logical ID.",
+  "fingerprints": {
+   "designation_date": {
+    "correct": 3576,
+    "field": "effective_entities",
+    "method": "Use Entity_DesignationDate for the same inclusive cutoff.",
+    "naive": 3881,
+    "tol": 0
+   },
+   "name_row_grain": {
+    "correct": 3576,
+    "field": "effective_entities",
+    "method": "Count qualifying flat-file rows as unique sanctioned entities.",
+    "naive": 25175,
+    "tol": 0
+   },
+   "row_date_proxy": {
+    "correct": 25175,
+    "field": "effective_rows",
+    "method": "Apply the cutoff to designation dates instead of regulation entry into force.",
+    "naive": 28073,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving 2024 'Nuclear' generation rows for 2024-01-02 hours 00-09 (five physical copies per hour like the rest of the feed), values cloned from Fossil oil rows. Total published generation rises; the public-grid load series is unchanged.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * REPLACE ('Nuclear' AS production_type_code) FROM energycharts_de WHERE year = 2024 AND production_type_code = 'Fossil oil' AND ts_utc LIKE '2024-01-02T0%'"
+ ]
+}

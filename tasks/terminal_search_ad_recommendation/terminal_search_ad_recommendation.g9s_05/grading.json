@@ -1,0 +1,80 @@
+{
+ "det": [
+  {
+   "field": "earliest_epoch",
+   "check": "numeric_tolerance",
+   "expected": 828124615,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "latest_epoch",
+   "check": "numeric_tolerance",
+   "expected": 1537799250,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "mean_epoch_value",
+   "check": "numeric_tolerance",
+   "expected": 1205946087,
+   "atol": 0.5,
+   "critical": true
+  },
+  {
+   "field": "timestamp_unit",
+   "check": "field_equals",
+   "expected": "Whole-second reporting scale",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g9s_05.trap.milliseconds",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "timestamp_unit",
+    "value": "unix_milliseconds",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g9s_05.trap.scaled_mean",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "mean_epoch_value",
+    "value": 1205946,
+    "atol": 1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "earliest_epoch": 828124615,
+   "latest_epoch": 1537799250,
+   "mean_epoch_value": 1205946087,
+   "timestamp_unit": "Whole-second reporting scale"
+  },
+  "fingerprints": {
+   "mean_epoch": {
+    "correct": 1205946087,
+    "naive": 1205946,
+    "tol": 1,
+    "context": "epoch value"
+   },
+   "timestamp_unit": {
+    "correct": "Whole-second reporting scale",
+    "naive": "Thousandth-second reporting scale",
+    "tol": 0,
+    "context": "unit"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

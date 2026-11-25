@@ -1,0 +1,85 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r2-12_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Flights landing after their published scheduled arrival time. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Total minutes by which those landings exceeded the published scheduled arrival time. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct reporting carriers operating the late landings. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct scheduled flight dates with a late landing. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Touchdown deviation is derived from gate-arrival delay less taxi-in duration, or an equivalent date-aware timestamp calculation.",
+   "fails_when": "Gate delay is treated as touchdown delay or clock subtraction mishandles midnight."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Only positive touchdown deviations contribute to the count and total.",
+   "fails_when": "Early landings offset late landings or on-time landings enter the count."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The comparison uses the published scheduled arrival as its reference without inventing a scheduled landing time.",
+   "fails_when": "A taxi allowance is subtracted from the published schedule or a separate unobserved landing schedule is assumed."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The cohort contains the requested destination and month with completed, nondiverted flights and observed timing.",
+   "fails_when": "Cancelled, diverted or incomplete-timing rows enter the calculation."
+  }
+ ]
+}

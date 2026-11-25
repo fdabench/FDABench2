@@ -1,0 +1,50 @@
+{
+ "task_id": "nyc_urban_mobility.14",
+ "title": "Audit congestion-charge launch coverage",
+ "type": "semantic",
+ "persona_context": "You prepare the policy team's launch-month reporting reconciliation.",
+ "question": "Policy staff need a comparison of New York State and MTA congestion charges in the January 2025 yellow-taxi filing. Show the separate signed totals and their overlap, identify any early nonzero MTA charges, and assess comparability with the 2023 and 2024 filings.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "nys_surcharge_usd": {
+     "type": "number",
+     "desc": "Signed New York State congestion surcharge total for the January 2025 yellow-taxi filing.",
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "cbd_fee_usd": {
+     "type": "number",
+     "desc": "Signed MTA Congestion Relief Zone charge total for the January 2025 yellow-taxi filing.",
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "both_charged_rows": {
+     "type": "integer",
+     "desc": "January trips carrying both New York State and MTA congestion charges.",
+     "unit": "rows"
+    },
+    "cbd_without_nys_rows": {
+     "type": "integer",
+     "desc": "January trips carrying an MTA charge without a New York State congestion surcharge.",
+     "unit": "rows"
+    },
+    "prelaunch_nonzero_cbd_rows": {
+     "type": "integer",
+     "desc": "January records with an early nonzero MTA charge.",
+     "unit": "rows"
+    },
+    "historical_missing_cbd_files": {
+     "type": "integer",
+     "desc": "Monthly yellow-taxi filings from 2023 and 2024 that cannot support the requested charge comparison.",
+     "unit": "files"
+    }
+   }
+  }
+ }
+}

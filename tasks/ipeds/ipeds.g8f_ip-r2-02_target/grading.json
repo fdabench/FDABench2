@@ -1,0 +1,163 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "institutions_for_review",
+   "expected": 107,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "list_exact",
+   "field": "priority_institutions",
+   "expected": [
+    {
+     "enrollment": 35427,
+     "institution_name": "University at Buffalo",
+     "unitid": "196088"
+    },
+    {
+     "enrollment": 33031,
+     "institution_name": "Stony Brook University",
+     "unitid": "196097"
+    },
+    {
+     "enrollment": 27172,
+     "institution_name": "University at Albany",
+     "unitid": "196060"
+    },
+    {
+     "enrollment": 26815,
+     "institution_name": "CUNY Hunter College",
+     "unitid": "190594"
+    },
+    {
+     "enrollment": 25782,
+     "institution_name": "CUNY Borough of Manhattan Community College",
+     "unitid": "190521"
+    }
+   ],
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "published_enrollment",
+   "expected": 791112,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "release_decision",
+   "expected": "Hold for review",
+   "critical": false
+  },
+  {
+   "check": "field_equals",
+   "field": "attributable_enrollment",
+   "expected": null,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "empty_followup_queue",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "description": "Only request provenance when the enrollment itself is missing.",
+   "detect": {
+    "field": "institutions_for_review",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "numeric_implies_reported",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "description": "Treat every numeric enrollment as reported when the status column is absent.",
+   "detect": {
+    "field": "attributable_enrollment",
+    "value": 791112,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "overlapping_levels",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "description": "Add institution totals and overlapping undergraduate attendance/degree subgroups.",
+   "detect": {
+    "field": "published_enrollment",
+    "value": 6430864,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "attributable_enrollment": null,
+   "institutions_for_review": 107,
+   "priority_institutions": [
+    {
+     "enrollment": 35427,
+     "institution_name": "University at Buffalo",
+     "unitid": "196088"
+    },
+    {
+     "enrollment": 33031,
+     "institution_name": "Stony Brook University",
+     "unitid": "196097"
+    },
+    {
+     "enrollment": 27172,
+     "institution_name": "University at Albany",
+     "unitid": "196060"
+    },
+    {
+     "enrollment": 26815,
+     "institution_name": "CUNY Hunter College",
+     "unitid": "190594"
+    },
+    {
+     "enrollment": 25782,
+     "institution_name": "CUNY Borough of Manhattan Community College",
+     "unitid": "190521"
+    }
+   ],
+   "published_enrollment": 791112,
+   "release_decision": "Hold for review"
+  },
+  "fingerprints": {
+   "empty_followup_queue": {
+    "context": "Only request provenance when the enrollment itself is missing.",
+    "correct": 107,
+    "field": "institutions_for_review",
+    "naive": 0,
+    "tol": 0
+   },
+   "numeric_implies_reported": {
+    "context": "Treat every numeric enrollment as reported when the status column is absent.",
+    "correct": null,
+    "field": "attributable_enrollment",
+    "naive": 791112,
+    "tol": 0
+   },
+   "overlapping_levels": {
+    "context": "Add institution totals and overlapping undergraduate attendance/degree subgroups.",
+    "correct": 791112,
+    "field": "published_enrollment",
+    "naive": 6430864,
+    "tol": 0
+   }
+  },
+  "cross_check": "runtime calculation; independent scoped validation recorded in A9f acceptance",
+  "program": "reference/gold.py"
+ }
+}

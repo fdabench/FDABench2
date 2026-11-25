@@ -1,0 +1,120 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "raw_rows",
+   "expected": 1189,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_notices",
+   "expected": 1186,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "repeated_rows",
+   "expected": 3,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "numeric_duration_awards",
+   "expected": 1186,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "missing_duration_awards",
+   "expected": 0,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "over_horizon_awards",
+   "expected": 84,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "compliant_fraction",
+   "expected": 0.929174,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "permitted_value_gbp",
+   "expected": 3233754564.84,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "maximum_months",
+   "expected": 48,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.b28.over_horizon_awards",
+   "tag": "initial_only",
+   "kind": "naive",
+   "description": "Initial term used as cap",
+   "detect": {
+    "field": "over_horizon_awards",
+    "value": 558,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.b28.permitted_value_gbp",
+   "tag": "initial_value",
+   "kind": "naive",
+   "description": "Initial-only permitted value",
+   "detect": {
+    "field": "permitted_value_gbp",
+    "value": 1965802819.04,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.b28.distinct_notices",
+   "tag": "snapshot_rows",
+   "kind": "naive",
+   "description": "Repeated rows retained",
+   "detect": {
+    "field": "distinct_notices",
+    "value": 1189,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "compliant_fraction": 0.929174,
+   "distinct_notices": 1186,
+   "maximum_months": 48,
+   "missing_duration_awards": 0,
+   "numeric_duration_awards": 1186,
+   "over_horizon_awards": 84,
+   "permitted_value_gbp": 3233754564.84,
+   "raw_rows": 1189,
+   "repeated_rows": 3
+  },
+  "script": "reference/gold.py"
+ }
+}

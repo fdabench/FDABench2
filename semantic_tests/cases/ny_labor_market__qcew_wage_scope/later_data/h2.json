@@ -1,0 +1,6 @@
+{
+ "description": "A new quarter (2025 Q4) is published for Albany and Bronx counties, cloned from their 2025 Q3 total-covered records; the 2024 Q1 statewide figure is untouched.",
+ "sql": [
+  "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE ('4' AS qtr) FROM fact_qcew_quarterly_ny WHERE area_fips IN ('36001','36005') AND own_code='0' AND industry_code='10' AND size_code='0' AND year=2025 AND qtr='3' LIMIT 2"
+ ]
+}

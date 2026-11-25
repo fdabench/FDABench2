@@ -1,0 +1,71 @@
+{
+ "task_id": "ipeds.03",
+ "title": "Reconcile unavailable completion outcomes",
+ "type": "quality",
+ "question": "A release manager is reviewing the current Scorecard completion extract. Recompute the four-year completion mean, reconcile available and unavailable outcomes, and document any issues so another analyst can trace them.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "available_mean": {
+     "type": "number",
+     "desc": "Mean four-year completion rate for the requested snapshot, rounded to four decimals.",
+     "unit": "rate",
+     "rounding": "4 decimals"
+    },
+    "available_records": {
+     "type": "number",
+     "desc": "Snapshot records with an available four-year completion outcome.",
+     "unit": "records",
+     "rounding": "integer"
+    },
+    "unavailable_records": {
+     "type": "number",
+     "desc": "Snapshot records whose four-year completion outcome is unavailable.",
+     "unit": "records",
+     "rounding": "integer"
+    },
+    "findings": {
+     "type": "list",
+     "desc": "Structured findings identifying each unavailable measure, where it occurs, and how many records it affects. Each item carries the keys defect_kind, location, magnitude.",
+     "unit": "",
+     "rounding": "integer magnitude",
+     "item_fields": {
+      "defect_kind": {
+       "type": "string",
+       "desc": "Defect kind of the item."
+      },
+      "location": {
+       "type": "string",
+       "desc": "Location of the item."
+      },
+      "magnitude": {
+       "type": "number",
+       "desc": "Magnitude of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 16,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

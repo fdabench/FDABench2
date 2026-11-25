@@ -1,0 +1,69 @@
+{
+ "task_id": "ofac_sanctions.g11r_03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the distinct current SDN entity population for the current SDN snapshot.",
+   "fails_when": "fails when joined detail rows are used as the entity count."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports address, alias, identity-document, and fully joined detail row counts.",
+   "fails_when": "fails when any requested detail count is absent."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts entities before joining child detail tables and keeps the parent entity grain for the denominator.",
+   "fails_when": "fails when child joins determine the denominator."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Explains the counting convention used for the entity population.",
+   "fails_when": "fails when the convention is omitted or ambiguous."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Uses the fully joined extract size to explain volume expansion from one-to-many details.",
+   "fails_when": "fails when expansion is attributed to additional entities."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Keeps address, alias, and identity-document details distinct in the profile.",
+   "fails_when": "fails when detail categories are merged or mislabeled."
+  }
+ ]
+}

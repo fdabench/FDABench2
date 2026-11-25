@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The local-context count includes the 2023 ACS-marked staging population.",
+   "fails_when": "The local count is replaced by an application count or excludes ACS-marked records lacking an activity year."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The enterprise-period count includes 2023 staging records carrying enterprise and activity-year markers.",
+   "fails_when": "Rows without both enterprise and activity-year markers are counted as enterprise-period records."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The unclassified count includes review-year records lacking ACS, enterprise and activity-year markers.",
+   "fails_when": "Unmarked rows are dropped or assigned to either named population."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The total staging count reconciles exactly to the three reported population counts.",
+   "fails_when": "The total is absent or differs from the sum of local, enterprise-period and unclassified counts."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The query or reconciliation note uses the ACS year for local context, activity year for enterprise periods and fallback year for unmarked rows.",
+   "fails_when": "A single activity-year filter silently drops local or unmarked records."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The reconciliation labels all four quantities as staging records at their respective source grains.",
+   "fails_when": "It interprets the combined staging total as a count of mortgage applications or distinct borrowers."
+  }
+ ]
+}

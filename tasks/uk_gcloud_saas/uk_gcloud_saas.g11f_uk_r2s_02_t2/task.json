@@ -1,0 +1,44 @@
+{
+ "task_id": "uk_gcloud_saas.g11f_uk_r2s_02_t2",
+ "title": "Buyer concentration",
+ "type": "query",
+ "question": "The commercial director is reviewing buyer concentration in Contracts Finder awards published in 2021. Which buyer accounts for the greatest disclosed award value, and how much of the year does that represent in pounds and percentage terms? Include how many awards that buyer advertised so we can plan the account review.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "leading_buyer": {
+     "type": "string",
+     "description": "Buyer with the greatest combined disclosed award value, using its recorded name.",
+     "desc": "Leading buyer for the scope stated in the request."
+    },
+    "leading_buyer_value_gbp": {
+     "type": "number",
+     "description": "Combined disclosed award value for the leading buyer.",
+     "unit": "GBP",
+     "rounding": "2 decimals",
+     "desc": "Leading buyer value gbp for the scope stated in the request."
+    },
+    "leading_buyer_share_pct": {
+     "type": "number",
+     "description": "Leading buyer contribution to the year's combined disclosed award value.",
+     "unit": "percent",
+     "rounding": "2 decimals",
+     "critical": true,
+     "desc": "Leading buyer share percent for the scope stated in the request."
+    },
+    "leading_buyer_awards": {
+     "type": "integer",
+     "description": "Award notices advertised by the leading buyer.",
+     "unit": "notices",
+     "rounding": "integer",
+     "desc": "Leading buyer awards for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

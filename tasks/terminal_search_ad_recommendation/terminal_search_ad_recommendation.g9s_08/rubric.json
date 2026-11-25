@@ -1,0 +1,77 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g9s_08",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Counts every delivered F-Droid app record independently of date-window counts.",
+   "fails_when": "Fails when only recent apps, package versions, or the union of windows is counted."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Converts each added value from milliseconds to Unix seconds before UTC date conversion.",
+   "fails_when": "Fails when raw values are treated as seconds, divided by a million, or replaced with lastUpdated."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Reports the minimum and maximum UTC dates across all decoded added values.",
+   "fails_when": "Fails when either endpoint comes from another field, a sample, or an epoch fallback."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Counts dates strictly before 2015-01-01 UTC.",
+   "fails_when": "Fails when the cutoff is inclusive or raw millisecond values are compared as seconds."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Counts dates at or after 2025-01-01 UTC.",
+   "fails_when": "Fails when the cutoff instant is excluded or update dates are used."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Declares milliseconds as the epoch unit consistently with the conversion.",
+   "fails_when": "Fails when the declared unit conflicts with the scale applied."
+  }
+ ]
+}

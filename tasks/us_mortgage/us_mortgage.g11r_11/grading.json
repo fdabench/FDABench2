@@ -1,0 +1,59 @@
+{
+ "det": [
+  {
+   "id": "usable_ltv_applications",
+   "field": "usable_ltv_applications",
+   "check": "numeric_tolerance",
+   "expected": 1959648,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "excluded_numeric_ltv",
+   "field": "excluded_numeric_ltv",
+   "check": "numeric_tolerance",
+   "expected": 31746,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "min_ltv_pct",
+   "field": "min_ltv_pct",
+   "check": "numeric_tolerance",
+   "expected": 0.001,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "max_ltv_pct",
+   "field": "max_ltv_pct",
+   "check": "numeric_tolerance",
+   "expected": 100.0,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "above_80_share_pct",
+   "field": "above_80_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 25.89,
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "usable_ltv_applications": 1959648,
+   "excluded_numeric_ltv": 31746,
+   "min_ltv_pct": 0.001,
+   "max_ltv_pct": 100.0,
+   "above_80_share_pct": 25.89
+  },
+  "program": "reference/gold.py"
+ }
+}

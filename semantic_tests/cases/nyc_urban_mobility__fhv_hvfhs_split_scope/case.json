@@ -1,0 +1,21 @@
+{
+ "case_id": "nyc_urban_mobility__fhv_hvfhs_split_scope",
+ "space": "nyc_urban_mobility",
+ "def_id": "nyc_urban_mobility.doc.fhv_hvfhs_split_scope",
+ "rule": "The all-FHV trip count combines the standard FHV trip records with the separately published high-volume FHV (HVFHS) trip records.",
+ "quote": "As of 2019 high volume FHV companies (e.g., Uber, Lyft, Juno and Via) are split out into a separate dataset.",
+ "doc_path": "output/documents/regulation/tlc_data_dictionaries/data_dictionary_trip_records_fhv.pdf",
+ "db": "${DATA_ROOT}/nyc_urban_mobility/output/duckdb/nyc_urban_mobility.duckdb",
+ "tables": [
+  "output/datasets/trip_event/raw/fhv/*.parquet",
+  "output/datasets/trip_event/raw/fhvhv/*.parquet"
+ ],
+ "key_cols": [
+  "report_year_month"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Trip-volume reporting for the FHV sector must include the HVFHS records; an analyst who reads only the dataset labelled FHV undercounts trips by about 90%, and the error changes every downstream share, ranking and growth rate."
+ },
+ "definition": "Since 2019 high-volume FHV companies are published in a separate HVFHS dataset, so an all-FHV trip denominator must combine FHV and HVFHS files."
+}

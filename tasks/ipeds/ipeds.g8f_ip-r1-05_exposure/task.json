@@ -1,0 +1,62 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-05_exposure",
+ "title": "C_A grain exposure",
+ "type": "audit",
+ "persona_context": "You are an IPEDS data steward supporting institutional research and quality reporting.",
+ "question": "An institutional research team needs to validate the designated 2022 reporting partition before using it for institutional reporting. Use that partition to profile row volume, institutional and coding coverage, and whether each complete reporting cell is unique.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_rows": {
+     "type": "number",
+     "desc": "The number of reporting cells in the designated 2022 reporting partition used for institutional reporting."
+    },
+    "institutions": {
+     "type": "number",
+     "desc": "The number of institutions represented in the designated 2022 reporting partition."
+    },
+    "max_cells_per_institution": {
+     "type": "number",
+     "desc": "The largest number of reporting cells contributed by any one institution in the designated 2022 reporting partition."
+    },
+    "distinct_CIPCODE": {
+     "type": "number",
+     "desc": "The number of distinct program classifications represented in the designated 2022 reporting partition."
+    },
+    "distinct_MAJORNUM": {
+     "type": "number",
+     "desc": "The number of distinct major-number categories represented in the designated 2022 reporting partition."
+    },
+    "distinct_AWLEVEL": {
+     "type": "number",
+     "desc": "The number of distinct award levels represented in the designated 2022 reporting partition."
+    },
+    "reporting_key_is_unique": {
+     "type": "boolean",
+     "desc": "Whether each complete institution, program, major, and award reporting cell appears only once in the designated 2022 reporting partition."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 9,
+   "basis": "P75 of 6 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 6,
+   "basis": "0.75 x median(6 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 6
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,83 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_sdn_entity",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('tp_378009742', '2026-04-30', 'GAXIOLA GARCIA, Rigoberto', 'vessel', '', '', 'ofac_sdn_list')",
+   "INSERT INTO \"fact_sdn_program_designation\" SELECT * REPLACE ('tp_378009742' AS \"entity_uid\") FROM \"fact_sdn_program_designation\" WHERE TRIM(CAST(\"entity_uid\" AS VARCHAR)) = TRIM(CAST('10995' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_sdn_entity",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('100931581386', '2026-04-30', 'MAESAI K.D.P. COMPANY LTD.', 'vessel', '', '', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_sdn_program_designation",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_program_designation\" VALUES ('9548', 'HRIT-SY', '2026-04-30', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "2026-04-30|HRIT-SY": [
+    1.0,
+    2.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_sdn_program_designation",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_program_designation\" VALUES ('9548', 'UHRPA', '2026-04-30', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "2026-04-30|UHRPA": [
+    1.0,
+    2.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_sdn_entity",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('100931581386', '2026-04-30', 'MAESAI K.D.P. COMPANY LTD.', 'aircraft', '', '', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "2026-04-30|ALL": [
+    17418.0,
+    17419.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_sdn_entity",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('100357701128', '2026-04-30', 'SAMSAENG, Suthep', 'aircraft', '', '', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "2026-04-30|ALL": [
+    17418.0,
+    17419.0
+   ]
+  }
+ }
+]

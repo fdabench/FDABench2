@@ -1,0 +1,76 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-05_generalized",
+ "title": "2024 C_A grain validation",
+ "type": "audit",
+ "persona_context": "You are an IPEDS data steward supporting institutional research and quality reporting.",
+ "question": "IPEDS quality reporting needs to validate the designated 2024 reporting data for award levels 1, 12, 13, 14, and 15. Summarize the reporting-cell volume, institutional and classification coverage, and largest contribution by an institution. Assess whether institution identifiers are unique within this slice, and show the reporting-cell count at each requested award level.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_rows": {
+     "type": "number",
+     "desc": "The number of reporting cells in the designated 2024 reporting data."
+    },
+    "institutions": {
+     "type": "number",
+     "desc": "The number of institutions represented in the retained 2024 reporting cells."
+    },
+    "max_cells_per_institution": {
+     "type": "number",
+     "desc": "The largest number of retained reporting cells contributed by one institution."
+    },
+    "distinct_CIPCODE": {
+     "type": "number",
+     "desc": "The number of distinct program classifications among the retained reporting cells."
+    },
+    "distinct_MAJORNUM": {
+     "type": "number",
+     "desc": "The number of distinct major-number categories among the retained reporting cells."
+    },
+    "distinct_AWLEVEL": {
+     "type": "number",
+     "desc": "The number of award levels represented in the retained 2024 reporting cells."
+    },
+    "unitid_is_unique": {
+     "type": "boolean",
+     "desc": "Whether each institution appears in only one retained reporting cell."
+    },
+    "awlevel_counts": {
+     "type": "list",
+     "desc": "The reporting-cell count for each requested award level, listed in ascending award-level order. Each item carries the keys AWLEVEL, rows.",
+     "item_fields": {
+      "AWLEVEL": {
+       "type": "string",
+       "desc": "Awlevel of the item."
+      },
+      "rows": {
+       "type": "number",
+       "desc": "Rows of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

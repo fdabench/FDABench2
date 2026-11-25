@@ -1,0 +1,18 @@
+{
+ "case": "us_agriculture_commodities__ers_operating_expense_numerator",
+ "questions": [
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the total published Operating expenses line item (excluding operator dwellings), in thousands of dollars, summed across Iowa and Illinois in 2024?",
+   "gold": "SELECT SUM(Amount) AS total_published_operating_expenses\nFROM fact_farm_income_annual\nWHERE Year = 2024\n  AND State IN ('IA', 'IL')\n  AND VariableDescriptionPart1 = 'Production expenses'\n  AND VariableDescriptionPart2 = 'Operating expenses'\n  AND artificialKey LIKE 'EXA%PEOEEXP'",
+   "gold_base": 38944856.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

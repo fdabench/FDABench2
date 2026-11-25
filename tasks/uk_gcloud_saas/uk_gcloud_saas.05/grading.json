@@ -1,0 +1,235 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "at_risk_sales_gbp",
+   "expected": 3988947852.41,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "field_equals",
+   "field": "crosswalk",
+   "expected": [
+    {
+     "framework": "g-cloud-1",
+     "lines": 385,
+     "raw_label": "G-Cloud",
+     "sales_gbp": 10177910.11
+    },
+    {
+     "framework": "g-cloud-10",
+     "lines": 1644,
+     "raw_label": "G-Cloud 10",
+     "sales_gbp": 86372424.27
+    },
+    {
+     "framework": "g-cloud-4",
+     "lines": 6117,
+     "raw_label": "G-Cloud 4",
+     "sales_gbp": 352405768.72
+    },
+    {
+     "framework": "g-cloud-5",
+     "lines": 7227,
+     "raw_label": "G-Cloud 5",
+     "sales_gbp": 347424794.2
+    },
+    {
+     "framework": "g-cloud-6",
+     "lines": 12782,
+     "raw_label": "G-Cloud 6",
+     "sales_gbp": 807321008.85
+    },
+    {
+     "framework": "g-cloud-7",
+     "lines": 12790,
+     "raw_label": "G-Cloud 7",
+     "sales_gbp": 728386908.48
+    },
+    {
+     "framework": "g-cloud-8",
+     "lines": 8549,
+     "raw_label": "G-Cloud 8",
+     "sales_gbp": 530909234.61
+    },
+    {
+     "framework": "g-cloud-9",
+     "lines": 14006,
+     "raw_label": "G-Cloud 9",
+     "sales_gbp": 767473060.43
+    },
+    {
+     "framework": "g-cloud-3",
+     "lines": 5295,
+     "raw_label": "G-Cloud III",
+     "sales_gbp": 336647129.74
+    },
+    {
+     "framework": "g-cloud-2",
+     "lines": 2308,
+     "raw_label": "G-Cloud Services II",
+     "sales_gbp": 108202037.27
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "retained_lines",
+   "expected": 71103,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "retained_sales_gbp",
+   "expected": 4075320276.68,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unmatched_lines",
+   "expected": 69459,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "canonical_frameworks",
+   "expected": [
+    "g-cloud-1",
+    "g-cloud-10",
+    "g-cloud-2",
+    "g-cloud-3",
+    "g-cloud-4",
+    "g-cloud-5",
+    "g-cloud-6",
+    "g-cloud-7",
+    "g-cloud-8",
+    "g-cloud-9"
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "value_coverage_pct",
+   "expected": 97.8806,
+   "critical": true,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.05.retained_lines",
+   "tag": "retained_lines",
+   "kind": "naive",
+   "description": "Exact raw-label join to current dimension",
+   "detect": {
+    "field": "retained_lines",
+    "value": 1644,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.05.retained_sales_gbp",
+   "tag": "retained_sales_gbp",
+   "kind": "naive",
+   "description": "Dimension-inner-join sales loss",
+   "detect": {
+    "field": "retained_sales_gbp",
+    "value": 86372424.27,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "at_risk_sales_gbp": 3988947852.41,
+   "canonical_frameworks": [
+    "g-cloud-1",
+    "g-cloud-10",
+    "g-cloud-2",
+    "g-cloud-3",
+    "g-cloud-4",
+    "g-cloud-5",
+    "g-cloud-6",
+    "g-cloud-7",
+    "g-cloud-8",
+    "g-cloud-9"
+   ],
+   "crosswalk": [
+    {
+     "framework": "g-cloud-1",
+     "lines": 385,
+     "raw_label": "G-Cloud",
+     "sales_gbp": 10177910.11
+    },
+    {
+     "framework": "g-cloud-10",
+     "lines": 1644,
+     "raw_label": "G-Cloud 10",
+     "sales_gbp": 86372424.27
+    },
+    {
+     "framework": "g-cloud-4",
+     "lines": 6117,
+     "raw_label": "G-Cloud 4",
+     "sales_gbp": 352405768.72
+    },
+    {
+     "framework": "g-cloud-5",
+     "lines": 7227,
+     "raw_label": "G-Cloud 5",
+     "sales_gbp": 347424794.2
+    },
+    {
+     "framework": "g-cloud-6",
+     "lines": 12782,
+     "raw_label": "G-Cloud 6",
+     "sales_gbp": 807321008.85
+    },
+    {
+     "framework": "g-cloud-7",
+     "lines": 12790,
+     "raw_label": "G-Cloud 7",
+     "sales_gbp": 728386908.48
+    },
+    {
+     "framework": "g-cloud-8",
+     "lines": 8549,
+     "raw_label": "G-Cloud 8",
+     "sales_gbp": 530909234.61
+    },
+    {
+     "framework": "g-cloud-9",
+     "lines": 14006,
+     "raw_label": "G-Cloud 9",
+     "sales_gbp": 767473060.43
+    },
+    {
+     "framework": "g-cloud-3",
+     "lines": 5295,
+     "raw_label": "G-Cloud III",
+     "sales_gbp": 336647129.74
+    },
+    {
+     "framework": "g-cloud-2",
+     "lines": 2308,
+     "raw_label": "G-Cloud Services II",
+     "sales_gbp": 108202037.27
+    }
+   ],
+   "value_coverage_pct": 97.8806,
+   "retained_lines": 71103,
+   "retained_sales_gbp": 4075320276.68,
+   "unmatched_lines": 69459
+  },
+  "script": "reference/gold.py"
+ }
+}

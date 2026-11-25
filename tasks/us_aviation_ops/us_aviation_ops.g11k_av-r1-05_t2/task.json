@@ -1,0 +1,49 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r1-05_t2",
+ "title": "Houston Intercontinental December 2024 visibility-review budget",
+ "type": "query",
+ "persona_context": "Airfield safety is planning a weather-observation review exercise for Houston Intercontinental (KIAH) in December 2024.",
+ "question": "Airfield safety needs a budget for a weather-observation review exercise at Houston Intercontinental (KIAH) for December 2024. How many supplied NOAA observations show visibility below three miles, on how many UTC calendar days, and what was their average visibility? What would reviewing those observations cost at $18 apiece?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "alert_observations": {
+     "type": "number",
+     "desc": "Weather observations with visibility below the alert threshold.",
+     "unit": "observations",
+     "rounding": "integer",
+     "critical": true
+    },
+    "alert_calendar_days": {
+     "type": "number",
+     "desc": "Distinct UTC calendar dates with an alert observation.",
+     "unit": "days",
+     "rounding": "integer"
+    },
+    "mean_alert_visibility_miles": {
+     "type": "number",
+     "desc": "Average visibility across alert observations.",
+     "unit": "miles",
+     "rounding": "4 decimals"
+    },
+    "review_budget_usd": {
+     "type": "number",
+     "desc": "Cost of reviewing all alert observations at the requested rate.",
+     "unit": "USD",
+     "rounding": "2 decimals",
+     "critical": true
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  }
+ }
+}

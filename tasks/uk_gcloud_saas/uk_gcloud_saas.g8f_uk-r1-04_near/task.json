@@ -1,0 +1,66 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r1-04_near",
+ "title": "Reconcile DWP transparency amounts",
+ "type": "analyze",
+ "persona_context": "DWP finance is closing a transparency return and needs a defensible spend total.",
+ "question": "DWP finance is closing its January through March 2024 transparency return. Reconcile the spend total, show how much of the file supports a numeric result, and identify the importer issues requiring attention before sign-off.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "parsed_total_gbp": {
+     "type": "number",
+     "desc": "Reported spend total in GBP."
+    },
+    "included_rows": {
+     "type": "number",
+     "desc": "Rows supporting the reported spend total."
+    },
+    "total_rows": {
+     "type": "number",
+     "desc": "All source rows in the reporting window."
+    },
+    "review_rows": {
+     "type": "number",
+     "desc": "Rows requiring follow-up in the review."
+    },
+    "findings": {
+     "type": "list",
+     "desc": "Importer observations with source location and affected row count. Each item carries the keys defect_kind, location, magnitude.",
+     "item_fields": {
+      "defect_kind": {
+       "type": "string",
+       "desc": "Defect kind of the item."
+      },
+      "location": {
+       "type": "string",
+       "desc": "Location of the item."
+      },
+      "magnitude": {
+       "type": "number",
+       "desc": "Magnitude of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 41,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 27,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 27
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "task_id": "us_respiratory_surveillance.g11f_rs_r2s_01_t1",
+ "title": "Budget Portland outdoor-work delays",
+ "type": "analyze",
+ "question": "The Portland maintenance scheduler is budgeting weather delays using Portland International Airport's 2024 observations. Work stops when a day's rainfall reaches 10 mm. How many days would have stopped work, what percentage of the observed days was that, and how many stayed below the trigger? Include the number of days available for this assessment.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "rain_delay_days": {
+     "type": "number",
+     "desc": "Days that would stop outdoor work.",
+     "unit": "days",
+     "critical": true,
+     "rounding": "integer"
+    },
+    "rain_delay_pct": {
+     "type": "number",
+     "desc": "Percentage of observed days that would stop outdoor work.",
+     "unit": "percent",
+     "critical": false,
+     "rounding": "6 decimal places"
+    },
+    "below_trigger_days": {
+     "type": "number",
+     "desc": "Observed days below the work-stoppage trigger.",
+     "unit": "days",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "observation_days": {
+     "type": "number",
+     "desc": "Days available for the assessment.",
+     "unit": "days",
+     "critical": false,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

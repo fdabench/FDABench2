@@ -1,0 +1,74 @@
+{
+ "task_id": "us_mortgage.22",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The management case volume equals the distinct identified complaints received in 2015–2026.",
+   "fails_when": "The case volume counts repeated records as separate complaints or includes undated records as dated cases."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "Dated intake rows reconcile to the case count plus the reported additional repeated-case rows.",
+   "fails_when": "The reconciliation fails or any of its counts is missing."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The unassigned-date count agrees with the complaint-feed records lacking a usable receipt date.",
+   "fails_when": "Undated feed records are omitted from the diagnostic or included in dated intake volume."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The report or query demonstrates deduplication of non-null complaint identifiers within the receipt-date window.",
+   "fails_when": "The method uses raw row count, counts null identifiers as cases, or uses a different window."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The quality evidence separately measures repeated identified records and records without receipt dates.",
+   "fails_when": "The evidence conflates those two defect populations or omits one."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The report explains why raw intake volume and identifiable case volume answer different management questions.",
+   "fails_when": "It describes the raw relation as one row per case or gives no reason for the reconciliation."
+  }
+ ]
+}

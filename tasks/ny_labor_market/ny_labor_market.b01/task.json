@@ -1,0 +1,51 @@
+{
+ "task_id": "ny_labor_market.b01",
+ "title": "Interpret shock-quarter monthly employment",
+ "type": "reconcile",
+ "persona_context": "You are a New York labor-market analytics lead preparing a recurring, auditable production brief.",
+ "question": "The continuity team is reconciling the 2020 shock quarter before an executive memo is released. Inspect the statewide QCEW record, apply the program's within-month reference rule, and show the first-month level, the three-month comparison mean, and the change to the last month. Include the percentage change and describe the reporting basis for the memo.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "april_employment": {
+     "type": "number",
+     "desc": "April monthly employment observation under the QCEW timing definition.",
+     "unit": "workers",
+     "rounding": "nearest worker"
+    },
+    "quarter_average_comparator": {
+     "type": "number",
+     "desc": "Arithmetic mean of the three monthly cells, retained only as a comparator.",
+     "unit": "workers",
+     "rounding": "nearest worker"
+    },
+    "april_to_june_change": {
+     "type": "number",
+     "desc": "June employment minus April employment.",
+     "unit": "workers",
+     "rounding": "nearest worker"
+    },
+    "timing_basis": {
+     "type": "string",
+     "desc": "Reference-period interpretation used for each monthly observation.",
+     "allowed_values": [
+      "Program reporting basis",
+      "Quarterly average basis",
+      "Month-end headcount basis"
+     ]
+    },
+    "relative_change_pct": {
+     "type": "number",
+     "desc": "Last-month employment minus first-month employment, divided by first-month employment.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    }
+   }
+  }
+ }
+}

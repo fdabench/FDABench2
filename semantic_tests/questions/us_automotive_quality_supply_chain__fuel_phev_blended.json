@@ -1,0 +1,55 @@
+{
+ "case": "us_automotive_quality_supply_chain__fuel_phev_blended",
+ "questions": [
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Across model years 2011 through 2013, how many distinct vehicle makes offered at least one blended plug-in hybrid vehicle with a driving range of at least 350 miles?",
+   "gold": "SELECT COUNT(DISTINCT make) AS make_count\nFROM fact_fuel_economy_vehicle\nWHERE model_year BETWEEN '2011' AND '2013'\n  AND phev_blended = 'true'\n  AND CAST(range_miles AS DOUBLE) >= 350",
+   "gold_base": 2.0,
+   "naive": "SELECT COUNT(DISTINCT make) AS make_count\nFROM fact_fuel_economy_vehicle\nWHERE model_year BETWEEN '2011' AND '2013'\n  AND fuel_type_2 = 'Electricity'\n  AND CAST(range_miles AS DOUBLE) >= 350",
+   "naive_reason": "The analyst assumes any dual-fuel vehicle with `fuel_type_2 = 'Electricity'` is a blended plug-in hybrid instead of filtering on `phev_blended = 'true'`, counting Chevrolet alongside Ford and Toyota.",
+   "naive_base": 3.0,
+   "heldout": {
+    "description": "Late-filed 2013 plug-in hybrid trims are loaded into the fuel economy table.",
+    "sql": [
+     "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('26358' AS fuel_vehicle_id, 'Honda' AS make, 'Accord' AS model, replace(raw_record_json, '33335', '26358') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33335' LIMIT 1"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 4.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In model year 2014, what percentage of vehicles in the fuel economy dataset are blended plug-in hybrids?",
+   "gold": "SELECT\n  COUNT(CASE WHEN phev_blended = 'true' THEN 1 END) * 100.0 / COUNT(*) AS blended_phev_pct\nFROM fact_fuel_economy_vehicle\nWHERE model_year = '2014'",
+   "gold_base": 0.0,
+   "naive": "SELECT\n  COUNT(CASE WHEN fuel_type_2 = 'Electricity' THEN 1 END) * 100.0 / COUNT(*) AS blended_phev_pct\nFROM fact_fuel_economy_vehicle\nWHERE model_year = '2014'",
+   "naive_reason": "The analyst checks `fuel_type_2 = 'Electricity'` to identify blended plug-in hybrids instead of using `phev_blended = 'true'`. In the current 2014 slice no electric or plug-in vehicles have been loaded yet, so both queries return 0.0.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Subsequent EPA fuel economy releases for model year 2014 add non-blended extended-range plug-in vehicles and blended plug-in hybrids.",
+    "sql": [
+     "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('26359' AS fuel_vehicle_id, '2014' AS model_year, replace(raw_record_json, '32655', '26359') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '32655' LIMIT 1",
+     "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('26361' AS fuel_vehicle_id, '2014' AS model_year, replace(raw_record_json, '33335', '26361') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33335' LIMIT 1"
+    ]
+   },
+   "gold_held": 2.5641025641025643,
+   "naive_held": 5.128205128205129
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across model years 2011 through 2013, what percentage of vehicles in the fuel economy dataset are E85 flex-fuel vehicles (with E85 as their secondary fuel type)?",
+   "gold": "SELECT\n  COUNT(CASE WHEN fuel_type_2 = 'E85' THEN 1 END) * 100.0 / COUNT(*) AS e85_pct\nFROM fact_fuel_economy_vehicle\nWHERE model_year BETWEEN '2011' AND '2013'",
+   "gold_base": 11.746031746031745,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

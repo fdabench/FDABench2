@@ -1,0 +1,6 @@
+{
+ "description": "Nowcast rows appear for a non-Overall age group (cloned US Overall Estimated rows relabelled to another existing RSV-NET age group); the US Overall metric must not change.",
+ "sql": [
+  "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ((SELECT MIN(age_group_code) FROM fact_hospitalization_weekly WHERE source_id = 'cdc_resp_net_rsv' AND age_group_code <> 'Overall') AS age_group_code) FROM fact_hospitalization_weekly WHERE source_id = 'cdc_resp_net_rsv' AND state_code = 'US' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND rate_type = 'Estimated' LIMIT 3"
+ ]
+}

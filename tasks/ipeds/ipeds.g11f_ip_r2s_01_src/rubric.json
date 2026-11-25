@@ -1,0 +1,69 @@
+{
+ "task_id": "ipeds.g11f_ip_r2s_01_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Checks Harvard’s library network size and the satellite share against its requested fiscal-year return.",
+   "fails_when": "The central outlet is omitted from the network size or the satellite share uses an incomplete network."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "All requested supporting quantities agree with the selected population and the stated units.",
+   "fails_when": "Any supporting count, amount, identifier, or percentage is missing or inconsistent with the requested calculation."
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "Uses Harvard’s requested fiscal-year library return and the library package’s coverage definition.",
+   "fails_when": "The requested institution, period, population, or selection procedure is replaced with a different one."
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "Numeric survey values are interpreted consistently and the calculation preserves the requested reporting grain.",
+   "fails_when": "Text sorting, unhandled missing values, or duplicated matches change the result."
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "The branch return omits the main or central library, so the reporting network contains an additional central outlet.",
+   "fails_when": "The branch field is assumed to cover the entire library network."
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "An unavailable branch return is distinct from a reported zero, and service outlets can include virtual libraries.",
+   "fails_when": "Unavailable returns are converted to zero or the resulting count is described as physical buildings only."
+  }
+ ]
+}

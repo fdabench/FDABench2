@@ -1,0 +1,6 @@
+{
+ "description": "40 small-value 2017 spend lines from Micro suppliers are re-reported (cloned): SME line count rises a lot while SME value share hardly changes.",
+ "sql": [
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * FROM fact_gcloud_sales_pre2019 WHERE year(return_month_start) = 2017 AND sme_status_at_time = 'Micro' AND evidenced_spend BETWEEN 0 AND 500 ORDER BY supplier_name, customer_name, return_month_start, evidenced_spend LIMIT 40"
+ ]
+}

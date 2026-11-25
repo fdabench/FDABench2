@@ -1,0 +1,85 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_01_src",
+ "items": [
+  {
+   "id": "result_1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reviewers whose lifetime playtime differs between the two records. The reported result agrees with the captured evidence.",
+   "fails_when": "The result is missing, has the wrong meaning, or differs from the reference beyond its tolerance."
+  },
+  {
+   "id": "result_2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Net lifetime playtime difference, payload minus dimension. The reported result agrees with the captured evidence.",
+   "fails_when": "The result is missing, has the wrong meaning, or differs from the reference beyond its tolerance."
+  },
+  {
+   "id": "result_3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Largest absolute lifetime playtime difference for a reviewer. The reported result agrees with the captured evidence.",
+   "fails_when": "The result is missing, has the wrong meaning, or differs from the reference beyond its tolerance."
+  },
+  {
+   "id": "result_4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reviewers whose lifetime playtime agrees between the two records. The reported result agrees with the captured evidence.",
+   "fails_when": "The result is missing, has the wrong meaning, or differs from the reference beyond its tolerance."
+  },
+  {
+   "id": "process_semantics",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Uses playtime from the requested app's captured review payload for each reviewer.",
+   "fails_when": "Playtime from the first captured app is substituted for the requested app's playtime."
+  },
+  {
+   "id": "process_population",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Calculates the requested outcome for the specified entity and captured population.",
+   "fails_when": "The calculation uses another entity, source period, or population."
+  },
+  {
+   "id": "foundation_evidence",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Reconciles the source evidence with the extracted representation before reporting the comparison.",
+   "fails_when": "The calculation relies on unsupported assumptions about the source's meaning."
+  },
+  {
+   "id": "foundation_contract",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Returns the requested measures in the stated business units and output format.",
+   "fails_when": "The answer is not valid JSON or uses inconsistent units or rounding."
+  }
+ ]
+}

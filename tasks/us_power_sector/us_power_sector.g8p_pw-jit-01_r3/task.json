@@ -1,0 +1,62 @@
+{
+ "task_id": "us_power_sector.g8p_pw-jit-01_r3",
+ "title": "TX 2022 generation close after a planning-workbook refresh",
+ "type": "report",
+ "persona_context": "You are a generation portfolio analyst preparing a state-year close for the planning team.",
+ "question": "The portfolio controls lead is reconciling a Texas planning workbook after a source refresh introduced competing historical records. Recompute the 2022 state close from the generation extract for the steering memo: give total MWh and an ordered three-source mix with each source's MWh and share of the state total, and leave a concise audit-ready handoff for finance.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "total_net_generation_mwh": {
+     "type": "number",
+     "unit": "MWh",
+     "rounding": "integer (nearest MWh)",
+     "desc": "State-year net generation, reported in MWh rounded to the nearest whole MWh."
+    },
+    "top_fuels": {
+     "type": "array",
+     "unit": "source contribution summary",
+     "rounding": "mixed",
+     "desc": "Exactly three source entries in descending order of total generation; each entry reports its source label, MWh contribution rounded to the nearest whole MWh, and share of the complete state-year total rounded to six decimal places; break equal contributions by source label in alphabetical order.",
+     "item_fields": {
+      "energy_source_code": {
+       "type": "string",
+       "desc": "Source label as recorded for the generation entry."
+      },
+      "net_generation_mwh": {
+       "type": "number",
+       "unit": "MWh",
+       "rounding": "integer (nearest MWh)",
+       "desc": "Generation contributed by this source, in MWh rounded to the nearest whole MWh."
+      },
+      "share": {
+       "type": "number",
+       "unit": "proportion",
+       "rounding": "6 decimals",
+       "desc": "This source’s share of the complete state-year generation, expressed as a proportion rounded to six decimal places."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

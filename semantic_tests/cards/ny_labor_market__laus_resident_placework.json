@@ -1,0 +1,317 @@
+{
+ "card_id": "ny_labor_market__laus_resident_placework",
+ "space": "ny_labor_market",
+ "key_cols": [
+  "county_name",
+  "report_month"
+ ],
+ "metric": {
+  "name": "NY county residence-based employment (LAUS)",
+  "description": "Number of employed persons living in a New York county in a given calendar month, from the BLS LAUS household survey (not seasonally adjusted, measure code '05'). It counts people by place of residence, not jobs by place of work, and is the sum of all LAUS series that resolve to that county and month.",
+  "unit": "persons (employed residents, not seasonally adjusted)",
+  "grain": [
+   {
+    "column": "county_name",
+    "meaning": "County name taken from xw_ny_county_fips.county_name. Each LAUS series_id (trimmed of whitespace) is matched to a row of xw_laus_series_area with laus_area_type_prefix = 'CN' (county-level area only), whose county_fips is then matched to xw_ny_county_fips.county_fips. Both matches are inner: series missing from either crosswalk are dropped, and the output is keyed by the county name, not the FIPS code."
+   },
+   {
+    "column": "report_month",
+    "meaning": "The observation's month, taken directly and unchanged from fact_laus_monthly_ny.report_month. Only rows whose period is one of 'M01' through 'M12' (monthly periods) contribute; the month is never rebuilt from the period code."
+   }
+  ],
+  "tables": [
+   "fact_laus_monthly_ny",
+   "xw_laus_series_area",
+   "xw_ny_county_fips"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Employment is the LAUS residence-based employed-persons count: only rows whose series_id ends with the measure code '05' (the last two characters of the series_id after trimming whitespace) are used. This is household-survey employment by place of residence, never QCEW establishment (place-of-work) jobs. The measure is read out of the series_id text itself; fact_laus_monthly_ny has no separate measure column.",
+   "misreading": "An analyst might use QCEW establishment jobs (place-of-work), or pick LAUS measure '04' (unemployed persons), '03' (unemployment rate) or '06' (labor force), or sum every measure for the county, producing a completely different number.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only not-seasonally-adjusted LAUS series are used: the first three characters of the trimmed series_id must be 'LAU'. Seasonally adjusted series (prefix 'LAS') and any other program's series are excluded.",
+   "misreading": "Someone might think any LAUS series qualifies and also include the seasonally adjusted counterpart, mixing or double counting, or might misread 'LAU' as a New York identifier rather than the not-seasonally-adjusted flag.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only county-level areas count: the series' row in xw_laus_series_area must have laus_area_type_prefix = 'CN'. Statewide, city, metro, and any sub-county areas are excluded even though they appear in the same table.",
+   "misreading": "An analyst might sum every area in the file, layering the New York State total (or metro areas that overlap several counties) on top of the county figures and massively over counting employment.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A series is assigned to a county only through the crosswalk xw_laus_series_area: the trimmed series_id from fact_laus_monthly_ny is matched to the trimmed series_id in the crosswalk, and the county is the crosswalk's county_fips. Series not found in the crosswalk are dropped entirely (inner match), and laus_area_code is never used as the county key.",
+   "misreading": "Someone might parse the county code directly out of the series_id text, or join on laus_area_code, or keep unmatched series with a null county — all of which misassign or retain series the certified report excludes.",
+   "sites": [
+    "s3",
+    "s10"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "County names come only from xw_ny_county_fips: its county_fips is matched to the crosswalk's county_fips, and the output uses that table's county_name. A county code with no row in xw_ny_county_fips is dropped (inner match) rather than shown as a code or blank name.",
+   "misreading": "Someone might report county_fips instead of names, or source names from another table with different spellings, or keep unmatched counties — breaking reconciliation with the certified report.",
+   "sites": [
+    "s4",
+    "s11",
+    "s12"
+   ],
+   "tests": [
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Only monthly observations count: period must fall between 'M01' and 'M12'. The annual-average row, period 'M13', and any other period value are excluded.",
+   "misreading": "Someone might include 'M13', treating the annual average as a 13th month or letting it inflate monthly and annual totals; or might filter months using a date column instead of period and accidentally keep non-monthly rows.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "Unpublished cells are missing, not zero: rows where value is NULL (typically flagged with footnote X in footnote_codes, though the code relies solely on value being NULL) are dropped before aggregation. A county-month whose only rows are NULL simply does not appear in the output.",
+   "misreading": "Someone might replace NULL with 0, inventing counties with zero employed residents that are really unpublished estimates, or might count rows to judge coverage instead of the value itself.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r8",
+   "statement": "The month attached to each figure is report_month exactly as stored in fact_laus_monthly_ny; it is used as-is for the output grain and is never rebuilt from the period code ('M01' etc.) or any other column.",
+   "misreading": "Someone might reconstruct the month from period plus a year field, or re-normalize report_month, which can shift, duplicate, or relabel months relative to the certified report.",
+   "sites": [
+    "s9"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r9",
+   "statement": "Within a county-month, the values of all surviving series are added: value is cast to DOUBLE and SUM'd, grouped by county_name and report_month. Grouping is on the county name (not county_fips), so two counties sharing a name would merge into one row; there is no averaging, deduplication, or rounding.",
+   "misreading": "Someone might assume exactly one series feeds each county-month and pick a single value, or use AVG or MAX, or group by county_fips instead of county_name — any of which changes the number wherever multiple series contribute to one county-month.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(value)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "laus_area_type_prefix = 'CN'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m12"
+   ],
+   "tids": [
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "JOIN series_area AS s ON s.series_id = l.series_id",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "JOIN county AS c ON c.county_fips = s.county_fips",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": [
+    "t02"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "l.series_prefix = 'LAU'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m08",
+    "m14"
+   ],
+   "tids": [
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "l.measure_code = '05'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m09",
+    "m15"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "l.period BETWEEN 'M01' AND 'M12'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "NOT l.value IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m11",
+    "m13"
+   ],
+   "tids": [
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "fact_laus_monthly_ny.report_month",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s10",
+   "fragment": "xw_laus_series_area.county_fips",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "xw_ny_county_fips.county_fips",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "xw_ny_county_fips.county_name",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s03"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 5,
+  "tests_run": 5
+ }
+}

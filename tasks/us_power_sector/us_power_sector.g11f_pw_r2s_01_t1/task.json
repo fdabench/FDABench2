@@ -1,0 +1,49 @@
+{
+ "task_id": "us_power_sector.g11f_pw_r2s_01_t1",
+ "title": "Alabama purchase rebate budget",
+ "type": "analysis",
+ "question": "Finance is modeling a 2% rebate on Alabama’s 2023 subbituminous coal purchases. How much did those deliveries cost before the rebate, how many dollars would the rebate return, and what net budget would remain? Include the total heat received in MMBtu so the energy buyer can reconcile the budget with deliveries.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "delivered_spend_dollars": {
+     "type": "number",
+     "description": "Total delivered purchase cost before the rebate.",
+     "critical": true,
+     "unit": "USD",
+     "rounding": "6 decimals",
+     "desc": "Delivered spend dollars for the scope stated in the request."
+    },
+    "rebate_dollars": {
+     "type": "number",
+     "description": "Amount returned by the proposed rebate.",
+     "critical": true,
+     "unit": "USD",
+     "rounding": "6 decimals",
+     "desc": "Rebate dollars for the scope stated in the request."
+    },
+    "net_budget_dollars": {
+     "type": "number",
+     "description": "Purchase budget remaining after the rebate.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "6 decimals",
+     "desc": "Net budget dollars for the scope stated in the request."
+    },
+    "received_heat_mmbtu": {
+     "type": "number",
+     "description": "Total heat contained in the purchased coal.",
+     "critical": false,
+     "unit": "MMBtu",
+     "rounding": "6 decimals",
+     "desc": "Received heat mmbtu for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

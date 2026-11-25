@@ -1,0 +1,73 @@
+{
+ "task_id": "us_retail_banking_supervision.03",
+ "title": "Reconcile multi-state card offerings",
+ "type": "quality",
+ "question": "A card-market footprint brief is due. Prepare the geographic product census and identify the states most represented in the survey, including coverage gaps that reviewers should see.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "survey_rows": {
+     "type": "integer",
+     "desc": "Rows in the card survey used for the source extract.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "expanded_offerings": {
+     "type": "integer",
+     "desc": "Total offerings represented across the requested geography.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "distinct_states": {
+     "type": "integer",
+     "desc": "Distinct states represented across the requested geography.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "null_state_rows": {
+     "type": "integer",
+     "desc": "Survey records with unavailable geographic coverage.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "top_states": {
+     "type": "list",
+     "desc": "Five states ordered by represented offering count, then state code. Each item carries the keys state, offering_count.",
+     "unit": "counts",
+     "rounding": "integer",
+     "item_fields": {
+      "state": {
+       "type": "string",
+       "desc": "State of the item."
+      },
+      "offering_count": {
+       "type": "number",
+       "desc": "Offering count of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 25,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 19,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 19
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

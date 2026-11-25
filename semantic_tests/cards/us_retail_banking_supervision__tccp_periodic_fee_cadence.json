@@ -1,0 +1,250 @@
+{
+ "card_id": "us_retail_banking_supervision__tccp_periodic_fee_cadence",
+ "space": "us_retail_banking_supervision",
+ "key_cols": [
+  "Institution Name"
+ ],
+ "metric": {
+  "name": "Annualized Periodic Credit Card Fee per Institution",
+  "description": "The total yearly cost, in source fee currency units, of the periodic fees that one institution charges across all of its rows in the credit card terms survey. Each row's annual fee counts once, its monthly fee counts twelve times, and its weekly fee counts fifty-two times. The row contributions are summed per institution. Periodic Fee Type is not used to select or weight anything.",
+  "unit": "currency units per year (the source fee columns are used as-is, with no currency conversion or rounding; the currency is whatever the survey records)",
+  "grain": [
+   {
+    "column": "Institution Name",
+    "meaning": "The value of the source column \"Institution Name\" from fact_cc_terms_survey, copied without trimming or case changes. Each distinct name is one output row. Rows whose name is NULL form a single output row with a NULL key."
+   }
+  ],
+  "tables": [
+   "fact_cc_terms_survey"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Fees are annualized by column, not by Periodic Fee Type. The Annual Fee is multiplied by 1, the Monthly Fee by 12, and the Weekly Fee by 52. The three products are added together for each row. Every row contributes all three columns, so a row that lists a monthly fee and a weekly fee gets both amounts counted, and the Periodic Fee Type text has no effect.",
+   "misreading": "An analyst would use Periodic Fee Type to decide which fee column applies to a row (for example, using only the Monthly Fee when the type is 'Monthly'), or would annualize only the fee that matches the type. Either choice drops fee amounts that this metric counts.",
+   "sites": [
+    "s8",
+    "s9"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Each fee column is read with a tolerant numeric conversion. Values DuckDB can read as numbers are used, and text it cannot read as a number becomes NULL and then 0.0. Examples of text that becomes 0.0 are a currency sign, a thousands separator, 'N/A', 'free', and a blank. A row with a missing or unreadable fee contributes 0 for that fee, and the row still counts toward its institution's total. No error is raised and no row is removed.",
+   "misreading": "An analyst would drop rows with missing or non-numeric fees, or would treat them as NULL and exclude them from the sum. They might also fail the load on text such as '$95' or '1,200'. The certified value keeps those rows and counts their unreadable fees as zero, so totals can be lower than a version that cleans these values first.",
+   "sites": [
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The value for an institution is the plain sum, over every row of fact_cc_terms_survey whose Institution Name equals that name, of the row's annualized fee. Duplicate rows, rows that repeat a product or plan, and rows with zero fees are all included. There is no deduplication, averaging, or filter. The name match is exact, so 'Chase' and 'chase ' form two separate institutions.",
+   "misreading": "An analyst would average the rows per institution, keep only one row per institution, deduplicate repeated product rows, or normalize names by trimming or lowercasing before grouping. Each of these changes the value. Averaging divides the total by the row count, which this metric never does.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The metric reads only the four columns \"Institution Name\", \"Annual Fee\", \"Monthly Fee\", and \"Weekly Fee\" from the table fact_cc_terms_survey. The column \"Periodic Fee Type\" is read but never used in the calculation, so it does not filter, weight, or select any row.",
+   "misreading": "An analyst would assume the metric takes a fee-type breakdown into account, or would add a filter such as only rows where Periodic Fee Type is 'Annual', which would give a different and incorrect result.",
+   "sites": [
+    "s10"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(annualized_periodic_fee)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "COALESCE(TRY_CAST(\"Annual Fee\" AS DOUBLE), 0.0)",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "COALESCE(TRY_CAST(\"Monthly Fee\" AS DOUBLE), 0.0)",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "COALESCE(TRY_CAST(\"Weekly Fee\" AS DOUBLE), 0.0)",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "TRY_CAST(\"Annual Fee\" AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "TRY_CAST(\"Monthly Fee\" AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "TRY_CAST(\"Weekly Fee\" AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "weekly_fee_amt * 52",
+   "ops": [
+    "drop_unit_constant"
+   ],
+   "mids": [
+    "m11"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "monthly_fee_amt * 12",
+   "ops": [
+    "drop_unit_constant"
+   ],
+   "mids": [
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "fact_cc_terms_survey.Annual Fee",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 8,
+  "tests_run": 8
+ }
+}

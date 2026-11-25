@@ -1,0 +1,154 @@
+{
+ "det": [
+  {
+   "id": "blank_disclosure_rows",
+   "field": "blank_disclosure_rows",
+   "check": "numeric_tolerance",
+   "expected": 44342,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "nonblank_only_mean_establishments",
+   "field": "nonblank_only_mean_establishments",
+   "check": "numeric_tolerance",
+   "expected": 4.7925,
+   "atol": 0.0001,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "published_mean_establishments",
+   "field": "published_mean_establishments",
+   "check": "numeric_tolerance",
+   "expected": 1508.5658,
+   "atol": 0.0001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "id": "published_rows",
+   "field": "published_rows",
+   "check": "numeric_tolerance",
+   "expected": 88297,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "id": "suppressed_rows",
+   "field": "suppressed_rows",
+   "check": "numeric_tolerance",
+   "expected": 636,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "zero_filled_mean_establishments",
+   "field": "zero_filled_mean_establishments",
+   "check": "numeric_tolerance",
+   "expected": 1497.7773,
+   "atol": 0.0001,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11r_05.trap.blank_disclosure_rows",
+   "kind": "naive",
+   "tag": "blank_disclosure_rows",
+   "detect": {
+    "field": "blank_disclosure_rows",
+    "value": 88933,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11r_05.trap.nonblank_only_mean_establishments",
+   "kind": "naive",
+   "tag": "nonblank_only_mean_establishments",
+   "detect": {
+    "field": "nonblank_only_mean_establishments",
+    "value": 44342,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11r_05.trap.published_mean_establishments",
+   "kind": "naive",
+   "tag": "published_mean_establishments",
+   "detect": {
+    "field": "published_mean_establishments",
+    "value": 636,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11r_05.trap.published_rows",
+   "kind": "naive",
+   "tag": "published_rows",
+   "detect": {
+    "field": "published_rows",
+    "value": 1497.7773,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "blank_disclosure_rows": 44342,
+   "nonblank_only_mean_establishments": 4.7925,
+   "published_mean_establishments": 1508.5658,
+   "published_rows": 88297,
+   "suppressed_rows": 636,
+   "zero_filled_mean_establishments": 1497.7773
+  },
+  "fingerprints": {
+   "blank_disclosure_rows": {
+    "context": "rows",
+    "correct": 44342,
+    "naive": 636,
+    "tol": 0
+   },
+   "nonblank_only_mean_establishments": {
+    "context": "establishments per source row",
+    "correct": 4.7925,
+    "naive": 1508.5658,
+    "tol": 0.0001
+   },
+   "published_mean_establishments": {
+    "context": "establishments per source row",
+    "correct": 1508.5658,
+    "naive": 1497.7773,
+    "tol": 0.0001
+   },
+   "published_rows": {
+    "context": "rows",
+    "correct": 88297,
+    "naive": 43955,
+    "tol": 0
+   },
+   "suppressed_rows": {
+    "context": "rows",
+    "correct": 636,
+    "naive": 88933,
+    "tol": 0
+   },
+   "zero_filled_mean_establishments": {
+    "context": "establishments per source row",
+    "correct": 1497.7773,
+    "naive": 1508.5658,
+    "tol": 0.0001
+   }
+  },
+  "cross_check": "Runtime computation independently verifies the requested slice.",
+  "program": "reference/gold.py"
+ }
+}

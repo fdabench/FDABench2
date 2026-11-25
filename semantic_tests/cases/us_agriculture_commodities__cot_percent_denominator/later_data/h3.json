@@ -1,0 +1,6 @@
+{
+ "description": "Early MIAX parallel listing: the MIAX HRS wheat contract reports in the three weeks before the transfer (2024-11-05 to 2024-11-19), cloned from the Minneapolis rows of those weeks under the MIAX market name.",
+ "sql": [
+  "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('WHEAT-HRSpring - MIAX FUTURES EXCHANGE' AS Market_and_Exchange_Names) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names = 'WHEAT-HRSpring - MINNEAPOLIS GRAIN EXCHANGE' AND \"Report_Date_as_YYYY-MM-DD\" BETWEEN '2024-11-05' AND '2024-11-19'"
+ ]
+}

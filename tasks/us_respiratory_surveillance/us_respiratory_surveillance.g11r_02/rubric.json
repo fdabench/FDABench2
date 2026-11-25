@@ -1,0 +1,93 @@
+{
+ "task_id": "us_respiratory_surveillance.g11r_02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The airport selection in noaa_weather.py is used to reject statewide_spatial_mean orders because a representative station does not supply the geographic support those orders require.",
+   "fails_when": "Calendar-complete airport records are accepted as a statewide spatial mean or source geography is never evaluated."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The New York precipitation measurement can support its station-proxy order while the identical measurements remain unsuitable for the separate statewide-average order.",
+   "fails_when": "The two New York orders are assigned the same acceptance decision merely because they read the same weather values."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Each order's valid-day numerator comes from its requested weather column, with calendar-month length as the coverage denominator.",
+   "fails_when": "Daily record presence is counted as TAVG availability or a temperature substitute is used to populate the TAVG order."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The rejected California TAVG order retains a null measurement mean and incurs no charge rather than receiving a zero-degree invented observation.",
+   "fails_when": "Missing TAVG values produce a numeric mean or a payable charge."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The measurement means apply the tenths-unit convention preserved by the NOAA extraction to temperature and precipitation before reporting physical units.",
+   "fails_when": "Raw tmax_c or prcp_mm strings are reported directly as Celsius or millimeters."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The payable total is assembled from accepted orders at their own measurement-day prices, leaving spatially rejected measurements visible in the rejection diagnostic.",
+   "fails_when": "Available but spatially unsuitable measurement-days earn payment or disappear from the spatial rejection total."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "WX-E and WX-F remain distinct commercial requests even though they share the same station, measurement, and month.",
+   "fails_when": "Deduplicating station-dates across orders collapses the two New York requests or merges their charges."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Order geography is resolved through dim_weather_station before selecting the requested state-month observations from fact_weather_station_daily.",
+   "fails_when": "Station identifiers are treated as state codes or the state-month selection is made without the station-to-state mapping."
+  }
+ ]
+}

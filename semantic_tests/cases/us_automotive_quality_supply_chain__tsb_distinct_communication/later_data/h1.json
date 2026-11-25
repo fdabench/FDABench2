@@ -1,0 +1,6 @@
+{
+ "description": "An existing AUDI service bulletin (11012481) is extended to more products: 7 additional product rows (the same models re-issued for model year 2025) are added under the same TSB/Document ID. Same communication, more applicability rows.",
+ "sql": [
+  "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_h1_' || substr(communication_row_id, 6) AS communication_row_id, '2025' AS model_year) FROM fact_manufacturer_communication WHERE nhtsa_id_number = '11012481' AND make = 'AUDI'"
+ ]
+}

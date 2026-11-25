@@ -1,0 +1,590 @@
+---
+scenario_id: steam_public_user_behavior_foundation
+sources:
+- id: steam_reviews_api
+  name: Steam User Reviews API
+  layer: user_review_behavior
+  official_url: https://partner.steamgames.com/doc/store/getreviews
+  description: 'Public English review endpoint for selected Steam apps. Captures review
+    text, review vote signals, public author metadata, playtime fields, Steam purchase
+    flags and early-access flags.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2015-07
+    end: 2026-04
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - game
+  - review
+  - public_reviewer
+  join_keys:
+  - steam_appid
+  - recommendationid
+  - author.steamid
+  join_strength: strong
+  supports_tables:
+  - fact_steam_review
+  - dim_review_author_public
+  - fact_review_vote_signal
+  - fact_review_purchase_signal
+  outputs:
+  - output/datasets/steam_reviews_api/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_steam_reviews
+  implementation_status: implemented
+  companion_docs:
+  - https://partner.steamgames.com/doc/store/getreviews
+- id: zenodo_steam_reviews_2010_2019
+  name: Zenodo Steam Reviews historical CSV
+  layer: historical_review_behavior
+  official_url: https://zenodo.org/records/4309818
+  fetch_url: https://zenodo.org/records/4309818/files/steam_reviews.csv?download=1
+  description: 'Public Zenodo record containing Steam review data from 2010 to February
+    2019, originally acquired from public Steam review data. Used to give the review
+    behavior layer a multi-year historical span from public records.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2010-01
+    end: 2019-02
+    last_extracted: '2026-05-21T04:52:31.646665+00:00'
+  entities:
+  - game
+  - review
+  join_keys:
+  - title
+  - date_posted
+  join_strength: moderate
+  supports_tables:
+  - fact_zenodo_historical_steam_review
+  outputs:
+  - output/datasets/zenodo_steam_reviews_2010_2019/
+  - output/datasets/tables/
+  script: scripts/extend_historical_span.py::load_zenodo_steam_reviews
+  implementation_status: implemented
+  companion_docs:
+  - https://zenodo.org/records/4309818
+- id: steam_appdetails_api
+  name: Steam Store appdetails API
+  layer: game_catalog
+  official_url: https://store.steampowered.com/api/appdetails
+  description: 'Public Steam store app metadata including game descriptions, developers,
+    publishers, genres, categories, platforms, requirements, pricing, screenshots,
+    movies, recommendations and release fields.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2015-07
+    end: 2026-04
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - game
+  - developer
+  - publisher
+  - genre
+  - category
+  - platform_requirement
+  - media_asset
+  join_keys:
+  - steam_appid
+  join_strength: strong
+  supports_tables:
+  - dim_game
+  - dim_game_developer
+  - bridge_game_developer
+  - dim_game_publisher
+  - bridge_game_publisher
+  - dim_game_genre
+  - bridge_game_genre
+  - dim_game_category
+  - bridge_game_category
+  - dim_platform_requirement
+  - dim_content_descriptor
+  - bridge_game_content_descriptor
+  - dim_media_asset
+  outputs:
+  - output/datasets/steam_appdetails_api/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_steam_appdetails
+  implementation_status: implemented
+  companion_docs:
+  - https://store.steampowered.com/api/appdetails
+- id: steam_store_html
+  name: Steam Store app HTML snapshots
+  layer: platform_policy
+  official_url: https://store.steampowered.com/
+  description: 'Public English Steam store pages for selected apps, preserved as raw
+    non-structured HTML evidence for layout, marketing copy, tags, reviews, requirements,
+    media placement and age/price display.
+
+'
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - game
+  - source_document
+  join_keys:
+  - steam_appid
+  join_strength: strong
+  supports_tables:
+  - dim_source_document
+  outputs:
+  - output/documents/steam_store_html/
+  script: scripts/bootstrap.py::fetch_store_html
+  implementation_status: implemented
+  parse_audit: not_applicable - raw HTML snapshots are evidence documents, not structural
+    table projections.
+  companion_docs:
+  - https://store.steampowered.com/
+- id: steam_hardware_survey
+  name: Steam Hardware & Software Survey
+  layer: device_environment
+  official_url: https://store.steampowered.com/hwsurvey/
+  description: 'Public aggregate device and software environment tables covering GPU,
+    CPU, RAM, OS, language, VR headsets, display resolution and related player hardware
+    dimensions.
+
+'
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - hardware_category
+  - device_environment
+  join_keys:
+  - survey_category
+  - item_name
+  join_strength: moderate
+  supports_tables:
+  - dim_hardware_category
+  - fact_hardware_survey_item
+  outputs:
+  - output/datasets/steam_hardware_survey/
+  - output/documents/steam_hardware_survey/
+  script: scripts/bootstrap.py::fetch_hardware_survey
+  implementation_status: implemented
+  companion_docs:
+  - https://store.steampowered.com/hwsurvey/
+- id: cheapshark_api
+  name: CheapShark public deals and stores API
+  layer: price_payment_proxy
+  official_url: https://apidocs.cheapshark.com/
+  description: 'Public no-key API for PC game stores, game lookup and deal/price snapshots.
+    Used as a public price/payment proxy, not as transaction data.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - game
+  - store
+  - deal
+  join_keys:
+  - steamAppID
+  - storeID
+  - dealID
+  join_strength: moderate
+  supports_tables:
+  - dim_store
+  - fact_cheapshark_deal
+  outputs:
+  - output/datasets/cheapshark_api/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_cheapshark
+  implementation_status: implemented
+  companion_docs:
+  - https://apidocs.cheapshark.com/
+- id: wikimedia_pageviews
+  name: Wikimedia Pageviews API
+  layer: search_attention_proxy
+  official_url: https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html
+  description: 'Public English Wikipedia monthly pageviews for selected game pages.
+    Used as an attention/search-demand proxy, not as private user search logs.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2015-07
+    end: 2026-04
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - attention_page
+  - game
+  - time
+  join_keys:
+  - wiki_title
+  - month
+  join_strength: moderate
+  supports_tables:
+  - dim_attention_page
+  - fact_wikimedia_pageview
+  outputs:
+  - output/datasets/wikimedia_pageviews/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_wikimedia_pageviews
+  implementation_status: implemented
+  companion_docs:
+  - https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html
+- id: steam_news_api
+  name: Steam News API
+  layer: platform_policy
+  official_url: https://developer.valvesoftware.com/wiki/Steam_Web_API
+  description: 'Public Steam app news endpoint used to collect app-update and community
+    announcement records with preserved text snippets and source URLs.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: 2015-07
+    end: 2026-04
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - game
+  - source_document
+  join_keys:
+  - steam_appid
+  - gid
+  join_strength: strong
+  supports_tables:
+  - fact_steam_news
+  outputs:
+  - output/datasets/steam_news_api/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_steam_news
+  implementation_status: implemented
+  companion_docs:
+  - https://developer.valvesoftware.com/wiki/Steam_Web_API
+- id: steam_news_rss_xml
+  name: Steam app news RSS/XML feeds
+  layer: xml_feed_reference
+  official_url: https://store.steampowered.com/feeds/news/app/730/
+  description: 'Public XML/RSS feeds for selected Steam app news pages. Captured as
+    XML non-structured source material and parsed into a separate RSS item fact table
+    for comparison with the JSON news API.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: xml
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - game
+  - source_document
+  join_keys:
+  - steam_appid
+  - guid
+  join_strength: strong
+  supports_tables:
+  - fact_steam_rss_item
+  - dim_source_document
+  outputs:
+  - output/datasets/steam_news_rss_xml/
+  - output/documents/steam_news_rss_xml/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_steam_rss_xml
+  implementation_status: implemented
+  companion_docs:
+  - https://store.steampowered.com/feeds/news/app/730/
+- id: steam_search_and_comingsoon
+  name: Steam search suggestions and coming-soon public pages
+  layer: release_reservation_proxy
+  official_url: https://store.steampowered.com/search/
+  description: 'Public Steam search suggestion responses and coming-soon search results.
+    Used as public search/reservation proxy signals where private search, wishlist
+    and reservation events are unavailable.
+
+'
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - game
+  - search_suggestion
+  - upcoming_release
+  join_keys:
+  - query_term
+  - steam_appid
+  join_strength: moderate
+  supports_tables:
+  - fact_search_suggestion
+  - fact_upcoming_release_signal
+  outputs:
+  - output/datasets/steam_search_and_comingsoon/
+  - output/documents/steam_search_and_comingsoon/
+  script: scripts/bootstrap.py::fetch_search_and_comingsoon
+  implementation_status: implemented
+  companion_docs:
+  - https://store.steampowered.com/search/
+- id: rich_nonstructured_docs
+  name: Gaming industry PDFs, Markdown references and consumer-protection reports
+  layer: industry_reference
+  official_url: https://www.theesa.com/resources/essential-facts-about-the-us-video-game-industry/
+  description: 'Public English PDF, Markdown and HTML materials that make the structured
+    gaming behavior data easier to interpret: industry reports, age-rating guidance,
+    dark-pattern/payment context, and Valve open-source platform references.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: mixed
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2022-09
+    end: 2026-05
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - source_document
+  join_keys:
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_source_document
+  outputs:
+  - output/documents/rich_nonstructured_docs/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_rich_nonstructured_docs
+  implementation_status: implemented
+  parse_audit: not_applicable - PDF, Markdown and policy pages are non-structured
+    evidence materials.
+  companion_docs:
+  - https://www.theesa.com/resources/essential-facts-about-the-us-video-game-industry/
+- id: esa_pdf_report_archive
+  name: ESA Essential Facts PDF report archive
+  layer: industry_reference
+  official_url: https://www.theesa.com/resources/essential-facts-about-the-us-video-game-industry/
+  description: 'Public ESA report archive with annual PDF reports about player behavior,
+    spending, demographics, communities, accessibility and industry context. Captured
+    as raw PDF evidence documents.
+
+'
+  acquisition_mode: index_then_leaves
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 1999
+    end: 2026
+    last_extracted: '2026-05-21T06:14:28.870077+00:00'
+  entities:
+  - source_document
+  join_keys:
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_source_document
+  outputs:
+  - output/documents/esa_pdf_report_archive/
+  - output/datasets/tables/
+  script: scripts/expand_nonstructured_archive.py::fetch_esa_pdf_report_archive
+  implementation_status: implemented
+  parse_audit: not_applicable - PDFs are non-structured evidence materials.
+  companion_docs:
+  - https://www.theesa.com/resources/essential-facts-about-the-us-video-game-industry/
+- id: game_rating_safety_html_assets
+  name: Game ratings and safety HTML/image archive
+  layer: consumer_protection_reference
+  official_url: https://www.esrb.org/ratings-guide/
+  description: 'Public English ratings, rating-process, parental-control and privacy/safety
+    pages from game-rating bodies, plus visible rating/guide image assets where available.
+
+'
+  acquisition_mode: html_capture
+  artifact_format: mixed
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-21T06:14:28.870077+00:00'
+  entities:
+  - source_document
+  join_keys:
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_source_document
+  outputs:
+  - output/documents/game_rating_safety_html_assets/
+  - output/datasets/tables/
+  script: scripts/expand_nonstructured_archive.py::fetch_game_rating_safety_html_assets
+  implementation_status: implemented
+  parse_audit: not_applicable - HTML/images are non-structured evidence materials.
+  companion_docs:
+  - https://www.esrb.org/ratings-guide/
+- id: valve_open_source_markdown_text
+  name: Valve open-source Markdown and text references
+  layer: open_source_reference
+  official_url: https://github.com/ValveSoftware
+  description: 'Public Markdown and plain-text references from ValveSoftware GitHub
+    repositories, used as platform/runtime context for Steam Deck, Proton, Linux gaming
+    and networking behavior.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: mixed
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-21T06:14:28.870077+00:00'
+  entities:
+  - source_document
+  join_keys:
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_source_document
+  outputs:
+  - output/documents/valve_open_source_markdown_text/
+  - output/datasets/tables/
+  script: scripts/expand_nonstructured_archive.py::fetch_valve_open_source_markdown_text
+  implementation_status: implemented
+  parse_audit: not_applicable - Markdown and text files are non-structured evidence
+    materials.
+  companion_docs:
+  - https://github.com/ValveSoftware
+- id: public_crawl_xml_txt_indexes
+  name: Public XML sitemap and robots text indexes
+  layer: methodology_reference
+  official_url: https://store.steampowered.com/sitemap.xml
+  description: 'Public sitemap XML and robots.txt files from in-scope public domains.
+    These document crawl boundaries and source-discovery surfaces for refresh workflows.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: mixed
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-21T06:14:28.870077+00:00'
+  entities:
+  - source_document
+  join_keys:
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_source_document
+  outputs:
+  - output/documents/public_crawl_xml_txt_indexes/
+  - output/datasets/tables/
+  script: scripts/expand_nonstructured_archive.py::fetch_public_crawl_xml_txt_indexes
+  implementation_status: implemented
+  parse_audit: not_applicable - XML/TXT index files are non-structured crawl evidence.
+  companion_docs:
+  - https://store.steampowered.com/sitemap.xml
+- id: reference_docs
+  name: English public documentation and support pages
+  layer: methodology_reference
+  official_url: https://partner.steamgames.com/doc/store/getreviews
+  description: 'English public documentation corpus for interpreting Steam reviews,
+    Steam store behavior, refunds, Steam Deck compatibility, CheapShark deal fields
+    and Wikimedia pageview metrics.
+
+'
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2026-05
+    end: 2026-05
+    last_extracted: '2026-05-21T03:59:43.299987+00:00'
+  entities:
+  - source_document
+  join_keys:
+  - source_url
+  join_strength: weak
+  supports_tables:
+  - dim_source_document
+  outputs:
+  - output/documents/reference_docs/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_reference_docs
+  implementation_status: implemented
+  parse_audit: not_applicable - documentation pages are non-structured evidence materials.
+  companion_docs:
+  - https://partner.steamgames.com/doc/store/getreviews
+
+- id: steamspy_api
+  name: SteamSpy independent ownership/engagement estimates
+  layer: user_review_behavior
+  official_url: https://steamspy.com/api.php
+  description: 'SteamSpy is an independent third-party estimator of Steam ownership and engagement. owners is a wide range and positive/negative review counts differ from Steam''s own API - the same quantities from a second source that genuinely disagrees. Parallel to Steam-sourced review facts, not reconciled.'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope: {start: 2026-06, end: 2026-06, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [game]
+  join_keys: [steam_appid]
+  join_strength: strong
+  supports_tables: [fact_steamspy_metrics]
+  outputs: [output/datasets/steamspy_api/raw/, output/datasets/steamspy_api/tables/]
+  script: scripts/fetch_steamspy.py
+  implementation_status: implemented
+  notes: 'SteamSpy owners range + positive/negative diverge from the Steam reviews API counts; not reconciled. Join by steam_appid.'

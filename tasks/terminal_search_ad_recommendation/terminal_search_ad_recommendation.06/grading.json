@@ -1,0 +1,115 @@
+{
+ "det": [
+  {
+   "field": "train_judgments",
+   "check": "numeric_tolerance",
+   "expected": 781638,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "test_judgments",
+   "check": "numeric_tolerance",
+   "expected": 336373,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "test_query_entities",
+   "check": "numeric_tolerance",
+   "expected": 14496,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "test_mean_depth",
+   "check": "numeric_tolerance",
+   "expected": 23.20454,
+   "critical": true,
+   "atol": 5e-06
+  },
+  {
+   "field": "excluded_judgments",
+   "check": "numeric_tolerance",
+   "expected": 1503277,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "test_text_entities",
+   "check": "numeric_tolerance",
+   "expected": 14488,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "test_text_collision_rows",
+   "check": "numeric_tolerance",
+   "expected": 496,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.06.a9f_test_population",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "fingerprint_ref": "test_population",
+   "detect": {
+    "field": "test_judgments",
+    "value": 638016,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.06.a9f_train_population",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "fingerprint_ref": "train_population",
+   "detect": {
+    "field": "train_judgments",
+    "value": 1983272,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.06.a9f_test_entities",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "fingerprint_ref": "test_entities",
+   "detect": {
+    "field": "test_query_entities",
+    "value": 30969,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.06.a9f_text_depth",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "fingerprint_ref": "text_depth",
+   "detect": {
+    "field": "test_mean_depth",
+    "value": 23.21735,
+    "atol": 5e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "train_judgments": 781638,
+   "test_judgments": 336373,
+   "test_query_entities": 14496,
+   "test_mean_depth": 23.20454,
+   "excluded_judgments": 1503277,
+   "test_text_entities": 14488,
+   "test_text_collision_rows": 496
+  },
+  "program": "reference/gold.py"
+ }
+}

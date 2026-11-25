@@ -1,0 +1,354 @@
+{
+ "det": [
+  {
+   "field": "series_periods",
+   "check": "list_exact",
+   "expected": [
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-10-01",
+     "observation_count": 48,
+     "series_name": "CORCCACBS"
+    },
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-10-01",
+     "observation_count": 48,
+     "series_name": "DRCCLACBS"
+    },
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-10-01",
+     "observation_count": 48,
+     "series_name": "DRCLACBS"
+    },
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-12-01",
+     "observation_count": 144,
+     "series_name": "REVOLSL"
+    },
+    {
+     "first_month": "2005-01-01",
+     "last_month": "2009-10-01",
+     "observation_count": 20,
+     "series_name": "TDSP"
+    },
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-12-01",
+     "observation_count": 144,
+     "series_name": "TOTALSL"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "common_dates",
+   "check": "numeric_tolerance",
+   "expected": 20,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "long_format_observations",
+   "check": "numeric_tolerance",
+   "expected": 452,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "common_panel_observations",
+   "check": "numeric_tolerance",
+   "expected": 120,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "common_panel_retention_pct",
+   "check": "numeric_tolerance",
+   "expected": 26.55,
+   "critical": true,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11r_03.series_periods.macro_inner_join_short_history",
+   "ku_id": "us_retail_banking_supervision.macro_series_date_coverage",
+   "kind": "naive",
+   "tag": "macro_inner_join_short_history",
+   "detect": {
+    "field": "series_periods",
+    "value": [
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "CORCCACBS"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "DRCCLACBS"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "DRCLACBS"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "REVOLSL"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "TDSP"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "TOTALSL"
+     }
+    ],
+    "atol": 0
+   },
+   "fingerprint_ref": "series_periods"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11r_03.common_dates.union_dates_as_common",
+   "ku_id": "us_retail_banking_supervision.macro_series_date_coverage",
+   "kind": "naive",
+   "tag": "union_dates_as_common",
+   "detect": {
+    "field": "common_dates",
+    "value": 144,
+    "atol": 0
+   },
+   "fingerprint_ref": "common_dates"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11r_03.long_format_observations.common_panel_as_full_history",
+   "ku_id": "us_retail_banking_supervision.macro_series_date_coverage",
+   "kind": "naive",
+   "tag": "common_panel_as_full_history",
+   "detect": {
+    "field": "long_format_observations",
+    "value": 120,
+    "atol": 0
+   },
+   "fingerprint_ref": "long_format_observations"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11r_03.common_panel_observations.full_history_as_common_panel",
+   "ku_id": "us_retail_banking_supervision.macro_series_date_coverage",
+   "kind": "naive",
+   "tag": "full_history_as_common_panel",
+   "detect": {
+    "field": "common_panel_observations",
+    "value": 452,
+    "atol": 0
+   },
+   "fingerprint_ref": "common_panel_observations"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11r_03.common_panel_retention_pct.coverage_denominator",
+   "ku_id": "us_retail_banking_supervision.macro_series_date_coverage",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "common_panel_retention_pct",
+    "value": 100.0,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "common_panel_retention_pct"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11r_03.recommended_denominator.wrong_comparison_basis",
+   "ku_id": "us_retail_banking_supervision.macro_series_date_coverage",
+   "kind": "naive",
+   "tag": "wrong_comparison_basis",
+   "detect": {
+    "field": "recommended_denominator",
+    "value": "Separate series histories",
+    "atol": 0
+   },
+   "fingerprint_ref": "recommended_denominator"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "common_dates": 20,
+   "common_panel_observations": 120,
+   "common_panel_retention_pct": 26.55,
+   "long_format_observations": 452,
+   "series_periods": [
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-10-01",
+     "observation_count": 48,
+     "series_name": "CORCCACBS"
+    },
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-10-01",
+     "observation_count": 48,
+     "series_name": "DRCCLACBS"
+    },
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-10-01",
+     "observation_count": 48,
+     "series_name": "DRCLACBS"
+    },
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-12-01",
+     "observation_count": 144,
+     "series_name": "REVOLSL"
+    },
+    {
+     "first_month": "2005-01-01",
+     "last_month": "2009-10-01",
+     "observation_count": 20,
+     "series_name": "TDSP"
+    },
+    {
+     "first_month": "1998-01-01",
+     "last_month": "2009-12-01",
+     "observation_count": 144,
+     "series_name": "TOTALSL"
+    }
+   ]
+  },
+  "fingerprints": {
+   "common_dates": {
+    "context": "common dates",
+    "correct": 20,
+    "naive": 144,
+    "tol": 0
+   },
+   "common_panel_observations": {
+    "context": "common-date observations",
+    "correct": 120,
+    "naive": 452,
+    "tol": 0
+   },
+   "common_panel_retention_pct": {
+    "context": "observation retention percent",
+    "correct": 26.55,
+    "naive": 100.0,
+    "tol": 0.01
+   },
+   "long_format_observations": {
+    "context": "macro observations",
+    "correct": 452,
+    "naive": 120,
+    "tol": 0
+   },
+   "recommended_denominator": {
+    "correct": "Common dates",
+    "naive": "Separate series histories",
+    "tol": 0
+   },
+   "series_count": {
+    "context": "macro series",
+    "correct": 6,
+    "naive": null,
+    "tol": 0
+   },
+   "series_periods": {
+    "correct": [
+     {
+      "first_month": "1998-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 48,
+      "series_name": "CORCCACBS"
+     },
+     {
+      "first_month": "1998-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 48,
+      "series_name": "DRCCLACBS"
+     },
+     {
+      "first_month": "1998-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 48,
+      "series_name": "DRCLACBS"
+     },
+     {
+      "first_month": "1998-01-01",
+      "last_month": "2009-12-01",
+      "observation_count": 144,
+      "series_name": "REVOLSL"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "TDSP"
+     },
+     {
+      "first_month": "1998-01-01",
+      "last_month": "2009-12-01",
+      "observation_count": 144,
+      "series_name": "TOTALSL"
+     }
+    ],
+    "naive": [
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "CORCCACBS"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "DRCCLACBS"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "DRCLACBS"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "REVOLSL"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "TDSP"
+     },
+     {
+      "first_month": "2005-01-01",
+      "last_month": "2009-10-01",
+      "observation_count": 20,
+      "series_name": "TOTALSL"
+     }
+    ],
+    "tol": 0
+   }
+  },
+  "cross_check": "agree:SQL-period-aggregate-and-Python-date-intersection",
+  "program": "reference/gold.py"
+ }
+}

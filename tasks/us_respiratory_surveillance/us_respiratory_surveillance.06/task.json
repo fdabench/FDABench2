@@ -1,0 +1,67 @@
+{
+ "task_id": "us_respiratory_surveillance.06",
+ "title": "Weather network coverage and the Texas heat example",
+ "type": "analyze",
+ "persona_context": "You are the respiratory-surveillance analyst writing a cautious weather association brief.",
+ "question": "Our respiratory-health slide describes the weather feed as statewide climate data. Assess whether that wording is defensible and establish the network's actual jurisdiction and station coverage. Use Texas in July 2024 as the worked example: identify the observing station, calculate the mean daily high in Celsius, and count days above 35 degrees Celsius. Include the source evidence needed to defend the temperature calculation and geographic interpretation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/brief.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "mean_daily_high_c": {
+     "type": "number",
+     "desc": "Mean of usable July 2024 daily maximum temperatures for the Texas station, expressed in degrees Celsius; round to six decimals.",
+     "unit": "degrees Celsius"
+    },
+    "hot_days": {
+     "type": "number",
+     "desc": "Number of distinct July 2024 dates at the Texas station whose usable daily maximum exceeds 35 degrees Celsius.",
+     "unit": "days"
+    },
+    "entities": {
+     "type": "number",
+     "desc": "Distinct jurisdictions represented in the weather station register.",
+     "unit": "jurisdictions"
+    },
+    "stations": {
+     "type": "number",
+     "desc": "Distinct observing stations in the weather station register.",
+     "unit": "stations"
+    },
+    "texas_station": {
+     "type": "string",
+     "desc": "Station identifier assigned to Texas in the station register."
+    },
+    "geographic_interpretation": {
+     "type": "string",
+     "desc": "Interpretation supported by the weather coverage review.",
+     "allowed_values": [
+      "Representative station series",
+      "Spatially averaged station series",
+      "Area-weighted jurisdiction series"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 19,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

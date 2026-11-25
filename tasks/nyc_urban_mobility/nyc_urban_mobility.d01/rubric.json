@@ -1,0 +1,71 @@
+{
+ "task_id": "nyc_urban_mobility.d01",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Every observed January yellow provider code has exactly one output row, with its count and percentage included in the complete January trip population.",
+   "fails_when": "Fails when an observed code is omitted, duplicated, or its percentage uses a filtered provider subset."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provider names are resolved from the yellow trip dictionary and remain paired with the numeric codes found in the parquet.",
+   "fails_when": "Fails when a code is renamed from an unrelated table or a numeric code is presented without its documented label."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported provider-group count equals the number of groups in the source, and the grouped counts sum to the reported source total.",
+   "fails_when": "Fails when either the group cardinality or the conservation sum disagrees with the source population."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The computation independently groups source rows by VendorID and compares that grouped result with a raw row count.",
+   "fails_when": "Fails when the grouping is performed only on a prefiltered provider list or lacks an independent population check."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The parquet supplies trip-row counts while the named dictionary supplies provider labels, with the two source roles kept separate.",
+   "fails_when": "Fails when the dictionary is counted as trip data or labels are inferred without reading the declared legend."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The output reports unresolved observed codes separately from the dictionary’s defined codes and does not invent zero-count providers.",
+   "fails_when": "Fails when absent legend codes are emitted as observed groups or unresolved source rows disappear from the reconciliation."
+  }
+ ]
+}

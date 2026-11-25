@@ -1,0 +1,46 @@
+{
+ "task_id": "us_agriculture_commodities.g11s_agr_rev_01_k",
+ "title": "Corn baseline for the archived meeting exhibit",
+ "type": "analyze",
+ "persona_context": "U.S. agriculture commodities analyst supporting the grain planning team.",
+ "question": "The controller is rebuilding the corn exhibit used at the December 18, 2025 inventory meeting. For U.S. corn in 2025/26, what production, total supply and year-end inventory did that meeting's outlook support, and how large was the inventory relative to annual use? Add a short calculation note for the archive.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "production_mbu": {
+     "type": "number",
+     "desc": "Expected U.S. corn production for the requested brief.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": true
+    },
+    "total_supply_mbu": {
+     "type": "number",
+     "desc": "Corn available over the marketing year.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": false
+    },
+    "ending_stocks_mbu": {
+     "type": "number",
+     "desc": "Corn expected to remain at the end of the marketing year.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": true
+    },
+    "stocks_to_use_pct": {
+     "type": "number",
+     "desc": "Expected year-end inventory as a percentage of annual corn use.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

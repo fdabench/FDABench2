@@ -1,0 +1,71 @@
+{
+ "task_id": "us_retail_banking_supervision.04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The bridge_rows total combines every dimension variant with one explicit row for each unresolved complaint name.",
+   "fails_when": "Fails when unresolved names are dropped or variant rows are deduplicated away."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports names_requiring_resolution from a left anti-join of complaint names against the dimension variant set.",
+   "fails_when": "Fails when unresolved names are assumed to be zero because canonical entities exist."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "affiliate_review_rows counts variants attached to entities that have multiple raw-name variants.",
+   "fails_when": "Fails when affiliate review is inferred from complaint frequency or omitted."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report explains that raw_name_variants is expanded before matching complaint names.",
+   "fails_when": "Fails when matching is performed only against company_name_canonical."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The trajectory shows an exact-string match count as a diagnostic rather than as the released bridge size.",
+   "fails_when": "Fails when the exact canonical match count is substituted for the variant-aware bridge."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer keeps entity count, variant-row count, and bridge-row count as different grains.",
+   "fails_when": "Fails when these populations are treated as interchangeable."
+  }
+ ]
+}

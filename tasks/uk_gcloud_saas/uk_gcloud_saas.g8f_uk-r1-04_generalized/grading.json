@@ -1,0 +1,120 @@
+{
+ "det": [
+  {
+   "field": "findings",
+   "expected": [
+    {
+     "defect_kind": "currency_formatted_amounts_rejected_by_direct_cast",
+     "location": "fact_dept_spend_over25k.amount_gbp",
+     "magnitude": 3336
+    },
+    {
+     "defect_kind": "missing_amount_values",
+     "location": "fact_dept_spend_over25k.amount_gbp",
+     "magnitude": 0
+    }
+   ],
+   "critical": true,
+   "check": "field_equals"
+  },
+  {
+   "field": "included_rows",
+   "expected": 3336,
+   "critical": true,
+   "check": "numeric_tolerance",
+   "atol": 0
+  },
+  {
+   "field": "parsed_total_gbp",
+   "expected": 991030034.0,
+   "critical": true,
+   "check": "numeric_tolerance",
+   "atol": 0.01
+  },
+  {
+   "field": "review_rows",
+   "expected": 0,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0
+  },
+  {
+   "field": "total_rows",
+   "expected": 3336,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-04_generalized.trap.currency_formatted_rows",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "currency_formatted_rows",
+    "value": 0,
+    "atol": 0
+   },
+   "description": "Currency formatting ignored"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-04_generalized.trap.included_rows",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "included_rows",
+    "value": 0,
+    "atol": 0
+   },
+   "description": "Currency strings omitted by direct cast"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-04_generalized.trap.parsed_total_gbp",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "parsed_total_gbp",
+    "value": 0.0,
+    "atol": 0.01
+   },
+   "description": "Uncleaned direct cast"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-04_generalized.trap.review_rows",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "review_rows",
+    "value": 3336,
+    "atol": 0
+   },
+   "description": "Unavailable rows silently excluded"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "findings": [
+    {
+     "defect_kind": "currency_formatted_amounts_rejected_by_direct_cast",
+     "location": "fact_dept_spend_over25k.amount_gbp",
+     "magnitude": 3336
+    },
+    {
+     "defect_kind": "missing_amount_values",
+     "location": "fact_dept_spend_over25k.amount_gbp",
+     "magnitude": 0
+    }
+   ],
+   "included_rows": 3336,
+   "parsed_total_gbp": 991030034.0,
+   "review_rows": 0,
+   "total_rows": 3336
+  },
+  "script": "reference/gold.py"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "task_id": "us_mortgage.g11r_12",
+ "title": "Reconcile transition populations",
+ "type": "analyze",
+ "persona_context": "Portfolio Operations",
+ "question": "Portfolio Operations needs a row-grain reconciliation for the servicing portfolio feed. Report counts for deal summaries, loan-month observations, and transition records, identify how many transition records have a populated state field, and confirm the total feed rows.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "deal_summary_rows": {
+     "type": "number",
+     "desc": "Rows classified as deal summaries.",
+     "critical": true
+    },
+    "loan_month_rows": {
+     "type": "number",
+     "desc": "Rows classified as loan-month observations.",
+     "critical": false
+    },
+    "transition_rows": {
+     "type": "number",
+     "desc": "Rows classified as transition records.",
+     "critical": true
+    },
+    "populated_transition_state_rows": {
+     "type": "number",
+     "desc": "Transition records with a populated state field.",
+     "critical": false
+    },
+    "total_feed_rows": {
+     "type": "number",
+     "desc": "Total rows in the servicing portfolio feed.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

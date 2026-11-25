@@ -1,0 +1,6 @@
+{
+ "description": "A restated CFTC corn report for the week of 2026-04-14 is loaded as an additional futures-only market-week row (cloned from the 2026-04-21 corn row) whose total reportable-trader count is lower (the 2026-01-06 corn total) while category trader counts are unchanged, i.e. more traders overlap across categories.",
+ "sql": [
+  "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('260414' AS As_of_Date_In_Form_YYMMDD, '2026-04-14' AS \"Report_Date_as_YYYY-MM-DD\", (SELECT MIN(b.Traders_Tot_All) FROM cftc_cot_weekly_disagg b WHERE b.cftc_contract_market_code = '002602' AND b.\"Report_Date_as_YYYY-MM-DD\" = '2026-01-06') AS Traders_Tot_All) FROM cftc_cot_weekly_disagg WHERE cftc_contract_market_code = '002602' AND \"Report_Date_as_YYYY-MM-DD\" = '2026-04-21' LIMIT 1"
+ ]
+}

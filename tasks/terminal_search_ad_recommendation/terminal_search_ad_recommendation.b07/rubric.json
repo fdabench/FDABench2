@@ -1,0 +1,77 @@
+{
+ "task_id": "terminal_search_ad_recommendation.b07",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Counts only terminal audience nodes below Purchase Intent by excluding IDs that appear as audience parents.",
+   "fails_when": "Fails when an outside-branch node is counted or a node with an audience child remains in the count."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Counts only terminal content nodes below Shopping by excluding IDs that appear as content parents.",
+   "fails_when": "Fails when an outside-branch node is counted or a node with a content child remains in the count."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Uses separate parent-ID sets for the audience and content taxonomies.",
+   "fails_when": "Fails when parent IDs from the two taxonomies are combined."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Reports the audience terminal-node count as the selectable Purchase Intent menu size.",
+   "fails_when": "Fails when extension codes, internal roll-ups, or all branch nodes are counted instead."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Reports the delivered-release terminal-node count as the selectable Shopping menu size.",
+   "fails_when": "Fails when the full taxonomy or every Shopping node is counted regardless of children."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "States whether the listed branch populations require exclusions before menu approval.",
+   "fails_when": "Fails when the conclusion is missing or approves nonterminal branch nodes as selectable."
+  }
+ ]
+}

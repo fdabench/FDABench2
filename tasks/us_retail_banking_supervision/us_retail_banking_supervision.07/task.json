@@ -1,0 +1,71 @@
+{
+ "task_id": "us_retail_banking_supervision.07",
+ "title": "Release the closed-case complaint KPIs",
+ "type": "audit",
+ "question": "The dashboard team needs dispute and timely-response rates for credit-card complaints received in 2025 that have since closed. Prepare the closed-case measures, reconcile their population to annual intake, and note any publication limitation in the release memo.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/audit_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "cohort_rows": {
+     "type": "integer",
+     "desc": "Credit-card complaints received during calendar 2025.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "closed_rows": {
+     "type": "integer",
+     "desc": "Complaints in the intake classified as closed for the dashboard.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "eligible_dispute_rows": {
+     "type": "integer",
+     "desc": "Closed cases available for the dispute-rate measure.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "timely_closed_rows": {
+     "type": "integer",
+     "desc": "Closed cases counted as timely for the response measure.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "timely_closed_pct": {
+     "type": "number",
+     "desc": "Timely-response percentage among closed cases included in that measure.",
+     "unit": "percent",
+     "rounding": "6 decimal places"
+    },
+    "dispute_release_decision": {
+     "type": "string",
+     "desc": "Publication status for the closed-case dispute rate.",
+     "allowed_values": [
+      "Rate not supportable",
+      "Rate supportable"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 19,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

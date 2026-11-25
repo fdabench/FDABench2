@@ -1,0 +1,46 @@
+{
+ "task_id": "us_agriculture_commodities.g11v_agr_rev_01_p1",
+ "title": "December corn crop procurement briefing",
+ "type": "analyze",
+ "persona_context": "U.S. agriculture commodities analyst supporting december corn crop procurement briefing.",
+ "question": "The grain procurement desk is preparing its December 2025 crop briefing. Using the December USDA WASDE outlook for U.S. corn in marketing year 2025/26, summarize expected production in million bushels and the harvested acreage and yield supporting that outlook. How much did expected production move from the preceding monthly projection? Include a short source note so buyers can trace the figures.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "production_mbu": {
+     "type": "number",
+     "desc": "Expected U.S. corn production for the procurement briefing.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": true
+    },
+    "harvested_area_million_acres": {
+     "type": "number",
+     "desc": "Projected corn acreage harvested for grain.",
+     "unit": "million acres",
+     "rounding": "Source precision",
+     "critical": false
+    },
+    "yield_bushels_per_acre": {
+     "type": "number",
+     "desc": "Projected corn yield per harvested acre.",
+     "unit": "bushels per acre",
+     "rounding": "Source precision",
+     "critical": false
+    },
+    "production_change_mbu": {
+     "type": "number",
+     "desc": "Movement in expected production from the preceding monthly projection to the briefing outlook.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": false
+    }
+   }
+  }
+ }
+}

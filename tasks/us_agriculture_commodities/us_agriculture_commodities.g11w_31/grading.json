@@ -1,0 +1,135 @@
+{
+ "det": [
+  {
+   "field": "mean_managed_money_position_contracts",
+   "check": "numeric_tolerance",
+   "expected": -49973.54,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "closing_managed_money_position_contracts",
+   "check": "numeric_tolerance",
+   "expected": -22748,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "managed_money_position_change_contracts",
+   "check": "numeric_tolerance",
+   "expected": 111864,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "managed_money_position_report_date",
+   "check": "field_equals",
+   "expected": "2025-11-18",
+   "critical": false
+  },
+  {
+   "field": "long_position_report_count",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_31.trap.mean_managed_money_net_contracts",
+   "kind": "naive",
+   "tag": "Gross exposure substituted for mean net positioning",
+   "detect": {
+    "field": "mean_managed_money_position_contracts",
+    "value": 471102.31
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_31.trap.closing_managed_money_net_contracts",
+   "kind": "naive",
+   "tag": "Gross exposure substituted for closing net positioning",
+   "detect": {
+    "field": "closing_managed_money_position_contracts",
+    "value": 461652
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_31.trap.managed_money_net_change_contracts",
+   "kind": "naive",
+   "tag": "Change in gross exposure substituted for change in net positioning",
+   "detect": {
+    "field": "managed_money_position_change_contracts",
+    "value": -17004
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_31.trap.peak_managed_money_net_report_date",
+   "kind": "naive",
+   "tag": "Gross exposure peak substituted for net positioning peak",
+   "detect": {
+    "field": "managed_money_position_report_date",
+    "value": "2025-12-16"
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_31.trap.net_long_report_count",
+   "kind": "naive",
+   "tag": "Positive gross positions counted as net long reports",
+   "detect": {
+    "field": "long_position_report_count",
+    "value": 13
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "closing_managed_money_position_contracts": -22748,
+   "managed_money_position_change_contracts": 111864,
+   "mean_managed_money_position_contracts": -49973.54,
+   "long_position_report_count": 4,
+   "managed_money_position_report_date": "2025-11-18"
+  },
+  "fingerprints": {
+   "closing_managed_money_position_contracts": {
+    "context": "contracts",
+    "correct": -22748,
+    "naive": 461652,
+    "tol": 0
+   },
+   "managed_money_position_change_contracts": {
+    "context": "contracts",
+    "correct": 111864,
+    "naive": -17004,
+    "tol": 0
+   },
+   "mean_managed_money_position_contracts": {
+    "context": "contracts",
+    "correct": -49973.54,
+    "naive": 471102.31,
+    "tol": 0.01
+   },
+   "long_position_report_count": {
+    "context": "reports",
+    "correct": 4,
+    "naive": 13,
+    "tol": 0
+   },
+   "managed_money_position_report_date": {
+    "context": "report date",
+    "correct": "2025-11-18",
+    "naive": "2025-12-16",
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

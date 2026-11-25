@@ -1,0 +1,71 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r1-05_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Matched_sales_gbp and matched_share_pct describe the subset whose raw framework label is present in the current register, while carryover_gap_pct describes the complement.",
+   "fails_when": "Fails when all retained sales are treated as matched or the loss percentage is calculated from the matched subset."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The crosswalk maps each historical raw label to its canonical framework with line and value totals, including labels that receive no current-register match.",
+   "fails_when": "Fails when canonical values are listed without their raw labels or unmatched labels are omitted from the mapping."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The analysis restricts source rows to July through September 2017 before counting raw labels, retained lines, and retained sales.",
+   "fails_when": "Fails when rows from the adjacent quarter or another framework period affect the reconciliation."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Matched_share_pct uses retained_sales_gbp as its denominator, and retained_lines remains the pre-join population used for coverage.",
+   "fails_when": "Fails when the denominator is the matched rows or when retained lines are replaced by the inner-join count."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "join_recommendation preserves historical labels and publishes the crosswalk so an exact-name join cannot erase the period's value.",
+   "fails_when": "Fails when the recommendation approves a current-name inner join without retaining the historical mapping."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "raw_label_count and canonical_framework_count are reported as separate distinct populations, allowing the crosswalk to show the pre-canonicalization grain.",
+   "fails_when": "Fails when one count is copied into the other or distinct labels are counted after canonicalization."
+  }
+ ]
+}

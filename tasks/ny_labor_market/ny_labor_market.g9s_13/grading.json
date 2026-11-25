@@ -1,0 +1,81 @@
+{
+ "det": [
+  {
+   "id": "alternative_sum",
+   "check": "numeric_tolerance",
+   "field": "alternative_sum",
+   "expected": 290265064662,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "ownership_treatment",
+   "check": "field_equals",
+   "field": "ownership_treatment",
+   "expected": "Total-covered view",
+   "critical": true
+  },
+  {
+   "id": "selected_wages",
+   "check": "numeric_tolerance",
+   "field": "selected_wages",
+   "expected": 258644741228,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "sum_minus_selected",
+   "check": "numeric_tolerance",
+   "field": "sum_minus_selected",
+   "expected": 31620323434,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g9s_13.trap.wrong_ownership_scope",
+   "kind": "naive",
+   "tag": "wrong_ownership_scope",
+   "detect": {
+    "field": "selected_wages",
+    "value": "alternative_sum",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "alternative_sum": 290265064662,
+   "ownership_treatment": "Total-covered view",
+   "selected_wages": 258644741228,
+   "sum_minus_selected": 31620323434
+  },
+  "fingerprints": {
+   "alternative_sum": {
+    "context": "US dollars",
+    "correct": 290265064662,
+    "naive": 258644741228,
+    "tol": 0
+   },
+   "selected_wages": {
+    "context": "US dollars",
+    "correct": 258644741228,
+    "naive": 290265064662,
+    "tol": 0
+   },
+   "sum_minus_selected": {
+    "context": "US dollars",
+    "correct": 31620323434,
+    "naive": -31620323434,
+    "tol": 0
+   }
+  },
+  "cross_check": "NYS ownership labels were treated as alternative reporting levels",
+  "program": "reference/gold.py"
+ }
+}

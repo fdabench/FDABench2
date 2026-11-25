@@ -1,0 +1,41 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_t2",
+ "title": "Profile an enrichable recommendation history",
+ "type": "analyze",
+ "question": "Recommendations is testing TMDB enrichment on MovieLens user 448's rated films using the delivered links. For the reviews whose films are ready for a direct lookup, how many reviews can enter the pilot, what are their total and mean stars, and how many gave less than one star?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "enrichable_reviews": {
+     "type": "number",
+     "desc": "Reviews eligible for the enrichment pilot.",
+     "critical": true,
+     "rounding": "integer"
+    },
+    "enrichable_star_total": {
+     "type": "number",
+     "desc": "Total stars across eligible reviews.",
+     "critical": false,
+     "rounding": "six decimal places"
+    },
+    "enrichable_mean": {
+     "type": "number",
+     "desc": "Mean stars across eligible reviews.",
+     "critical": false,
+     "rounding": "six decimal places"
+    },
+    "enrichable_low_scores": {
+     "type": "number",
+     "desc": "Eligible reviews awarding less than one star.",
+     "critical": false,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

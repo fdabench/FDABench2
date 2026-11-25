@@ -1,0 +1,116 @@
+{
+ "det": [
+  {
+   "id": "first_month_employment",
+   "field": "first_month_employment",
+   "check": "numeric_tolerance",
+   "expected": 8444119,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "quarterly_employment",
+   "field": "quarterly_employment",
+   "check": "numeric_tolerance",
+   "expected": 8444119,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "id": "second_month_employment",
+   "field": "second_month_employment",
+   "check": "numeric_tolerance",
+   "expected": 8499580,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "third_month_employment",
+   "field": "third_month_employment",
+   "check": "numeric_tolerance",
+   "expected": 8593813,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "timing_reference",
+   "field": "timing_reference",
+   "check": "exact",
+   "expected": "Opening-month observation",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11r_04.trap.quarterly_employment",
+   "kind": "naive",
+   "tag": "quarterly_employment",
+   "detect": {
+    "field": "quarterly_employment",
+    "value": 8512504,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11r_04.trap.timing_selected_workers",
+   "kind": "naive",
+   "tag": "timing_selected_workers",
+   "detect": {
+    "field": "timing_selected_workers",
+    "value": 8512504,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "first_month_employment": 8444119,
+   "quarterly_employment": 8444119,
+   "second_month_employment": 8499580,
+   "third_month_employment": 8593813,
+   "timing_reference": "Opening-month observation"
+  },
+  "fingerprints": {
+   "first_month_employment": {
+    "context": "workers",
+    "correct": 8444119,
+    "naive": null,
+    "tol": 0
+   },
+   "quarterly_employment": {
+    "context": "workers",
+    "correct": 8444119,
+    "naive": null,
+    "tol": 0
+   },
+   "second_month_employment": {
+    "context": "workers",
+    "correct": 8499580,
+    "naive": null,
+    "tol": 0
+   },
+   "third_month_employment": {
+    "context": "workers",
+    "correct": 8593813,
+    "naive": null,
+    "tol": 0
+   },
+   "timing_selected_workers": {
+    "context": "workers",
+    "correct": 8444119,
+    "naive": 8512504.0,
+    "tol": 0
+   }
+  },
+  "cross_check": "Runtime computation independently verifies the requested slice.",
+  "program": "reference/gold.py"
+ }
+}

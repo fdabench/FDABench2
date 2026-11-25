@@ -1,0 +1,68 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r2-04_target",
+ "title": "Audit legal-form filing coverage",
+ "type": "audit",
+ "persona_context": "You are a supplier-risk analyst preparing a Companies House compliance assessment for a marketplace compliance team.",
+ "question": "The compliance team is signing off the May 2026 supplier roster at 27 August 2026. Match the active Companies House records to that roster as of 27 August 2026, group filing coverage by legal form, and assess the completeness of the supporting filing evidence.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "as_of_date": {
+     "type": "string",
+     "desc": "Date used for the filing-deadline review."
+    },
+    "legal_form_breakdown": {
+     "type": "list",
+     "desc": "Coverage by legal form, including filing status, overdue share, and history evidence. Each item carries the keys companies_with_events, dated_accounts, legal_form, matched_active, overdue_accounts, overdue_share_pct.",
+     "item_fields": {
+      "companies_with_events": {
+       "type": "number",
+       "desc": "Companies with events of the item."
+      },
+      "dated_accounts": {
+       "type": "number",
+       "desc": "Dated accounts of the item."
+      },
+      "legal_form": {
+       "type": "string",
+       "desc": "Legal form of the item."
+      },
+      "matched_active": {
+       "type": "number",
+       "desc": "Matched active of the item."
+      },
+      "overdue_accounts": {
+       "type": "number",
+       "desc": "Overdue accounts of the item."
+      },
+      "overdue_share_pct": {
+       "type": "number",
+       "desc": "Overdue share percent of the item."
+      }
+     }
+    },
+    "active_dimension_matches": {
+     "type": "number",
+     "desc": "Active roster companies also confirmed in the supplier records."
+    },
+    "event_linked_companies": {
+     "type": "number",
+     "desc": "Roster companies with supporting company-history evidence."
+    },
+    "dimension_deadline_columns": {
+     "type": "number",
+     "desc": "Count of deadline indicators available in the supplier roster."
+    },
+    "coverage_verdict": {
+     "type": "string",
+     "desc": "Conclusion on the adequacy of the filing-deadline evidence."
+    }
+   }
+  }
+ }
+}

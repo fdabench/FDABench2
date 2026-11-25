@@ -1,0 +1,67 @@
+{
+ "task_id": "us_mortgage.14",
+ "title": "Verify 2024 affordability units",
+ "type": "multimodal",
+ "persona_context": "You support Underwriting Review in validating borrower-affordability measures.",
+ "question": "Underwriting Review needs a borrower-affordability note for 2024. Verify the HMDA reporting units for annual income and debt-to-income ratio with filing-guide citations. Support the unit assessment with aggregate positive income in dollars and the average numeric debt-to-income ratio.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/affordability_units.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "income_unit": {
+     "type": "string",
+     "desc": "Annual-income reporting convention identified in the filing guide.",
+     "allowed_values": [
+      "base currency",
+      "thousands of currency units",
+      "millions of currency units"
+     ],
+     "unit": "text",
+     "rounding": "none"
+    },
+    "dti_unit": {
+     "type": "string",
+     "desc": "Debt-to-income reporting convention identified in the filing guide.",
+     "allowed_values": [
+      "rate-point convention",
+      "ratio convention"
+     ],
+     "unit": "text",
+     "rounding": "none"
+    },
+    "income_sum_usd": {
+     "type": "number",
+     "desc": "Aggregate positive reported annual income for the review year.",
+     "unit": "dollars",
+     "rounding": "integer"
+    },
+    "dti_mean_percent": {
+     "type": "number",
+     "desc": "Mean numeric debt-to-income ratio for the review year.",
+     "unit": "percentage",
+     "rounding": "six decimal places"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 60,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 33,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 33
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

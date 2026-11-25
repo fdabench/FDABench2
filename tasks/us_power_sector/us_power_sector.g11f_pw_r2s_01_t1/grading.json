@@ -1,0 +1,80 @@
+{
+ "det": [
+  {
+   "field": "delivered_spend_dollars",
+   "check": "numeric_tolerance",
+   "expected": 416971881.19024,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "rebate_dollars",
+   "check": "numeric_tolerance",
+   "expected": 8339437.623805,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "net_budget_dollars",
+   "check": "numeric_tolerance",
+   "expected": 408632443.566435,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "received_heat_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 190413840.144,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_01_t1.delivered_spend_dollars",
+   "kind": "naive",
+   "tag": "raw_price_as_dollars",
+   "detect": {
+    "field": "delivered_spend_dollars",
+    "value": 41697188119.024,
+    "atol": 0.01,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_01_t1.rebate_dollars",
+   "kind": "naive",
+   "tag": "raw_price_as_dollars",
+   "detect": {
+    "field": "rebate_dollars",
+    "value": 833943762.38048,
+    "atol": 0.01,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_01_t1.net_budget_dollars",
+   "kind": "naive",
+   "tag": "raw_price_as_dollars",
+   "detect": {
+    "field": "net_budget_dollars",
+    "value": 40863244356.64352,
+    "atol": 0.01,
+    "rtol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "delivered_spend_dollars": 416971881.19024,
+   "net_budget_dollars": 408632443.566435,
+   "rebate_dollars": 8339437.623805,
+   "received_heat_mmbtu": 190413840.144
+  }
+ }
+}

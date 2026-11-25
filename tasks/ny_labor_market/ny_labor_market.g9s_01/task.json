@@ -1,0 +1,42 @@
+{
+ "task_id": "ny_labor_market.g9s_01",
+ "title": "Reconcile compensation with the taxable base",
+ "type": "reconcile",
+ "persona_context": "You are the labor-market analytics lead reviewing a recurring compensation briefing.",
+ "question": "The controller is finalizing the first-quarter 2024 compensation page and is unsure whether the New York QCEW headline should use total wages or the UI-taxable amount. Resolve the definition for the statewide total-industry, total-covered record, give the headline dollars, and express the taxable portion as a percentage of that headline.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "qcew_compensation": {
+     "type": "number",
+     "desc": "Headline QCEW compensation for the statewide record under review.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "taxable_share_pct": {
+     "type": "number",
+     "desc": "UI-taxable wages divided by headline compensation, expressed as a percentage.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    },
+    "taxable_wages": {
+     "type": "number",
+     "desc": "UI-taxable wage amount accompanying the compensation headline for the same published record.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "wages_outside_taxable_base": {
+     "type": "number",
+     "desc": "Compensation dollars outside the UI-taxable portion for the requested record.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    }
+   }
+  }
+ }
+}

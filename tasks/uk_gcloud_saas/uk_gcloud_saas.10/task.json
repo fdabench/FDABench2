@@ -1,0 +1,63 @@
+{
+ "task_id": "uk_gcloud_saas.10",
+ "title": "Audit completeness of Contracts Finder award values",
+ "type": "audit",
+ "question": "The procurement audit needs a defensible assessment of award-value completeness across the available Contracts Finder snapshots. Report the notice coverage, assess the completeness of published award amounts, preserve any range evidence, and explain the denominator supporting the coverage claim.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "notice_count": {
+     "type": "number",
+     "desc": "Distinct procurement notices in the requested snapshots."
+    },
+    "undisclosed_awards": {
+     "type": "number",
+     "desc": "Notices with no stated award amount."
+    },
+    "undisclosed_share_pct": {
+     "type": "number",
+     "desc": "Undisclosed notices as a percentage of distinct notices."
+    },
+    "with_any_bound": {
+     "type": "number",
+     "desc": "Undisclosed notices retaining at least one value bound."
+    },
+    "with_lower_bound": {
+     "type": "number",
+     "desc": "Undisclosed notices with a lower bound."
+    },
+    "with_upper_bound": {
+     "type": "number",
+     "desc": "Undisclosed notices with an upper bound."
+    },
+    "with_both_bounds": {
+     "type": "number",
+     "desc": "Undisclosed notices carrying both a lower and an upper bound."
+    },
+    "bound_coverage_pct": {
+     "type": "number",
+     "desc": "Undisclosed notices with any bound as a percentage of undisclosed notices, rounded to four decimals."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 18,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

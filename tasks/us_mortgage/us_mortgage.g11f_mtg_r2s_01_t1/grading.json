@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "id": "eligible_originations",
+   "field": "eligible_originations",
+   "check": "numeric_tolerance",
+   "expected": 69652,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "eligible_principal_usd",
+   "field": "eligible_principal_usd",
+   "check": "numeric_tolerance",
+   "expected": 10575160000.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "eligible_share_pct",
+   "field": "eligible_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 37.0566,
+   "critical": false,
+   "atol": 0.0001,
+   "rtol": 0
+  },
+  {
+   "id": "average_eligible_loan_usd",
+   "field": "average_eligible_loan_usd",
+   "check": "numeric_tolerance",
+   "expected": 151828.52,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_t1.naive.eligible_originations",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "eligible_originations",
+    "value": 187960,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_t1.naive.eligible_principal_usd",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "eligible_principal_usd",
+    "value": 60746240000.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_t1.naive.eligible_share_pct",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "eligible_share_pct",
+    "value": 99.9995,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_t1.naive.average_eligible_loan_usd",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "average_eligible_loan_usd",
+    "value": 323187.06,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "eligible_originations": 69652,
+   "eligible_principal_usd": 10575160000.0,
+   "eligible_share_pct": 37.0566,
+   "average_eligible_loan_usd": 151828.52
+  },
+  "program": "reference/gold.py"
+ }
+}

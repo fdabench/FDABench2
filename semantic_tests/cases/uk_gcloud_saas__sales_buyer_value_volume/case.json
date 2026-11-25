@@ -1,0 +1,21 @@
+{
+ "case_id": "uk_gcloud_saas__sales_buyer_value_volume",
+ "space": "uk_gcloud_saas",
+ "def_id": "uk_gcloud_saas.doc.sales_buyer_value_volume",
+ "rule": "Central-government buyer share of G-Cloud sales is the Central Government share of total evidenced sales value across all sectors, not the share of spend lines.",
+ "quote": "Of total sales by value:",
+ "doc_path": "output/documents/spending/gcloud_sales_pre2019/notes/gcloud_sales_landing_2018.html",
+ "db": "${DATA_ROOT}/uk_gcloud_saas/output/duckdb/uk_gcloud_saas.duckdb",
+ "tables": [
+  "fact_gcloud_sales_pre2019"
+ ],
+ "key_cols": [
+  "sales_year",
+  "framework"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The published G-Cloud sales notes state buyer shares 'of total sales by value'; an analyst computing Central Government share over fact_gcloud_sales_pre2019 can easily count spend lines instead of summing evidenced_spend, giving ~0.60 instead of ~0.81. fact_gcloud_sales_pre2019 is a DB view over the sales parquet, which is allowed."
+ },
+ "definition": "Central-government and wider-public-sector buyer shares are measured by sales value, not by the number of spend lines."
+}

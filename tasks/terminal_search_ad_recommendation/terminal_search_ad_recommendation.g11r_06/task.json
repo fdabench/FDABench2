@@ -1,0 +1,62 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11r_06",
+ "title": "Classify the movie relation — regional capture",
+ "type": "query",
+ "persona_context": "You are the movie-quality analyst establishing a reliable census of the loaded MovieLens relation.",
+ "question": "I’m checking the loaded MovieLens data for movie IDs of 2000 and above before using it in a report. Give me the counts for each source record type and the combined row count, keeping separate observations separate from the movie catalog itself.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "metadata_rows": {
+     "type": "number",
+     "desc": "Movie catalog records.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "link_rows": {
+     "type": "number",
+     "desc": "External reference-link records.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "rating_rows": {
+     "type": "number",
+     "desc": "User rating observations.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "tag_rows": {
+     "type": "number",
+     "desc": "User tag observations.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "total_rows": {
+     "type": "number",
+     "desc": "Combined row count across the four source record types.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 7,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 7
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

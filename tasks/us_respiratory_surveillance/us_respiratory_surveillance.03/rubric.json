@@ -1,0 +1,70 @@
+{
+ "task_id": "us_respiratory_surveillance.03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The annual result counts the valid 2025 calendar entry for week 53 rather than assuming every year has only weeks 1 through 52.",
+   "fails_when": "Fails when the reported calendar omits the week-53 entry or treats it as invalid."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported week-53 outpatient population is tied to fact_ili_weekly rows for 2025 and is retained in the rollup denominator.",
+   "fails_when": "Fails when the additional outpatient rows are discarded or described as outside the reporting year."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The reconciliation joins fact_ili_weekly to dim_mmwr_week on both MMWR year and week before counting valid observations.",
+   "fails_when": "Fails when validity is inferred from a hard-coded week range or from the fact table alone."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The annual population total is reconciled against the complete 2025 fact_ili_weekly population after the calendar join.",
+   "fails_when": "Fails when the join result is accepted without a conservation comparison to the unjoined 2025 facts."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The findings separate the calendar omission in dim_mmwr_week.mmwr_week from the lost observations in fact_ili_weekly.mmwr_week.",
+   "fails_when": "Fails when both locations are collapsed into one undifferentiated calendar warning."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The treatment recommendation says to follow the published calendar dimension so future valid extra weeks remain eligible for annual reporting.",
+   "fails_when": "Fails when the recommendation reinstates a permanent fifty-two-week assumption."
+  }
+ ]
+}

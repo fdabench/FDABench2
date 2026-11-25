@@ -1,0 +1,77 @@
+{
+ "task_id": "nyc_urban_mobility.g8r_nyc-jit-01_r3",
+ "title": "January 2023 HVFHS reconciliation handoff",
+ "type": "report",
+ "persona_context": "You are a New York City for-hire vehicle operations analyst preparing a monthly mobility report.",
+ "question": "The HVFHS control room is checking whether January's partner extract reconciles to the monthly dashboard. Build the January 2023 trip summary from the HVFHS file: give the trip and mileage totals, the per-trip distance, and the three pickup areas with their counts and month share.",
+ "inputs": [
+  "fhvhv",
+  "2023-01"
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "trip_count": {
+     "type": "number",
+     "unit": "trips",
+     "rounding": "integer",
+     "desc": "Number of rides in the requested vehicle and month, reported as a whole-number count."
+    },
+    "total_miles": {
+     "type": "number",
+     "unit": "miles",
+     "rounding": "2 decimals",
+     "desc": "Total trip miles for the requested vehicle and month, rounded to 2 decimals."
+    },
+    "avg_trip_miles": {
+     "type": "number",
+     "unit": "miles/trip",
+     "rounding": "2 decimals",
+     "desc": "Average trip miles for the requested vehicle and month, rounded to 2 decimals."
+    },
+    "top_pickup_zones": {
+     "type": "array",
+     "desc": "Exactly three pickup areas, ordered by ride count from highest to lowest; when counts tie, use the lower pickup-zone identifier first. Each row reports the pickup-area identifier, rides during the month, and that area’s fraction of all rides in the month.",
+     "unit": "pickup areas with monthly ride counts and shares",
+     "item_fields": {
+      "pulocationid": {
+       "type": "number",
+       "rounding": "integer",
+       "desc": "Numeric identifier of the pickup area."
+      },
+      "trip_count": {
+       "type": "number",
+       "rounding": "integer",
+       "desc": "Number of rides from the pickup area during the month."
+      },
+      "share": {
+       "type": "number",
+       "rounding": "6 decimals",
+       "desc": "Fraction of all rides in the month represented by the pickup area, rounded to 6 decimals."
+      }
+     },
+     "rounding": "pickup-area identifiers and ride counts as integers; fractions to 6 decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 29,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 20,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 20
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

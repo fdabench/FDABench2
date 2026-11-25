@@ -1,0 +1,278 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "authority_references",
+   "expected": [
+    "ccs_gca_eligible_customers"
+   ],
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "effective_from",
+   "expected": "2024-11-11",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "permitted_fraction",
+   "expected": 0.818182,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "check": "field_equals",
+   "field": "permitted_roles",
+   "expected": [
+    "blue_light",
+    "central_government",
+    "charity_vcse",
+    "devolved_admin",
+    "education",
+    "health",
+    "local_authority",
+    "overseas_territory",
+    "wider_public_sector"
+   ],
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "refused_roles",
+   "expected": [
+    "foreign_government",
+    "private_company"
+   ],
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "rule_rows",
+   "expected": [
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "blue_light",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "central_government",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "charity_vcse",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "devolved_admin",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "education",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": false,
+     "clause": "Not a named eligible customer under RM1557 right-to-use",
+     "effective_from": "2024-11-11",
+     "role": "foreign_government",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "health",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "local_authority",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "overseas_territory",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": false,
+     "clause": "Not a named eligible customer under RM1557 right-to-use",
+     "effective_from": "2024-11-11",
+     "role": "private_company",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "wider_public_sector",
+     "source": "ccs_gca_eligible_customers"
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.06.permitted_fraction",
+   "tag": "permitted_fraction",
+   "kind": "naive",
+   "description": "All listed roles granted access",
+   "detect": {
+    "field": "permitted_fraction",
+    "value": 1.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.06.permitted_roles",
+   "tag": "permitted_roles",
+   "kind": "naive",
+   "description": "Role presence interpreted as eligibility",
+   "detect": {
+    "field": "permitted_roles",
+    "value": [
+     "blue_light",
+     "central_government",
+     "charity_vcse",
+     "devolved_admin",
+     "education",
+     "foreign_government",
+     "health",
+     "local_authority",
+     "overseas_territory",
+     "private_company",
+     "wider_public_sector"
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "authority_references": [
+    "ccs_gca_eligible_customers"
+   ],
+   "effective_from": "2024-11-11",
+   "permitted_fraction": 0.818182,
+   "permitted_roles": [
+    "blue_light",
+    "central_government",
+    "charity_vcse",
+    "devolved_admin",
+    "education",
+    "health",
+    "local_authority",
+    "overseas_territory",
+    "wider_public_sector"
+   ],
+   "refused_roles": [
+    "foreign_government",
+    "private_company"
+   ],
+   "rule_rows": [
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "blue_light",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "central_government",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "charity_vcse",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "devolved_admin",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "education",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": false,
+     "clause": "Not a named eligible customer under RM1557 right-to-use",
+     "effective_from": "2024-11-11",
+     "role": "foreign_government",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "health",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "local_authority",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "overseas_territory",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": false,
+     "clause": "Not a named eligible customer under RM1557 right-to-use",
+     "effective_from": "2024-11-11",
+     "role": "private_company",
+     "source": "ccs_gca_eligible_customers"
+    },
+    {
+     "allowed": true,
+     "clause": "RM1557.14 right-to-use; CCS/GCA eligible-customer categories",
+     "effective_from": "2024-11-11",
+     "role": "wider_public_sector",
+     "source": "ccs_gca_eligible_customers"
+    }
+   ]
+  },
+  "script": "reference/gold.py"
+ }
+}

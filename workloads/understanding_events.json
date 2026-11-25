@@ -1,0 +1,814 @@
+[
+ {
+  "event_id": "NYC-R1-04",
+  "space": "nyc_urban_mobility",
+  "knowledge": "The bridge_zone_station crosswalk intentionally omits taxi-zone IDs 264 (Unknown) and 265 (Outside of NYC); retain them with a left join when computing trip denominators.",
+  "source": "nyc_urban_mobility.04",
+  "targets": [
+   "nyc_urban_mobility.g8f_nyc-r1-04_near",
+   "nyc_urban_mobility.g11k_nyc-r1-04_t1",
+   "nyc_urban_mobility.g11k_nyc-r1-04_t2"
+  ],
+  "unrelated": [
+   "nyc_urban_mobility.07"
+  ]
+ },
+ {
+  "event_id": "UK-R2-01",
+  "space": "uk_gcloud_saas",
+  "knowledge": "The G-Cloud 10 agreement defines a 24-month initial call-off term with two optional 12-month extensions, giving a 48-month maximum; fact_procurement_award.duration_months is the numeric duration field to compare with that cap.",
+  "source": "uk_gcloud_saas.b28",
+  "targets": [
+   "uk_gcloud_saas.g11k_uk-r2-01_t1",
+   "uk_gcloud_saas.g11k_uk-r2-01_t2"
+  ],
+  "unrelated": [
+   "uk_gcloud_saas.g8f_uk-r2-03_target"
+  ]
+ },
+ {
+  "event_id": "UK-R2-02",
+  "space": "uk_gcloud_saas",
+  "knowledge": "The SME share of G-Cloud sales is a value share, while volume is a separate row-count denominator.",
+  "source": "uk_gcloud_saas.11",
+  "targets": [
+   "uk_gcloud_saas.g11r_01"
+  ],
+  "unrelated": [
+   "uk_gcloud_saas.14"
+  ]
+ },
+ {
+  "event_id": "AV-R1-08",
+  "space": "us_aviation_ops",
+  "knowledge": "The FAA registry stores n_number without the leading N used in BTS Tail_Number values, and the current snapshot is not a historical dimension; matching requires the documented N-prefix convention.",
+  "source": "us_aviation_ops.07",
+  "targets": [
+   "us_aviation_ops.g11k_av-r1-08_t2"
+  ],
+  "unrelated": [
+   "us_aviation_ops.g8r_av-jit-02_r1"
+  ]
+ },
+ {
+  "event_id": "RS-R2-02",
+  "space": "us_respiratory_surveillance",
+  "knowledge": "The state P&I mortality series ends at week 43 of 2023; later periods require the national table.",
+  "source": "us_respiratory_surveillance.05",
+  "targets": [
+   "us_respiratory_surveillance.21",
+   "us_respiratory_surveillance.g11r_01"
+  ],
+  "unrelated": [
+   "us_respiratory_surveillance.09"
+  ]
+ },
+ {
+  "event_id": "AV-R1-02",
+  "space": "us_aviation_ops",
+  "knowledge": "For diverted flights use DivArrDelay for final-arrival delay; ArrDelay is null on diverted rows.",
+  "source": "us_aviation_ops.03",
+  "targets": [
+   "us_aviation_ops.g8p_av-r1-02_near",
+   "us_aviation_ops.g11k_av-r1-02_t1",
+   "us_aviation_ops.g11k_av-r1-02_t2"
+  ],
+  "unrelated": [
+   "us_aviation_ops.21"
+  ]
+ },
+ {
+  "event_id": "IP-R2-02",
+  "space": "ipeds",
+  "knowledge": "EFFY schema changed materially between 2019 and 2024: multiple X-prefixed status/suppression columns present in 2019 are absent in 2024, with new GU/level fields added.",
+  "source": "ipeds.g8f_ip-r2-02_exposure",
+  "targets": [
+   "ipeds.g8f_ip-r2-02_target",
+   "ipeds.g11k_ip-r2-02_t1"
+  ],
+  "unrelated": [
+   "ipeds.01"
+  ]
+ },
+ {
+  "event_id": "AV-R2-12",
+  "space": "us_aviation_ops",
+  "knowledge": "In flight_event_bts_ontime, scheduled gate arrival is CRSArrTime and ArrDelay measures deviation from that gate-arrival schedule; WheelsOn is recorded separately as the touchdown timestamp.",
+  "source": "us_aviation_ops.12",
+  "targets": [
+   "us_aviation_ops.24",
+   "us_aviation_ops.g8f_av-r2-12_far",
+   "us_aviation_ops.g11k_av-r2-12_t2"
+  ],
+  "unrelated": [
+   "us_aviation_ops.g8r_av-jit-02_r3"
+  ]
+ },
+ {
+  "event_id": "RS-R2-04",
+  "space": "us_respiratory_surveillance",
+  "knowledge": "Weather observations represent each of 51 state/territory entities with exactly one GHCN station, not a spatial state average.",
+  "source": "us_respiratory_surveillance.27",
+  "targets": [
+   "us_respiratory_surveillance.g11r_02"
+  ],
+  "unrelated": [
+   "us_respiratory_surveillance.25"
+  ]
+ },
+ {
+  "event_id": "AV-R2-14",
+  "space": "us_aviation_ops",
+  "knowledge": "The supplied xw_airport_codes reference contains 25 airports, whereas fact_t100_segment contains 1,279 segments with origin and destination endpoint slots; all 1,279 destination values are NULL in this snapshot, so both endpoint slots must be retained when reporting crosswalk coverage.",
+  "source": "us_aviation_ops.09",
+  "targets": [
+   "us_aviation_ops.g8f_av-r2-14_far",
+   "us_aviation_ops.g11k_av-r2-14_t1",
+   "us_aviation_ops.g11k_av-r2-14_t2"
+  ],
+  "unrelated": [
+   "us_aviation_ops.01"
+  ]
+ },
+ {
+  "event_id": "NYL-R1-05",
+  "space": "ny_labor_market",
+  "knowledge": "In fact_qcew_quarterly_ny, disclosure_code '-' is a suppression marker: every such row has qtrly_estabs='0' and should be treated as missing, not a measured zero.",
+  "source": "ny_labor_market.g9s_14",
+  "targets": [
+   "ny_labor_market.g11k_nyl-r1-05_t1"
+  ],
+  "unrelated": [
+   "ny_labor_market.g11r_09"
+  ]
+ },
+ {
+  "event_id": "NYL-R2-10",
+  "space": "ny_labor_market",
+  "knowledge": "Empire State Survey indicators can contain structural NULLs for unavailable periods; for example, ASFDISA is NULL in 76 of 99 rows and those NULLs are not zero observations.",
+  "source": "ny_labor_market.g11r_11",
+  "targets": [
+   "ny_labor_market.g11r_10",
+   "ny_labor_market.g11k_nyl-r2-10_t1",
+   "ny_labor_market.g11k_nyl-r2-10_t2"
+  ],
+  "unrelated": [
+   "ny_labor_market.04"
+  ]
+ },
+ {
+  "event_id": "TSA-R1-05",
+  "space": "terminal_search_ad_recommendation",
+  "knowledge": "MIND hour values are coarse 24-label AM/PM categories and corpus rows have null hour; they are not timestamps.",
+  "source": "terminal_search_ad_recommendation.g9s_03",
+  "targets": [
+   "terminal_search_ad_recommendation.g11k_tsa-r1-05_t2"
+  ],
+  "unrelated": [
+   "terminal_search_ad_recommendation.16"
+  ]
+ },
+ {
+  "event_id": "TSA-R2-10",
+  "space": "terminal_search_ad_recommendation",
+  "knowledge": "MovieLens timestamps are Unix epoch seconds in the documented range, so converting them as milliseconds gives incorrect dates.",
+  "source": "terminal_search_ad_recommendation.04",
+  "targets": [
+   "terminal_search_ad_recommendation.g11r_10",
+   "terminal_search_ad_recommendation.g11k_tsa-r2-10_t1",
+   "terminal_search_ad_recommendation.g11k_tsa-r2-10_t2"
+  ],
+  "unrelated": [
+   "terminal_search_ad_recommendation.g11r_08"
+  ]
+ },
+ {
+  "event_id": "TSA-R2-12",
+  "space": "terminal_search_ad_recommendation",
+  "knowledge": "IAB taxonomy deliveries include internal parent nodes as well as selectable terminal nodes, so terminal counts must exclude parents.",
+  "source": "terminal_search_ad_recommendation.10",
+  "targets": [
+   "terminal_search_ad_recommendation.13"
+  ],
+  "unrelated": [
+   "terminal_search_ad_recommendation.g9s_08"
+  ]
+ },
+ {
+  "event_id": "MTG-R1-05",
+  "space": "us_mortgage",
+  "knowledge": "origination_hmda appends tract ACS rows, application rows, and rows without a grain marker; the requested grain is selected with acs_year or activity_year before summaries.",
+  "source": "us_mortgage.03",
+  "targets": [
+   "us_mortgage.g11k_mtg-r1-05_t1",
+   "us_mortgage.g11k_mtg-r1-05_t2"
+  ],
+  "unrelated": [
+   "us_mortgage.g11r_03"
+  ]
+ },
+ {
+  "event_id": "MTG-R2-10",
+  "space": "us_mortgage",
+  "knowledge": "Loan-to-value values outside 0 to 100 are sentinel or unit errors and are flagged before calculating means.",
+  "source": "us_mortgage.08",
+  "targets": [
+   "us_mortgage.g11w_35",
+   "us_mortgage.g11r_11",
+   "us_mortgage.g11k_mtg-r2-10_t1",
+   "us_mortgage.g11k_mtg-r2-10_t2"
+  ],
+  "unrelated": [
+   "us_mortgage.16"
+  ]
+ },
+ {
+  "event_id": "OFC-R2-08",
+  "space": "ofac_sanctions",
+  "knowledge": "fact_sdn_id_document.doc_value is a numeric DOUBLE with many NULL and infinite values, so it is not a lossless identifier field.",
+  "source": "ofac_sanctions.04",
+  "targets": [
+   "ofac_sanctions.g11k_ofc-r2-08_t1",
+   "ofac_sanctions.g11k_ofc-r2-08_t2"
+  ],
+  "unrelated": [
+   "ofac_sanctions.g8r_ofc-jit-01_h8"
+  ]
+ },
+ {
+  "event_id": "OFC-R2-14",
+  "space": "ofac_sanctions",
+  "knowledge": "dim_general_license is one row per license, while fact_general_license_event can contain repeated gl_id rows for revisions and programs.",
+  "source": "ofac_sanctions.08",
+  "targets": [
+   "ofac_sanctions.26",
+   "ofac_sanctions.g11k_ofc-r2-14_t1"
+  ],
+  "unrelated": [
+   "ofac_sanctions.g8r_ofc-jit-01_r6"
+  ]
+ },
+ {
+  "event_id": "STM-R1-03",
+  "space": "steam_public_user_behavior_foundation",
+  "knowledge": "The genre bridge stores one row per app and genre, so a review can appear once per genre.",
+  "source": "steam_public_user_behavior_foundation.03",
+  "targets": [
+   "steam_public_user_behavior_foundation.g11k_stm-r1-03_t2"
+  ],
+  "unrelated": [
+   "steam_public_user_behavior_foundation.15"
+  ]
+ },
+ {
+  "event_id": "AGR-R1-03",
+  "space": "us_agriculture_commodities",
+  "knowledge": "NASS rows are also stratified by domaincat_desc; commodity/location/statistic/unit/reference-period is not a unique key.",
+  "source": "us_agriculture_commodities.g11w_04",
+  "targets": [
+   "us_agriculture_commodities.g11k_agr-r1-03_t2"
+  ],
+  "unrelated": [
+   "us_agriculture_commodities.g11r_01"
+  ]
+ },
+ {
+  "event_id": "AGR-R1-05",
+  "space": "us_agriculture_commodities",
+  "knowledge": "In fact_nass_annual_production, NULL Value is a frequent missing/suppressed observation and must not be interpreted as numeric zero.",
+  "source": "us_agriculture_commodities.g11w_07",
+  "targets": [
+   "us_agriculture_commodities.g11w_08",
+   "us_agriculture_commodities.g11k_agr-r1-05_t1",
+   "us_agriculture_commodities.g11k_agr-r1-05_t2"
+  ],
+  "unrelated": [
+   "us_agriculture_commodities.g11r_05"
+  ]
+ },
+ {
+  "event_id": "AGR-R2-08",
+  "space": "us_agriculture_commodities",
+  "knowledge": "fact_crop_progress_weekly percentage units are stored as percentage points on a 0–100 scale, not fractions on a 0–1 scale.",
+  "source": "us_agriculture_commodities.g11w_10",
+  "targets": [
+   "us_agriculture_commodities.g11w_12",
+   "us_agriculture_commodities.g11k_agr-r2-08_t2"
+  ],
+  "unrelated": [
+   "us_agriculture_commodities.g11r_01"
+  ]
+ },
+ {
+  "event_id": "NYL-R2S-01",
+  "space": "ny_labor_market",
+  "knowledge": "In the shipped New York ETA 539 data, c17 is AT, the reported 13-week average adjusted continued weeks claimed used in the trigger rate c19 = 100*c17/c18, while c8 is the single-week continued-claims count.",
+  "source": "ny_labor_market.g11f_nyl_r2s_01_src",
+  "targets": [
+   "ny_labor_market.g11f_nyl_r2s_01_t1",
+   "ny_labor_market.g11f_nyl_r2s_01_t2"
+  ],
+  "unrelated": [
+   "ny_labor_market.03"
+  ]
+ },
+ {
+  "event_id": "NYL-R2S-02",
+  "space": "ny_labor_market",
+  "knowledge": "In fact_jolts_state_monthly_ny, New York hires, job openings and total separations repeat the same series-month values in jt.data.1.AllItems and their topical extracts, whereas quits occur only in AllItems, so source-file copies are not additional observations.",
+  "source": "ny_labor_market.g11f_nyl_r2s_02_src",
+  "targets": [
+   "ny_labor_market.g11f_nyl_r2s_02_t1",
+   "ny_labor_market.g11f_nyl_r2s_02_t2"
+  ],
+  "unrelated": [
+   "ny_labor_market.03"
+  ]
+ },
+ {
+  "event_id": "NYL-R2S-03",
+  "space": "ny_labor_market",
+  "knowledge": "In the seasonally adjusted Empire State all-series data, current-condition columns ending CDSA contain the percentage reporting decreases, whereas columns ending CDISA contain the published diffusion index (increase minus decrease, subject to independent rounding).",
+  "source": "ny_labor_market.g11f_nyl_r2s_03_src",
+  "targets": [
+   "ny_labor_market.g11f_nyl_r2s_03_t1",
+   "ny_labor_market.g11f_nyl_r2s_03_t2"
+  ],
+  "unrelated": [
+   "ny_labor_market.03"
+  ]
+ },
+ {
+  "event_id": "BK-R2S-02",
+  "space": "us_retail_banking_supervision",
+  "knowledge": "In the December 2025 TCCP extract, Balance Transfer Offered? denotes a temporary promotional transfer rate, so a No response does not remove an otherwise fee-charging product from transfer-fee analysis.",
+  "source": "us_retail_banking_supervision.g11f_bk_r2s_02_src",
+  "targets": [
+   "us_retail_banking_supervision.g11f_bk_r2s_02_t2"
+  ],
+  "unrelated": [
+   "us_retail_banking_supervision.01"
+  ]
+ },
+ {
+  "event_id": "BK-R2S-03",
+  "space": "us_retail_banking_supervision",
+  "knowledge": "In dim_complaint_taxonomy_version, issue entries are keyed by taxonomy_kind, label and parent_label, where parent_label is the complaint product, so label-only joins mix product-specific first-observed dates and counts and multiply complaints.",
+  "source": "us_retail_banking_supervision.g11f_bk_r2s_03_src",
+  "targets": [
+   "us_retail_banking_supervision.g11f_bk_r2s_03_t2"
+  ],
+  "unrelated": [
+   "us_retail_banking_supervision.01"
+  ]
+ },
+ {
+  "event_id": "NYC-R2S-01",
+  "space": "nyc_urban_mobility",
+  "knowledge": "In the shipped yellow-taxi records, RatecodeID 99 means an unknown tariff, so identified-tariff populations omit both 99 and SQL NULL.",
+  "source": "nyc_urban_mobility.g11f_nyc_r2s_01_src",
+  "targets": [
+   "nyc_urban_mobility.g11f_nyc_r2s_01_t1",
+   "nyc_urban_mobility.g11f_nyc_r2s_01_t2"
+  ],
+  "unrelated": [
+   "nyc_urban_mobility.01"
+  ]
+ },
+ {
+  "event_id": "NYC-R2S-02",
+  "space": "nyc_urban_mobility",
+  "knowledge": "In yellow-taxi records, tip_amount captures credit-card gratuities but not cash gratuities, so cash-payment rows cannot establish complete tip income or confirmed zero gratuities.",
+  "source": "nyc_urban_mobility.g11f_nyc_r2s_02_src",
+  "targets": [
+   "nyc_urban_mobility.g11f_nyc_r2s_02_t1"
+  ],
+  "unrelated": [
+   "nyc_urban_mobility.01"
+  ]
+ },
+ {
+  "event_id": "NYC-R2S-03",
+  "space": "nyc_urban_mobility",
+  "knowledge": "The shipped January, February, and March 2024 yellow-taxi monthly files each contain pickups outside their named calendar month, so calendar membership must be determined from pickup timestamps.",
+  "source": "nyc_urban_mobility.g11f_nyc_r2s_03_src",
+  "targets": [
+   "nyc_urban_mobility.g11f_nyc_r2s_03_t1"
+  ],
+  "unrelated": [
+   "nyc_urban_mobility.01"
+  ]
+ },
+ {
+  "event_id": "RS-R2S-01",
+  "space": "us_respiratory_surveillance",
+  "knowledge": "In the shipped weather fact, prcp_mm preserves raw GHCN PRCP values in tenths of a millimetre, so precipitation-depth calculations require division by ten.",
+  "source": "us_respiratory_surveillance.g11f_rs_r2s_01_src",
+  "targets": [
+   "us_respiratory_surveillance.g11f_rs_r2s_01_t1"
+  ],
+  "unrelated": [
+   "us_respiratory_surveillance.01"
+  ]
+ },
+ {
+  "event_id": "RS-R2S-02",
+  "space": "us_respiratory_surveillance",
+  "knowledge": "For all-age all-cause mortality in 2023 MMWR weeks 1–42, the New York jurisdiction row excludes New York City, and the US total minus the 50 state and DC rows exactly recovers the omitted city count needed for statewide New York totals.",
+  "source": "us_respiratory_surveillance.g11f_rs_r2s_02_src",
+  "targets": [
+   "us_respiratory_surveillance.g11f_rs_r2s_02_t1",
+   "us_respiratory_surveillance.g11f_rs_r2s_02_t2"
+  ],
+  "unrelated": [
+   "us_respiratory_surveillance.01"
+  ]
+ },
+ {
+  "event_id": "RS-R2S-03",
+  "space": "us_respiratory_surveillance",
+  "knowledge": "In the shipped NCHS state weekly mortality counts, a blank cause-of-death cell denotes a confidential integer count from 1 through 9, while a published zero is an exact zero.",
+  "source": "us_respiratory_surveillance.g11f_rs_r2s_03_src",
+  "targets": [
+   "us_respiratory_surveillance.g11f_rs_r2s_03_t1"
+  ],
+  "unrelated": [
+   "us_respiratory_surveillance.01"
+  ]
+ },
+ {
+  "event_id": "AUT-R2S-01",
+  "space": "us_automotive_quality_supply_chain",
+  "knowledge": "In the shipped fact_consumer_complaint extract, SQL NULL in crash represents a reported API false and SQL NULL in number_of_injuries represents a reported API zero, so these rows remain in outcome-rate denominators.",
+  "source": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_src",
+  "targets": [
+   "us_automotive_quality_supply_chain.g11f_aut_r2s_01_t2"
+  ],
+  "unrelated": [
+   "us_automotive_quality_supply_chain.01"
+  ]
+ },
+ {
+  "event_id": "AUT-R2S-02",
+  "space": "us_automotive_quality_supply_chain",
+  "knowledge": "For the shipped plug-in hybrids, fact_fuel_economy_vehicle.combined_mpg projects the primary-fuel comb08 rating, while EPA composite gasoline-electricity city, highway and combined efficiencies must come from raw_record_json phevCity, phevHwy and phevComb.",
+  "source": "us_automotive_quality_supply_chain.g11f_aut_r2s_02_src",
+  "targets": [
+   "us_automotive_quality_supply_chain.g11f_aut_r2s_02_t2"
+  ],
+  "unrelated": [
+   "us_automotive_quality_supply_chain.01"
+  ]
+ },
+ {
+  "event_id": "AUT-R2S-03",
+  "space": "us_automotive_quality_supply_chain",
+  "knowledge": "The shipped fact_fuel_economy_vehicle annual_fuel_cost uses EPA's 15,000-mile annual basis with 55% city driving, so a different annual driving schedule at the same prices and mix requires proportional cost scaling.",
+  "source": "us_automotive_quality_supply_chain.g11f_aut_r2s_03_src",
+  "targets": [
+   "us_automotive_quality_supply_chain.g11f_aut_r2s_03_t1",
+   "us_automotive_quality_supply_chain.g11f_aut_r2s_03_t2"
+  ],
+  "unrelated": [
+   "us_automotive_quality_supply_chain.01"
+  ]
+ },
+ {
+  "event_id": "AV-R2S-01",
+  "space": "us_aviation_ops",
+  "knowledge": "In the supplied NOAA hourly weather table, observation_datetime_utc preserves the source DATE in local standard time, so UTC analysis requires the airport’s standard-time offset even during daylight-saving months.",
+  "source": "us_aviation_ops.g11f_av_r2s_01_src",
+  "targets": [
+   "us_aviation_ops.g11f_av_r2s_01_t1",
+   "us_aviation_ops.g11f_av_r2s_01_t2"
+  ],
+  "unrelated": [
+   "us_aviation_ops.01"
+  ]
+ },
+ {
+  "event_id": "AV-R2S-02",
+  "space": "us_aviation_ops",
+  "knowledge": "In the supplied FAA registry, standard certificates begin with 1 and their suffix can contain multiple approved-operation codes, so N (normal) and U (utility) membership includes combined strings such as 1NU and 1NAU.",
+  "source": "us_aviation_ops.g11f_av_r2s_02_src",
+  "targets": [
+   "us_aviation_ops.g11f_av_r2s_02_t1",
+   "us_aviation_ops.g11f_av_r2s_02_t2"
+  ],
+  "unrelated": [
+   "us_aviation_ops.01"
+  ]
+ },
+ {
+  "event_id": "AV-R2S-03",
+  "space": "us_aviation_ops",
+  "knowledge": "For operated BTS flights in the shipped data, DepTime records the final gate departure after a gate return; the initial pushback is FirstDepTime when present and otherwise DepTime.",
+  "source": "us_aviation_ops.g11f_av_r2s_03_src",
+  "targets": [
+   "us_aviation_ops.g11f_av_r2s_03_t1"
+  ],
+  "unrelated": [
+   "us_aviation_ops.01"
+  ]
+ },
+ {
+  "event_id": "OFC-R2S-01",
+  "space": "ofac_sanctions",
+  "knowledge": "In the shipped monthly action-count table, only positive category-month cells are materialized, so absent months within the fully covered 2015-2025 years represent zero publications and remain in calendar-period denominators and distributions.",
+  "source": "ofac_sanctions.g11f_ofc_r2s_01_src",
+  "targets": [
+   "ofac_sanctions.g11f_ofc_r2s_01_t2"
+  ],
+  "unrelated": [
+   "ofac_sanctions.01"
+  ]
+ },
+ {
+  "event_id": "OFC-R2S-02",
+  "space": "ofac_sanctions",
+  "knowledge": "In the shipped Recent Actions data, action_category records the publication badge rather than all headline topics, so general-license headline coverage also occurs outside the general_license category.",
+  "source": "ofac_sanctions.g11f_ofc_r2s_02_src",
+  "targets": [
+   "ofac_sanctions.g11f_ofc_r2s_02_t1",
+   "ofac_sanctions.g11f_ofc_r2s_02_t2"
+  ],
+  "unrelated": [
+   "ofac_sanctions.01"
+  ]
+ },
+ {
+  "event_id": "OFC-R2S-03",
+  "space": "ofac_sanctions",
+  "knowledge": "For the shipped 2021-2022 enforcement cases, the three NULL penalty amounts belong to Findings of Violation issued in lieu of monetary penalties and contribute zero OFAC assessments when comparing all dispositions; this interpretation does not extend to the 2018 NULL.",
+  "source": "ofac_sanctions.g11f_ofc_r2s_03_src",
+  "targets": [
+   "ofac_sanctions.g11f_ofc_r2s_03_t1",
+   "ofac_sanctions.g11f_ofc_r2s_03_t2"
+  ],
+  "unrelated": [
+   "ofac_sanctions.01"
+  ]
+ },
+ {
+  "event_id": "MTG-R2S-01",
+  "space": "us_mortgage",
+  "knowledge": "In the shipped HMDA applications, income measures annual dollars in thousands, so dollar-based eligibility and loan-to-income comparisons require conversion before applying their business thresholds.",
+  "source": "us_mortgage.g11f_mtg_r2s_01_src",
+  "targets": [
+   "us_mortgage.g11f_mtg_r2s_01_t1",
+   "us_mortgage.g11f_mtg_r2s_01_t2"
+  ],
+  "unrelated": [
+   "us_mortgage.02"
+  ]
+ },
+ {
+  "event_id": "MTG-R2S-02",
+  "space": "us_mortgage",
+  "knowledge": "In the shipped HMDA borrower segments, a NULL co-applicant age does not establish absence of a co-applicant: sex statuses 1, 2, 3 and 6 identify joint applications even when age is NULL, whereas 4 is not applicable and 5 means no co-applicant.",
+  "source": "us_mortgage.g11f_mtg_r2s_02_src",
+  "targets": [
+   "us_mortgage.g11f_mtg_r2s_02_t1",
+   "us_mortgage.g11f_mtg_r2s_02_t2"
+  ],
+  "unrelated": [
+   "us_mortgage.02"
+  ]
+ },
+ {
+  "event_id": "MTG-R2S-03",
+  "space": "us_mortgage",
+  "knowledge": "For the shipped 2020–2023 HMDA originations, same-year dim_lender_yearly coverage is incomplete, so unmatched originations remain in market totals and in workloads requiring documented lender assets.",
+  "source": "us_mortgage.g11f_mtg_r2s_03_src",
+  "targets": [
+   "us_mortgage.g11f_mtg_r2s_03_t1"
+  ],
+  "unrelated": [
+   "us_mortgage.02"
+  ]
+ },
+ {
+  "event_id": "IP-R2S-01",
+  "space": "ipeds",
+  "knowledge": "In the shipped IPEDS Academic Libraries returns, LBRANCH counts branch and independent libraries but omits the main or central library, so the service network of a reporting library system includes one additional central outlet.",
+  "source": "ipeds.g11f_ip_r2s_01_src",
+  "targets": [
+   "ipeds.g11f_ip_r2s_01_t1"
+  ],
+  "unrelated": [
+   "ipeds.01"
+  ]
+ },
+ {
+  "event_id": "IP-R2S-02",
+  "space": "ipeds",
+  "knowledge": "For four-year bachelor’s cohorts, a GR200 collection-year return links to the GR return two collection years earlier for the same entering cohort’s 150%-time baseline and outcomes.",
+  "source": "ipeds.g11f_ip_r2s_02_src",
+  "targets": [
+   "ipeds.g11f_ip_r2s_02_t2"
+  ],
+  "unrelated": [
+   "ipeds.01"
+  ]
+ },
+ {
+  "event_id": "EU-R2S-01",
+  "space": "eu_electricity_market",
+  "knowledge": "In the shipped Eurostat natural-gas balances, STK_CHG is opening stock minus closing stock, so positive values denote inventory draw and negative values denote inventory build.",
+  "source": "eu_electricity_market.g11f_eu_r2s_01_src",
+  "targets": [
+   "eu_electricity_market.g11f_eu_r2s_01_t1",
+   "eu_electricity_market.g11f_eu_r2s_01_t2"
+  ],
+  "unrelated": [
+   "eu_electricity_market.01"
+  ]
+ },
+ {
+  "event_id": "EU-R2S-02",
+  "space": "eu_electricity_market",
+  "knowledge": "In the shipped Open-Meteo hourly observations, precipitation at timestamp t is the accumulated depth during the preceding hour, whereas temperature_2m is instantaneous at t.",
+  "source": "eu_electricity_market.g11f_eu_r2s_02_src",
+  "targets": [
+   "eu_electricity_market.g11f_eu_r2s_02_t1"
+  ],
+  "unrelated": [
+   "eu_electricity_market.01"
+  ]
+ },
+ {
+  "event_id": "EU-R2S-03",
+  "space": "eu_electricity_market",
+  "knowledge": "For the shipped Eurostat TOTAL energy balances, inland fuel deliveries equal gross inland consumption minus international aviation, because gross inland consumption has removed international maritime bunkers but still contains international aviation.",
+  "source": "eu_electricity_market.g11f_eu_r2s_03_src",
+  "targets": [
+   "eu_electricity_market.g11f_eu_r2s_03_t1",
+   "eu_electricity_market.g11f_eu_r2s_03_t2"
+  ],
+  "unrelated": [
+   "eu_electricity_market.01"
+  ]
+ },
+ {
+  "event_id": "TSA-R2S-01",
+  "space": "terminal_search_ad_recommendation",
+  "knowledge": "In the delivered Amazon ESCI examples, verbatim query text is shared by distinct storefront-specific query identities, so text alone cannot identify a query when storefronts are combined.",
+  "source": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_src",
+  "targets": [
+   "terminal_search_ad_recommendation.g11f_tsa_r2s_01_t2"
+  ],
+  "unrelated": [
+   "terminal_search_ad_recommendation.01"
+  ]
+ },
+ {
+  "event_id": "TSA-R2S-02",
+  "space": "terminal_search_ad_recommendation",
+  "knowledge": "In the captured iTunes catalog, averageUserRating equal to zero together with userRatingCount equal to zero denotes absent customer feedback rather than an observed zero-star score, including for AI Presentation Generator and Presentations.AI.",
+  "source": "terminal_search_ad_recommendation.g11f_tsa_r2s_02_src",
+  "targets": [
+   "terminal_search_ad_recommendation.g11f_tsa_r2s_02_t1",
+   "terminal_search_ad_recommendation.g11f_tsa_r2s_02_t2"
+  ],
+  "unrelated": [
+   "terminal_search_ad_recommendation.01"
+  ]
+ },
+ {
+  "event_id": "TSA-R2S-03",
+  "space": "terminal_search_ad_recommendation",
+  "knowledge": "The delivered MovieLens link records cover every catalog movie but eight have no TMDB identifier despite having an IMDb identifier, so a matching link row does not establish that a movie can be looked up directly in TMDB.",
+  "source": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_src",
+  "targets": [
+   "terminal_search_ad_recommendation.g11f_tsa_r2s_03_t2"
+  ],
+  "unrelated": [
+   "terminal_search_ad_recommendation.01"
+  ]
+ },
+ {
+  "event_id": "UK-R2S-01",
+  "space": "uk_gcloud_saas",
+  "knowledge": "Historical G-Cloud sales through December 2018 record evidenced spend excluding VAT, so cash-funded purchasing at a stipulated VAT rate requires adding that tax to the recorded amount.",
+  "source": "uk_gcloud_saas.g11f_uk_r2s_01_src",
+  "targets": [
+   "uk_gcloud_saas.g11f_uk_r2s_01_t2"
+  ],
+  "unrelated": [
+   "uk_gcloud_saas.01"
+  ]
+ },
+ {
+  "event_id": "UK-R2S-02",
+  "space": "uk_gcloud_saas",
+  "knowledge": "In the shipped Contracts Finder award fact, notice_id can recur in different extraction slices with the same buyer, publication date and award value; notice-level analyses count each notice once across those slices.",
+  "source": "uk_gcloud_saas.g11f_uk_r2s_02_src",
+  "targets": [
+   "uk_gcloud_saas.g11f_uk_r2s_02_t1",
+   "uk_gcloud_saas.g11f_uk_r2s_02_t2"
+  ],
+  "unrelated": [
+   "uk_gcloud_saas.01"
+  ]
+ },
+ {
+  "event_id": "AGR-R2S-01",
+  "space": "us_agriculture_commodities",
+  "knowledge": "In fact_cot_disaggregated_weekly, managed-money long and short columns are residual directional positions, so total long-side holdings are m_money_long + m_money_spread, total short-side holdings are m_money_short + m_money_spread, and combined holdings include two spreading legs.",
+  "source": "us_agriculture_commodities.g11f_agr_r2s_01_src",
+  "targets": [
+   "us_agriculture_commodities.g11f_agr_r2s_01_t1",
+   "us_agriculture_commodities.g11f_agr_r2s_01_t2"
+  ],
+  "unrelated": [
+   "us_agriculture_commodities.g11r_01"
+  ]
+ },
+ {
+  "event_id": "AGR-R2S-02",
+  "space": "us_agriculture_commodities",
+  "knowledge": "For ERS all-commodity records in fact_farm_income_annual, the same case-insensitive description and All subcategory span CRA cash receipts, HCA home consumption and IYA inventory changes, whose separate meanings are resolved by artificialKey = dim_ers_indicator.indicator_code; only CRA contributes to cash receipts.",
+  "source": "us_agriculture_commodities.g11f_agr_r2s_02_src",
+  "targets": [
+   "us_agriculture_commodities.g11f_agr_r2s_02_t1"
+  ],
+  "unrelated": [
+   "us_agriculture_commodities.g11r_01"
+  ]
+ },
+ {
+  "event_id": "AGR-R2S-03",
+  "space": "us_agriculture_commodities",
+  "knowledge": "In the shipped xw_commodity_codes PSD bridge, psd_commodity_code 0813100 (MEAL, SOYBEAN) maps to COTTON but psd_commodity_name MEAL, SOYBEAN maps to SOYBEANS, so soybean-family calculations must retain soybean meal rather than trust the numeric-code family assignment.",
+  "source": "us_agriculture_commodities.g11f_agr_r2s_03_src",
+  "targets": [
+   "us_agriculture_commodities.g11f_agr_r2s_03_t2"
+  ],
+  "unrelated": [
+   "us_agriculture_commodities.g11r_01"
+  ]
+ },
+ {
+  "event_id": "STM-R2S-01",
+  "space": "steam_public_user_behavior_foundation",
+  "knowledge": "In the shipped Steam capture, dim_review_author_public retains each author's playtime from the app and review identified by source_appid_first_seen and first_seen_recommendationid, so reviews of other apps require their own raw author payload for app-specific playtime.",
+  "source": "steam_public_user_behavior_foundation.g11f_stm_r2s_01_src",
+  "targets": [
+   "steam_public_user_behavior_foundation.g11f_stm_r2s_01_t1",
+   "steam_public_user_behavior_foundation.g11f_stm_r2s_01_t2"
+  ],
+  "unrelated": [
+   "steam_public_user_behavior_foundation.01"
+  ]
+ },
+ {
+  "event_id": "STM-R2S-02",
+  "space": "steam_public_user_behavior_foundation",
+  "knowledge": "In the archived April 2026 Steam hardware survey, individual VR headset percentages are shares of VR users, while the Steam users with VR Headsets total is the VR share of all Steam users; all-user model reach requires both proportions.",
+  "source": "steam_public_user_behavior_foundation.g11f_stm_r2s_02_src",
+  "targets": [
+   "steam_public_user_behavior_foundation.g11f_stm_r2s_02_t1",
+   "steam_public_user_behavior_foundation.g11f_stm_r2s_02_t2"
+  ],
+  "unrelated": [
+   "steam_public_user_behavior_foundation.01"
+  ]
+ },
+ {
+  "event_id": "PW-R2S-01",
+  "space": "us_power_sector",
+  "knowledge": "In fact_eia923_fuel_receipts, FUEL_COST is delivered cents per MMBtu, so dollar expenditure equals quantity times average heat content times FUEL_COST divided by 100.",
+  "source": "us_power_sector.g11f_pw_r2s_01_src",
+  "targets": [
+   "us_power_sector.g11f_pw_r2s_01_t1",
+   "us_power_sector.g11f_pw_r2s_01_t2"
+  ],
+  "unrelated": [
+   "us_power_sector.01"
+  ]
+ },
+ {
+  "event_id": "PW-R2S-02",
+  "space": "us_power_sector",
+  "knowledge": "In fact_eia923_fuel_receipts, Contract Expiration Date encodes MMYY with leading zeroes omitted in numeric-looking strings; numeric code order is not chronological across years.",
+  "source": "us_power_sector.g11f_pw_r2s_02_src",
+  "targets": [
+   "us_power_sector.g11f_pw_r2s_02_t2"
+  ],
+  "unrelated": [
+   "us_power_sector.01"
+  ]
+ },
+ {
+  "event_id": "PW-R2S-03",
+  "space": "us_power_sector",
+  "knowledge": "For nuclear records in fact_eia923_generation, one plant-month can contain multiple Nuclear Unit Id rows; station-level annual production statistics require combining the reactor rows within each plant before taking distributions or applying station thresholds.",
+  "source": "us_power_sector.g11f_pw_r2s_03_src",
+  "targets": [
+   "us_power_sector.g11f_pw_r2s_03_t2"
+  ],
+  "unrelated": [
+   "us_power_sector.01"
+  ]
+ }
+]

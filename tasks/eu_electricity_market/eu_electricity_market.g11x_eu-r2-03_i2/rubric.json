@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.g11x_eu-r2-03_i2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The artifact contains one Germany and one Luxembourg allocation for every Q2 2025 source hour and marks the reconciliation as successful.",
+   "fails_when": "Fails when hours are missing, duplicated, or the reconciliation flag does not match the reported balance."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The source series is reduced to one logical UTC hour before country allocation rows are created.",
+   "fails_when": "Fails when repeated physical source records are multiplied into the extract."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Germany-Luxembourg bridge shares are applied to produce country-specific hourly values whose combined share covers the source.",
+   "fails_when": "Fails when the shared price is copied unchanged to both countries or the bridge is double-counted."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Each allocated value equals the shared hourly price scaled by its country share, while source missingness would remain visible.",
+   "fails_when": "Fails when allocations copy the source price to both countries or replace missing source values with zero."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The extract covers the complete April through June 2025 quarter using UTC market hours.",
+   "fails_when": "Fails when rows outside the requested quarter enter the artifact or an in-quarter boundary is omitted."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported balance compares the combined country allocation with the corresponding source-zone total across the quarter.",
+   "fails_when": "Fails when reconciliation is checked only on one country or against an unweighted duplicate total."
+  }
+ ]
+}

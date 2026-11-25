@@ -1,0 +1,82 @@
+{
+ "task_id": "ny_labor_market.c02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The annual unemployment rate is computed from summed LAUS unemployed persons divided by summed civilian labor force.",
+   "fails_when": "Fails when the annual rate is the arithmetic mean of published monthly percentages."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow selects the New York County LAUS unemployed, labor-force, and rate measures for the same reporting year before aggregating.",
+   "fails_when": "Fails when a different county, year, or measure code is mixed into the annual calculation."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The annual unemployed total and annual labor-force total are both disclosed as the components of the rate.",
+   "fails_when": "Fails when only a rate is supplied or the denominator is not the labor-force total."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The simple mean of the twelve monthly rates is retained as a reconciliation check rather than the production annual rate.",
+   "fails_when": "Fails when the monthly mean replaces the level-weighted result or is omitted."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The weighting gap is signed as annual level-based rate minus monthly-rate mean.",
+   "fails_when": "Fails when the gap is absolute, reversed, or defined against a different comparator."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The explanation follows the LAUS definition that civilian labor force is the denominator and unemployment is its numerator.",
+   "fails_when": "Fails when employed persons, payroll jobs, or a monthly-rate denominator is used instead."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The annual-method label makes clear that the production value is a ratio of annual levels.",
+   "fails_when": "Fails when the label says to average monthly rates or sum rates across months."
+  }
+ ]
+}

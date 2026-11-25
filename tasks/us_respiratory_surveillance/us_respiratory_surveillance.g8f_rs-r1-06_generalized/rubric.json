@@ -1,0 +1,82 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-06_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report gives both aggregation results and states that their difference is signed as weighted minus equal-state mean.",
+   "fails_when": "fails when only one percentage is supplied or the subtraction direction is reversed."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The retained-state total and latest-issue row total are presented as separate counts after publication deduplication.",
+   "fails_when": "fails when historical issue rows are counted as current observations."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The denominator total is identified as the sum of state populations from the ACS vintage actually used by the calculation.",
+   "fails_when": "fails when a different population year or an unstated denominator is used."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The extraction selects total-age records from fact_ili_weekly, ranks issue and lag within each state-week, excludes US and HHS rows, and joins dim_acs_population_yearly on state code and ACS year.",
+   "fails_when": "fails when duplicate issues, aggregate rows, or an unmatched population join remain in the weighted set."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The weighted percentage multiplies each retained state ILI by its ACS population, while the comparison mean uses those same retained states without weights.",
+   "fails_when": "fails when the two percentages use different state sets or the weighted numerator is replaced by a row average."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The narrative distinguishes a percent measure from a percentage-point difference and labels the weighting basis as state population rather than visit volume.",
+   "fails_when": "fails when the gap is described as a relative percent change or the denominator is called a visit count."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Federal and HHS-coded records are treated as outside the reporting-state denominator.",
+   "fails_when": "fails when US or HHS aggregate records are included as ordinary states."
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "task_id": "us_agriculture_commodities.g11v_agr_rev_01_p1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The analysis identifies U.S. corn, the requested marketing year and the business review’s report month.",
+   "fails_when": "The commodity, marketing year or report month is missing or wrong.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The production outlook is taken from the published crop estimate while acreage and yield are reported at their published precision.",
+   "fails_when": "A product of rounded acreage and yield replaces the published production estimate.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The production estimate agrees with the requested corn projection.",
+   "fails_when": "Production is missing or disagrees with the requested projection.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Harvested acreage and yield agree with the corn entries and retain their respective units.",
+   "fails_when": "Either supporting crop measure is wrong or uses a mismatched unit.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The production movement uses the preceding monthly projection as its baseline.",
+   "fails_when": "The baseline or subtraction direction is wrong.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The source note identifies the archived WASDE workbook or report and its corn projection table.",
+   "fails_when": "The evidence cannot be located from the source note.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The calculation note keeps bushel quantities, acreage, yield and percentages in the units relevant to the requested measures.",
+   "fails_when": "A requested measure uses incompatible units or an incorrect percentage scale.",
+   "scoring": "binary"
+  }
+ ]
+}

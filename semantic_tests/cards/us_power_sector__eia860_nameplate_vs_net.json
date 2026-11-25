@@ -1,0 +1,157 @@
+{
+ "card_id": "us_power_sector__eia860_nameplate_vs_net",
+ "space": "us_power_sector",
+ "key_cols": [
+  "report_year",
+  "state"
+ ],
+ "metric": {
+  "name": "EIA-860 AC Nameplate Capacity by Report Year and State",
+  "description": "Total AC nameplate generating capacity, in megawatts, of the generators in the EIA-860 operable generator inventory, summed for each report year and state. One value is the combined nameplate rating of every generator row in that year and state. It is not net summer or net winter capacity.",
+  "unit": "MW (AC nameplate)",
+  "grain": [
+   {
+    "column": "report_year",
+    "meaning": "Taken as stored in report_year of dim_generator_yearly_operable. No transformation."
+   },
+   {
+    "column": "state",
+    "meaning": "The State column, with leading and trailing whitespace trimmed. A value that is NULL or empty after trimming becomes the literal 'UNKNOWN'. Case is not changed, so 'ca' and 'CA' remain separate groups."
+   }
+  ],
+  "tables": [
+   "dim_generator_yearly_operable"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The capacity basis is the generator's nameplate rating in AC MW, from the \"Nameplate Capacity (MW)\" column. Net summer capacity (\"Summer Capacity (MW)\") is read and staged for reference but is never used in the metric. No net winter capacity is used either.",
+   "misreading": "Use \"Summer Capacity (MW)\" because it is the more common reported capacity, or average summer and nameplate, or use net winter capacity.",
+   "sites": [
+    "s3",
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The value is a plain sum of the nameplate capacity of every row in dim_generator_yearly_operable within each report_year and state group. No filters are applied (no status, technology, or fuel filters). Rows are not deduplicated by \"Plant Code\" or \"Generator ID\", although those two columns are read. Each row is one generator-year, so a generator that appears in more than one row for the same year is counted more than once. The result is a total in MW, not an average, and nothing is summed across years.",
+   "misreading": "Remove duplicate plants or generators, filter to currently active or operating units, or compute an average capacity per generator or per plant instead of a total.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Each row is assigned to a state by taking the \"State\" column, trimming it, and mapping blank or NULL values to the label 'UNKNOWN'. Rows with a missing state are kept in the total under 'UNKNOWN' and are not dropped. No state abbreviations are normalized or mapped to full names.",
+   "misreading": "Drop rows where State is NULL or blank, merge 'UNKNOWN' into another category, or change the case of state codes before grouping.",
+   "sites": [
+    "s2",
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A nameplate value that is NULL, empty, or whitespace-only, or that cannot be read as a number, is treated as missing and is excluded from the sum. It is not treated as zero. If every generator in a report_year and state group has a missing nameplate value, the group value is NULL, not 0. Unreadable text is silently converted to NULL and does not raise an error.",
+   "misreading": "Replace missing nameplate values with 0 or treat them as an error. Filling missing values with 0 changes the result for groups where all values are missing, since the total would be 0 instead of NULL.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(capacity_mw)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "COALESCE(NULLIF(TRIM(\"State\"), ''), 'UNKNOWN')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRY_CAST(NULLIF(TRIM(\"Nameplate Capacity (MW)\"), '') AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "TRY_CAST(NULLIF(TRIM(\"Summer Capacity (MW)\"), '') AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "dim_generator_yearly_operable.State",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

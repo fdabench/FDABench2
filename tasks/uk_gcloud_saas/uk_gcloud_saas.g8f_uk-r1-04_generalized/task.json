@@ -1,0 +1,52 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r1-04_generalized",
+ "title": "Reconcile DWP currency entries",
+ "type": "report",
+ "persona_context": "You are a departmental-spend data-quality analyst preparing a transparent spend review.",
+ "question": "For the spring spend note's pre-publication quality gate, review the DWP January through March 2024 transparency extract and report the usable total, complete row coverage, and separate importer findings for this first-quarter close.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "parsed_total_gbp": {
+     "type": "number",
+     "desc": "Reported spend total in GBP."
+    },
+    "included_rows": {
+     "type": "number",
+     "desc": "Rows supporting the reported spend total."
+    },
+    "total_rows": {
+     "type": "number",
+     "desc": "All rows in the requested extract slice."
+    },
+    "review_rows": {
+     "type": "number",
+     "desc": "Rows requiring follow-up in the review."
+    },
+    "findings": {
+     "type": "list",
+     "desc": "Importer observations with source location and affected row count. Each item carries the keys defect_kind, location, magnitude.",
+     "item_fields": {
+      "defect_kind": {
+       "type": "string",
+       "desc": "Defect kind of the item."
+      },
+      "location": {
+       "type": "string",
+       "desc": "Location of the item."
+      },
+      "magnitude": {
+       "type": "number",
+       "desc": "Magnitude of the item."
+      }
+     }
+    }
+   }
+  }
+ }
+}

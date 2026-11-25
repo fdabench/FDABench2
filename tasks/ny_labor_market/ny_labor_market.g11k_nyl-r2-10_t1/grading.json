@@ -1,0 +1,118 @@
+{
+ "det": [
+  {
+   "id": "deterioration_share_pct",
+   "check": "numeric_tolerance",
+   "field": "deterioration_share_pct",
+   "expected": 65.0,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "id": "contingency_reserve",
+   "check": "numeric_tolerance",
+   "field": "contingency_reserve",
+   "expected": 780000.0,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "id": "median_index",
+   "check": "numeric_tolerance",
+   "field": "median_index",
+   "expected": -1.45,
+   "critical": false,
+   "atol": 0.001
+  },
+  {
+   "id": "lower_quartile_index",
+   "check": "numeric_tolerance",
+   "field": "lower_quartile_index",
+   "expected": -4.525,
+   "critical": false,
+   "atol": 0.001
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r2-10_t1.trap.deterioration_share_pct",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "deterioration_share_pct",
+    "value": 54.167,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r2-10_t1.trap.contingency_reserve",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "contingency_reserve",
+    "value": 650000.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r2-10_t1.trap.median_index",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "median_index",
+    "value": -1.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r2-10_t1.trap.lower_quartile_index",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "lower_quartile_index",
+    "value": -3.15,
+    "atol": 0.001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "deterioration_share_pct": 65.0,
+   "contingency_reserve": 780000.0,
+   "median_index": -1.45,
+   "lower_quartile_index": -4.525
+  },
+  "fingerprints": {
+   "deterioration_share_pct": {
+    "correct": 65.0,
+    "naive": 54.167,
+    "tol": 0.001,
+    "context": "percent"
+   },
+   "contingency_reserve": {
+    "correct": 780000.0,
+    "naive": 650000.0,
+    "tol": 0.001,
+    "context": "dollars"
+   },
+   "median_index": {
+    "correct": -1.45,
+    "naive": -1.0,
+    "tol": 0.001,
+    "context": "index points"
+   },
+   "lower_quartile_index": {
+    "correct": -4.525,
+    "naive": -3.15,
+    "tol": 0.001,
+    "context": "index points"
+   }
+  },
+  "cross_check": "Runtime gold computes the requested K-aware population and its naive counterpart.",
+  "program": "reference/gold.py"
+ }
+}

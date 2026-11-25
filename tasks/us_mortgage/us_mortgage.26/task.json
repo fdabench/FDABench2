@@ -1,0 +1,83 @@
+{
+ "task_id": "us_mortgage.26",
+ "title": "Summarize annual application counts",
+ "type": "analyze",
+ "persona_context": "You are an analyst preparing a simple annual mortgage-application volume trend for the New York portfolio.",
+ "question": "For filing years 2020–2024, give me the New York portfolio’s annual application volumes in chronological order using one comparable reporting population. Also provide the period total, the busiest year and its volume, and the change from the first year to the last.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "annual_counts": {
+     "type": "list",
+     "desc": "Annual application volumes in chronological order for the requested filing years.",
+     "unit": "applications",
+     "rounding": "integer counts",
+     "item_fields": {
+      "activity_year": {
+       "type": "string",
+       "desc": "Filing year of the annual application volume.",
+       "allowed_values": [
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024"
+       ]
+      },
+      "application_count": {
+       "type": "number",
+       "desc": "Application records in that filing year.",
+       "rounding": "integer"
+      }
+     }
+    },
+    "total_applications": {
+     "type": "number",
+     "desc": "Total application volume over the requested reporting period.",
+     "rounding": "integer"
+    },
+    "peak_year": {
+     "type": "string",
+     "desc": "Filing year with the largest application volume; use the earlier year if tied.",
+     "rounding": "none",
+     "allowed_values": [
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024"
+     ]
+    },
+    "peak_applications": {
+     "type": "number",
+     "desc": "Application volume in the busiest year.",
+     "rounding": "integer"
+    },
+    "first_to_last_change": {
+     "type": "number",
+     "desc": "Change in application volume from the first reporting year to the last, with a negative value indicating a decline.",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 32,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

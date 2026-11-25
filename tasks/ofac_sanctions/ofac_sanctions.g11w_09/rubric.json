@@ -1,0 +1,71 @@
+{
+ "task_id": "ofac_sanctions.g11w_09",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the identity-document record count with separate finite, missing and infinite-value counts.",
+   "fails_when": "Fails if a category is missing or the partition does not reconcile to the document total."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The finite-value count excludes missing and infinite numeric readings.",
+   "fails_when": "Fails if all non-null values are reported as finite or the complete feed is described as usable."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The quality calculation examines doc_value in fact_sdn_id_document.",
+   "fails_when": "Fails if it substitutes an entity-table count or examines a different document attribute."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Missing and infinite readings are counted using distinct null and infinity predicates.",
+   "fails_when": "Fails if missing readings are conflated with infinity or an infinity is treated as an ordinary number."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report describes the denominator as document records rather than distinct SDN entities.",
+   "fails_when": "Fails if repeated documents for an entity are collapsed in the reported record total."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report distinguishes finite numeric coverage from proof that original identifier text is preserved.",
+   "fails_when": "Fails if the finite partition is claimed to guarantee exact matching without checking identifier fidelity."
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "task_id": "us_mortgage.g11k_mtg-r2-12_t2",
+ "title": "Reconcile lender complaint cases",
+ "type": "analyze",
+ "persona_context": "Customer Care Analytics",
+ "question": "Customer Care Analytics is preparing the lender outreach brief. Reconcile the selected company's intake population and case population for management.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "intake_rows": {
+     "type": "number",
+     "desc": "Complaint intake rows for the selected company.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "case_population": {
+     "type": "number",
+     "desc": "Complaint cases represented for the selected company",
+     "unit": "cases",
+     "rounding": "integer"
+    },
+    "intake_reconciliation_exceptions": {
+     "type": "number",
+     "desc": "Intake records included in the selected-company reconciliation exception count",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "case_reconciliation_adjustment": {
+     "type": "number",
+     "desc": "Adjustment count reported for the selected-company intake reconciliation",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

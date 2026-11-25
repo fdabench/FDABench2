@@ -1,0 +1,37 @@
+{
+ "task_id": "us_agriculture_commodities.g11r_02",
+ "title": "Sorghum annual production snapshots",
+ "type": "query",
+ "persona_context": "You are an agricultural market analyst preparing a production benchmark for the commodities desk.",
+ "question": "Prepare the 2024 sorghum production snapshot for the commodities desk. Report the final annual production result for the year together with the national reporting context and the number of snapshots available.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "commodity": {
+     "type": "string",
+     "desc": "Commodity covered by the production report."
+    },
+    "report_year": {
+     "type": "integer",
+     "desc": "Calendar year represented by the report.",
+     "rounding": "integer"
+    },
+    "completed_production_bushels": {
+     "type": "number",
+     "desc": "Final national production for the calendar year, in bushels.",
+     "rounding": "integer"
+    },
+    "snapshot_count": {
+     "type": "integer",
+     "desc": "Number of national production reports available for the year, including the final annual report and forecast reports.",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "task_id": "eu_electricity_market.g11f_eu_r2s_02_src",
+ "title": "Berlin storm dispatch review",
+ "type": "analyze",
+ "question": "The Berlin field team is reviewing storm dispatches for May 2023. From the archived weather observations, identify the wettest one-hour interval during that UTC month. Return its start and finish, the precipitation depth in millimetres, and the operating date on which it began. If intervals tie, use the earliest one.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "wettest_start_utc": {
+     "type": "string",
+     "desc": "When the wettest interval began, in UTC.",
+     "critical": true,
+     "format": "ISO 8601 UTC"
+    },
+    "wettest_finish_utc": {
+     "type": "string",
+     "desc": "When that interval finished, in UTC.",
+     "critical": false,
+     "format": "ISO 8601 UTC"
+    },
+    "wettest_depth_mm": {
+     "type": "number",
+     "desc": "Precipitation during the selected interval.",
+     "critical": false,
+     "unit": "mm",
+     "rounding": "3 decimals"
+    },
+    "operating_date": {
+     "type": "string",
+     "desc": "The UTC calendar date when the selected interval began.",
+     "critical": false,
+     "format": "YYYY-MM-DD"
+    }
+   }
+  }
+ }
+}

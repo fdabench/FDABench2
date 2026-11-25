@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_weather_hourly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_weather_hourly\" VALUES ('72278023183', 'KPHX', '2024-09-27T23:53:00', 'FM-15', '67', '17', '10.00', 'T', 'BKN:07 35 BKN:07 60 OVC:08 90', NULL, 'output/datasets/weather/raw/noaa_lcd_airport/year=2024/KPHX_72278023183.csv', 2024)"
+  ],
+  "expected_diff": {
+   "KPHX": [
+    0.01886638353479255,
+    0.01894650877909351
+   ],
+   "ALL": [
+    0.11686613481980336,
+    0.11686884561549984
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_weather_hourly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_weather_hourly\" VALUES ('72278023183', 'KPHX', '2024-04-11T06:51:00', 'FM-15', '50', '9', '10.00', 'T', 'OVC:08 70', '-RA:02 |RA |RA', 'output/datasets/weather/raw/noaa_lcd_airport/year=2024/KPHX_72278023183.csv', 2024)"
+  ],
+  "expected_diff": {
+   "KPHX": [
+    0.01886638353479255,
+    0.01894650877909351
+   ],
+   "ALL": [
+    0.11686613481980336,
+    0.11686884561549984
+   ]
+  }
+ }
+]

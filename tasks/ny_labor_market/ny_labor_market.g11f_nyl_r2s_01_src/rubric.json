@@ -1,0 +1,97 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_01_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports claims average supporting the trigger calculation.",
+   "fails_when": "The requested result is absent or fails its deterministic check."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports covered employment supporting the trigger calculation.",
+   "fails_when": "The requested result is absent or fails its deterministic check."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports reconstructed insured unemployment trigger rate.",
+   "fails_when": "The requested result is absent or fails its deterministic check."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports insured unemployment trigger rate in the filing.",
+   "fails_when": "The requested result is absent or fails its deterministic check."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Reconstructs the trigger rate using the reporting handbook's truncation convention.",
+   "fails_when": "The computation uses a different procedure or reporting period."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Selects the requested report week and the applicable employment denominator.",
+   "fails_when": "The calculation uses inconsistent units, denominators or operations."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Interprets the trigger caseload as the reported average adjusted continued weeks claimed.",
+   "fails_when": "The single-week continued-claims total is substituted for the trigger numerator."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Grounds the requested population and measures in the cited publisher data.",
+   "fails_when": "Values are invented or refer to another population, measure or adjustment basis."
+  }
+ ]
+}

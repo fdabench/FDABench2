@@ -1,0 +1,83 @@
+{
+ "task_id": "ofac_sanctions.g11w_24",
+ "title": "Prepare the Lebanese passport screening export",
+ "type": "query",
+ "persona_context": "You support the sanctions-screening operations team with release acceptance evidence.",
+ "question": "Screening Operations needs a passport matching manifest for current SDN entities holding passports issued by Lebanon in the 30 April 2026 release. Prepare the document-level export with each holder’s listed name and passport number, plus reconciliation totals for the documents, holders and distinct passport numbers. Include a brief provenance memo so the vendor can verify the export against the supplied evidence.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/passport_export_provenance.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "passport_manifest": {
+     "type": "list",
+     "desc": "Passport records with the holder’s identifier and listed name, document identifier and passport number. Sort lexicographically by holder identifier and then document identifier.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "entity_uid": {
+        "type": "string",
+        "desc": "Identifier of the listed passport holder."
+       },
+       "doc_uid": {
+        "type": "string",
+        "desc": "Identifier of the passport document record."
+       },
+       "primary_name": {
+        "type": "string",
+        "desc": "The holder’s primary listed name."
+       },
+       "passport_number": {
+        "type": "string",
+        "desc": "Passport number supplied for vendor matching."
+       }
+      },
+      "required": [
+       "entity_uid",
+       "doc_uid",
+       "primary_name",
+       "passport_number"
+      ]
+     }
+    },
+    "exported_documents": {
+     "type": "number",
+     "desc": "Number of passport records delivered to the vendor.",
+     "unit": "documents",
+     "rounding": "integer"
+    },
+    "covered_entities": {
+     "type": "number",
+     "desc": "Number of distinct holders represented in the export.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "distinct_passport_numbers": {
+     "type": "number",
+     "desc": "Number of distinct passport-number strings in the export.",
+     "unit": "identifiers",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 13,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

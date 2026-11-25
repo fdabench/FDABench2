@@ -1,0 +1,20 @@
+{
+ "case_id": "terminal_search_ad_recommendation__movielens_rating_scope",
+ "space": "terminal_search_ad_recommendation",
+ "def_id": "terminal_search_ad_recommendation.doc.movielens_rating_scope",
+ "rule": "MovieLens average ratings are computed only over ratings-file records (rows with a non-null rating); tag, link and movie-metadata rows in the unioned table are excluded, never counted as zero-star ratings.",
+ "quote": "Each line of this file after the header row represents one rating of one movie by one user, and has the following format:",
+ "doc_path": "output/documents/content_interaction/movielens_small/ml_latest_small_readme.html",
+ "db": "${DATA_ROOT}/terminal_search_ad_recommendation/output/duckdb/terminal_search_ad_recommendation.duckdb",
+ "tables": [
+  "content_interaction_movielens_small"
+ ],
+ "key_cols": [
+  "rating_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The table unions four MovieLens files at different grains; only ratings-file rows are rating observations. An analyst who treats the table as one relation and COALESCEs missing ratings to 0 (or counts all rows in the denominator) silently understates average ratings, a real error over this data."
+ },
+ "definition": "MovieLens ratings are the ratings-file records only; tag and metadata rows are not zero-valued ratings."
+}

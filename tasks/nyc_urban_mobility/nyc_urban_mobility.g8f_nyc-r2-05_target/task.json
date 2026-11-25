@@ -1,0 +1,80 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r2-05_target",
+ "title": "March 2025 unmatched shared-delivery geography",
+ "type": "semantic",
+ "persona_context": "You are a shared-ride operations analyst preparing a March quality card.",
+ "question": "The March shared-ride quality card needs a geography check on an unusual delivery pattern. Break the result out by pickup borough, include each borough’s trip base and rate, identify the priority borough, and count the reviewed rides that ended at an airport. Reconcile the borough rows to the all-trip total.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "boroughs": {
+     "type": "list",
+     "desc": "For each pickup borough observed in March 2025, report total trips, the number and share associated with the delivery exception, their average distance in miles, and their airport drop-offs. Order boroughs alphabetically and label missing boroughs unknown.",
+     "items": {
+      "type": "object",
+      "fields": {
+       "borough": {
+        "type": "string"
+       },
+       "total_trips": {
+        "type": "integer"
+       },
+       "reviewed_trip_count": {
+        "type": "integer"
+       },
+       "reviewed_trip_rate": {
+        "type": "number",
+        "rounding": "6 decimal places"
+       },
+       "reviewed_mean_trip_miles": {
+        "type": "number",
+        "nullable": true,
+        "rounding": "6 decimal places",
+        "desc": "Average distance in miles for trips associated with the delivery exception."
+       },
+       "reviewed_airport_dropoffs": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "total_trips": {
+     "type": "number",
+     "desc": "All March 2025 HVFHS trip rows across the borough rows."
+    },
+    "reviewed_trip_count": {
+     "type": "number",
+     "desc": "Trips associated with the shared-ride delivery exception under review."
+    },
+    "reviewed_trip_rate": {
+     "type": "number",
+     "desc": "The share of all trips associated with the delivery exception, rounded to six decimals."
+    },
+    "priority_borough": {
+     "type": "string",
+     "desc": "The pickup borough with the most trips associated with the delivery exception; break ties alphabetically."
+    },
+    "reviewed_airport_dropoffs": {
+     "type": "number",
+     "desc": "Reviewed trips ending at JFK, LaGuardia or Newark airport."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 16
+  },
+  "capped": {
+   "max_tool_calls": 16
+  }
+ }
+}

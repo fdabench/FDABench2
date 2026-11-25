@@ -1,0 +1,21 @@
+{
+ "case_id": "us_power_sector__epa_operating_time_fraction",
+ "space": "us_power_sector",
+ "def_id": "us_power_sector.doc.epa_operating_time_fraction",
+ "rule": "Unit operating hours are the sum of operating_time_hours (the operated fraction of each clock hour), not a count of hourly CEMS records.",
+ "quote": "The unit operating time is defined as the fraction of the hour in which the unit operates.",
+ "doc_path": "output/documents/methodology/power_sector_data_methodology/raw/epa_part75_plain_english_guide.pdf",
+ "db": "${DATA_ROOT}/us_power_sector/output/duckdb/us_power_sector.duckdb",
+ "tables": [
+  "fact_cems_hourly_emissions"
+ ],
+ "key_cols": [
+  "year",
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "EPA Part 75 records operating_time_hours as the operated fraction of each clock hour; operating-hour totals (capacity factors, emission rates per operating hour) must sum that fraction. An analyst who treats each hourly CEMS row as a full hour (COUNT(*)) overstates operating hours (TX 2023: 3.64M rows vs 1.65M operated hours)."
+ },
+ "definition": "EPA Part 75 unit operating time is the fraction of each clock hour that the unit operates, so hourly totals must be weighted by operating_time_hours."
+}

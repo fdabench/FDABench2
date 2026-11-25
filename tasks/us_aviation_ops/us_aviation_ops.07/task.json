@@ -1,0 +1,70 @@
+{
+ "task_id": "us_aviation_ops.07",
+ "title": "Prepare tail-to-registry linkage",
+ "type": "prepare",
+ "persona_context": "You are preparing a reusable aircraft-review extract for an aviation data-quality team.",
+ "question": "Prepare a tail reference for the aircraft team that links flight records to the current registry snapshot. Keep unmatched flights, carry the snapshot date, and retain the flight year so the team can interpret the coverage.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/tail_registry_linkage.parquet"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "artifact_path": {
+     "type": "string",
+     "desc": "Path to the linkage extract",
+     "unit": "",
+     "rounding": "none"
+    },
+    "row_count": {
+     "type": "number",
+     "desc": "Rows in the extract (one row per flight with a non-empty tail)",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "key_fields": {
+     "type": "list",
+     "desc": "Business identifiers carried by the extract, in their order of appearance.",
+     "unit": "",
+     "rounding": "listed order"
+    },
+    "matched_rows": {
+     "type": "number",
+     "desc": "Rows that connect to a current registry record",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unmatched_rows": {
+     "type": "number",
+     "desc": "Rows retained without a current-snapshot registry match",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "snapshot_label": {
+     "type": "string",
+     "desc": "FAA registry snapshot label carried on every row",
+     "unit": "",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 48,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 33,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 33
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

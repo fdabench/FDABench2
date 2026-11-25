@@ -1,0 +1,93 @@
+{
+ "task_id": "us_respiratory_surveillance.09",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The briefing reconstruction follows the state-population weighting sentence in ilinet_overview.html, giving populous jurisdictions more influence than small jurisdictions with the same ILI percentage.",
+   "fails_when": "Each state's ILI percentage receives equal weight or patient-visit counts replace the state population weights."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "ACS population enters the denominator only after a matching total-age state report is found for both briefing weeks, leaving unmatched population records outside the reconstruction.",
+   "fails_when": "The denominator sums every ACS record for the year even where no contributing state ILI record exists."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The two-week extract ranks issue within state, MMWR week, and age before calculating national percentages or state changes.",
+   "fails_when": "Earlier publication revisions remain in either weekly state aggregation or the change calculation."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The state-change categories implement CDC's strict greater-than boundary, keeping movements at or below one tenth of a percentage point in the stable category.",
+   "fails_when": "Every nonzero movement is classified as a trend, or equality at the CDC boundary is treated as increasing or decreasing."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Week-to-week movement is evaluated as the difference between ILI percentages before rounding, rather than as relative percentage growth from the preceding week's value.",
+   "fails_when": "The change used for CDC classification divides by the previous week's ILI value or first rounds values coarsely enough to alter a boundary decision."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The contributing-jurisdiction set retains the District of Columbia while excluding US and HHS aggregate rows from the state population combination.",
+   "fails_when": "A national or regional aggregate receives another population weight, or the District of Columbia is dropped merely because it is not a state."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The state-change ledger accounts for each matched jurisdiction once and distinguishes its distribution of categories from the movement of the population-weighted national series.",
+   "fails_when": "The national trend category is assigned to every jurisdiction or the category counts leave matched jurisdictions unaccounted for."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Both weekly reconstructions use the total-age ili percentages from state reports, without treating repeated age rows or the separate wili column as additional state observations.",
+   "fails_when": "The calculation pools all age rows or weights the wili column in place of the state ili percentage."
+  }
+ ]
+}

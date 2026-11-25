@@ -1,0 +1,597 @@
+{
+ "det": [
+  {
+   "field": "electricity_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 106872,
+   "atol": 0.5,
+   "critical": true
+  },
+  {
+   "field": "non_electric_fuel_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 798195,
+   "atol": 0.5,
+   "critical": true
+  },
+  {
+   "field": "exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "source_detail",
+   "check": "list_exact",
+   "expected": [
+    {
+     "energy_source_code": "BLQ",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 403768
+    },
+    {
+     "energy_source_code": "NG",
+     "exception_rows": 2,
+     "source_rows": 3,
+     "total_fuel_consumption_mmbtu": 344693
+    },
+    {
+     "energy_source_code": "WDS",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 113472
+    },
+    {
+     "energy_source_code": "TDF",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 26068
+    },
+    {
+     "energy_source_code": "DFO",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 11225
+    },
+    {
+     "energy_source_code": "WAT",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 4878
+    },
+    {
+     "energy_source_code": "SUN",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 963
+    },
+    {
+     "energy_source_code": "BIT",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 0
+    },
+    {
+     "energy_source_code": "H2",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 0
+    }
+   ],
+   "critical": true,
+   "numeric_atol": 0.5
+  },
+  {
+   "field": "source_detail.0.exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.0.source_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.0.total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 403768,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "source_detail.1.exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.1.source_rows",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.1.total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 344693,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "source_detail.2.exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.2.source_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.2.total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 113472,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "source_detail.3.exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.3.source_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.3.total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 26068,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "source_detail.4.exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.4.source_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.4.total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 11225,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "source_detail.5.exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.5.source_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.5.total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 4878,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "source_detail.6.exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.6.source_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.6.total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 963,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "source_detail.7.exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.7.source_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.7.total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "source_detail.8.exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.8.source_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_detail.8.total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "source_rows",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "top_fuels",
+   "check": "list_exact",
+   "expected": [
+    {
+     "energy_source_code": "BLQ",
+     "share": 0.446119,
+     "total_fuel_consumption_mmbtu": 403768
+    },
+    {
+     "energy_source_code": "NG",
+     "share": 0.380848,
+     "total_fuel_consumption_mmbtu": 344693
+    },
+    {
+     "energy_source_code": "WDS",
+     "share": 0.125374,
+     "total_fuel_consumption_mmbtu": 113472
+    }
+   ],
+   "critical": true,
+   "numeric_atol": 0.5
+  },
+  {
+   "field": "top_fuels.0.share",
+   "check": "numeric_tolerance",
+   "expected": 0.446119,
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "top_fuels.1.share",
+   "check": "numeric_tolerance",
+   "expected": 0.380848,
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "top_fuels.2.share",
+   "check": "numeric_tolerance",
+   "expected": 0.125374,
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 905067,
+   "atol": 0.5,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r5.coerce_missing",
+   "kind": "naive",
+   "tag": "coerce_missing",
+   "detect": {
+    "field": "exception_rows",
+    "value": 0,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r2"
+   ],
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract"
+  },
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r5.discard_missing_records",
+   "kind": "naive",
+   "tag": "discard_missing_records",
+   "detect": {
+    "field": "source_rows",
+    "value": 9,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r2",
+    "r3"
+   ],
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract"
+  },
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r5.displayed_denominator",
+   "kind": "naive",
+   "tag": "displayed_denominator",
+   "detect": {
+    "field": "top_fuels.0.share",
+    "value": 0.468445,
+    "atol": 1e-06
+   },
+   "rubric_item_ids": [
+    "r6"
+   ],
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract"
+  },
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r5.national_denominator",
+   "kind": "naive",
+   "tag": "national_denominator",
+   "detect": {
+    "field": "top_fuels.0.share",
+    "value": 0.000161,
+    "atol": 1e-06
+   },
+   "rubric_item_ids": [
+    "r6"
+   ],
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract"
+  },
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r5.physical_units_as_heat",
+   "kind": "naive",
+   "tag": "physical_units_as_heat",
+   "detect": {
+    "field": "total_fuel_consumption_mmbtu",
+    "value": 371347.0,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r4"
+   ],
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract"
+  },
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r5.plant_history_heat",
+   "kind": "naive",
+   "tag": "plant_history_heat",
+   "detect": {
+    "field": "total_fuel_consumption_mmbtu",
+    "value": 4603933209.0,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1"
+   ],
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract"
+  },
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r5.plant_history_rows",
+   "kind": "naive",
+   "tag": "plant_history_rows",
+   "detect": {
+    "field": "source_rows",
+    "value": 36840,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1"
+   ],
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract"
+  },
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r5.whole_year_rows",
+   "kind": "naive",
+   "tag": "whole_year_rows",
+   "detect": {
+    "field": "source_rows",
+    "value": 132,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r1"
+   ],
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "electricity_fuel_consumption_mmbtu": 106872,
+   "non_electric_fuel_mmbtu": 798195,
+   "exception_rows": 2,
+   "source_detail": [
+    {
+     "energy_source_code": "BLQ",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 403768
+    },
+    {
+     "energy_source_code": "NG",
+     "exception_rows": 2,
+     "source_rows": 3,
+     "total_fuel_consumption_mmbtu": 344693
+    },
+    {
+     "energy_source_code": "WDS",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 113472
+    },
+    {
+     "energy_source_code": "TDF",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 26068
+    },
+    {
+     "energy_source_code": "DFO",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 11225
+    },
+    {
+     "energy_source_code": "WAT",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 4878
+    },
+    {
+     "energy_source_code": "SUN",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 963
+    },
+    {
+     "energy_source_code": "BIT",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 0
+    },
+    {
+     "energy_source_code": "H2",
+     "exception_rows": 0,
+     "source_rows": 1,
+     "total_fuel_consumption_mmbtu": 0
+    }
+   ],
+   "source_rows": 11,
+   "top_fuels": [
+    {
+     "energy_source_code": "BLQ",
+     "share": 0.446119,
+     "total_fuel_consumption_mmbtu": 403768
+    },
+    {
+     "energy_source_code": "NG",
+     "share": 0.380848,
+     "total_fuel_consumption_mmbtu": 344693
+    },
+    {
+     "energy_source_code": "WDS",
+     "share": 0.125374,
+     "total_fuel_consumption_mmbtu": 113472
+    }
+   ],
+   "total_fuel_consumption_mmbtu": 905067
+  },
+  "fingerprints": {
+   "coerce_missing": {
+    "context": "Count missing values after coalescing failed numeric parses to zero.",
+    "correct": 2,
+    "field": "exception_rows",
+    "naive": 0,
+    "tol": 0
+   },
+   "discard_missing_records": {
+    "context": "Remove exception rows before counting source coverage.",
+    "correct": 11,
+    "field": "source_rows",
+    "naive": 9,
+    "tol": 0
+   },
+   "displayed_denominator": {
+    "context": "Normalize only the displayed leading fuels.",
+    "correct": 0.446119,
+    "field": "top_fuels.0.share",
+    "naive": 0.468445,
+    "tol": 1e-06
+   },
+   "national_denominator": {
+    "context": "Divide the leading local fuel heat by national heat for the reporting month.",
+    "correct": 0.446119,
+    "field": "top_fuels.0.share",
+    "naive": 0.000161,
+    "tol": 1e-06
+   },
+   "physical_units_as_heat": {
+    "context": "Add fuel quantities without reconciling their heterogeneous physical units.",
+    "correct": 905067,
+    "field": "total_fuel_consumption_mmbtu",
+    "naive": 371347.0,
+    "tol": 0
+   },
+   "plant_history_heat": {
+    "context": "Sum plant history instead of the monthly population.",
+    "correct": 905067,
+    "field": "total_fuel_consumption_mmbtu",
+    "naive": 4603933209.0,
+    "tol": 0
+   },
+   "plant_history_rows": {
+    "context": "Count all years for the plant identifier.",
+    "correct": 11,
+    "field": "source_rows",
+    "naive": 36840,
+    "tol": 0
+   },
+   "whole_year_rows": {
+    "context": "Omit the requested reporting month.",
+    "correct": 11,
+    "field": "source_rows",
+    "naive": 132,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

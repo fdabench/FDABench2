@@ -1,0 +1,21 @@
+{
+ "case_id": "us_agriculture_commodities__cot_trader_count",
+ "space": "us_agriculture_commodities",
+ "def_id": "us_agriculture_commodities.doc.cot_trader_count",
+ "rule": "The number of reportable traders in a market is the published market total (Traders_Tot_All), which counts each trader once, not the sum of the long, short and spreading category trader counts, which counts a trader in every category it appears in.",
+ "quote": "To determine the total number of reportable traders in a market, a trader is counted only once whether or not the trader appears in more than one category",
+ "doc_path": "output/documents/regulation/usda_methodology_docs/raw/cftc_cot_explanatory_notes.html",
+ "db": "${DATA_ROOT}/us_agriculture_commodities/output/duckdb/us_agriculture_commodities.duckdb",
+ "tables": [
+  "cftc_cot_weekly_disagg"
+ ],
+ "key_cols": [
+  "cftc_contract_market_code",
+  "report_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The COT report publishes both a de-duplicated market total and per-category trader counts in the same row; an analyst who adds the category columns to get market participation overstates trader counts by about 40%, and every participation, concentration or per-trader metric built on that count is wrong."
+ },
+ "definition": "CFTC counts each reportable trader once in the market total, while category counts may count that trader repeatedly."
+}

@@ -1,0 +1,55 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_t2",
+ "title": "Budget Ioniq injury triage",
+ "type": "query",
+ "question": "The Hyundai care team is planning for another 1,000 complaint reports about the 2023 Ioniq 5. Using the injury experience in our extract, how many injury reports and injured people should we expect? At $400 of triage support per injured person, what reserve is needed and how much would remain from a $5,000 budget?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "projected_injury_reports": {
+     "type": "number",
+     "desc": "Expected complaint reports involving injuries in the planned intake.",
+     "critical": true,
+     "unit": "reports",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "projected_injured_people": {
+     "type": "number",
+     "desc": "Expected injured people in the planned intake.",
+     "critical": true,
+     "unit": "people",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "triage_reserve_usd": {
+     "type": "number",
+     "desc": "Expected triage support expense.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "budget_remaining_usd": {
+     "type": "number",
+     "desc": "Budget left after providing for expected triage support.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "Up to six decimal places; counts are integers."
+    }
+   },
+   "critical_fields": [
+    "projected_injury_reports",
+    "projected_injured_people"
+   ]
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "Design target; no empirical timing claim."
+  }
+ }
+}

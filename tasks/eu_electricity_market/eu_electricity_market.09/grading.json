@@ -1,0 +1,278 @@
+{
+ "det": [
+  {
+   "field": "artifact_path",
+   "check": "field_equals",
+   "expected": "submission/09/germany_installed_power_2024.parquet",
+   "critical": true
+  },
+  {
+   "field": "total_power",
+   "check": "numeric_tolerance",
+   "expected": 274.631,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/09/germany_installed_power_2024.parquet",
+   "format": "parquet",
+   "schema": {
+    "country": "string",
+    "year": "number",
+    "category": "string",
+    "value": "number",
+    "business_unit": "string",
+    "included_in_power_total": "bool",
+    "source_note": "string"
+   },
+   "row_count": 18,
+   "key_cols": [
+    "country",
+    "year",
+    "category"
+   ],
+   "float_round": 3,
+   "canonical_sha256": "962b60b27515b59807865b0121d20a59c11fd28713cd26dffeeb57ad21aea6b4",
+   "cell_probes": [
+    {
+     "key": {
+      "country": "DE",
+      "year": 2024,
+      "category": "Battery storage (capacity)"
+     },
+     "column": "value",
+     "expected": 18.598,
+     "atol": 0.001
+    },
+    {
+     "key": {
+      "country": "DE",
+      "year": 2024,
+      "category": "Battery storage (capacity)"
+     },
+     "column": "business_unit",
+     "expected": "GWh"
+    },
+    {
+     "key": {
+      "country": "DE",
+      "year": 2024,
+      "category": "Battery storage (capacity)"
+     },
+     "column": "included_in_power_total",
+     "expected": false
+    },
+    {
+     "key": {
+      "country": "DE",
+      "year": 2024,
+      "category": "Battery storage (power)"
+     },
+     "column": "business_unit",
+     "expected": "GW"
+    },
+    {
+     "key": {
+      "country": "DE",
+      "year": 2024,
+      "category": "Solar DC"
+     },
+     "column": "value",
+     "expected": 100.71,
+     "atol": 0.001
+    },
+    {
+     "key": {
+      "country": "DE",
+      "year": 2024,
+      "category": "Solar DC"
+     },
+     "column": "included_in_power_total",
+     "expected": false
+    },
+    {
+     "key": {
+      "country": "DE",
+      "year": 2024,
+      "category": "Solar planned (EEG 2023)"
+     },
+     "column": "included_in_power_total",
+     "expected": false
+    },
+    {
+     "key": {
+      "country": "DE",
+      "year": 2024,
+      "category": "Fossil gas"
+     },
+     "column": "value",
+     "expected": 35.601,
+     "atol": 0.001
+    },
+    {
+     "key": {
+      "country": "DE",
+      "year": 2024,
+      "category": "Wind offshore planned (WindSeeG)"
+     },
+     "column": "value",
+     "expected": null
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact",
+     "expected": 18,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT sum(value) FROM artifact WHERE included_in_power_total",
+     "expected": 274.631,
+     "atol": 0.001
+    },
+    {
+     "sql": "SELECT sum(value) FROM artifact WHERE business_unit='GWh'",
+     "expected": 18.598,
+     "atol": 0.001
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE value IS NULL",
+     "expected": 1,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(DISTINCT business_unit) FROM artifact",
+     "expected": 2,
+     "atol": 0
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "source_category_rows",
+   "check": "numeric_tolerance",
+   "expected": 18,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "included_power_categories",
+   "check": "numeric_tolerance",
+   "expected": 13,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "missing_capacity_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "distinct_business_units",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.battery_capacity_as_gw",
+   "ku_id": "eu_electricity_market.doc.energycharts_battery_capacity_unit",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "total_power",
+    "value": 293.229,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.exclude_battery_power_with_capacity",
+   "ku_id": "eu_electricity_market.doc.energycharts_battery_capacity_unit",
+   "kind": "overgeneralization",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "total_power",
+    "value": 532.341,
+    "atol": 0.001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "artifact_path": "submission/09/germany_installed_power_2024.parquet",
+   "distinct_business_units": 2,
+   "included_power_categories": 13,
+   "missing_capacity_rows": 1,
+   "source_category_rows": 18,
+   "total_power": 274.631
+  },
+  "cross_check": "agree:python_source_rows_vs_sql_unit_partition_and_artifact_sum",
+  "fingerprints": {
+   "artifact_schema_columns": {
+    "context": "columns",
+    "correct": 7,
+    "naive": 6,
+    "tol": 0
+   },
+   "battery_capacity_gwh": {
+    "context": "GWh",
+    "correct": 18.598,
+    "naive": 0.0,
+    "tol": 0.001
+   },
+   "battery_power_gw": {
+    "context": "GW",
+    "correct": 12.642,
+    "naive": null,
+    "tol": 0.001
+   },
+   "de_power_category_count": {
+    "context": "power categories",
+    "correct": 13,
+    "naive": 16,
+    "tol": 0
+   },
+   "de_power_total_gw": {
+    "context": "currently installed GW",
+    "correct": 274.631,
+    "naive": 532.341,
+    "tol": 0.001
+   },
+   "distinct_business_units": {
+    "context": "units",
+    "correct": 2,
+    "naive": 1,
+    "tol": 0
+   },
+   "duplicate_category_keys": {
+    "context": "duplicate keys",
+    "correct": 0,
+    "naive": 1,
+    "tol": 0
+   },
+   "missing_capacity_rows": {
+    "context": "missing capacity rows",
+    "correct": 1,
+    "naive": 0,
+    "tol": 0
+   },
+   "source_category_rows": {
+    "context": "rows",
+    "correct": 18,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

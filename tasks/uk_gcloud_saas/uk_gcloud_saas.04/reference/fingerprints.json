@@ -1,0 +1,60 @@
+{
+  "answer": {
+    "quality_observations": [
+      {
+        "defect_kind": "currency_formatted_amounts_rejected_by_direct_cast",
+        "location": "fact_dept_spend_over25k.amount_gbp",
+        "magnitude": 13194
+      },
+      {
+        "defect_kind": "missing_amount_values",
+        "location": "fact_dept_spend_over25k.amount_gbp",
+        "magnitude": 6874
+      }
+    ],
+    "usable_amount_rows": 13223,
+    "usable_spend_total_gbp": 3002859604.92,
+    "followup_rows": 6874,
+    "total_rows": 20097
+  },
+  "cross_check": "agree:SQL cleaned parse and ordered Decimal recomputation",
+  "fingerprints": {
+    "currency_rejected_rows": {
+      "context": "currency-formatted rows",
+      "correct": 13194,
+      "naive": 0,
+      "tol": 0
+    },
+    "parsed_rows": {
+      "context": "parsed rows",
+      "correct": 13223,
+      "naive": 29,
+      "tol": 0
+    },
+    "usable_spend_total_gbp": {
+      "context": "GBP total",
+      "correct": 3002859604.92,
+      "naive": 11389.36,
+      "tol": 0.01
+    },
+    "partition_rows": {
+      "context": "partition rows",
+      "correct": 20097,
+      "naive": null,
+      "tol": 0
+    },
+    "followup_rows": {
+      "context": "review rows",
+      "correct": 6874,
+      "naive": 20068,
+      "tol": 0
+    },
+    "total_rows": {
+      "context": "extract rows",
+      "correct": 20097,
+      "naive": null,
+      "tol": 0
+    }
+  },
+  "task_id": "uk_gcloud_saas.04"
+}

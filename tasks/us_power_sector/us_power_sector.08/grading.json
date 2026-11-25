@@ -1,0 +1,90 @@
+{
+ "det": [
+  {
+   "field": "source_row_count",
+   "check": "numeric_tolerance",
+   "expected": 84,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "identity_year_count",
+   "check": "numeric_tolerance",
+   "expected": 70,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "records_requiring_review",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "raw_capacity_mw",
+   "check": "numeric_tolerance",
+   "expected": 3268.43,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "capacity_mw",
+   "check": "numeric_tolerance",
+   "expected": 3224.73,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "capacity_difference_mw",
+   "check": "numeric_tolerance",
+   "expected": 43.7,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "release_verdict",
+   "check": "field_equals",
+   "expected": "Needs review",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.08.raw_capacity_sum",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "capacity_mw",
+    "value": 3268.43,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_power_sector.08.release_without_duplicate_review",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "release_verdict",
+    "value": "Ready for release"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "source_row_count": 84,
+   "identity_year_count": 70,
+   "records_requiring_review": 7,
+   "raw_capacity_mw": 3268.43,
+   "capacity_mw": 3224.73,
+   "capacity_difference_mw": 43.7,
+   "release_verdict": "Needs review"
+  },
+  "cross_check": "runtime database calculation and independent reconciliation",
+  "program": "reference/gold.py"
+ }
+}

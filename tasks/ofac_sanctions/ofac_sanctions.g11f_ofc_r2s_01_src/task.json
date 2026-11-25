@@ -1,0 +1,47 @@
+{
+ "task_id": "ofac_sanctions.g11f_ofc_r2s_01_src",
+ "title": "Reconcile the enforcement publication calendar",
+ "type": "query",
+ "persona_context": "You support sanctions research and operational planning.",
+ "question": "Operations is reviewing the 2018 enforcement publication calendar. How many months were quiet, which months were they, and what percentage of the year did they represent? Include the annual bulletin total so we can reconcile the activity log.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "quiet_months": {
+     "type": "number",
+     "desc": "Number of quiet months in the year.",
+     "unit": "months",
+     "tolerance": 0,
+     "rounding": "integer",
+     "critical": true
+    },
+    "quiet_month_labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "desc": "Quiet months, in chronological YYYY-MM order."
+    },
+    "quiet_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the year with no enforcement bulletins.",
+     "unit": "percent",
+     "tolerance": 1e-06,
+     "rounding": "six decimal places"
+    },
+    "published_bulletins": {
+     "type": "number",
+     "desc": "Enforcement bulletins published during the year.",
+     "unit": "bulletins",
+     "tolerance": 0,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

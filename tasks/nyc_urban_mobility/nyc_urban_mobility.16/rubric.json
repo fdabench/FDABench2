@@ -1,0 +1,67 @@
+{
+ "task_id": "nyc_urban_mobility.16",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The annual CBD ledger and borough rows preserve signed amounts, including negative adjustments, and the borough totals reconcile to the annual balance.",
+   "fails_when": "Negative entries are dropped, made positive, or the borough signed amounts do not reconcile to the annual ledger."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "Borough coverage reports trip rows and observed CBD-fee rows, while the historical limitation counts rows from files whose physical schema lacks the fee measure.",
+   "fails_when": "Coverage uses only nonzero fees, or historical files are treated as zero-valued observations when the column is absent."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Each borough row reports its signed CBD total, NYS surcharge total, negative-adjustment amount, trip count, and observed-fee count.",
+   "fails_when": "A borough is omitted or one of the requested coverage or signed-amount measures is missing."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The close combines all twelve 2025 yellow reporting files and evaluates the CBD and NYS ledgers over that same reporting-file population.",
+   "fails_when": "Calendar filtering substitutes for reporting-file membership or the two ledgers use different annual populations."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The CBD charge remains a separate measure from the New York State surcharge throughout the borough and annual reconciliation.",
+   "fails_when": "The NYS surcharge is added to, substituted for, or used to define the CBD balance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports the overall negative-adjustment share, borough-share reconciliation, and overlap count using the signed CBD and NYS measures.",
+   "fails_when": "The share denominator, borough-share reconciliation, or nonzero overlap population is not reported or uses the wrong ledger."
+  }
+ ]
+}

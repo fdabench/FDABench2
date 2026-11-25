@@ -1,0 +1,133 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "corrected_total",
+   "expected": 428560089.125,
+   "atol": 0.001,
+   "rtol": 0.001,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "inflation_factor",
+   "expected": 5.0,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "verdict",
+   "expected": "Reject the headline",
+   "critical": true
+  },
+  {
+   "field": "logical_observations",
+   "check": "numeric_tolerance",
+   "expected": 122976,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "source_row_surplus",
+   "check": "numeric_tolerance",
+   "expected": 491904,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.fr_sum_physical_rows",
+   "ku_id": "eu_electricity_market.generation_rows_repeat_fivefold",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "corrected_total",
+    "value": 2142800445.625,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "root_cause",
+    "weight": 0.5,
+    "desc": "The submitted verdict classifies the headline as overstated because repeated physical observations were summed.",
+    "anchors": {
+     "1.0": "Uses Reject the headline and the corrected total is lower than the published total.",
+     "0.5": "Identifies an overstatement but does not connect it to repeated rows.",
+     "0.0": "Calls the headline Headline is consistent or gives no root-cause classification."
+    }
+   },
+   {
+    "id": "quantified_audit",
+    "weight": 0.5,
+    "desc": "The reported inflation ratio reconciles the desk-note headline with the corrected energy and the measured row multiplicity.",
+    "anchors": {
+     "1.0": "Both the energy ratio and physical-versus-logical row reconciliation are supported.",
+     "0.5": "Only one reconciliation is supported.",
+     "0.0": "Neither reconciliation is supported."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "logical_observations": 122976,
+   "source_row_surplus": 491904,
+   "corrected_total": 428560089.125,
+   "inflation_factor": 5.0,
+   "verdict": "Reject the headline"
+  },
+  "cross_check": "agree:grouped-max and distinct-row sums; raw note total pinned",
+  "fingerprints": {
+   "fr_published_total": {
+    "correct": 2142800445.625,
+    "naive": null,
+    "tol": 0.001,
+    "context": "published MWh"
+   },
+   "fr_physical_rows": {
+    "correct": 614880,
+    "naive": null,
+    "tol": 0,
+    "context": "France generation rows"
+   },
+   "fr_rows_2024": {
+    "correct": 122976,
+    "naive": 614880,
+    "tol": 0,
+    "context": "France generation rows"
+   },
+   "fr_duplicate_excess": {
+    "correct": 491904,
+    "naive": 0,
+    "tol": 0,
+    "context": "duplicate rows"
+   },
+   "fr_generation_total_mwh": {
+    "correct": 428560089.125,
+    "naive": 2142800445.625,
+    "tol": 0.001,
+    "context": "France generation MWh"
+   },
+   "fr_inflation_factor": {
+    "correct": 5.0,
+    "naive": 1.0,
+    "tol": 0.001,
+    "context": "inflation factor"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

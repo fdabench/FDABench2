@@ -1,0 +1,39 @@
+{
+ "task_id": "ipeds.g11t_ip_rev_02_n2",
+ "title": "University of Virginia-Main Campus attendance budget",
+ "type": "analyze",
+ "persona_context": "You support college-access advising and scholarship planning.",
+ "question": "A scholarship donor is reviewing University of Virginia-Main Campus on February 5, 2026. Using the latest published IPEDS itemized costs, compare tuition and required fees for resident and nonresident full-time first-time undergraduates, then work out what each would need for an on-campus attendance budget including books, food, housing and other expenses. Please give the donor a short calculation note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "resident_tuition_fees_usd": {
+     "type": "number",
+     "critical": true,
+     "desc": "Published tuition and required fees for a state resident, in dollars."
+    },
+    "nonresident_tuition_fees_usd": {
+     "type": "number",
+     "critical": true,
+     "desc": "Published tuition and required fees for a student from another state, in dollars."
+    },
+    "resident_on_campus_budget_usd": {
+     "type": "number",
+     "desc": "The full attendance budget for a state resident living on campus, in dollars."
+    },
+    "nonresident_on_campus_budget_usd": {
+     "type": "number",
+     "desc": "The full attendance budget for a student from another state living on campus, in dollars."
+    }
+   }
+  }
+ }
+}

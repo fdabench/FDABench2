@@ -1,0 +1,185 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "prior_summary_total_gbp",
+   "expected": 3910624757.21,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "group_count",
+   "expected": 2215,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "complete_sales_total_gbp",
+   "expected": 4075320276.68,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "comparison_gap_pct",
+   "expected": 4.0413,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "sales_line_count",
+   "expected": 71103,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "comparison_gap_gbp",
+   "expected": 164695519.47,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "check": "field_equals",
+   "field": "largest_groups",
+   "expected": [
+    {
+     "customer": "Ministry of Housing, Communities & Local Government",
+     "framework": "g-cloud-5",
+     "lines": 4,
+     "month": "2016-12",
+     "sales_gbp": 45245.21,
+     "supplier": "ARCUS GLOBAL LTD"
+    },
+    {
+     "customer": "Ministry of Housing, Communities & Local Government",
+     "framework": "g-cloud-8",
+     "lines": 4,
+     "month": "2018-06",
+     "sales_gbp": 111150.23,
+     "supplier": "ARCUS GLOBAL LTD"
+    },
+    {
+     "customer": "HM Prison Service Shared Services",
+     "framework": "g-cloud-4",
+     "lines": 4,
+     "month": "2014-12",
+     "sales_gbp": 43541.04,
+     "supplier": "CYXTERA TECHNOLOGY UK LIMITED"
+    },
+    {
+     "customer": "HM Prison Service Shared Services",
+     "framework": "g-cloud-4",
+     "lines": 4,
+     "month": "2015-03",
+     "sales_gbp": 43541.04,
+     "supplier": "CYXTERA TECHNOLOGY UK LIMITED"
+    },
+    {
+     "customer": "Office for Legal Complaints",
+     "framework": "g-cloud-7",
+     "lines": 4,
+     "month": "2017-06",
+     "sales_gbp": 162525.34,
+     "supplier": "Version 1 Solutions Ltd"
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.02.exact_name_sales_gbp",
+   "tag": "exact_name_sales_gbp",
+   "kind": "naive",
+   "description": "Exact join to current framework names",
+   "detect": {
+    "field": "complete_sales_total_gbp",
+    "value": 86372424.27,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.02.complete_sales_total_gbp",
+   "tag": "complete_sales_total_gbp",
+   "kind": "naive",
+   "description": "Business-key minimum retained",
+   "detect": {
+    "field": "complete_sales_total_gbp",
+    "value": 3910624757.21,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.02.sales_line_count",
+   "tag": "sales_line_count",
+   "kind": "naive",
+   "description": "Business-key count instead of line count",
+   "detect": {
+    "field": "sales_line_count",
+    "value": 68616,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "prior_summary_total_gbp": 3910624757.21,
+   "group_count": 2215,
+   "complete_sales_total_gbp": 4075320276.68,
+   "comparison_gap_gbp": 164695519.47,
+   "comparison_gap_pct": 4.0413,
+   "sales_line_count": 71103,
+   "largest_groups": [
+    {
+     "customer": "Ministry of Housing, Communities & Local Government",
+     "framework": "g-cloud-5",
+     "lines": 4,
+     "month": "2016-12",
+     "sales_gbp": 45245.21,
+     "supplier": "ARCUS GLOBAL LTD"
+    },
+    {
+     "customer": "Ministry of Housing, Communities & Local Government",
+     "framework": "g-cloud-8",
+     "lines": 4,
+     "month": "2018-06",
+     "sales_gbp": 111150.23,
+     "supplier": "ARCUS GLOBAL LTD"
+    },
+    {
+     "customer": "HM Prison Service Shared Services",
+     "framework": "g-cloud-4",
+     "lines": 4,
+     "month": "2014-12",
+     "sales_gbp": 43541.04,
+     "supplier": "CYXTERA TECHNOLOGY UK LIMITED"
+    },
+    {
+     "customer": "HM Prison Service Shared Services",
+     "framework": "g-cloud-4",
+     "lines": 4,
+     "month": "2015-03",
+     "sales_gbp": 43541.04,
+     "supplier": "CYXTERA TECHNOLOGY UK LIMITED"
+    },
+    {
+     "customer": "Office for Legal Complaints",
+     "framework": "g-cloud-7",
+     "lines": 4,
+     "month": "2017-06",
+     "sales_gbp": 162525.34,
+     "supplier": "Version 1 Solutions Ltd"
+    }
+   ]
+  },
+  "script": "reference/gold.py"
+ }
+}

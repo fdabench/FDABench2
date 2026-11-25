@@ -1,0 +1,102 @@
+{
+ "task_id": "uk_gcloud_saas.b32",
+ "title": "Balance the full G-Cloud 10 duration history",
+ "type": "analyze",
+ "persona_context": "You are a procurement assurance analyst preparing a framework-term control balance.",
+ "question": "Procurement controls is reconciling the complete award history covered by the G-Cloud 10 agreement. Produce a notice-level duration balance, separate within-cap, over-cap, and unavailable cohorts, include a reconciliation with the companion publication, and state the resulting exposure and compliance rate.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "raw_rows": {
+     "type": "number",
+     "desc": "Award rows in the complete G-Cloud 10 history."
+    },
+    "distinct_notices": {
+     "type": "number",
+     "desc": "Distinct award notices represented in the history."
+    },
+    "record_count_difference": {
+     "type": "number",
+     "desc": "Difference between the publication's record count and the reconciled notice count."
+    },
+    "panel_rows": {
+     "type": "number",
+     "desc": "Rows in the companion publication for the same history."
+    },
+    "panel_matching_rows": {
+     "type": "number",
+     "desc": "Companion-publication rows that agree with the corresponding award records."
+    },
+    "panel_match_rate_pct": {
+     "type": "number",
+     "desc": "Share of companion-publication rows that agree with the corresponding award records."
+    },
+    "duration_cohorts": {
+     "type": "list",
+     "desc": "Notice counts and values for within-cap, over-cap, and unavailable duration outcomes. Each item carries the keys cohort, notices, value_gbp.",
+     "item_fields": {
+      "cohort": {
+       "type": "string",
+       "desc": "Cohort of the item."
+      },
+      "notices": {
+       "type": "number",
+       "desc": "Notices of the item."
+      },
+      "value_gbp": {
+       "type": "number",
+       "desc": "Value gbp of the item."
+      }
+     }
+    },
+    "numeric_duration_awards": {
+     "type": "number",
+     "desc": "Distinct notices with numeric duration."
+    },
+    "missing_duration_awards": {
+     "type": "number",
+     "desc": "Distinct notices without numeric duration."
+    },
+    "over_horizon_awards": {
+     "type": "number",
+     "desc": "Distinct notices beyond the permitted horizon."
+    },
+    "compliant_fraction": {
+     "type": "number",
+     "desc": "Duration-compliance rate for the reviewed awards, expressed as a fraction."
+    },
+    "permitted_value_gbp": {
+     "type": "number",
+     "desc": "Award value within the permitted duration horizon, in GBP."
+    },
+    "maximum_months": {
+     "type": "number",
+     "desc": "Maximum permitted call-off duration in months."
+    },
+    "publication_assessment": {
+     "type": "string",
+     "desc": "Conclusion on how the companion publication relates to the award history."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Six new Texas private for-profit campuses (cloned from existing TX for-profit institutions, new unitids) report ten-year earnings; the private aggregate must absorb them while a nonprofit-only analysis ignores them.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('9' || unitid AS unitid) FROM fact_scorecard_institution WHERE state = 'TX' AND control = '3' AND TRY_CAST(earnings_md_10yr AS DOUBLE) IS NOT NULL ORDER BY TRY_CAST(earnings_md_10yr AS DOUBLE) DESC, unitid LIMIT 6"
+ ]
+}

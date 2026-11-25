@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "field": "reusable_phrases",
+   "check": "numeric_tolerance",
+   "expected": 259,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "field": "localized_queries",
+   "check": "numeric_tolerance",
+   "expected": 535,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "field": "translations_saved",
+   "check": "numeric_tolerance",
+   "expected": 276,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "field": "training_judgments",
+   "check": "numeric_tolerance",
+   "expected": 12856,
+   "critical": false,
+   "atol": 0.1
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_src.naive.localized_queries",
+   "kind": "naive",
+   "tag": "phrase_identity_collapse",
+   "detect": {
+    "field": "localized_queries",
+    "value": 259,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_src.naive.translations_saved",
+   "kind": "naive",
+   "tag": "phrase_identity_collapse",
+   "detect": {
+    "field": "translations_saved",
+    "value": 0,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "reusable_phrases": 259,
+   "localized_queries": 535,
+   "translations_saved": 276,
+   "training_judgments": 12856
+  },
+  "naive": {
+   "reusable_phrases": 259,
+   "localized_queries": 259,
+   "translations_saved": 0,
+   "training_judgments": 12856
+  },
+  "fingerprints": {
+   "reusable_phrases": {
+    "correct": 259,
+    "naive": 259,
+    "tol": 0.1,
+    "context": "Training phrases shared across storefronts"
+   },
+   "localized_queries": {
+    "correct": 535,
+    "naive": 259,
+    "tol": 0.1,
+    "context": "Query identities behind shared phrases"
+   },
+   "translations_saved": {
+    "correct": 276,
+    "naive": 0,
+    "tol": 0.1,
+    "context": "Translations saved by sharing across identities"
+   },
+   "training_judgments": {
+    "correct": 12856,
+    "naive": 12856,
+    "tol": 0.1,
+    "context": "Judgments for shared training phrases"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

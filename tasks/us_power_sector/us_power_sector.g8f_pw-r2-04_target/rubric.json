@@ -1,0 +1,93 @@
+{
+ "task_id": "us_power_sector.g8f_pw-r2-04_target",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The Texas gross-energy reconstruction integrates gross_load_mw over the operated fraction of each CEMS clock hour.",
+   "fails_when": "Fails when summing gross_load_mw assigns a full hour to partial operation, or when operating duration alone is reported as energy."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "CEMS unit-hours and EIA fuel/prime-mover records are each reduced to July plant totals before the two feeds meet on the EIA plant identifier.",
+   "fails_when": "Fails when joining raw unit-hour and fuel records multiplies either side, or when EPA plant numbers are treated as the EIA join key."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory",
+    "report"
+   ],
+   "text": "Only positive-net-output plants represented in both July feeds contribute to the matched gross production and exception population.",
+   "fails_when": "Fails when unmatched EIA plants are assigned zero gross production or nonpositive net-output plants enter the matched denominator."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The summer tie-out restricts CEMS timestamps to July UTC within its reporting-year partition and EIA observations to the corresponding month in both annual partitions.",
+   "fails_when": "Fails when adjacent UTC months enter the CEMS sum or an EIA partition is left unrestricted."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory",
+    "report"
+   ],
+   "text": "The net-excess reconciliation adds only positive plant-level net-minus-gross differences, with no credit from plants whose gross production is higher.",
+   "fails_when": "Fails when the difference between statewide totals replaces the sum of the individual deficits."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The follow-up queue orders Texas plants by their unrounded net-over-gross MWh gap and resolves equal gaps by EIA plant identifier.",
+   "fails_when": "Fails when gross output or percentage efficiency sets the queue order, or rounding creates an artificial tie."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The performance note distinguishes station-service-adjusted EIA net energy from CEMS gross output and treats a net-over-gross observation as a coverage reconciliation lead.",
+   "fails_when": "Fails when a positive gap is presented as proven physical efficiency above unity without considering monitoring scope or the July UTC boundary."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Missing CEMS load-duration pairs contribute no reconstructed energy, while numeric negative EIA component output remains in the plant net total.",
+   "fails_when": "Fails when missing load or duration is imputed to a full operating record or negative EIA generation is removed before plant aggregation."
+  }
+ ]
+}

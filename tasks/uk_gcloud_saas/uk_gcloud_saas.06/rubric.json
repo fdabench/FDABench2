@@ -1,0 +1,69 @@
+{
+ "task_id": "uk_gcloud_saas.06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The refused-role list contains the explicitly ineligible commercial and non-UK government categories.",
+   "fails_when": "Fails when private_company or foreign_government is included among permitted roles."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Named overseas territories remain distinct from foreign governments in the eligibility conclusion.",
+   "fails_when": "Fails when the foreign-government refusal is extended to overseas_territory."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Permission is taken from fact_buyer_eligibility_rule.allowed for RM1557.14.",
+   "fails_when": "Fails when a role is approved solely because it appears in dim_buyer_role."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "The authority references and effective date are obtained from the same framework eligibility records.",
+   "fails_when": "Fails when a general catalogue date is substituted for rule_effective_date."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The permitted fraction counts named role categories, not buyers or procurement spend.",
+   "fails_when": "Fails when the denominator is a transaction or company population."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Charity and voluntary-sector eligibility is retained as an explicitly named category.",
+   "fails_when": "Fails when eligibility is restricted to government departments and councils."
+  }
+ ]
+}

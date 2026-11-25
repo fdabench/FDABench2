@@ -1,0 +1,7 @@
+{
+ "description": "New Japanese test-split judgements (12 Exact, 8 Irrelevant) are loaded for existing queries.",
+ "sql": [
+  "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('hx3e_' || example_id AS example_id, 'hx3e_' || product_id AS product_id, 'E' AS esci_label) FROM search_query_amazon_query_product WHERE product_locale = 'jp' AND split = 'test' ORDER BY example_id LIMIT 12",
+  "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('hx3i_' || example_id AS example_id, 'hx3i_' || product_id AS product_id, 'I' AS esci_label) FROM search_query_amazon_query_product WHERE product_locale = 'jp' AND split = 'test' ORDER BY example_id DESC LIMIT 8"
+ ]
+}

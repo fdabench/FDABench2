@@ -1,0 +1,6 @@
+{
+ "description": "QCEW loader appends an amended late-filing batch for New York County 2024 Q1 private establishments (place-of-work jobs grow by 18,450); residence-based LAUS employment is unaffected.",
+ "sql": [
+  "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE ('1250' AS qtrly_estabs, '18450' AS month1_emplvl, '18512' AS month2_emplvl, '18601' AS month3_emplvl) FROM fact_qcew_quarterly_ny WHERE area_fips = '36061' AND year = 2024 AND qtr = '1' AND own_code = '5' AND industry_code = '10' LIMIT 1"
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "det": [
+  {
+   "id": "resident_population",
+   "field": "resident_population",
+   "check": "numeric_tolerance",
+   "expected": 19994379,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "tract_count",
+   "field": "tract_count",
+   "check": "numeric_tolerance",
+   "expected": 5411,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "tract_count_exact",
+   "field": "tract_count",
+   "check": "numeric_tolerance",
+   "expected": 5411,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "resident_population_exact",
+   "field": "resident_population",
+   "check": "numeric_tolerance",
+   "expected": 19994379,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11v_mtg_rev_01_p1.trap.resident_population",
+   "kind": "naive",
+   "tag": "resident_population",
+   "detect": {
+    "field": "resident_population",
+    "value": 19789119,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11v_mtg_rev_01_p1.trap.tract_count",
+   "kind": "naive",
+   "tag": "tract_count",
+   "detect": {
+    "field": "tract_count",
+    "value": 5396,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "resident_population": 19994379,
+   "tract_count": 5411
+  },
+  "fingerprints": {
+   "resident_population": {
+    "context": "resident_population",
+    "correct": 19994379,
+    "naive": 19789119,
+    "tol": 0
+   },
+   "tract_count": {
+    "context": "tract_count",
+    "correct": 5411,
+    "naive": 5396,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

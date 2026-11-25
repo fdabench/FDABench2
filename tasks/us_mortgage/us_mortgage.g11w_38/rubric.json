@@ -1,0 +1,93 @@
+{
+ "task_id": "us_mortgage.g11w_38",
+ "items": [
+  {
+   "id": "months",
+   "type": "result",
+   "critical": true,
+   "text": "Reports how many distinct months contain operational events in the requested extract.",
+   "fails_when": "Fails when active months is missing or counts months outside the extract.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "categories",
+   "type": "process",
+   "critical": true,
+   "text": "Reports the number of distinct event categories represented.",
+   "fails_when": "Fails when category count is absent or includes unsupported categories.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "span",
+   "type": "foundation",
+   "critical": false,
+   "text": "Reports the calendar-day span from the first to last event date.",
+   "fails_when": "Fails when date span days is missing or not derived from stated boundaries.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "leading",
+   "type": "result",
+   "critical": false,
+   "text": "Names the leading event category and reports the count supporting it.",
+   "fails_when": "Fails when the leading category lacks a supporting count or tie handling.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "milestones",
+   "type": "process",
+   "critical": false,
+   "text": "Reports milestone event count using the category and date criteria in the request.",
+   "fails_when": "Fails when milestone events are omitted or use different criteria.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "period",
+   "type": "foundation",
+   "critical": false,
+   "text": "States the first and last event dates included in the operational summary.",
+   "fails_when": "Fails when period boundaries are absent or unsupported.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "evidence",
+   "type": "result",
+   "critical": false,
+   "text": "Includes record or command evidence sufficient to reproduce the category and month totals.",
+   "fails_when": "Fails when the totals cannot be audited.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "clarity",
+   "type": "process",
+   "critical": false,
+   "text": "Uses clear category labels, date formats, and count units.",
+   "fails_when": "Fails when a reader could misinterpret a label or unit.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  }
+ ]
+}

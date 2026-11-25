@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "supported_languages",
+   "expected": 2,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "covered_reviews",
+   "expected": 14628,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "share_of_supported_pct",
+   "expected": 1.29,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "share_of_all_pct",
+   "expected": 1.2,
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "tag": "post_expansion_roster",
+   "trap_id": "steam_public_user_behavior_foundation.g11u_stm_rev_01_p2.post_expansion_roster.supported_languages",
+   "field": "supported_languages",
+   "naive": 5,
+   "correct": 2,
+   "tol": 0.1,
+   "description": "Uses the expanded localization membership for a request dated before the catalog expansion.",
+   "detect": {
+    "field": "supported_languages",
+    "value": 5,
+    "atol": 0.1
+   }
+  },
+  {
+   "tag": "post_expansion_roster",
+   "trap_id": "steam_public_user_behavior_foundation.g11u_stm_rev_01_p2.post_expansion_roster.covered_reviews",
+   "field": "covered_reviews",
+   "naive": 37156,
+   "correct": 14628,
+   "tol": 0.1,
+   "description": "Uses the expanded localization membership for a request dated before the catalog expansion.",
+   "detect": {
+    "field": "covered_reviews",
+    "value": 37156,
+    "atol": 0.1
+   }
+  },
+  {
+   "tag": "post_expansion_roster",
+   "trap_id": "steam_public_user_behavior_foundation.g11u_stm_rev_01_p2.post_expansion_roster.share_of_supported_pct",
+   "field": "share_of_supported_pct",
+   "naive": 3.21,
+   "correct": 1.29,
+   "tol": 0.01,
+   "description": "Uses the expanded localization membership for a request dated before the catalog expansion.",
+   "detect": {
+    "field": "share_of_supported_pct",
+    "value": 3.21,
+    "atol": 0.01
+   }
+  },
+  {
+   "tag": "post_expansion_roster",
+   "trap_id": "steam_public_user_behavior_foundation.g11u_stm_rev_01_p2.post_expansion_roster.share_of_all_pct",
+   "field": "share_of_all_pct",
+   "naive": 3.06,
+   "correct": 1.2,
+   "tol": 0.01,
+   "description": "Uses the expanded localization membership for a request dated before the catalog expansion.",
+   "detect": {
+    "field": "share_of_all_pct",
+    "value": 3.06,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "covered_reviews": 14628,
+   "share_of_all_pct": 1.2,
+   "share_of_supported_pct": 1.29,
+   "supported_languages": 2
+  }
+ }
+}

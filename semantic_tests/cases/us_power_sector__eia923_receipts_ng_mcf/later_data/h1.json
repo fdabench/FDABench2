@@ -1,0 +1,6 @@
+{
+ "description": "Late-filed 2024 Texas natural-gas receipts: 20 existing TX 2024 NG receipt rows re-submitted for a later month with their reported Mcf quantity increased by 10%.",
+ "sql": [
+  "INSERT INTO fact_eia923_fuel_receipts SELECT * REPLACE (CAST(ROUND(TRY_CAST(QUANTITY AS DOUBLE) * 1.1) AS BIGINT)::VARCHAR AS QUANTITY, 12 AS report_month) FROM fact_eia923_fuel_receipts WHERE energy_source_code = 'NG' AND report_year = 2024 AND \"Plant State\" = 'TX' AND report_month = 6 LIMIT 20"
+ ]
+}

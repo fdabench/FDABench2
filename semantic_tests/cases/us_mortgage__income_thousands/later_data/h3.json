@@ -1,0 +1,7 @@
+{
+ "description": "High-income 2022 applications: 10 rows cloned from existing 2022 applications whose stored income is already among the large reported values (>= 1000, i.e. >= $1M), with new application_ids; plus 5 cloned 2023 rows with negative (non-usable) income.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 3200000 AS VARCHAR) AS application_id) FROM fact_hmda_applications WHERE activity_year = '2022' AND TRY_CAST(income AS DOUBLE) >= 1000 ORDER BY CAST(application_id AS BIGINT) LIMIT 10",
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 3300000 AS VARCHAR) AS application_id) FROM fact_hmda_applications WHERE activity_year = '2023' AND TRY_CAST(income AS DOUBLE) < 0 ORDER BY CAST(application_id AS BIGINT) LIMIT 5"
+ ]
+}

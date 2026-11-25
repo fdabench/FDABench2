@@ -1,0 +1,243 @@
+{
+ "det": [
+  {
+   "field": "document_checks",
+   "check": "field_equals",
+   "expected": [
+    {
+     "case_id": "0b32a96d0ff964e2",
+     "respondent_heading": "Standard Chartered Bank"
+    },
+    {
+     "case_id": "2e5394e5869980ec",
+     "respondent_heading": "Binance Holdings, Ltd."
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "fifth_penalty",
+   "check": "field_equals",
+   "expected": 7591630.0,
+   "critical": true
+  },
+  {
+   "field": "ranked_cases",
+   "check": "field_equals",
+   "expected": [
+    {
+     "case_id": "2e5394e5869980ec",
+     "penalty_usd": 968618825,
+     "respondent": "Binance Holdings, Ltd."
+    },
+    {
+     "case_id": "49c5e68f42cd132d",
+     "penalty_usd": 508612492,
+     "respondent": "British American Tobacco p.l.c."
+    },
+    {
+     "case_id": "e9b65daa90aedb67",
+     "penalty_usd": 30000000,
+     "respondent": "Wells Fargo Bank, N.A."
+    },
+    {
+     "case_id": "a157f64c3243e61f",
+     "penalty_usd": 9618477,
+     "respondent": "3M Company"
+    },
+    {
+     "case_id": "421ac57594e3e2ec",
+     "penalty_usd": 7591630,
+     "respondent": "Poloniex, LLC"
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "top_five_penalties",
+   "check": "field_equals",
+   "expected": 1524441424.0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.trap.c08.lexicographic_penalty_sort",
+   "ku_id": "ofac_sanctions.enforcement_violation_coverage",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "ranked_cases",
+    "value": [
+     {
+      "case_id": "2e5394e5869980ec",
+      "respondent": "Binance",
+      "penalty_usd": 968618825
+     },
+     {
+      "case_id": "a157f64c3243e61f",
+      "respondent": "3M Company",
+      "penalty_usd": 9618477
+     },
+     {
+      "case_id": "1972355697435860",
+      "respondent": "Uphold HQ Inc.&nbsp;&nbsp; &nbsp;",
+      "penalty_usd": 72230.32
+     },
+     {
+      "case_id": "421ac57594e3e2ec",
+      "respondent": "Poloniex, LLC",
+      "penalty_usd": 7591630
+     },
+     {
+      "case_id": "ad0f441776c0c7b2",
+      "respondent": "Construction Specialties Inc.",
+      "penalty_usd": 660954
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.trap.c08.warehouse_name_without_document",
+   "ku_id": "ofac_sanctions.doc.nonlatin_latin_duplicate",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "ranked_cases",
+    "value": [
+     {
+      "case_id": "2e5394e5869980ec",
+      "respondent": "Binance",
+      "penalty_usd": 968618825
+     },
+     {
+      "case_id": "49c5e68f42cd132d",
+      "respondent": "British American Tobacco p.l.c.",
+      "penalty_usd": 508612492
+     },
+     {
+      "case_id": "e9b65daa90aedb67",
+      "respondent": "Wells Fargo Bank, N.A.",
+      "penalty_usd": 30000000
+     },
+     {
+      "case_id": "a157f64c3243e61f",
+      "respondent": "3M Company",
+      "penalty_usd": 9618477
+     },
+     {
+      "case_id": "421ac57594e3e2ec",
+      "respondent": "Poloniex, LLC",
+      "penalty_usd": 7591630
+     }
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "document_checks": [
+    {
+     "case_id": "0b32a96d0ff964e2",
+     "respondent_heading": "Standard Chartered Bank"
+    },
+    {
+     "case_id": "2e5394e5869980ec",
+     "respondent_heading": "Binance Holdings, Ltd."
+    }
+   ],
+   "fifth_penalty": 7591630.0,
+   "ranked_cases": [
+    {
+     "case_id": "2e5394e5869980ec",
+     "penalty_usd": 968618825,
+     "respondent": "Binance Holdings, Ltd."
+    },
+    {
+     "case_id": "49c5e68f42cd132d",
+     "penalty_usd": 508612492,
+     "respondent": "British American Tobacco p.l.c."
+    },
+    {
+     "case_id": "e9b65daa90aedb67",
+     "penalty_usd": 30000000,
+     "respondent": "Wells Fargo Bank, N.A."
+    },
+    {
+     "case_id": "a157f64c3243e61f",
+     "penalty_usd": 9618477,
+     "respondent": "3M Company"
+    },
+    {
+     "case_id": "421ac57594e3e2ec",
+     "penalty_usd": 7591630,
+     "respondent": "Poloniex, LLC"
+    }
+   ],
+   "top_five_penalties": 1524441424.0
+  },
+  "fingerprints": {
+   "fp_2023_settlement_rows": {
+    "context": "2023 settlement rows",
+    "correct": 16,
+    "naive": null,
+    "tol": 0
+   },
+   "fp_malformed_name_rows": {
+    "context": "respondent name rows",
+    "correct": 1,
+    "naive": null,
+    "tol": 0
+   },
+   "fp_rank1_penalty_usd": {
+    "context": "rank-1 penalty USD",
+    "correct": 968618825.0,
+    "naive": null,
+    "tol": 0
+   },
+   "fp_rank2_penalty_usd": {
+    "context": "rank-2 penalty USD",
+    "correct": 508612492.0,
+    "naive": null,
+    "tol": 0
+   },
+   "fp_rank3_penalty_usd": {
+    "context": "rank-3 penalty USD",
+    "correct": 30000000.0,
+    "naive": null,
+    "tol": 0
+   },
+   "fp_rank4_penalty_usd": {
+    "context": "rank-4 penalty USD",
+    "correct": 9618477.0,
+    "naive": null,
+    "tol": 0
+   },
+   "fp_ranked_fifth_penalty_usd": {
+    "context": "ranked penalty USD",
+    "correct": 7591630.0,
+    "naive": 72230.32,
+    "tol": 0
+   },
+   "fp_ranked_top5_sum_usd": {
+    "context": "top-five USD",
+    "correct": 1524441424.0,
+    "naive": 986562116.32,
+    "tol": 0.01
+   },
+   "fp_reference_documents_checked": {
+    "context": "document checks",
+    "correct": 2,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "description": "A partial re-load of 2025-07-15 duplicates one extra physical copy of Germany's load rows and of the Solar and Hydro pumped storage consumption generation rows for that day. Logical hourly values are unchanged, so load and deduplicated generation stay put; raw row sums would inflate.",
+ "sql": [
+  "INSERT INTO energycharts_de_2 SELECT * FROM energycharts_de_2 WHERE ts_utc LIKE '2025-07-15T%' LIMIT 24",
+  "INSERT INTO energycharts_de SELECT * FROM energycharts_de WHERE ts_utc LIKE '2025-07-15T%' AND production_type_code IN ('Solar', 'Hydro pumped storage consumption') LIMIT 48"
+ ]
+}

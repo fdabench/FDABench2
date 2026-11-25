@@ -1,0 +1,41 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_01_t1",
+ "title": "Outreach reserve",
+ "type": "compute",
+ "question": "The outreach director is budgeting from New York's ETA 539 trigger caseload for report weeks in April through June 2021. What were its mean and peak, when was the peak reported, and what reserve would cover $25 per claimant at the mean caseload?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "mean_trigger_caseload": {
+     "type": "number",
+     "desc": "Mean caseload used for the outreach plan.",
+     "critical": true,
+     "unit": "claims"
+    },
+    "peak_caseload": {
+     "type": "number",
+     "desc": "Highest caseload in the planning window.",
+     "critical": false,
+     "unit": "claims"
+    },
+    "peak_report_week": {
+     "type": "string",
+     "desc": "Report week ending on the date of the highest caseload.",
+     "critical": false,
+     "unit": "date"
+    },
+    "outreach_reserve": {
+     "type": "number",
+     "desc": "Outreach reserve at the requested allowance.",
+     "critical": true,
+     "unit": "US dollars"
+    }
+   }
+  }
+ }
+}

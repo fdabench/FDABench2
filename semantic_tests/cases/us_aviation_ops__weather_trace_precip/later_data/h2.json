@@ -1,0 +1,6 @@
+{
+ "description": "Additional KORD January 2024 observations with measurable precipitation 0.01 inches (cloned from existing rows).",
+ "sql": [
+  "INSERT INTO fact_weather_hourly SELECT * REPLACE ('0.01' AS hourly_precipitation_inches, 'FM-16' AS report_type) FROM fact_weather_hourly WHERE airport_icao='KORD' AND substr(observation_datetime_utc,1,7)='2024-01' AND hourly_precipitation_inches='0.00' AND report_type='FM-15' ORDER BY observation_datetime_utc LIMIT 15"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Iowa 2025 rows arrive for all three EBITC components, plus the alternative --INP capital consumption series row (cloned from 2024). Only the --EXP capital consumption series may be used.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year, '98.130' AS ChainType_GDP_Deflator) FROM fact_farm_income_annual WHERE State = 'IA' AND Year = 2024 AND artificialKey IN ('FIAIANTFI--P', 'EXAIAIN--EXP', 'EXAIACC--EXP', 'EXAIACC--INP')"
+ ]
+}

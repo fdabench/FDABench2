@@ -1,0 +1,67 @@
+{
+ "task_id": "uk_gcloud_saas.19",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The procurement headline is the reconciled notice-level amount from the source award history.",
+   "fails_when": "Fails when the panel or repeated collection observations are treated as additional awards."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Leading buyers are ranked after award notices have been reduced to a single contribution.",
+   "fails_when": "Fails when a buyer gains rank from notices repeated across collection slices."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Source and panel are compared on complete rows before their relationship is interpreted.",
+   "fails_when": "Fails when equal table names or similar row counts alone establish that the feeds match."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The combined-feed comparison sums both complete feeds without applying the reconciliation first.",
+   "fails_when": "Fails when the comparison already removes the inflation it is intended to measure."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Buyer shares use the entire reconciled award value, including buyers outside the displayed leaders.",
+   "fails_when": "Fails when the top-three subtotal becomes the share denominator."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The revised financial headline is expressed in pounds rather than silently scaled to millions.",
+   "fails_when": "Fails when million-pound values are submitted under GBP labels."
+  }
+ ]
+}

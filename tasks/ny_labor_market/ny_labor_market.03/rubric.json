@@ -1,0 +1,81 @@
+{
+ "task_id": "ny_labor_market.03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The compensation headline uses the QCEW total-wage measure for the New York State total-industry, total-covered row, with the taxable amount reported only as its subset.",
+   "fails_when": "Fails when the headline is taken from the UI-taxable column or the taxable amount is treated as an additive second total."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The taxable-share calculation divides the UI-taxable amount by the same quarter's total compensation and expresses the result as a percent.",
+   "fails_when": "Fails when the share uses taxable wages as its denominator, reverses the ratio, or mixes rows."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The row lookup constrains area_fips to New York State, ownership to total covered, industry to total industry, aggregation level to statewide, size to all establishments, and the first quarter of the reference year.",
+   "fails_when": "Fails when any of those QCEW dimensions is omitted or a county, ownership subtype, or different quarter is used."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow reads the QCEW handbook definition before selecting the compensation column and records the source table used for the row.",
+   "fails_when": "Fails when it copies a visible number without checking the handbook scope or cites a non-QCEW source."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation says quarterly QCEW compensation includes pay outside the UI-taxable base, so taxable wages are a subset rather than the headline.",
+   "fails_when": "Fails when it describes total compensation as UI-taxable-only or says the two amounts should be summed."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The scope label and written explanation agree about which amount is the headline and which amount is the comparison subset.",
+   "fails_when": "Fails when the label contradicts the reported relationship or leaves the two wage scopes indistinguishable."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The taxable share is calculated from the reported taxable and total wage amounts.",
+   "fails_when": "the answer or report does not satisfy: The taxable share is calculated from the reported taxable and total wage amounts."
+  }
+ ]
+}

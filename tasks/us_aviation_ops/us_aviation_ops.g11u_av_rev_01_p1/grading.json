@@ -1,0 +1,107 @@
+{
+ "det": [
+  {
+   "id": "scheduled_flights",
+   "field": "scheduled_flights",
+   "check": "numeric_tolerance",
+   "expected": 26582,
+   "critical": true,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "id": "cancelled_flights",
+   "field": "cancelled_flights",
+   "check": "numeric_tolerance",
+   "expected": 236,
+   "critical": true,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "id": "cancellation_pct",
+   "field": "cancellation_pct",
+   "check": "numeric_tolerance",
+   "expected": 0.887819,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "departure_delay_minutes",
+   "field": "departure_delay_minutes",
+   "check": "numeric_tolerance",
+   "expected": 434621,
+   "critical": false,
+   "atol": 0.5,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11u_av_rev_01_p1.trap.scheduled_flights",
+   "kind": "naive",
+   "tag": "new_roster_value",
+   "field": "scheduled_flights",
+   "naive": 24483,
+   "detect": {
+    "field": "scheduled_flights",
+    "value": 24483,
+    "atol": 0.5
+   },
+   "description": "Apply the later reporting roster to the archived station request."
+  },
+  {
+   "trap_id": "us_aviation_ops.g11u_av_rev_01_p1.trap.cancelled_flights",
+   "kind": "naive",
+   "tag": "new_roster_value",
+   "field": "cancelled_flights",
+   "naive": 223,
+   "detect": {
+    "field": "cancelled_flights",
+    "value": 223,
+    "atol": 0.5
+   },
+   "description": "Apply the later reporting roster to the archived station request."
+  },
+  {
+   "trap_id": "us_aviation_ops.g11u_av_rev_01_p1.trap.cancellation_pct",
+   "kind": "naive",
+   "tag": "new_roster_value",
+   "field": "cancellation_pct",
+   "naive": 0.910836,
+   "detect": {
+    "field": "cancellation_pct",
+    "value": 0.910836,
+    "atol": 1e-06
+   },
+   "description": "Apply the later reporting roster to the archived station request."
+  },
+  {
+   "trap_id": "us_aviation_ops.g11u_av_rev_01_p1.trap.departure_delay_minutes",
+   "kind": "naive",
+   "tag": "new_roster_value",
+   "field": "departure_delay_minutes",
+   "naive": 405017,
+   "detect": {
+    "field": "departure_delay_minutes",
+    "value": 405017,
+    "atol": 0.5
+   },
+   "description": "Apply the later reporting roster to the archived station request."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "scheduled_flights": 26582,
+   "cancelled_flights": 236,
+   "cancellation_pct": 0.887819,
+   "departure_delay_minutes": 434621
+  },
+  "program": "reference/gold.py"
+ }
+}

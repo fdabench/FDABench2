@@ -1,0 +1,76 @@
+{
+ "det": [
+  {
+   "field": "article_audit_rows",
+   "check": "numeric_tolerance",
+   "expected": 19368,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "time_label_count",
+   "check": "numeric_tolerance",
+   "expected": 24,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "time_label_examples",
+   "check": "list_exact",
+   "expected": [
+    "10AM",
+    "10PM",
+    "11AM"
+   ],
+   "critical": true
+  },
+  {
+   "field": "time_semantics",
+   "check": "field_equals",
+   "expected": "Category",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.23.article_time_coverage",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "fingerprint_ref": "article_time_coverage",
+   "detect": {
+    "field": "article_audit_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.23.time_label_count",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "fingerprint_ref": "time_label_count",
+   "detect": {
+    "field": "time_label_count",
+    "value": 12,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "article_audit_rows": 19368,
+   "time_label_count": 24,
+   "time_label_examples": [
+    "10AM",
+    "10PM",
+    "11AM"
+   ],
+   "time_semantics": "Category"
+  },
+  "cross_check": "Row-wise sports audit agrees with filtered SQL aggregates",
+  "program": "reference/gold.py"
+ }
+}

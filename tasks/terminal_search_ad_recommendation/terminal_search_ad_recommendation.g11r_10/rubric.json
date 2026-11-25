@@ -1,0 +1,85 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11r_10",
+ "items": [
+  {
+   "id": "result_early_rating_count",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Report the requested early rating count accurately.",
+   "fails_when": "The early rating count value is missing or incorrect."
+  },
+  {
+   "id": "result_early_rating_share",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Report the requested early rating share accurately.",
+   "fails_when": "The early rating share value is missing or incorrect."
+  },
+  {
+   "id": "result_modern_rating_count",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Report the requested modern rating count accurately.",
+   "fails_when": "The modern rating count value is missing or incorrect."
+  },
+  {
+   "id": "result_modern_rating_share",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Report the requested modern rating share accurately.",
+   "fails_when": "The modern rating share value is missing or incorrect."
+  },
+  {
+   "id": "result_total_rating_count",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Report the requested total rating count accurately.",
+   "fails_when": "The total rating count value is missing or incorrect."
+  },
+  {
+   "id": "process_method",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Apply the stated time or taxonomy methodology consistently.",
+   "fails_when": "The analysis uses an inconsistent method."
+  },
+  {
+   "id": "process_scope",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Use the complete delivered source scope for the calculation.",
+   "fails_when": "Rows or categories are omitted."
+  },
+  {
+   "id": "foundation_source",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Ground the result in the documented source tables and definitions.",
+   "fails_when": "The source evidence is not established."
+  }
+ ]
+}

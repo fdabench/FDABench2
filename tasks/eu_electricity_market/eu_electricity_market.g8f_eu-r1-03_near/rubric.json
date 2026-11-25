@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r1-03_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The coverage table contains the Spain archive slice at quarter grain with observed, expected, and missing hours for the boundary quarter.",
+   "fails_when": "Fails when the submission reports only a full-year row or leaves out the boundary quarter."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Missing hours are computed as distinct UTC hours in the trusted spine minus distinct observed load hours for the same slice.",
+   "fails_when": "Fails when missing hours use a fixed annual constant, physical duplicate rows, or nonmatching periods."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The query joins dim_time_hour to fact_load_hourly on ts_utc and filters fact_load_hourly to Spain and the requested archive year.",
+   "fails_when": "Fails when local timestamps, another country, or a different fact table determines the coverage."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The expected-hour denominator is counted from dim_time_hour for the requested archive year instead of being filled with a standard-year constant.",
+   "fails_when": "Fails when the bounded archive is judged against a generic full-year denominator."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report describes the period as a bounded partial calendar-year archive while allowing its observed quarter to be assessed on its own coverage terms.",
+   "fails_when": "Fails when a complete feed slice is called a complete calendar year solely because no hour is missing inside the slice."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Coverage is explained as observed UTC hours divided by spine hours for the same archive window, with the quarter count preserved.",
+   "fails_when": "Fails when the percentage denominator is 8,760 hours or physical source rows, or when quarter grain is discarded."
+  }
+ ]
+}

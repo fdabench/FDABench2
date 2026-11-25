@@ -1,0 +1,346 @@
+{
+ "det": [
+  {
+   "field": "branch_allocations",
+   "check": "list_exact",
+   "expected": [
+    {
+     "branch": "Apps",
+     "placements": 338
+    },
+    {
+     "branch": "Arts and Entertainment",
+     "placements": 324
+    },
+    {
+     "branch": "Automotive Ownership",
+     "placements": 595
+    },
+    {
+     "branch": "Automotive Products",
+     "placements": 95
+    },
+    {
+     "branch": "Automotive Services",
+     "placements": 40
+    },
+    {
+     "branch": "Beauty Services",
+     "placements": 68
+    },
+    {
+     "branch": "Business and Industrial",
+     "placements": 581
+    },
+    {
+     "branch": "Clothing and Accessories",
+     "placements": 189
+    },
+    {
+     "branch": "Collectables and Antiques",
+     "placements": 81
+    },
+    {
+     "branch": "Consumer Electronics",
+     "placements": 338
+    },
+    {
+     "branch": "Consumer Packaged Goods",
+     "placements": 4392
+    },
+    {
+     "branch": "Education and Careers",
+     "placements": 108
+    },
+    {
+     "branch": "Family and Parenting",
+     "placements": 54
+    },
+    {
+     "branch": "Finance and Insurance",
+     "placements": 189
+    },
+    {
+     "branch": "Food and Beverage Services",
+     "placements": 81
+    },
+    {
+     "branch": "Furniture",
+     "placements": 162
+    },
+    {
+     "branch": "Gifts and Holiday Items",
+     "placements": 95
+    },
+    {
+     "branch": "Hardware Supplies",
+     "placements": 257
+    },
+    {
+     "branch": "Health and Medical Services",
+     "placements": 230
+    },
+    {
+     "branch": "Hobbies and Interests",
+     "placements": 54
+    },
+    {
+     "branch": "Home and Garden Services",
+     "placements": 216
+    },
+    {
+     "branch": "Legal Services",
+     "placements": 27
+    },
+    {
+     "branch": "Life Events",
+     "placements": 122
+    },
+    {
+     "branch": "Logistics and Delivery",
+     "placements": 27
+    },
+    {
+     "branch": "Non-Profits",
+     "placements": 81
+    },
+    {
+     "branch": "Office Equipment and Supplies",
+     "placements": 27
+    },
+    {
+     "branch": "Pet Services",
+     "placements": 68
+    },
+    {
+     "branch": "Pharmaceuticals, Conditions, and Symptoms",
+     "placements": 13
+    },
+    {
+     "branch": "Real Estate",
+     "placements": 67
+    },
+    {
+     "branch": "Recreation and Fitness Activities",
+     "placements": 95
+    },
+    {
+     "branch": "Software",
+     "placements": 230
+    },
+    {
+     "branch": "Sporting Goods",
+     "placements": 378
+    },
+    {
+     "branch": "Travel and Tourism",
+     "placements": 338
+    },
+    {
+     "branch": "Web Services",
+     "placements": 40
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "largest_allocation",
+   "check": "numeric_tolerance",
+   "expected": 4392,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "largest_branch",
+   "check": "field_equals",
+   "expected": "Consumer Packaged Goods",
+   "critical": false
+  },
+  {
+   "field": "largest_share",
+   "check": "numeric_tolerance",
+   "expected": 0.4392,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.13.internal_nodes_in_allocation",
+   "ku_id": "terminal_search_ad_recommendation.taxonomy_internal_nodes",
+   "kind": "naive",
+   "tag": "internal_nodes_in_allocation",
+   "detect": {
+    "field": "largest_allocation",
+    "value": 4589,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "branch_allocations": [
+    {
+     "branch": "Apps",
+     "placements": 338
+    },
+    {
+     "branch": "Arts and Entertainment",
+     "placements": 324
+    },
+    {
+     "branch": "Automotive Ownership",
+     "placements": 595
+    },
+    {
+     "branch": "Automotive Products",
+     "placements": 95
+    },
+    {
+     "branch": "Automotive Services",
+     "placements": 40
+    },
+    {
+     "branch": "Beauty Services",
+     "placements": 68
+    },
+    {
+     "branch": "Business and Industrial",
+     "placements": 581
+    },
+    {
+     "branch": "Clothing and Accessories",
+     "placements": 189
+    },
+    {
+     "branch": "Collectables and Antiques",
+     "placements": 81
+    },
+    {
+     "branch": "Consumer Electronics",
+     "placements": 338
+    },
+    {
+     "branch": "Consumer Packaged Goods",
+     "placements": 4392
+    },
+    {
+     "branch": "Education and Careers",
+     "placements": 108
+    },
+    {
+     "branch": "Family and Parenting",
+     "placements": 54
+    },
+    {
+     "branch": "Finance and Insurance",
+     "placements": 189
+    },
+    {
+     "branch": "Food and Beverage Services",
+     "placements": 81
+    },
+    {
+     "branch": "Furniture",
+     "placements": 162
+    },
+    {
+     "branch": "Gifts and Holiday Items",
+     "placements": 95
+    },
+    {
+     "branch": "Hardware Supplies",
+     "placements": 257
+    },
+    {
+     "branch": "Health and Medical Services",
+     "placements": 230
+    },
+    {
+     "branch": "Hobbies and Interests",
+     "placements": 54
+    },
+    {
+     "branch": "Home and Garden Services",
+     "placements": 216
+    },
+    {
+     "branch": "Legal Services",
+     "placements": 27
+    },
+    {
+     "branch": "Life Events",
+     "placements": 122
+    },
+    {
+     "branch": "Logistics and Delivery",
+     "placements": 27
+    },
+    {
+     "branch": "Non-Profits",
+     "placements": 81
+    },
+    {
+     "branch": "Office Equipment and Supplies",
+     "placements": 27
+    },
+    {
+     "branch": "Pet Services",
+     "placements": 68
+    },
+    {
+     "branch": "Pharmaceuticals, Conditions, and Symptoms",
+     "placements": 13
+    },
+    {
+     "branch": "Real Estate",
+     "placements": 67
+    },
+    {
+     "branch": "Recreation and Fitness Activities",
+     "placements": 95
+    },
+    {
+     "branch": "Software",
+     "placements": 230
+    },
+    {
+     "branch": "Sporting Goods",
+     "placements": 378
+    },
+    {
+     "branch": "Travel and Tourism",
+     "placements": 338
+    },
+    {
+     "branch": "Web Services",
+     "placements": 40
+    }
+   ],
+   "largest_allocation": 4392,
+   "largest_branch": "Consumer Packaged Goods",
+   "largest_share": 0.4392
+  },
+  "cross_check": "agree:Python branch population vs independent SQL aggregation; allocation conserves pilot budget",
+  "fingerprints": {
+   "largest_allocation": {
+    "correct": 4392,
+    "naive": 4589,
+    "tol": 0
+   },
+   "largest_share": {
+    "correct": 0.4392,
+    "naive": 0.4589,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

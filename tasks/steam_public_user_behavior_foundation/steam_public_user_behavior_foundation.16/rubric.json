@@ -1,0 +1,71 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.16",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the purchaser sentiment rate to two decimals.",
+   "fails_when": "Fails when the response omits this requirement: Reports the purchaser sentiment rate to two decimals, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Includes the uncensored April–May capture total as denominator context.",
+   "fails_when": "Fails when the response omits this requirement: Includes the uncensored April–May capture total as denominator context, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts paid reviews using the documented purchase flag.",
+   "fails_when": "Fails when the response omits this requirement: Counts paid reviews using the documented purchase flag, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Separately reports paid-positive, free nonpurchase, and Early Access paid exceptions.",
+   "fails_when": "Fails when the response omits this requirement: Separately reports paid-positive, free nonpurchase, and Early Access paid exceptions, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Applies each API flag intersection without substituting release timing.",
+   "fails_when": "Fails when the response omits this requirement: Applies each API flag intersection without substituting release timing, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Documents the source definitions and enough evidence to reproduce every count.",
+   "fails_when": "Fails when the response omits this requirement: Documents the source definitions and enough evidence to reproduce every count, or reports a value or method inconsistent with the requested slice."
+  }
+ ]
+}

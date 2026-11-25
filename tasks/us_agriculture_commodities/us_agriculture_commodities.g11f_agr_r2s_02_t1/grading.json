@@ -1,0 +1,36 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "illinois_cash_musd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "iowa_cash_musd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "larger_market",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "receipts_gap_musd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all"
+}

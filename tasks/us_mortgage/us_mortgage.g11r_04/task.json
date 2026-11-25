@@ -1,0 +1,48 @@
+{
+ "task_id": "us_mortgage.g11r_04",
+ "title": "Review 2020 tract community coverage",
+ "type": "analyze",
+ "persona_context": "You are a mortgage analytics manager preparing an auditable business review.",
+ "question": "For management's 2020 HMDA review, please reconcile the application population with tract community profiles and summarize how many applications and rows matched, how many applications did not, and the resulting coverage percentage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "coverage_rate_pct": {
+     "type": "number",
+     "desc": "Share of 2020 HMDA applications matched to a tract community profile, expressed as a percent rounded to three decimals.",
+     "unit": "percent",
+     "rounding": "three decimals",
+     "critical": true
+    },
+    "matched_applications": {
+     "type": "number",
+     "desc": "Distinct 2020 HMDA applications matched to a tract community profile.",
+     "unit": "applications",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "matched_rows": {
+     "type": "number",
+     "desc": "2020 HMDA application rows matched to a tract community profile.",
+     "unit": "rows",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "unmatched_applications": {
+     "type": "number",
+     "desc": "Distinct 2020 HMDA applications without a matching tract community profile.",
+     "unit": "applications",
+     "critical": false,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

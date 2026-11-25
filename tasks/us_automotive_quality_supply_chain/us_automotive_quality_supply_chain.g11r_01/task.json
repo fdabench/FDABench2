@@ -1,0 +1,56 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11r_01",
+ "title": "Size the recall campaign universe — Cummins slice",
+ "type": "query",
+ "persona_context": "You are a safety-team analyst preparing a manufacturer-scoped archive snapshot.",
+ "question": "As the safety team analyst, prepare a recall campaign snapshot for Cummins. Give leadership the distinct campaign count, total potential units recorded across the archive rows, and the archive’s source volume and record-reconciliation adjustment for this manufacturer.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "campaign_count": {
+     "type": "number",
+     "desc": "Number of recall campaigns represented in the archive.",
+     "unit": "campaigns",
+     "rounding": "integer"
+    },
+    "affected_units": {
+     "type": "number",
+     "desc": "Sum of potential units affected recorded on all archive rows for the manufacturer.",
+     "unit": "vehicles",
+     "rounding": "integer"
+    },
+    "source_rows": {
+     "type": "number",
+     "desc": "Number of archive rows for the manufacturer.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "row_reconciliation_delta": {
+     "type": "number",
+     "desc": "Record adjustment reported for the manufacturer’s archive snapshot.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 18,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

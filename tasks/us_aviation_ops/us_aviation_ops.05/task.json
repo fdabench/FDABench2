@@ -1,0 +1,67 @@
+{
+ "task_id": "us_aviation_ops.05",
+ "title": "Repair qualified visibility parsing before release",
+ "type": "repair",
+ "persona_context": "You are an aviation operations analyst preparing a reproducible release decision.",
+ "question": "Run the supplied weather-visibility transformation as a release regression for the 2024 aviation weather feed. Report the visibility-value categories and missing outcomes, together with the overall regression status.",
+ "inputs": [
+  "inbox/weather_visibility_patch.sql"
+ ],
+ "deliverable": {
+  "kind": "patched_file",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/weather_visibility_patch.sql"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "value_category_status": {
+     "type": "boolean",
+     "desc": "Whether nonstandard visibility values remain represented.",
+     "unit": "boolean",
+     "rounding": "none",
+     "critical": true
+    },
+    "blank_values_remain_missing": {
+     "type": "boolean",
+     "desc": "Whether null and blank visibility inputs remain missing.",
+     "unit": "boolean",
+     "rounding": "none",
+     "critical": true
+    },
+    "numeric_values_usable": {
+     "type": "boolean",
+     "desc": "Whether ordinary numeric visibility readings remain usable.",
+     "unit": "boolean",
+     "rounding": "none",
+     "critical": true
+    },
+    "nonstandard_rows_retained": {
+     "type": "number",
+     "desc": "Nonstandard visibility rows retained.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "blank_rows_preserved": {
+     "type": "number",
+     "desc": "Blank or null visibility observations preserved as missing.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "regression_status": {
+     "type": "string",
+     "desc": "Overall result of the visibility regression suite.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "pass",
+      "fail"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_33",
+ "title": "Chicago wheat participation review for September",
+ "persona_context": "A stakeholder in grain-market oversight needs historical participation and open-interest measures for the desk’s September 2026 review.",
+ "question": "For our September 2026 market review, please summarize participation in Chicago soft red winter wheat futures during January–March 2026 from the archived CFTC reports. Give central and low trader-count summaries across those reports. Identify the relevant open-interest amount in contracts and its report date, and show the percentage change over the quarter. Include a short source note so we can understand how participation and outstanding positions evolved.",
+ "inputs": [
+  "output/duckdb/us_agriculture_commodities.duckdb",
+  "output/documents/regulation/usda_methodology_docs/raw/cftc_cot_disaggregated_explanatory.pdf"
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/source_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "central_reportable_traders": {
+     "type": "number",
+     "desc": "Central reportable-trader summary across the quarter’s Chicago wheat reports.",
+     "critical": true,
+     "unit": "traders"
+    },
+    "low_reportable_traders": {
+     "type": "number",
+     "desc": "Low reportable-trader summary across the quarter’s Chicago wheat reports.",
+     "critical": false,
+     "unit": "traders"
+    },
+    "open_interest_contracts": {
+     "type": "number",
+     "desc": "Selected Chicago wheat open-interest amount during the quarter.",
+     "critical": true,
+     "unit": "contracts"
+    },
+    "open_interest_report_date": {
+     "type": "string",
+     "desc": "Date for the selected open-interest amount, written as YYYY-MM-DD.",
+     "critical": false
+    },
+    "open_interest_change_percent": {
+     "type": "number",
+     "desc": "Percentage change in Chicago wheat open interest over the quarter, rounded to two decimal places.",
+     "critical": false,
+     "unit": "percent"
+    }
+   }
+  }
+ }
+}

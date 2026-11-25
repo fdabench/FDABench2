@@ -1,0 +1,141 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "average_rating",
+   "expected": 4.923,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unscored_variants",
+   "expected": 4,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "safety_rows",
+   "check": "numeric_tolerance",
+   "expected": 17,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "numeric_rows",
+   "check": "numeric_tolerance",
+   "expected": 13,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.safety_not_rated_as_zero",
+   "ku_id": "us_automotive_quality_supply_chain.safety_rating_not_rated_is_not_zero",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "average_rating",
+    "value": 3.765,
+    "atol": 0.001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "category_handling",
+    "weight": 0.45,
+    "desc": "The metric definition explicitly excludes the literal Not Rated category from the numeric mean and counts those rows as unscored.",
+    "anchors": {
+     "1.0": "States that Not Rated is unavailable/categorical, contributes neither to numerator nor denominator, and is reported separately as four unscored variants.",
+     "0.5": "Excludes Not Rated from the mean but does not clearly state how it is counted or why zero imputation is invalid.",
+     "0.0": "Converts Not Rated to zero or otherwise treats it as a numeric rating."
+    }
+   },
+   {
+    "id": "variant_grain",
+    "weight": 0.3,
+    "desc": "The metric preserves all 17 variant rows, including duplicate make/model/year groups, rather than silently deduplicating them.",
+    "anchors": {
+     "1.0": "Names the fact_safety_rating variant row grain and states that all 17 rows are retained, with duplicate groups not collapsed.",
+     "0.5": "Mentions variants but leaves duplicate-row treatment ambiguous.",
+     "0.0": "Aggregates to one row per make/model/year or otherwise drops legitimate variants."
+    }
+   },
+   {
+    "id": "year_boundary_check",
+    "weight": 0.25,
+    "desc": "The note demonstrates that the same rule is applied on both the 2023 and 2024 slices.",
+    "anchors": {
+     "1.0": "Reports or checks 2023 (one numeric, one Not Rated) and 2024 (12 numeric, three Not Rated) under the same numeric-only definition.",
+     "0.5": "Mentions both years but gives no concrete slice check.",
+     "0.0": "Uses only one year or applies different treatment by year."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "average_rating": 4.923,
+   "numeric_rows": 13,
+   "safety_rows": 17,
+   "unscored_variants": 4
+  },
+  "cross_check": "agree:SQL TRY_CAST aggregate and independent row-wise numeric filter; 2023/2024 slices",
+  "fingerprints": {
+   "2024_average_rating": {
+    "context": "rating points",
+    "correct": 4.917,
+    "naive": 3.933,
+    "tol": 0.001
+   },
+   "2024_numeric_rows": {
+    "context": "rows",
+    "correct": 12,
+    "naive": 15,
+    "tol": 0
+   },
+   "average_rating": {
+    "context": "rating points",
+    "correct": 4.923,
+    "naive": 3.765,
+    "tol": 0.001
+   },
+   "distinct_variant_ids": {
+    "context": "variant ids",
+    "correct": 17,
+    "naive": 9,
+    "tol": 0
+   },
+   "numeric_rows": {
+    "context": "rows",
+    "correct": 13,
+    "naive": 17,
+    "tol": 0
+   },
+   "safety_rows": {
+    "context": "rows",
+    "correct": 17,
+    "naive": null,
+    "tol": 0
+   },
+   "unscored_variants": {
+    "context": "variants",
+    "correct": 4,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

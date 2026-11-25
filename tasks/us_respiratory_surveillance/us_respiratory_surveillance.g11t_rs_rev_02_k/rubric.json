@@ -1,0 +1,84 @@
+{
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "text": "Age of the youngest person in the outreach pool.",
+   "critical": false,
+   "evidence": [
+    "answer.youngest_age"
+   ],
+   "fails_when": "The value is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "text": "People to invite for a discussion about RSV vaccination.",
+   "critical": true,
+   "evidence": [
+    "answer.invitees"
+   ],
+   "fails_when": "The value is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "text": "People on the roster outside the outreach pool.",
+   "critical": false,
+   "evidence": [
+    "answer.outside_pool"
+   ],
+   "fails_when": "The value is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "text": "Total staff time to handle the invitations.",
+   "critical": true,
+   "evidence": [
+    "answer.staff_minutes"
+   ],
+   "fails_when": "The value is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "text": "Applies the adult RSV recommendation in force for the clinic meeting or outreach request.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The analysis uses the recommendation from the other context or assumes that an outreach invitation guarantees vaccine administration."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "text": "Builds the outreach pool from the stated age roster and patient circumstances.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The roster endpoints, people per age, vaccination history, or risk circumstances are misapplied."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "text": "Provides a traceable citation for the recommendation supporting the outreach estimate.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The explanation provides no verifiable source supporting its outreach eligibility premise."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "text": "Connects the invitation count to the requested operational estimate in clear business terms.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The explanation omits the stated per-invitation assumptions or contradicts the submitted staffing or mailing estimate."
+  }
+ ]
+}

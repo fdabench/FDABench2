@@ -1,0 +1,80 @@
+{
+ "task_id": "ipeds.11",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Our methods note describes a national partition containing states, the federal district, and the covered territory-code group without revealing the labels in advance.",
+   "fails_when": "Fails when the note stops at states and the federal district or invents an unsupported fourth group."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Our note states that every group represented by the crosswalk contributes to the cost-summary denominator.",
+   "fails_when": "Fails when the group of covered territory codes is excluded from the denominator."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Our note treats the service-school entry as a pseudo-region in the dimension rather than as an additional jurisdiction group.",
+   "fails_when": "Fails when service schools are counted as another jurisdiction."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Our jurisdiction counts come from distinct state_code values in xw_state_codes, not from duplicated rows in dim_state.",
+   "fails_when": "Fails when duplicate service-school rows inflate the jurisdiction count."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Our classification uses the FIPS code to separate the federal district from states and to place the remaining covered codes in one territory group.",
+   "fails_when": "Fails when the federal district is folded into states or territory membership is inferred from row order."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Our jurisdiction_scope list preserves the exact labels required by the answer contract and its specified ordering.",
+   "fails_when": "Fails when labels are paraphrased, reordered, or supplemented with an unsupported label."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Our completeness rationale links the crosswalk partition to the denominator used by the national cost summary.",
+   "fails_when": "Fails when completeness is asserted without connecting the groups to the cost population."
+  }
+ ]
+}

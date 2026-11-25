@@ -1,0 +1,6 @@
+{
+ "description": "Supplementary Energy-Charts delivery for DE 2025: a late-registered battery storage batch reported as an additional 'Battery storage (capacity)' row (1.5 GWh of storage energy, not GW power).",
+ "sql": [
+  "INSERT INTO generation_installed_power SELECT * REPLACE ('1.5' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2='DE' AND year='2025' AND production_type_code='Battery storage (capacity)' LIMIT 1"
+ ]
+}

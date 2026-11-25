@@ -1,0 +1,37 @@
+{
+ "task_id": "nyc_urban_mobility.g11v_nyc_rev_01_p1",
+ "title": "NYC revision P CBD fee review",
+ "type": "semantic",
+ "question": "Prepare the June 2024 Vendor 2 yellow-taxi CBD fee baseline for the transportation operations archive. Summarize the trip population and what fee reporting can be supported from the delivered extract.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "availability": {
+     "type": "string",
+     "desc": "CBD fee reporting availability classification for the requested yellow-taxi delivery.",
+     "allowed_values": [
+      "Not available in this delivery",
+      "Reported"
+     ]
+    },
+    "trip_rows": {
+     "type": "number",
+     "desc": "Number of yellow-taxi trips in the requested vendor and month."
+    },
+    "observed_fee_rows": {
+     "type": "number",
+     "desc": "Number of trips with an observed CBD fee value."
+    },
+    "fee_sum_usd": {
+     "type": "number",
+     "desc": "Signed CBD fee balance in US dollars; null when the delivery does not support a fee field."
+    }
+   }
+  }
+ }
+}

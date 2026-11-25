@@ -1,0 +1,22 @@
+{
+ "case_id": "ny_labor_market__jolts_job_openings_stock",
+ "space": "ny_labor_market",
+ "def_id": "ny_labor_market.doc.jolts_job_openings_stock",
+ "rule": "JOLTS job openings are a point-in-time stock on the last business day of the month, so a year's figure is the December level and monthly levels must never be summed into an annual total.",
+ "quote": "Annual estimates are not calculated for job openings. Job openings are a stock, or point-in-time, measurement on",
+ "doc_path": "output/documents/methodology/bls_handbook/hom_jlt.pdf",
+ "db": "${DATA_ROOT}/ny_labor_market/output/duckdb/ny_labor_market.duckdb",
+ "tables": [
+  "dim_jolts_series_ny",
+  "fact_jolts_state_monthly_ny"
+ ],
+ "key_cols": [
+  "seasonal",
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The fact table stores monthly job-openings levels next to hires and separations flows in the same layout; an analyst asked for an annual or year-end openings figure can easily sum the months (correct for flows, wrong for the openings stock). The documented BLS rule decides the computed number (372 vs 5759)."
+ },
+ "definition": "JOLTS job openings are a point-in-time stock measured on the last business day, not a monthly flow that should be summed across a year."
+}

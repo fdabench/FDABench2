@@ -1,0 +1,118 @@
+{
+ "det": [
+  {
+   "id": "annual_unemployment_rate",
+   "check": "numeric_tolerance",
+   "field": "annual_unemployment_rate",
+   "expected": 9.8367,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "id": "monthly_rate_mean",
+   "check": "numeric_tolerance",
+   "field": "monthly_rate_mean",
+   "expected": 10.0,
+   "atol": 0.0001,
+   "critical": false
+  },
+  {
+   "id": "rate_gap_pp",
+   "check": "numeric_tolerance",
+   "field": "rate_gap_pp",
+   "expected": -0.1633,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "id": "annual_method",
+   "check": "field_equals",
+   "field": "annual_method",
+   "expected": "annual_unemployed_over_annual_labor_force",
+   "critical": true
+  },
+  {
+   "id": "annual_unemployed",
+   "check": "numeric_tolerance",
+   "field": "annual_unemployed",
+   "expected": 1021488,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "annual_labor_force",
+   "check": "numeric_tolerance",
+   "field": "annual_labor_force",
+   "expected": 10384489,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.c02.mean_monthly_rates",
+   "kind": "naive",
+   "tag": "wrong_denominator",
+   "detect": {
+    "field": "annual_unemployment_rate",
+    "value": 10.0,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.c02.zero_weighting_gap",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "rate_gap_pp",
+    "value": 0.0,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.c02.annual_unemployed_naive",
+   "kind": "naive",
+   "tag": "wrong_reconciliation",
+   "detect": {
+    "field": "annual_unemployed",
+    "value": 10384489,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "annual_labor_force": 10384489,
+   "annual_method": "annual_unemployed_over_annual_labor_force",
+   "annual_unemployed": 1021488,
+   "annual_unemployment_rate": 9.8367,
+   "monthly_rate_mean": 10.0,
+   "rate_gap_pp": -0.1633
+  },
+  "fingerprints": {
+   "annual_rate_pct": {
+    "context": "percent",
+    "correct": 9.8367,
+    "naive": 10.0,
+    "tol": 0.0001
+   },
+   "annual_unemployed": {
+    "context": "people",
+    "correct": 1021488,
+    "naive": 10384489,
+    "tol": 0
+   },
+   "rate_gap_pp": {
+    "context": "percentage points",
+    "correct": -0.1633,
+    "naive": 0.0,
+    "tol": 0.0001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

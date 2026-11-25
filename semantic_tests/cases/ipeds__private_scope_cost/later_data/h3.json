@@ -1,0 +1,7 @@
+{
+ "description": "Four new California for-profit institutions report cost as 'NA' and two new public CA institutions report numeric cost (cloned rows, new unitids). Neither should change the private mean: NA is unavailable and public is out of scope.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('97' || unitid AS unitid, 'NA' AS cost_attendance) FROM fact_scorecard_institution WHERE state = 'CA' AND control = '3' ORDER BY unitid LIMIT 4",
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('96' || unitid AS unitid) FROM fact_scorecard_institution WHERE state = 'CA' AND control = '1' AND TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL ORDER BY unitid LIMIT 2"
+ ]
+}

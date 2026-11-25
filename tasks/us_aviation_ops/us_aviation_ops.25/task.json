@@ -1,0 +1,63 @@
+{
+ "task_id": "us_aviation_ops.25",
+ "title": "Build auditable weather extracts",
+ "type": "multimodal",
+ "persona_context": "You are an aviation data-quality analyst preparing auditable weather evidence for an operations report.",
+ "question": "Using 2024 weather observations and the weather guidance, calculate the precipitation-event share and submit the two requested evidence extracts showing visibility context and precipitation interpretation. Return the counts and the visibility evidence file path.",
+ "inputs": [
+  "output/documents/methodology/aviation_data_methodology/raw/noaa_lcd_documentation.pdf",
+  "output/duckdb/us_aviation_ops.duckdb",
+  "output/datasets/weather/tables/fact_weather_hourly/year=2024/fact_weather_hourly_2024.parquet"
+ ],
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/weather_pdf_extract.csv",
+    "submission/weather_event_evidence.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "precipitation_event_share": {
+     "type": "number",
+     "desc": "Share of all 2024 weather observations that were precipitation events, rounded to 6 decimals.",
+     "unit": "fraction",
+     "rounding": "6 decimals"
+    },
+    "qualified_visibility_count": {
+     "type": "number",
+     "desc": "Count of retained nonstandard visibility observations in the evidence extract.",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "evidence_path": {
+     "type": "string",
+     "desc": "Path to the submitted visibility evidence extract.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_weather_observation_rows": {
+     "type": "number",
+     "desc": "Number of 2024 weather observations used for reconciliation.",
+     "unit": "value"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 60,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 29,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 29
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

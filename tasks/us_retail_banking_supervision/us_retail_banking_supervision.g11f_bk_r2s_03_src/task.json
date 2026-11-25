@@ -1,0 +1,44 @@
+{
+ "task_id": "us_retail_banking_supervision.g11f_bk_r2s_03_src",
+ "title": "Audit issue-name reuse in the complaint directory",
+ "type": "analysis",
+ "question": "The complaint-data onboarding team is reviewing the issue names used for Checking or savings account. How many names does its directory contain, how many also occur under other products, and how many issue-directory entries match those names across all products? What is the widest product coverage of any one of those names?",
+ "deliverable": {
+  "kind": "json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "catalog_issue_labels": {
+     "type": "number",
+     "desc": "Issue names in the Checking or savings account directory.",
+     "critical": true,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "reused_labels": {
+     "type": "number",
+     "desc": "Those issue names also used under other products.",
+     "critical": true,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "matching_directory_entries": {
+     "type": "number",
+     "desc": "Issue-directory entries across all products matching the selected names.",
+     "critical": false,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "widest_product_coverage": {
+     "type": "number",
+     "desc": "Largest number of products using any selected issue name.",
+     "critical": false,
+     "rounding": "integer",
+     "unit": "count"
+    }
+   }
+  }
+ }
+}

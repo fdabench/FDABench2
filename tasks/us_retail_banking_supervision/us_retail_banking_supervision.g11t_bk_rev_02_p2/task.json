@@ -1,0 +1,42 @@
+{
+ "task_id": "us_retail_banking_supervision.g11t_bk_rev_02_p2",
+ "title": "Missouri escrow planning baseline",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst preparing asset-size screening exhibits for regulatory planning.",
+ "question": "For the November 14, 2024 Missouri supervision meeting, I need the FDIC asset-size screen for the insured-depository HPML escrow exemption. How many institutions pass, and how much do they hold in combined assets and deposits in dollars? Include the ceiling behind the screening calculation for our working papers.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "screened_institutions": {
+     "type": "number",
+     "desc": "Number of FDIC institutions passing the requested asset-size screen.",
+     "unit": "institutions",
+     "critical": true
+    },
+    "screened_assets_usd": {
+     "type": "number",
+     "desc": "Combined assets of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": false
+    },
+    "screened_deposits_usd": {
+     "type": "number",
+     "desc": "Combined deposits of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": true
+    },
+    "asset_ceiling_usd": {
+     "type": "number",
+     "desc": "Asset ceiling used for the committee screening exhibit.",
+     "unit": "USD",
+     "critical": false
+    }
+   }
+  }
+ }
+}

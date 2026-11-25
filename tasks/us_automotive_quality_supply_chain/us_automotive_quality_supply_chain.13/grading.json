@@ -1,0 +1,82 @@
+{
+ "det": [
+  {
+   "field": "communication_id",
+   "check": "field_equals",
+   "expected": "11011217",
+   "critical": true
+  },
+  {
+   "field": "covered_model_years",
+   "check": "field_equals",
+   "expected": [
+    "2017",
+    "2018"
+   ],
+   "critical": true
+  },
+  {
+   "field": "issue_date",
+   "check": "field_equals",
+   "expected": "2021-10-08",
+   "critical": true
+  },
+  {
+   "field": "renotification_date",
+   "check": "field_equals",
+   "expected": "2024-12-02",
+   "critical": true
+  },
+  {
+   "field": "representative_row_count",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.m8_multivalue",
+   "ku_id": "us_automotive_quality_supply_chain.manufacturer_communication_model_year_is_multivalue",
+   "kind": "naive",
+   "detect": {
+    "field": "covered_model_years",
+    "value": [
+     "2017"
+    ],
+    "atol": 0
+   },
+   "tag": "wrong_grain"
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.m3_distinct_document",
+   "ku_id": "us_automotive_quality_supply_chain.doc_tsb_distinct_communication",
+   "kind": "naive",
+   "detect": {
+    "field": "representative_row_count",
+    "value": 1,
+    "atol": 0
+   },
+   "tag": "wrong_grain"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "communication_id": "11011217",
+   "covered_model_years": [
+    "2017",
+    "2018"
+   ],
+   "issue_date": "2021-10-08",
+   "renotification_date": "2024-12-02",
+   "representative_row_count": 2
+  },
+  "cross_check": "agree:pdf_dates+summary_rows+db_rows",
+  "program": "reference/gold.py"
+ }
+}

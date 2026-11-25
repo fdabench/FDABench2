@@ -1,0 +1,70 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_h9",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Michigan ledger constrains Plant State, plant identifier, both year columns, and July before measuring coverage.",
+   "fails_when": "Fails when a plant history or a single year column is used for the July review."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Literal-dot readings in either heat field remain exception rows, while only parseable strings contribute to numeric heat.",
+   "fails_when": "Fails when dot values are coerced to zero or counted as numeric measurements."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The response distinguishes all source rows from numeric total and numeric electricity rows and also preserves both source and prime-mover grain.",
+   "fails_when": "Fails when sentinel rows are dropped from coverage or the two row grains are conflated."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The electricity and residual values reconcile to the valid plant-month heat, even though the source population contains unreadable measurements.",
+   "fails_when": "Fails when the residual uses all rows including sentinels or is calculated from a different denominator."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The leading heat source is selected after source-code aggregation, and zero-heat codes remain deterministic tie-ordered rows in the three-row output.",
+   "fails_when": "Fails when a sentinel-only code is ranked by its row count or zero ties are omitted."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The ledger narrative links the exception count to the valid heat denominator instead of interpreting blank-looking rows as zero fuel use.",
+   "fails_when": "Fails when the exception population is presented as evidence of zero consumption."
+  }
+ ]
+}

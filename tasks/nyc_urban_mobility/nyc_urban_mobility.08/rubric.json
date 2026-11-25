@@ -1,0 +1,90 @@
+{
+ "task_id": "nyc_urban_mobility.08",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The HVFHS dictionary interpretation keeps shared_request_flag as a pooled-ride request and shared_match_flag as an actual shared-vehicle outcome.",
+   "fails_when": "Fails when one flag is used as a proxy for the other."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "request_rate and match_rate use their respective flag counts over the same all-row 2025 HVFHS denominator.",
+   "fails_when": "Fails when either rate uses a flagged-only denominator or mixes years or trip classes."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The source is the delivered 2025 fhvhv_tripdata partitions, with flags counted directly rather than inferred from operator or zone dimensions.",
+   "fails_when": "Fails when another service feed or a dimension-derived population is substituted."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "match_without_request counts exactly the rows with shared_match_flag Y and shared_request_flag N.",
+   "fails_when": "Fails when realized matches without a request are forced to zero or paired with any request value."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports both_rows, request_only_rows, match_without_request, and neither_rows as mutually exclusive flag combinations.",
+   "fails_when": "Fails when combinations overlap or one category is omitted."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The four flag combinations reconcile arithmetically to total_rows and independently reproduce request_rows and match_rows.",
+   "fails_when": "Fails when the cross-check cannot conserve the all-trip population."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The narrative explains why a realized shared ride can occur without a pooled request and therefore why the two rates need not match.",
+   "fails_when": "Fails when every realized match is asserted to require a request."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Percentages are formed by multiplying the unrounded count ratio by one hundred and rounding only the final result to four decimals.",
+   "fails_when": "Fails when counts are rounded before division, fractions are reported as percentages, or another precision is used."
+  }
+ ]
+}

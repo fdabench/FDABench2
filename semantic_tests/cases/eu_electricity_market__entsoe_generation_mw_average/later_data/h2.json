@@ -1,0 +1,6 @@
+{
+ "description": "Partial re-delivery: an extra copy of 36 midday Solar hours of 21-23 June 2025 (identical values). Raw-row averages and sums for Solar 2025 shift; the deduplicated MW average does not.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * FROM (SELECT DISTINCT ON (ts_utc) * FROM energycharts_de WHERE production_type_code = 'Solar' AND year = 2025 AND ts_utc >= '2025-06-21T00:00:00Z' AND ts_utc < '2025-06-24T00:00:00Z' AND substr(ts_utc, 12, 2) BETWEEN '06' AND '17' ORDER BY ts_utc) LIMIT 36"
+ ]
+}

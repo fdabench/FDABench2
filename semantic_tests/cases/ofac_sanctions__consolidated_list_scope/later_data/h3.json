@@ -1,0 +1,7 @@
+{
+ "description": "Four new Palestinian Legislative Council individuals and one menu-based-sanctions entity are added to the latest consolidated file with fresh entity_uids.",
+ "sql": [
+  "INSERT INTO fact_consolidated_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 930000 AS VARCHAR) AS entity_uid, primary_name || ' (a.k.a. new listing)' AS primary_name) FROM fact_consolidated_entity WHERE list_code = 'NON-SDN_PALESTINIAN_LEGISLATIVE_COUNCIL' ORDER BY entity_uid LIMIT 4",
+  "INSERT INTO fact_consolidated_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 940000 AS VARCHAR) AS entity_uid, primary_name || ' (a.k.a. new listing)' AS primary_name) FROM fact_consolidated_entity WHERE list_code = 'NON-SDN_MENU-BASED_SANCTIONS' AND entity_type = 'entity' ORDER BY entity_uid LIMIT 1"
+ ]
+}

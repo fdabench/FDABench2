@@ -1,0 +1,32 @@
+{
+ "case_id": "eu_electricity_market__entsoe_physical_flow_average",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.entsoe_physical_flow_average",
+ "rule": "Each published physical-flow value is a signed netted average over its measurement period, so period summaries (e.g. a yearly average) average the signed netted values: hours with flow in the opposite direction offset the others instead of being counted as absolute magnitudes.",
+ "quote": "Average netted values (in MW).",
+ "doc_path": "output/documents/methodology/eu_data_methodology/raw/entsoe_mop_ref2_ddd_v3r4.pdf",
+ "doc_url": "https://eepublicdownloads.entsoe.eu/clean-documents/Transparency/MoP_Ref2_DDD_v3r4.pdf",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "energycharts_at_3",
+  "energycharts_be_3",
+  "energycharts_de_3",
+  "energycharts_es_3",
+  "energycharts_fr_3",
+  "energycharts_it_3",
+  "energycharts_nl_3",
+  "energycharts_no_3",
+  "energycharts_pl_3",
+  "energycharts_se_3"
+ ],
+ "key_cols": [
+  "country_from_iso2",
+  "country_to_iso2",
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "ENTSO-E publishes physical flows as signed netted averages per measurement period. Averaging them over a year must keep the sign (an average of netted averages), but an analyst summarising border flows can easily take ABS() to report 'volume'. That turns DE-AT 2024 from ~-0.27 into ~+0.97 (it even flips the direction of the net flow)."
+ },
+ "definition": "ENTSO-E physical-flow values are average signed netted MW values over the measurement period, not absolute directional magnitudes."
+}

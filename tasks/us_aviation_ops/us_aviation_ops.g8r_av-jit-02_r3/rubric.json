@@ -1,0 +1,93 @@
+{
+ "task_id": "us_aviation_ops.g8r_av-jit-02_r3",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer ties the March review to DFW-origin BTS flights and the KDFW weather station.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The strict on-time rate is defined over operated DFW arrivals having numeric delay values, with only delays below the threshold in the numerator.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "A separate field counts arrivals whose delay equals the threshold exactly.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow applies both the DFW origin filter and March month filter to BTS rows before aggregation.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Weather processing counts all KDFW observation rows and derives distinct UTC station-hours independently.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The top-weather list is limited to three report types and sorted by descending observation count, then ascending report label.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The precipitation rate uses all KDFW weather rows and marks both trace-coded and positive numeric precipitation as events.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific foundation requirement."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis uses a reusable airport-and-month parameter flow so the same DFW filters govern both flight and linked-weather sections.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific foundation requirement."
+  }
+ ]
+}

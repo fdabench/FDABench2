@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "id": "joint_age_gap_applications",
+   "field": "joint_age_gap_applications",
+   "check": "numeric_tolerance",
+   "expected": 1231,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "joint_age_gap_principal_usd",
+   "field": "joint_age_gap_principal_usd",
+   "check": "numeric_tolerance",
+   "expected": 525295000.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "joint_age_gap_pct",
+   "field": "joint_age_gap_pct",
+   "check": "numeric_tolerance",
+   "expected": 0.6127,
+   "critical": false,
+   "atol": 0.0001,
+   "rtol": 0
+  },
+  {
+   "id": "joint_age_observations",
+   "field": "joint_age_observations",
+   "check": "numeric_tolerance",
+   "expected": 199689,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_02_src.naive.joint_age_gap_applications",
+   "kind": "naive",
+   "tag": "Age presence alone determines joint status, or an inapplicable status is asserted to be a joint application.",
+   "detect": {
+    "field": "joint_age_gap_applications",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_02_src.naive.joint_age_gap_principal_usd",
+   "kind": "naive",
+   "tag": "Age presence alone determines joint status, or an inapplicable status is asserted to be a joint application.",
+   "detect": {
+    "field": "joint_age_gap_principal_usd",
+    "value": 0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_02_src.naive.joint_age_gap_pct",
+   "kind": "naive",
+   "tag": "Age presence alone determines joint status, or an inapplicable status is asserted to be a joint application.",
+   "detect": {
+    "field": "joint_age_gap_pct",
+    "value": 0.0,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_02_src.naive.joint_age_observations",
+   "kind": "naive",
+   "tag": "Age presence alone determines joint status, or an inapplicable status is asserted to be a joint application.",
+   "detect": {
+    "field": "joint_age_observations",
+    "value": 199742,
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "joint_age_gap_applications": 1231,
+   "joint_age_gap_principal_usd": 525295000.0,
+   "joint_age_gap_pct": 0.6127,
+   "joint_age_observations": 199689
+  },
+  "program": "reference/gold.py"
+ }
+}

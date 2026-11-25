@@ -1,0 +1,5 @@
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import duckdb,json
+DB=f'{_DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb'; c=duckdb.connect(DB,read_only=True)
+e=int(c.execute('select count(*) from fact_sdn_entity').fetchone()[0]); a=int(c.execute('select count(*) from fact_sdn_address').fetchone()[0]); al=int(c.execute('select count(*) from fact_sdn_alias').fetchone()[0]); d=int(c.execute('select count(*) from fact_sdn_id_document').fetchone()[0]); j=int(c.execute('select count(*) from fact_sdn_entity e join fact_sdn_address x using(entity_uid) join fact_sdn_alias y using(entity_uid) join fact_sdn_id_document z using(entity_uid)').fetchone()[0]); ans={'entity_count':e,'address_rows':a,'alias_rows':al,'identity_document_rows':d,'all_detail_join_rows':j,'entity_grain_rule':'Count one current row per entity'}; fps={'entity_count':{'correct':e,'naive':j,'tol':0,'context':'entities'},'join_inflation':{'correct':j,'naive':e,'tol':0,'context':'rows'}}; print(json.dumps({'task_id':'ofac_sanctions.g11w_02','answer':ans,'fingerprints':fps},sort_keys=True,separators=(',',':')))

@@ -1,0 +1,6 @@
+{
+ "description": "Five new Dota 2 (570) reviews arrive as positive recommendations that have not yet received any helpful votes (cloned from existing negative zero-vote reviews, recommendation flipped to True, new non-colliding recommendation ids).",
+ "sql": [
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(recommendationid AS BIGINT) + 1 AS VARCHAR) AS recommendationid, 'True' AS voted_up, '0' AS votes_up) FROM fact_steam_review r WHERE NOT EXISTS (SELECT 1 FROM fact_steam_review x WHERE CAST(x.recommendationid AS BIGINT) = CAST(r.recommendationid AS BIGINT) + 1) AND steam_appid = '570' AND voted_up = 'False' AND votes_up = '0' ORDER BY recommendationid LIMIT 5"
+ ]
+}

@@ -1,0 +1,179 @@
+{
+ "det": [
+  {
+   "field": "active_dimension_matches",
+   "expected": 51,
+   "critical": true,
+   "check": "numeric_tolerance",
+   "atol": 0
+  },
+  {
+   "field": "as_of_date",
+   "expected": "2026-08-27",
+   "critical": true,
+   "check": "field_equals"
+  },
+  {
+   "field": "coverage_verdict",
+   "expected": "json_deadline_required",
+   "critical": true,
+   "check": "field_equals"
+  },
+  {
+   "field": "dimension_deadline_columns",
+   "expected": 0,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0
+  },
+  {
+   "field": "event_linked_companies",
+   "expected": 39,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0
+  },
+  {
+   "field": "legal_form_breakdown",
+   "expected": [
+    {
+     "companies_with_events": 1,
+     "dated_accounts": 2,
+     "legal_form": "llp",
+     "matched_active": 2,
+     "overdue_accounts": 0,
+     "overdue_share_pct": 0.0
+    },
+    {
+     "companies_with_events": 34,
+     "dated_accounts": 43,
+     "legal_form": "ltd",
+     "matched_active": 43,
+     "overdue_accounts": 1,
+     "overdue_share_pct": 2.3256
+    },
+    {
+     "companies_with_events": 0,
+     "dated_accounts": 0,
+     "legal_form": "oversea-company",
+     "matched_active": 2,
+     "overdue_accounts": 0,
+     "overdue_share_pct": 0.0
+    },
+    {
+     "companies_with_events": 4,
+     "dated_accounts": 4,
+     "legal_form": "plc",
+     "matched_active": 4,
+     "overdue_accounts": 0,
+     "overdue_share_pct": 0.0
+    }
+   ],
+   "critical": false,
+   "check": "field_equals"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r2-04_target.trap.active_dimension_matches",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "active_dimension_matches",
+    "value": 0,
+    "atol": 0
+   },
+   "description": "Company dimension reconciliation omitted"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r2-04_target.trap.dimension_deadline_columns",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "dimension_deadline_columns",
+    "value": 1,
+    "atol": 0
+   },
+   "description": "Dimension assumed to contain filing deadline"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r2-04_target.trap.legal_form_breakdown",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "legal_form_breakdown",
+    "value": [
+     {
+      "companies_with_events": 0,
+      "dated_accounts": 51,
+      "legal_form": "ltd",
+      "matched_active": 51,
+      "overdue_accounts": 0,
+      "overdue_share_pct": 0.0
+     }
+    ],
+    "atol": 0
+   },
+   "description": "Legal forms and event cohorts collapsed"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r2-04_target.trap.overdue_accounts",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "overdue_accounts",
+    "value": 0,
+    "atol": 0
+   },
+   "description": "Stored flag replaces cutoff comparison"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "active_dimension_matches": 51,
+   "as_of_date": "2026-08-27",
+   "coverage_verdict": "json_deadline_required",
+   "dimension_deadline_columns": 0,
+   "event_linked_companies": 39,
+   "legal_form_breakdown": [
+    {
+     "companies_with_events": 1,
+     "dated_accounts": 2,
+     "legal_form": "llp",
+     "matched_active": 2,
+     "overdue_accounts": 0,
+     "overdue_share_pct": 0.0
+    },
+    {
+     "companies_with_events": 34,
+     "dated_accounts": 43,
+     "legal_form": "ltd",
+     "matched_active": 43,
+     "overdue_accounts": 1,
+     "overdue_share_pct": 2.3256
+    },
+    {
+     "companies_with_events": 0,
+     "dated_accounts": 0,
+     "legal_form": "oversea-company",
+     "matched_active": 2,
+     "overdue_accounts": 0,
+     "overdue_share_pct": 0.0
+    },
+    {
+     "companies_with_events": 4,
+     "dated_accounts": 4,
+     "legal_form": "plc",
+     "matched_active": 4,
+     "overdue_accounts": 0,
+     "overdue_share_pct": 0.0
+    }
+   ]
+  },
+  "script": "reference/gold.py"
+ }
+}

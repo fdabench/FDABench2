@@ -1,0 +1,234 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "daily_rows",
+   "expected": 1097,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "mean_wind",
+   "expected": 3.46,
+   "atol": 0.0005,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/14/germany_daily_weather.parquet",
+   "format": "parquet",
+   "schema": {
+    "local_date": "date",
+    "mean_temperature_c": "number",
+    "mean_wind_10m_m_s": "number",
+    "observed_hours": "number",
+    "expected_hours": "number"
+   },
+   "row_count": 1097,
+   "key_cols": [
+    "local_date"
+   ],
+   "float_round": 6,
+   "canonical_sha256": "3d75110b5e35b1cee1f8eb7c0cf4d765749e6a454a5242ad2bab9c66d7004ff1",
+   "cell_probes": [
+    {
+     "key": {
+      "local_date": "2023-04-01"
+     },
+     "column": "mean_temperature_c",
+     "expected": 7.327,
+     "atol": 0.0005
+    },
+    {
+     "key": {
+      "local_date": "2023-04-01"
+     },
+     "column": "mean_wind_10m_m_s",
+     "expected": 3.726,
+     "atol": 0.0005
+    },
+    {
+     "key": {
+      "local_date": "2023-04-01"
+     },
+     "column": "observed_hours",
+     "expected": 22,
+     "atol": 0
+    },
+    {
+     "key": {
+      "local_date": "2024-03-31"
+     },
+     "column": "observed_hours",
+     "expected": 23,
+     "atol": 0
+    },
+    {
+     "key": {
+      "local_date": "2024-03-31"
+     },
+     "column": "expected_hours",
+     "expected": 23,
+     "atol": 0
+    },
+    {
+     "key": {
+      "local_date": "2023-10-29"
+     },
+     "column": "observed_hours",
+     "expected": 25,
+     "atol": 0
+    },
+    {
+     "key": {
+      "local_date": "2026-04-01"
+     },
+     "column": "mean_wind_10m_m_s",
+     "expected": 1.611,
+     "atol": 0.0005
+    },
+    {
+     "key": {
+      "local_date": "2026-04-01"
+     },
+     "column": "observed_hours",
+     "expected": 2,
+     "atol": 0
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact",
+     "expected": 1097,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT sum(observed_hours) FROM artifact",
+     "expected": 26304,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE observed_hours != expected_hours",
+     "expected": 2,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE expected_hours = 23",
+     "expected": 3,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE expected_hours = 25",
+     "expected": 3,
+     "atol": 0
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "observed_hours",
+   "check": "numeric_tolerance",
+   "expected": 26304,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "incomplete_days",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.utc_date_grouping",
+   "ku_id": "eu_electricity_market.doc.openmeteo_local_timezone_and_wind_units",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "daily_rows",
+    "value": 1096,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.wind_kmh_as_ms",
+   "ku_id": "eu_electricity_market.doc.openmeteo_local_timezone_and_wind_units",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "mean_wind",
+    "value": 12.455,
+    "atol": 0.0005
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "observed_hours": 26304,
+   "incomplete_days": 2,
+   "daily_rows": 1097,
+   "mean_wind": 3.46
+  },
+  "cross_check": "agree:pandas-zoneinfo_vs_duckdb-europe-berlin-grouping",
+  "fingerprints": {
+   "hourly_source_rows": {
+    "correct": 26304,
+    "naive": null,
+    "tol": 0,
+    "context": "hour rows"
+   },
+   "local_day_rows": {
+    "correct": 1097,
+    "naive": 1096,
+    "tol": 0,
+    "context": "local days"
+   },
+   "first_local_day_observed_hours": {
+    "correct": 22,
+    "naive": 24,
+    "tol": 0,
+    "context": "observed hours"
+   },
+   "last_local_day_observed_hours": {
+    "correct": 2,
+    "naive": 24,
+    "tol": 0,
+    "context": "observed hours"
+   },
+   "spring_dst_expected_hours": {
+    "correct": 23,
+    "naive": 24,
+    "tol": 0,
+    "context": "expected hours"
+   },
+   "fall_dst_expected_hours": {
+    "correct": 25,
+    "naive": 24,
+    "tol": 0,
+    "context": "expected hours"
+   },
+   "archive_mean_wind_m_s": {
+    "correct": 3.459669,
+    "naive": 12.454809,
+    "tol": 1e-06,
+    "context": "wind m/s"
+   },
+   "observed_hour_conservation": {
+    "correct": 26304,
+    "naive": null,
+    "tol": 0,
+    "context": "observed hours"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

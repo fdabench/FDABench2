@@ -1,0 +1,75 @@
+{
+ "case": "eu_electricity_market__energycharts_battery_capacity_unit",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What share of the total installed power across all EU member countries in the dataset was located in Germany in 2024 (as a ratio between 0 and 1)?",
+   "gold": "SELECT\n  SUM(CASE WHEN g.country_iso2 = 'DE' THEN CAST(g.installed_capacity_gw AS DOUBLE) ELSE 0 END) /\n  SUM(CAST(g.installed_capacity_gw AS DOUBLE)) AS de_installed_power_share_2024\nFROM generation_installed_power g\nJOIN dim_country c ON g.country_iso2 = c.country_iso2\nWHERE g.year = '2024'\n  AND c.eu_member = 'True'\n  AND g.production_type_code NOT IN (\n    'Battery storage (capacity)',\n    'Solar DC',\n    'Solar planned (EEG 2023)',\n    'Wind offshore planned (WindSeeG)',\n    'Wind onshore planned (EEG 2023)'\n  )",
+   "gold_base": 0.3055186277465485,
+   "naive": "SELECT\n  SUM(CASE WHEN g.country_iso2 = 'DE' THEN CAST(g.installed_capacity_gw AS DOUBLE) ELSE 0 END) /\n  SUM(CAST(g.installed_capacity_gw AS DOUBLE)) AS de_installed_power_share_2024\nFROM generation_installed_power g\nJOIN dim_country c ON g.country_iso2 = c.country_iso2\nWHERE g.year = '2024'\n  AND c.eu_member = 'True'",
+   "naive_reason": "Sums all rows in generation_installed_power for 2024 without excluding battery storage energy capacity in GWh ('Battery storage (capacity)'), the duplicate solar DC series ('Solar DC'), and statutory planned target series ('Solar planned (EEG 2023)', 'Wind offshore planned (WindSeeG)', 'Wind onshore planned (EEG 2023)').",
+   "naive_base": 0.46880086861145565,
+   "heldout": {
+    "description": "Late reporting adds 2024 battery storage energy capacity and solar DC rating rows for France.",
+    "sql": [
+     "INSERT INTO generation_installed_power SELECT * REPLACE ('FR' AS country_iso2, '4.5' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2 = 'DE' AND year = '2024' AND production_type_code = 'Battery storage (capacity)' LIMIT 1",
+     "INSERT INTO generation_installed_power SELECT * REPLACE ('FR' AS country_iso2, '26.8' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2 = 'DE' AND year = '2024' AND production_type_code = 'Solar DC' LIMIT 1"
+    ]
+   },
+   "gold_held": 0.3055186277465485,
+   "naive_held": 0.45663894757519435
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "By how many GW did Germany's total installed power increase from 2020 to 2025?",
+   "gold": "SELECT\n  SUM(CASE WHEN year = '2025' THEN CAST(installed_capacity_gw AS DOUBLE) ELSE -CAST(installed_capacity_gw AS DOUBLE) END) AS de_installed_power_increase_gw\nFROM generation_installed_power\nWHERE country_iso2 = 'DE'\n  AND year IN ('2020', '2025')\n  AND production_type_code NOT IN (\n    'Battery storage (capacity)',\n    'Solar DC',\n    'Solar planned (EEG 2023)',\n    'Wind offshore planned (WindSeeG)',\n    'Wind onshore planned (EEG 2023)'\n  )",
+   "gold_base": 67.47299999999998,
+   "naive": "SELECT\n  SUM(CASE WHEN year = '2025' THEN CAST(installed_capacity_gw AS DOUBLE) ELSE -CAST(installed_capacity_gw AS DOUBLE) END) AS de_installed_power_increase_gw\nFROM generation_installed_power\nWHERE country_iso2 = 'DE'\n  AND year IN ('2020', '2025')",
+   "naive_reason": "Sums all series in generation_installed_power for Germany in 2020 and 2025, inadvertently including 'Battery storage (capacity)' (which is energy in GWh rather than power in GW) and 'Solar DC' (which double-counts solar capacity alongside 'Solar AC').",
+   "naive_base": 153.671,
+   "heldout": {
+    "description": "Updated 2025 statutory target series are populated for Germany in generation_installed_power.",
+    "sql": [
+     "INSERT INTO generation_installed_power SELECT * REPLACE ('2025' AS year, '110.0' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2 = 'DE' AND year = '2024' AND production_type_code = 'Solar planned (EEG 2023)' LIMIT 1"
+    ]
+   },
+   "gold_held": 67.47299999999998,
+   "naive_held": 263.671
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What was the difference in total installed power (in GW) between France and Spain in 2025 (France minus Spain)?",
+   "gold": "SELECT\n  SUM(CASE WHEN country_iso2 = 'FR' THEN CAST(installed_capacity_gw AS DOUBLE) ELSE -CAST(installed_capacity_gw AS DOUBLE) END) AS fr_minus_es_installed_power_gw\nFROM generation_installed_power\nWHERE country_iso2 IN ('FR', 'ES')\n  AND year = '2025'\n  AND production_type_code NOT IN (\n    'Battery storage (capacity)',\n    'Solar DC',\n    'Solar planned (EEG 2023)',\n    'Wind offshore planned (WindSeeG)',\n    'Wind onshore planned (EEG 2023)'\n  )",
+   "gold_base": 28.14999999999999,
+   "naive": "SELECT\n  SUM(CASE WHEN country_iso2 = 'FR' THEN CAST(installed_capacity_gw AS DOUBLE) ELSE -CAST(installed_capacity_gw AS DOUBLE) END) AS fr_minus_es_installed_power_gw\nFROM generation_installed_power\nWHERE country_iso2 IN ('FR', 'ES')\n  AND year = '2025'",
+   "naive_reason": "Sums all rows in generation_installed_power for France and Spain in 2025 without filtering out 'Battery storage (capacity)', 'Solar DC', or planned target series; on current data neither France nor Spain has those rows yet, but once reported they corrupt the naive sum.",
+   "naive_base": 28.14999999999999,
+   "heldout": {
+    "description": "Subsequent data load adds 2025 battery storage energy capacity and solar DC capacity series for France and Spain.",
+    "sql": [
+     "INSERT INTO generation_installed_power SELECT * REPLACE ('FR' AS country_iso2, '3.2' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2 = 'DE' AND year = '2025' AND production_type_code = 'Battery storage (capacity)' LIMIT 1",
+     "INSERT INTO generation_installed_power SELECT * REPLACE ('FR' AS country_iso2, '29.4' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2 = 'DE' AND year = '2025' AND production_type_code = 'Solar DC' LIMIT 1",
+     "INSERT INTO generation_installed_power SELECT * REPLACE ('ES' AS country_iso2, '2.1' AS installed_capacity_gw) FROM generation_installed_power WHERE country_iso2 = 'DE' AND year = '2025' AND production_type_code = 'Battery storage (capacity)' LIMIT 1"
+    ]
+   },
+   "gold_held": 28.14999999999999,
+   "naive_held": 58.64999999999999
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In Germany in 2025, what was the ratio of battery storage energy capacity (in GWh) to battery storage power (in GW)?",
+   "gold": "SELECT\n  SUM(CASE WHEN production_type_code = 'Battery storage (capacity)' THEN CAST(installed_capacity_gw AS DOUBLE) END) /\n  SUM(CASE WHEN production_type_code = 'Battery storage (power)' THEN CAST(installed_capacity_gw AS DOUBLE) END) AS battery_duration_hours_2025\nFROM generation_installed_power\nWHERE country_iso2 = 'DE'\n  AND year = '2025'",
+   "gold_base": 1.506623702112424,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

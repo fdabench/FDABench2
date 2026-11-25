@@ -1,0 +1,147 @@
+{
+ "det": [
+  {
+   "field": "cancelled_flights",
+   "check": "numeric_tolerance",
+   "expected": 287134,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "departure_delay_missing_share",
+   "check": "numeric_tolerance",
+   "expected": 0.9615,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "arrival_delay_missing_share",
+   "check": "numeric_tolerance",
+   "expected": 1.0,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "departure_observed_rows",
+   "check": "numeric_tolerance",
+   "expected": 11044,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "implication",
+   "check": "field_equals",
+   "expected": "Retain unavailable observations",
+   "critical": true
+  },
+  {
+   "field": "annual_cancellation_audit",
+   "check": "list_exact",
+   "critical": true,
+   "expected": [
+    {
+     "cancelled_rows": 87943,
+     "departure_observed_rows": 3414,
+     "year": 2023
+    },
+    {
+     "cancelled_rows": 96315,
+     "departure_observed_rows": 3345,
+     "year": 2024
+    },
+    {
+     "cancelled_rows": 102876,
+     "departure_observed_rows": 4285,
+     "year": 2025
+    }
+   ]
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.02.arrival_delay_missing_share",
+   "kind": "naive",
+   "tag": "task_specific",
+   "description": "Cancellation-only population; zero-imputation ablation",
+   "detect": {
+    "field": "arrival_delay_missing_share",
+    "value": 0.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.02.departure_delay_missing_share",
+   "kind": "naive",
+   "tag": "task_specific",
+   "description": "Cancellation-only population; zero-imputation ablation",
+   "detect": {
+    "field": "departure_delay_missing_share",
+    "value": 0.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.02.departure_observed_rows",
+   "kind": "naive",
+   "tag": "task_specific",
+   "description": "Cancellation-only population; zero-imputation ablation",
+   "detect": {
+    "field": "departure_observed_rows",
+    "value": 287134,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "annual_cancellation_audit": [
+    {
+     "cancelled_rows": 87943,
+     "departure_observed_rows": 3414,
+     "year": 2023
+    },
+    {
+     "cancelled_rows": 96315,
+     "departure_observed_rows": 3345,
+     "year": 2024
+    },
+    {
+     "cancelled_rows": 102876,
+     "departure_observed_rows": 4285,
+     "year": 2025
+    }
+   ],
+   "arrival_delay_missing_share": 1.0,
+   "cancelled_flights": 287134,
+   "departure_delay_missing_share": 0.9615,
+   "departure_observed_rows": 11044,
+   "implication": "Retain unavailable observations"
+  },
+  "cross_check": "Annual cancellation and departure-observation counts reconcile to direct totals.",
+  "fingerprints": {
+   "arrival_delay_missing_share": {
+    "context": "Cancellation-only population; zero-imputation ablation",
+    "correct": 1.0,
+    "naive": 0.0,
+    "tol": 0
+   },
+   "departure_delay_missing_share": {
+    "context": "Cancellation-only population; zero-imputation ablation",
+    "correct": 0.9615,
+    "naive": 0.0,
+    "tol": 0
+   },
+   "departure_observed_rows": {
+    "context": "Cancellation-only population; zero-imputation ablation",
+    "correct": 11044,
+    "naive": 287134,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

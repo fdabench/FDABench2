@@ -1,0 +1,72 @@
+{
+ "case": "us_aviation_ops__weather_trace_precip",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In 2024, how many airports in our weather station network had a precipitation event share strictly greater than 0.15 across all of their hourly weather observations?",
+   "gold": "SELECT COUNT(*)\nFROM (\n  SELECT airport_icao\n  FROM fact_weather_hourly\n  WHERE year = 2024\n  GROUP BY airport_icao\n  HAVING COUNT(*) FILTER (\n    WHERE TRIM(hourly_precipitation_inches) = 'T'\n       OR TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0\n  ) * 1.0 / COUNT(*) > 0.15\n) t",
+   "gold_base": 5.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n  SELECT airport_icao\n  FROM fact_weather_hourly\n  WHERE year = 2024\n  GROUP BY airport_icao\n  HAVING COUNT(*) FILTER (\n    WHERE TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0\n  ) * 1.0 / COUNT(hourly_precipitation_inches) > 0.15\n) t",
+   "naive_reason": "A careful analyst who does not know the business rule casts `hourly_precipitation_inches` to a numeric type and checks for values strictly greater than zero (ignoring the trace code `'T'`, which casts to NULL), and divides by the count of non-null precipitation observations rather than all observation rows.",
+   "naive_base": 1.0,
+   "heldout": {
+    "description": "Late-arriving 2024 hourly weather observations with trace precipitation are loaded for KORD.",
+    "sql": [
+     "INSERT INTO fact_weather_hourly SELECT * REPLACE ('T' AS hourly_precipitation_inches) FROM fact_weather_hourly WHERE airport_icao = 'KORD' AND year = 2024 LIMIT 1"
+    ]
+   },
+   "gold_held": 5.0,
+   "naive_held": 1.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For calendar year 2024, what is the difference in precipitation event share (expressed as a proportion between 0 and 1) between Seattle-Tacoma International (ICAO code KSEA) and Hartsfield-Jackson Atlanta (ICAO code KATL), calculated as KSEA minus KATL?",
+   "gold": "SELECT\n  (COUNT(*) FILTER (\n    WHERE airport_icao = 'KSEA'\n      AND (TRIM(hourly_precipitation_inches) = 'T' OR TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0)\n  ) * 1.0 / COUNT(*) FILTER (WHERE airport_icao = 'KSEA'))\n  -\n  (COUNT(*) FILTER (\n    WHERE airport_icao = 'KATL'\n      AND (TRIM(hourly_precipitation_inches) = 'T' OR TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0)\n  ) * 1.0 / COUNT(*) FILTER (WHERE airport_icao = 'KATL')) AS share_diff\nFROM fact_weather_hourly\nWHERE year = 2024\n  AND airport_icao IN ('KSEA', 'KATL')",
+   "gold_base": 0.059147567212386926,
+   "naive": "SELECT\n  (COUNT(*) FILTER (\n    WHERE airport_icao = 'KSEA'\n      AND TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0\n  ) * 1.0 / COUNT(hourly_precipitation_inches) FILTER (WHERE airport_icao = 'KSEA'))\n  -\n  (COUNT(*) FILTER (\n    WHERE airport_icao = 'KATL'\n      AND TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0\n  ) * 1.0 / COUNT(hourly_precipitation_inches) FILTER (WHERE airport_icao = 'KATL')) AS share_diff\nFROM fact_weather_hourly\nWHERE year = 2024\n  AND airport_icao IN ('KSEA', 'KATL')",
+   "naive_reason": "Without knowing the business rule, an analyst counts only observations where `hourly_precipitation_inches` parses as a positive number (missing `'T'` trace observations) and computes the share over non-null precipitation rows instead of all observation rows.",
+   "naive_base": 0.06857603877129648,
+   "heldout": {
+    "description": "Ten additional late-reported hourly observations with trace precipitation arrive for KSEA in 2024.",
+    "sql": [
+     "INSERT INTO fact_weather_hourly SELECT * REPLACE ('T' AS hourly_precipitation_inches) FROM fact_weather_hourly WHERE airport_icao = 'KSEA' AND year = 2024 LIMIT 10"
+    ]
+   },
+   "gold_held": 0.05972795250930399,
+   "naive_held": 0.06838015773800618
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In October 2024 (based on UTC observation timestamp), what was the precipitation event share across all hourly weather observations combined at Dallas/Fort Worth (KDFW) and Los Angeles International (KLAX)?",
+   "gold": "SELECT\n  COUNT(*) FILTER (\n    WHERE TRIM(hourly_precipitation_inches) = 'T'\n       OR TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0\n  ) * 1.0 / COUNT(*) AS precip_event_share\nFROM fact_weather_hourly\nWHERE airport_icao IN ('KDFW', 'KLAX')\n  AND SUBSTR(observation_datetime_utc, 1, 7) = '2024-10'",
+   "gold_base": 0.0,
+   "naive": "SELECT\n  COUNT(*) FILTER (\n    WHERE TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0\n  ) * 1.0 / COUNT(hourly_precipitation_inches) AS precip_event_share\nFROM fact_weather_hourly\nWHERE airport_icao IN ('KDFW', 'KLAX')\n  AND SUBSTR(observation_datetime_utc, 1, 7) = '2024-10'",
+   "naive_reason": "An analyst unfamiliar with the rule excludes `'T'` trace amounts by casting to DOUBLE and divides by non-null precipitation records (`COUNT(hourly_precipitation_inches)`) rather than all observation rows (`COUNT(*)`). Because neither KDFW nor KLAX had any trace or positive precipitation in October 2024 in the current data, both queries currently return 0.0.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Late-arriving October 2024 weather observations for KDFW are ingested, including trace precipitation events.",
+    "sql": [
+     "INSERT INTO fact_weather_hourly SELECT * REPLACE ('T' AS hourly_precipitation_inches) FROM fact_weather_hourly WHERE airport_icao = 'KDFW' AND SUBSTR(observation_datetime_utc, 1, 7) = '2024-10' LIMIT 5"
+    ]
+   },
+   "gold_held": 0.00211864406779661,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In 2024, what was the total measurable rainfall volume in inches summed across all hourly weather observations at Hartsfield-Jackson Atlanta (ICAO code KATL) and Chicago O'Hare (ICAO code KORD)?",
+   "gold": "SELECT\n  SUM(TRY_CAST(hourly_precipitation_inches AS DOUBLE)) AS total_precipitation_inches\nFROM fact_weather_hourly\nWHERE year = 2024\n  AND airport_icao IN ('KATL', 'KORD')\n  AND TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0",
+   "gold_base": 183.04000000000022,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

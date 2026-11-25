@@ -1,0 +1,71 @@
+{
+ "task_id": "us_retail_banking_supervision.c04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The timeline assigns each quarterly row to the rule regime in force on that quarter date.",
+   "fails_when": "Fails when publication dates or a single rule vintage are used for all quarters."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "All twelve requested quarters show both thresholds and their FDIC snapshot population.",
+   "fails_when": "Fails when a quarter, threshold, or population count is omitted or shifted."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The two effective dates in the answer match the dates stated by their respective Federal Register notices.",
+   "fails_when": "Fails when notice publication dates are substituted for effective dates."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The quarter populations are counted from the FDIC quarterly table at the requested reporting dates.",
+   "fails_when": "Fails when a different FDIC table or an undated total supplies the counts."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports separate roll-ups for the pre-change, intermediate, and final regimes.",
+   "fails_when": "Fails when the regimes are collapsed into one total or their rows are double-counted."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The total of the three regime roll-ups reconciles to the total population across the timeline.",
+   "fails_when": "Fails when the roll-ups do not sum to the reported all-quarter total."
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "task_id": "us_retail_banking_supervision.17",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Reconstruction for the case-opening day admits a Regulation B release effective on that very day and chooses the latest eligible effective_from in dim_regulation_version.",
+   "fails_when": "A strict less-than date predicate excludes the release effective on the opening day, or a later release is selected."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The historical reconstruction recognizes that xw_cfr_part_reference identifies CFR title-and-part references rather than uniquely selecting a dated Regulation B release.",
+   "fails_when": "A reference match on CFR title and part is treated as sufficient evidence that all matching historical releases govern the case."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Within the XML reached through the chosen Regulation B xml_path, the extraction admits DIV8 nodes only when TYPE denotes SECTION and excludes appendix material.",
+   "fails_when": "Appendix divisions or other XML containers contribute to the numbered-section count."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Document traversal determines the sequence of Regulation B N identifiers, so the submitted inventory preserves their order in the selected XML.",
+   "fails_when": "The section list is reordered by a string sort or by citation frequency rather than following the source document."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Repeated Regulation B N identifiers are detected by comparing the extracted section sequence with its distinct membership or by enforcing uniqueness during extraction.",
+   "fails_when": "Duplicate section nodes or repeated textual references are accepted as separate inventory entries."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The date presented as the reconstructed Regulation B boundary is the selected release's effective_from, rather than its retrieval date or a Federal Register notice date.",
+   "fails_when": "The submission labels a download timestamp or notice-publication date as the effective snapshot date."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The scope explanation distinguishes Regulation B's numbered section containers from subordinate paragraphs and citations appearing inside those sections.",
+   "fails_when": "The analyst expands paragraph labels or in-text cross-references into additional numbered sections."
+  }
+ ]
+}

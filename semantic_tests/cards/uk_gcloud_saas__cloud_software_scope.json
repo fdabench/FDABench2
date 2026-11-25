@@ -1,0 +1,193 @@
+{
+ "card_id": "uk_gcloud_saas__cloud_software_scope",
+ "space": "uk_gcloud_saas",
+ "key_cols": [
+  "framework_id",
+  "supplier_name"
+ ],
+ "metric": {
+  "name": "Cloud software service count by framework and supplier",
+  "description": "For one framework and one supplier, the number of distinct cloud software services (identified by the catalogue column service_id) that the supplier lists on that framework. A listing counts as cloud software only if the framework assigns it to the lot 'Lot 2: Cloud Software'. The metric reads the single table dim_service (no joins), and the count is returned cast to DOUBLE.",
+  "unit": "services (distinct service_id count)",
+  "grain": [
+   {
+    "column": "framework_id",
+    "meaning": "Framework identifier taken from dim_service.framework_id, normalized by trimming leading/trailing whitespace and lowercasing (e.g. 'RM6187' becomes 'rm6187'). One output row per distinct normalized framework_id + trimmed supplier_name pair that has at least one in-scope listing; pairs with no in-scope listing produce no row."
+   },
+   {
+    "column": "supplier_name",
+    "meaning": "Supplier name taken from dim_service.supplier_name, trimmed of leading/trailing whitespace but with original letter case preserved (no lowercasing, no supplier-id resolution, no fuzzy matching of variants). Different spellings or casings of the same supplier form different output rows."
+   }
+  ],
+  "tables": [
+   "dim_service"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "A service listing is in scope only when its lot, after trimming whitespace and lowercasing, is exactly the string 'lot 2: cloud software'. Whether a service is 'cloud software' is decided solely by this lot assignment: a service whose name or description mentions software but sits on another lot (for example a cloud hosting lot) is not counted, and lot text that differs by even one character (for example 'lot 2 cloud software' without the colon) does not match.",
+   "misreading": "An analyst would plausibly define cloud software by whether the service name or description mentions 'software' or 'SaaS', or match the lot loosely (any lot containing 'cloud software', or any lot numbered 2), instead of requiring the exact normalized lot string 'lot 2: cloud software'.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A listing whose service_id is NULL, or whose service_id is empty or whitespace-only after trimming, is excluded entirely and contributes nothing to any supplier's count. This validity test on the trimmed text of dim_service.service_id is applied to catalogue rows before any lot filter or counting.",
+   "misreading": "An analyst would keep every catalogue row and let a distinct-value count treat the empty string (or a whitespace-only id) as one real 'unidentified' service, or rely on the engine's NULL behavior, inflating counts by one service per affected supplier.",
+   "sites": [
+    "s2",
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Within each framework + supplier group, the value counts each distinct service_id once, no matter how many catalogue rows carry it; before the count, exact duplicate rows of the same (framework_id, supplier_name, service_id) triple are collapsed to a single row. The value is this distinct count, cast to DOUBLE.",
+   "misreading": "An analyst would count catalogue rows/listings (a plain COUNT of rows), so a service listed in several rows of dim_service for the same framework and supplier would be counted several times.",
+   "sites": [
+    "s1",
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The counted entity is the service identifier, the column dim_service.service_id, compared as text after trimming: letter case is preserved, so 'SVC-1' and 'svc-1' are two different services, and any two listings sharing one id count as one service.",
+   "misreading": "An analyst would count distinct service names instead of ids, or would normalize service_id to lowercase (as the code does for framework_id and lot) and merge ids that differ only in case, undercounting services.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The supplier dimension is the name text in dim_service.supplier_name, trimmed of surrounding whitespace but with original capitalization kept. There is no supplier-id join and no fuzzy matching of name variants, so 'Acme Ltd' and 'ACME LTD' are treated as two different suppliers and appear on separate output rows.",
+   "misreading": "An analyst would lowercase supplier names, merge spelling variants, or group by a supplier id column if the schema offers one, collapsing rows that the certified metric reports separately.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "COUNT(DISTINCT service_id)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT service_id IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRIM(service_id) <> ''",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "lot_norm = 'lot 2: cloud software'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m04",
+    "m05"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "dim_service.service_id",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "dim_service.supplier_name",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

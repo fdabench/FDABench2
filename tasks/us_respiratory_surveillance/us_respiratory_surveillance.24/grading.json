@@ -1,0 +1,192 @@
+{
+ "det": [
+  {
+   "id": "component_count",
+   "field": "component_count",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "egg_components",
+   "field": "egg_components",
+   "check": "list_exact",
+   "expected": [
+    "A/Victoria/4897/2022",
+    "A/Darwin/9/2021",
+    "B/Austria/1359417/2021",
+    "B/Phuket/3073/2013"
+   ],
+   "critical": true
+  },
+  {
+   "id": "cell_recombinant_components",
+   "field": "cell_recombinant_components",
+   "check": "list_exact",
+   "expected": [
+    "A/Wisconsin/67/2022",
+    "A/Darwin/6/2021",
+    "B/Austria/1359417/2021",
+    "B/Phuket/3073/2013"
+   ],
+   "critical": true
+  },
+  {
+   "id": "platform_differences",
+   "field": "platform_differences",
+   "check": "list_exact",
+   "expected": [
+    {
+     "cell_recombinant": "A/Wisconsin/67/2022",
+     "egg": "A/Victoria/4897/2022"
+    },
+    {
+     "cell_recombinant": "A/Darwin/6/2021",
+     "egg": "A/Darwin/9/2021"
+    }
+   ],
+   "critical": false
+  },
+  {
+   "id": "printed_page",
+   "field": "printed_page",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.24.egg_applied_to_both",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "cell_recombinant_components",
+    "value": [
+     "A/Victoria/4897/2022",
+     "A/Darwin/9/2021",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.24.later_edition",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "component_count",
+    "value": 3,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.24.later_egg_strains",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "egg_components",
+    "value": [
+     "A/Victoria/4897/2022",
+     "A/Thailand/8/2022",
+     "B/Austria/1359417/2021"
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.24.pdf_sheet_number",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "printed_page",
+    "value": 17,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "cell_recombinant_components": [
+    "A/Wisconsin/67/2022",
+    "A/Darwin/6/2021",
+    "B/Austria/1359417/2021",
+    "B/Phuket/3073/2013"
+   ],
+   "component_count": 4,
+   "egg_components": [
+    "A/Victoria/4897/2022",
+    "A/Darwin/9/2021",
+    "B/Austria/1359417/2021",
+    "B/Phuket/3073/2013"
+   ],
+   "platform_differences": [
+    {
+     "cell_recombinant": "A/Wisconsin/67/2022",
+     "egg": "A/Victoria/4897/2022"
+    },
+    {
+     "cell_recombinant": "A/Darwin/6/2021",
+     "egg": "A/Darwin/9/2021"
+    }
+   ],
+   "printed_page": 15
+  },
+  "cross_check": "Both HTML composition lists located independently in PDF text; printed footer extracted",
+  "fingerprints": {
+   "egg_applied_to_both": {
+    "correct": [
+     "A/Wisconsin/67/2022",
+     "A/Darwin/6/2021",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "field": "cell_recombinant_components",
+    "naive": [
+     "A/Victoria/4897/2022",
+     "A/Darwin/9/2021",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "tol": 0
+   },
+   "later_edition": {
+    "correct": 4,
+    "field": "component_count",
+    "naive": 3,
+    "tol": 0
+   },
+   "later_egg_strains": {
+    "correct": [
+     "A/Victoria/4897/2022",
+     "A/Darwin/9/2021",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "field": "egg_components",
+    "naive": [
+     "A/Victoria/4897/2022",
+     "A/Thailand/8/2022",
+     "B/Austria/1359417/2021"
+    ],
+    "tol": 0
+   },
+   "pdf_sheet_number": {
+    "correct": 15,
+    "field": "printed_page",
+    "naive": 17,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

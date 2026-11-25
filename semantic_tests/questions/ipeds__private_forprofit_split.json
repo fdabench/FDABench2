@@ -1,0 +1,73 @@
+{
+ "case": "ipeds__private_forprofit_split",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In California (CA), how many for-profit institutions have median 10-year earnings exceeding $50,000?",
+   "gold": "SELECT COUNT(*)\nFROM fact_scorecard_institution\nWHERE state = 'CA'\n  AND control = '3'\n  AND TRY_CAST(earnings_md_10yr AS DOUBLE) > 50000",
+   "gold_base": 42.0,
+   "naive": "SELECT COUNT(*)\nFROM fact_scorecard_institution\nWHERE state = 'CA'\n  AND control IN ('2', '3')\n  AND TRY_CAST(earnings_md_10yr AS DOUBLE) > 50000",
+   "naive_reason": "The analyst conflates for-profit institutions with all non-public (private) institutions, pooling private not-for-profit (control = '2') and private for-profit (control = '3') records together instead of filtering strictly to control = '3'.",
+   "naive_base": 110.0,
+   "heldout": {
+    "description": "A newly reporting private not-for-profit branch campus in California is added in the next scorecard data load with median 10-year earnings above $50,000.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990001' AS unitid) FROM fact_scorecard_institution WHERE unitid = '109651' LIMIT 1"
+    ]
+   },
+   "gold_held": 42.0,
+   "naive_held": 111.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In Utah (UT), what is the difference in average cost of attendance in dollars between for-profit institutions and public institutions (for-profit minus public)?",
+   "gold": "SELECT\n  AVG(CASE WHEN control = '3' THEN TRY_CAST(cost_attendance AS DOUBLE) END)\n  - AVG(CASE WHEN control = '1' THEN TRY_CAST(cost_attendance AS DOUBLE) END)\nFROM fact_scorecard_institution\nWHERE state = 'UT'",
+   "gold_base": 18040.875,
+   "naive": "SELECT\n  AVG(CASE WHEN control IN ('2', '3') THEN TRY_CAST(cost_attendance AS DOUBLE) END)\n  - AVG(CASE WHEN control = '1' THEN TRY_CAST(cost_attendance AS DOUBLE) END)\nFROM fact_scorecard_institution\nWHERE state = 'UT'",
+   "naive_reason": "The analyst computes the average cost of attendance for the for-profit slice over all private institutions (control IN ('2', '3')) rather than restricting to private for-profit institutions (control = '3').",
+   "naive_base": 15995.291666666664,
+   "heldout": {
+    "description": "A newly reporting private not-for-profit branch campus in Utah is added in the next scorecard release.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990002' AS unitid) FROM fact_scorecard_institution WHERE unitid = '230807' LIMIT 1"
+    ]
+   },
+   "gold_held": 18040.875,
+   "naive_held": 17801.490384615383
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In Wyoming (WY), what is the ratio of the average median 10-year earnings of for-profit institutions to the average median 10-year earnings of public institutions?",
+   "gold": "SELECT\n  AVG(CASE WHEN control = '3' THEN TRY_CAST(earnings_md_10yr AS DOUBLE) END)\n  / AVG(CASE WHEN control = '1' THEN TRY_CAST(earnings_md_10yr AS DOUBLE) END)\nFROM fact_scorecard_institution\nWHERE state = 'WY'",
+   "gold_base": 0.9098220381548753,
+   "naive": "SELECT\n  AVG(CASE WHEN control IN ('2', '3') THEN TRY_CAST(earnings_md_10yr AS DOUBLE) END)\n  / AVG(CASE WHEN control = '1' THEN TRY_CAST(earnings_md_10yr AS DOUBLE) END)\nFROM fact_scorecard_institution\nWHERE state = 'WY'",
+   "naive_reason": "The analyst pools all private institutions (control IN ('2', '3')) when computing the for-profit average; because Wyoming currently has no private not-for-profit institutions (control = '2') in the table, the naive and gold queries return the same value until a private not-for-profit institution in Wyoming arrives.",
+   "naive_base": 0.9098220381548753,
+   "heldout": {
+    "description": "Late filings add two private not-for-profit branch campuses in Wyoming with reported 10-year median earnings.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990003' AS unitid, 'WY' AS state) FROM fact_scorecard_institution WHERE unitid = '230807' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990004' AS unitid, 'WY' AS state) FROM fact_scorecard_institution WHERE unitid = '230038' LIMIT 1"
+    ]
+   },
+   "gold_held": 0.9098220381548753,
+   "naive_held": 1.3091098298580095
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In Texas (TX), how many private not-for-profit institutions have a 4-year completion rate of at least 0.50?",
+   "gold": "SELECT COUNT(*)\nFROM fact_scorecard_institution\nWHERE state = 'TX'\n  AND control = '2'\n  AND TRY_CAST(completion_c150_4 AS DOUBLE) >= 0.50",
+   "gold_base": 25.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

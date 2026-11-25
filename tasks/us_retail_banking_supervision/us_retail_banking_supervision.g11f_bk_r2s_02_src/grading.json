@@ -1,0 +1,68 @@
+{
+ "det": [
+  {
+   "field": "fee_charging_plans",
+   "check": "numeric_tolerance",
+   "expected": 43,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "field": "promotional_plans",
+   "check": "numeric_tolerance",
+   "expected": 26,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "field": "overlapping_plans",
+   "check": "numeric_tolerance",
+   "expected": 26,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "field": "promotion_coverage_pct",
+   "check": "numeric_tolerance",
+   "expected": 60.465116,
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11f_bk_r2s_02_src.fee_charging_plans",
+   "kind": "naive",
+   "tag": "Restricting transfer-fee analysis to products with promotional pricing",
+   "detect": {
+    "field": "fee_charging_plans",
+    "value": 26,
+    "atol": 0.01
+   },
+   "event_id": "BK-R2S-02"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11f_bk_r2s_02_src.promotion_coverage_pct",
+   "kind": "naive",
+   "tag": "Restricting transfer-fee analysis to products with promotional pricing",
+   "detect": {
+    "field": "promotion_coverage_pct",
+    "value": 100.0,
+    "atol": 0.01
+   },
+   "event_id": "BK-R2S-02"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "fee_charging_plans": 43,
+   "overlapping_plans": 26,
+   "promotion_coverage_pct": 60.465116,
+   "promotional_plans": 26
+  }
+ }
+}

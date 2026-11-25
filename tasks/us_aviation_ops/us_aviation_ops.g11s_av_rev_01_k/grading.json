@@ -1,0 +1,107 @@
+{
+ "det": [
+  {
+   "id": "scheduled_flights",
+   "field": "scheduled_flights",
+   "check": "numeric_tolerance",
+   "expected": 538837,
+   "critical": true,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "id": "cancelled_flights",
+   "field": "cancelled_flights",
+   "check": "numeric_tolerance",
+   "expected": 10295,
+   "critical": true,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "id": "cancellation_pct",
+   "field": "cancellation_pct",
+   "check": "numeric_tolerance",
+   "expected": 1.910596,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "departure_delay_minutes",
+   "field": "departure_delay_minutes",
+   "check": "numeric_tolerance",
+   "expected": 8542316,
+   "critical": false,
+   "atol": 0.5,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11s_av_rev_01_k.trap.other_roster_scheduled_flights",
+   "kind": "naive",
+   "tag": "other_reporting_roster",
+   "field": "scheduled_flights",
+   "naive": 521911,
+   "detect": {
+    "field": "scheduled_flights",
+    "value": 521911,
+    "atol": 0.5
+   },
+   "description": "Apply the later required-carrier roster to the archived flight records."
+  },
+  {
+   "trap_id": "us_aviation_ops.g11s_av_rev_01_k.trap.other_roster_cancelled_flights",
+   "kind": "naive",
+   "tag": "other_reporting_roster",
+   "field": "cancelled_flights",
+   "naive": 10046,
+   "detect": {
+    "field": "cancelled_flights",
+    "value": 10046,
+    "atol": 0.5
+   },
+   "description": "Apply the later required-carrier roster to the archived flight records."
+  },
+  {
+   "trap_id": "us_aviation_ops.g11s_av_rev_01_k.trap.other_roster_cancellation_pct",
+   "kind": "naive",
+   "tag": "other_reporting_roster",
+   "field": "cancellation_pct",
+   "naive": 1.924849,
+   "detect": {
+    "field": "cancellation_pct",
+    "value": 1.924849,
+    "atol": 1e-06
+   },
+   "description": "Apply the later required-carrier roster to the archived flight records."
+  },
+  {
+   "trap_id": "us_aviation_ops.g11s_av_rev_01_k.trap.other_roster_departure_delay_minutes",
+   "kind": "naive",
+   "tag": "other_reporting_roster",
+   "field": "departure_delay_minutes",
+   "naive": 8279845,
+   "detect": {
+    "field": "departure_delay_minutes",
+    "value": 8279845,
+    "atol": 0.5
+   },
+   "description": "Apply the later required-carrier roster to the archived flight records."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "scheduled_flights": 538837,
+   "cancelled_flights": 10295,
+   "cancellation_pct": 1.910596,
+   "departure_delay_minutes": 8542316
+  },
+  "program": "reference/gold.py"
+ }
+}

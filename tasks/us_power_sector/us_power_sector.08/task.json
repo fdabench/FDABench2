@@ -1,0 +1,81 @@
+{
+ "task_id": "us_power_sector.08",
+ "title": "Reconcile a utility FERC capacity slice",
+ "type": "audit",
+ "persona_context": "You are a utility-data auditor validating a regional capacity rollup before it is used in a regulatory briefing.",
+ "question": "Utility 155's 2022 capacity close needs a reconciliation. Reconcile the filing population, identify the plant identities needing review, preserve the raw total for comparison, and state whether the reconciled rollup is ready for the briefing.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "source_row_count": {
+     "type": "number",
+     "desc": "Raw FERC plant rows for the audited utility-year slice.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "identity_year_count": {
+     "type": "number",
+     "desc": "Distinct utility-plant-report-year identities remaining after grouping the audited slice.",
+     "unit": "identities",
+     "rounding": "integer"
+    },
+    "records_requiring_review": {
+     "type": "number",
+     "desc": "Utility-plant-report-year identity groups with more than one source row.",
+     "unit": "groups",
+     "rounding": "integer"
+    },
+    "raw_capacity_mw": {
+     "type": "number",
+     "desc": "Capacity sum before reducing repeated identity-year records.",
+     "unit": "MW",
+     "rounding": "3 decimals"
+    },
+    "capacity_mw": {
+     "type": "number",
+     "desc": "Capacity in the reconciled utility-plant-year summary",
+     "unit": "MW",
+     "rounding": "3 decimals"
+    },
+    "capacity_difference_mw": {
+     "type": "number",
+     "desc": "Difference between raw capacity and the reconciled utility-plant-year summary",
+     "unit": "MW",
+     "rounding": "3 decimals"
+    },
+    "release_verdict": {
+     "type": "string",
+     "desc": "Release assessment for the reconciled capacity summary",
+     "unit": "label",
+     "rounding": "none",
+     "allowed_values": [
+      "Needs review",
+      "Ready for release",
+      "Rejected"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "rebuild budget"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "rebuild budget"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

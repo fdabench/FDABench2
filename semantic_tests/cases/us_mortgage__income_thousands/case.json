@@ -1,0 +1,20 @@
+{
+ "case_id": "us_mortgage__income_thousands",
+ "space": "us_mortgage",
+ "def_id": "us_mortgage.doc.income_thousands",
+ "rule": "The HMDA income field stores gross annual income in thousands of dollars, so dollar income totals must multiply the stored positive income values by 1000.",
+ "quote": "The gross annual income, in thousands of dollars, relied on in making the credit decision, or if a credit decision was not made, the gross annual income relied on in processing the application",
+ "doc_path": "output/documents/methodology/mortgage_data_methodology/raw/hmda_lar_data_fields.html",
+ "db": "${DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",
+ "tables": [
+  "fact_hmda_applications"
+ ],
+ "key_cols": [
+  "activity_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The unit of the HMDA income field is defined only in the filing guide; the column is a bare number named income next to loan_amount stored in dollars, so an analyst reporting dollar income totals can easily skip the thousands-to-dollars conversion and understate income by 1000x."
+ },
+ "definition": "HMDA income values are gross annual income expressed in thousands of dollars."
+}

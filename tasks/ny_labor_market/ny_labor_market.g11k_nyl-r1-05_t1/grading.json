@@ -1,0 +1,118 @@
+{
+ "det": [
+  {
+   "id": "small_industries",
+   "check": "numeric_tolerance",
+   "field": "small_industries",
+   "expected": 250,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "id": "assessed_industries",
+   "check": "numeric_tolerance",
+   "field": "assessed_industries",
+   "expected": 382,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "id": "small_industry_share_pct",
+   "check": "numeric_tolerance",
+   "field": "small_industry_share_pct",
+   "expected": 65.445,
+   "critical": false,
+   "atol": 0.001
+  },
+  {
+   "id": "outreach_budget",
+   "check": "numeric_tolerance",
+   "field": "outreach_budget",
+   "expected": 62500,
+   "critical": false,
+   "atol": 0.001
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r1-05_t1.trap.small_industries",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "small_industries",
+    "value": 262,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r1-05_t1.trap.assessed_industries",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "assessed_industries",
+    "value": 394,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r1-05_t1.trap.small_industry_share_pct",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "small_industry_share_pct",
+    "value": 66.497,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r1-05_t1.trap.outreach_budget",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "outreach_budget",
+    "value": 65500,
+    "atol": 0.001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "small_industries": 250,
+   "assessed_industries": 382,
+   "small_industry_share_pct": 65.445,
+   "outreach_budget": 62500
+  },
+  "fingerprints": {
+   "small_industries": {
+    "correct": 250,
+    "naive": 262,
+    "tol": 0.001,
+    "context": "industries"
+   },
+   "assessed_industries": {
+    "correct": 382,
+    "naive": 394,
+    "tol": 0.001,
+    "context": "industries"
+   },
+   "small_industry_share_pct": {
+    "correct": 65.445,
+    "naive": 66.497,
+    "tol": 0.001,
+    "context": "percent"
+   },
+   "outreach_budget": {
+    "correct": 62500,
+    "naive": 65500,
+    "tol": 0.001,
+    "context": "dollars"
+   }
+  },
+  "cross_check": "Runtime gold computes the requested K-aware population and its naive counterpart.",
+  "program": "reference/gold.py"
+ }
+}

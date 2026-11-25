@@ -1,0 +1,150 @@
+{
+ "det": [
+  {
+   "field": "source_rows",
+   "check": "numeric_tolerance",
+   "expected": 9,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "total_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 195316,
+   "atol": 0.5,
+   "critical": true
+  },
+  {
+   "field": "electricity_fuel_consumption_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 46551,
+   "atol": 0.5,
+   "critical": true
+  },
+  {
+   "field": "non_electric_fuel_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 148765,
+   "atol": 0.5,
+   "critical": true
+  },
+  {
+   "field": "top_fuels",
+   "check": "list_exact",
+   "expected": [
+    {
+     "energy_source_code": "BLQ",
+     "share": 0.744511,
+     "total_fuel_consumption_mmbtu": 145415
+    },
+    {
+     "energy_source_code": "BIT",
+     "share": 0.20369,
+     "total_fuel_consumption_mmbtu": 39784
+    },
+    {
+     "energy_source_code": "WAT",
+     "share": 0.024755,
+     "total_fuel_consumption_mmbtu": 4835
+    }
+   ],
+   "critical": true,
+   "numeric_atol": 0.5
+  },
+  {
+   "field": "top_fuels.0.share",
+   "check": "numeric_tolerance",
+   "expected": 0.744511,
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "top_fuels.1.share",
+   "check": "numeric_tolerance",
+   "expected": 0.20369,
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "top_fuels.2.share",
+   "check": "numeric_tolerance",
+   "expected": 0.024755,
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r6.naive_sentinel",
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract",
+   "kind": "naive",
+   "tag": "sentinel_in_sum",
+   "detect": {
+    "field": "exception_rows",
+    "value": "zero"
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r6.naive_denominator",
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract",
+   "kind": "naive",
+   "tag": "wrong_denominator",
+   "detect": {
+    "field": "top_fuels",
+    "value": "national-month denominator"
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g8r_pw-jit-02_r6.naive_scope",
+   "ku_id": "us_power_sector.eia923_fuel_consumption_contract",
+   "kind": "naive",
+   "tag": "wrong_plant_or_month",
+   "detect": {
+    "field": "source_rows",
+    "value": "state-or-period mismatch"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "electricity_fuel_consumption_mmbtu": 46551,
+   "non_electric_fuel_mmbtu": 148765,
+   "exception_rows": 1,
+   "source_rows": 9,
+   "top_fuels": [
+    {
+     "energy_source_code": "BLQ",
+     "share": 0.744511,
+     "total_fuel_consumption_mmbtu": 145415
+    },
+    {
+     "energy_source_code": "BIT",
+     "share": 0.20369,
+     "total_fuel_consumption_mmbtu": 39784
+    },
+    {
+     "energy_source_code": "WAT",
+     "share": 0.024755,
+     "total_fuel_consumption_mmbtu": 4835
+    }
+   ],
+   "total_fuel_consumption_mmbtu": 195316
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "det": [
+  {
+   "field": "badge_groups",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "leading_badge",
+   "check": "field_equals",
+   "expected": "Sanctions List Updates",
+   "critical": true
+  },
+  {
+   "field": "leading_badge_posts",
+   "check": "numeric_tolerance",
+   "expected": 13,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "leading_badge_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 44.827586,
+   "critical": false,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_02_src.badge_groups",
+   "kind": "naive",
+   "tag": "topics",
+   "detect": {
+    "field": "badge_groups",
+    "value": 1,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_02_src.leading_badge",
+   "kind": "naive",
+   "tag": "topics",
+   "detect": {
+    "field": "leading_badge",
+    "value": "General Licenses",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_02_src.leading_badge_posts",
+   "kind": "naive",
+   "tag": "topics",
+   "detect": {
+    "field": "leading_badge_posts",
+    "value": 9,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_02_src.leading_badge_share_pct",
+   "kind": "naive",
+   "tag": "topics",
+   "detect": {
+    "field": "leading_badge_share_pct",
+    "value": 100.0,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "badge_groups": 3,
+   "leading_badge": "Sanctions List Updates",
+   "leading_badge_posts": 13,
+   "leading_badge_share_pct": 44.827586
+  },
+  "program": "reference/gold.py"
+ }
+}

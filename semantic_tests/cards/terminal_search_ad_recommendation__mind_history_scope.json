@@ -1,0 +1,176 @@
+{
+ "card_id": "terminal_search_ad_recommendation__mind_history_scope",
+ "space": "terminal_search_ad_recommendation",
+ "key_cols": [
+  "cat"
+ ],
+ "metric": {
+  "name": "current_impression_clicks_by_news_category",
+  "description": "Total number of clicked impressions per news category in the MIND news-recommendation log. One value = how many impression events in that category carry click label '1'. Each counted row of the source is one impression event (one user being shown one news article, identified by imp_id and news_id; these columns do not otherwise affect the calculation); the table also contains article-catalog rows with no click label, which are never counted. The user's prior click history (news_his) is never counted as a current click. The metric is computed over the whole table content_interaction_mind_news_rec with no time-window, user, or other filters, and no joins to any other table.",
+  "unit": "count of clicked impressions (total of 0/1 flags, returned as DOUBLE)",
+  "grain": [
+   {
+    "column": "cat",
+    "meaning": "One output row per distinct cat value present on impression rows. cat is taken verbatim from content_interaction_mind_news_rec.cat on the impression row itself (the news category of the recommended article, e.g. 'news', 'sports'); it is not looked up via any join and is not normalized. If cat is NULL on impression rows, those rows form their own single NULL group (DuckDB grouping treats NULLs as one group)."
+   }
+  ],
+  "tables": [
+   "content_interaction_mind_news_rec"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Click definition: an impression is a click when its click value, after stripping leading and trailing spaces (DuckDB TRIM), equals the string '1'; such a row scores 1, and every other labeled impression (label '0' or any other non-null value) scores 0 via the ELSE branch. The counted event is strictly the current impression's own click label; the user's prior click history (news_his) is deliberately ignored and never contributes a click.",
+   "misreading": "An analyst might count the articles in the user's news_his prior click history as current clicks (inflating every category), or treat any non-empty click value as a click, or compare the raw click value to a numeric 1 without trimming so that a padded value like ' 1' is missed.",
+   "sites": [
+    "s3",
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Impression population: only rows whose click label is not NULL after trimming are treated as impressions and enter the metric. Rows with NULL click are the article-catalog rows of content_interaction_mind_news_rec and are excluded entirely — they are neither clicks nor zero-click impressions.",
+   "misreading": "An analyst might keep the article-catalog rows as zero-click impressions (deflating any rate later derived from this count), or coalesce a NULL click to '0' and thereby include catalog rows in the population.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Aggregation: the value for a category is the total (SUM) of the 0/1 click flags over all impression rows of that category, cast to DOUBLE. It is a raw count of clicked impressions, not a rate — every impression row, clicked or not, contributes its 0 or 1 to the total.",
+   "misreading": "An analyst might report a click-through rate (clicks divided by impressions) or the average of the flag per category, or count distinct clicked news articles or distinct users instead of totaling the per-impression flags.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Category attribution: each impression is attributed to the cat value recorded on its own row in content_interaction_mind_news_rec — the category of the recommended news article — with no join to any news/article dimension table and no re-mapping or merging of category values.",
+   "misreading": "An analyst might join a news dimension table on news_id to fetch the category (risking dropped or re-categorized rows if the dimension disagrees), or attribute the click to the categories of the articles in the user's news_his history instead of the recommended article's own cat.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(is_click)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT click_label IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "CASE WHEN click_label = '1' THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "click_label = '1'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "content_interaction_mind_news_rec.cat",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 5,
+  "tests_run": 5
+ }
+}

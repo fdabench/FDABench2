@@ -1,0 +1,83 @@
+{
+ "task_id": "us_retail_banking_supervision.12",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The OCC bridge equates fact_occ_enforcement_action.charter_number with numerically normalized dim_bank_institution.charter_number, accommodating the dimension's decimal-form strings.",
+   "fails_when": "Raw string formatting causes a numeric OCC charter and its decimal-form dimension counterpart to be treated as different identifiers."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A charter match establishes OCC institution identity, whereas continuation into fact_fdic_financials_quarterly depends on the matched institution's separate fdic_cert identifier.",
+   "fails_when": "The analysis assumes a matched charter number itself supplies an FDIC financial-history link."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Financial-link eligibility is evaluated on matched dim_bank_institution rows after trimming fdic_cert and treating null or empty certificate strings as unavailable.",
+   "fails_when": "A non-null but blank certificate is counted as a usable financial identifier, or eligibility is assessed on unmatched institutions."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The distinct-institution measure collapses repeated OCC action rows to their matched bank_id identities.",
+   "fails_when": "Repeated enforcement records for the same bank increase the reported institution count."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Connected action volume retains the OCC source-row unit, including separate source records that share document_number or charter_number.",
+   "fails_when": "The bridge row count is replaced by a count of distinct enforcement documents or distinct charters."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The charter-bridge analysis compares joined action volume with OCC source volume or an EXISTS-based matched-row count to expose institution-join multiplication.",
+   "fails_when": "Multiple dimension matches are accepted as additional connected OCC action rows without examining whether the join duplicates source records."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The financial-continuation conclusion is justified by certificate availability within the charter-matched population rather than by whether the financial-history table contains banks in general.",
+   "fails_when": "The report infers financial coverage from the existence of unrelated FDIC records instead of the certificates of connected OCC institutions."
+  }
+ ]
+}

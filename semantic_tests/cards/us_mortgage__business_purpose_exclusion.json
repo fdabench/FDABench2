@@ -1,0 +1,186 @@
+{
+ "card_id": "us_mortgage__business_purpose_exclusion",
+ "space": "us_mortgage",
+ "key_cols": [
+  "activity_year",
+  "action_taken"
+ ],
+ "metric": {
+  "name": "Consumer-purpose mortgage dollar volume (HMDA LAR)",
+  "description": "One value is the total reported loan amount, in US dollars, of HMDA mortgage applications for a single activity year and a single action-taken outcome, counting only applications certified as NOT primarily for a business or commercial purpose. Amounts are summed exactly as reported: no rounding, no currency conversion, no discounting.",
+  "unit": "US dollars",
+  "grain": [
+   {
+    "column": "activity_year",
+    "meaning": "Copied unchanged from fact_hmda_applications.activity_year, the HMDA reporting year of the application. The output has one row per distinct (activity_year, action_taken) combination that survives the filters; combinations with no qualifying applications are absent from the output, not shown as zero."
+   },
+   {
+    "column": "action_taken",
+    "meaning": "Copied unchanged from fact_hmda_applications.action_taken, the raw HMDA action-taken code (e.g., 1 originated, 3 denied, 4 withdrawn). It is used only as a grouping attribute: it is not filtered, remapped, or collapsed, so every action code present in the qualifying population forms its own row within each year."
+   }
+  ],
+  "tables": [
+   "fact_hmda_applications",
+   "dim_loan_features"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Consumer definition: an application qualifies as consumer-purpose only when its loan-feature record has business_or_commercial_purpose equal to the literal string '2' (code 2 = not primarily for a business or commercial purpose), compared after removing leading and trailing spaces from the stored value. Code '1' (primarily business/commercial), NULL, blank, and any other value fail the test and the application is excluded. The match is an exact single-character string comparison, not numeric.",
+   "misreading": "An analyst might read 'consumer' as 'not flagged as business' and include applications where business_or_commercial_purpose is NULL or unknown, or invert the coding and include code '1'. They might also compare the raw stored value without trimming, silently dropping records whose code carries stray whitespace.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Population link: applications are inner-joined to dim_loan_features on loan_feature_id (fact_hmda_applications.loan_feature_id must equal dim_loan_features.loan_feature_id). An application whose loan_feature_id has no matching dimension row, including a NULL loan_feature_id, is dropped entirely even if every other condition would hold.",
+   "misreading": "An analyst might left-join and keep unmatched applications (for example, assuming an unknown purpose is consumer by default) or skip the dimension join altogether, inflating the reported volume.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Loan-amount completeness: applications whose loan_amount is NULL are removed before aggregation. A missing amount is never treated as zero, imputed, or otherwise included; those applications contribute nothing to any (activity_year, action_taken) row of this metric.",
+   "misreading": "An analyst might assume missing loan_amount is defaulted to zero or imputed, and therefore expect those applications to be part of the population (for example in companion counts built from the same base), or might assume the certified code imputes missing amounts when it does not.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Aggregation: the value is the sum of loan_amount across all qualifying applications in each (activity_year, action_taken) group, with each loan_amount cast to double-precision floating point before summing. It is a dollar sum in the original reported units, not a count of applications, not an average loan size, and not rounded (e.g., not to thousands).",
+   "misreading": "An analyst might report the number of applications, an average loan size, or a thousands-rounded figure as sometimes published for HMDA, producing numbers that do not reconcile with this certified metric.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Action-taken is a breakdown, not a filter: every action_taken code present in the qualifying population is kept, each on its own row, including denials, withdrawals, files closed for incompleteness, purchased loans, and preapproval outcomes. Nothing in the metric restricts the population to originated loans; the only population restrictions are the consumer-purpose flag, the non-NULL loan_amount, and the loan-feature join.",
+   "misreading": "An analyst might assume 'mortgage dollar volume' means originated loans only and further filter to action_taken = 1 (or drop non-originated applications), understating the volume relative to this certified metric.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(loan_amount)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT loan_amount IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m08"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "JOIN stg_loan_features AS lf ON lf.loan_feature_id = a.loan_feature_id",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "lf.business_or_commercial_purpose = '2'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m07",
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_hmda_applications.action_taken",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "task_id": "terminal_search_ad_recommendation.12",
+ "title": "Compute the baseline movie rating",
+ "type": "analyze",
+ "persona_context": "You are a recommendation-data analyst establishing a defensible quality baseline for a movie collection.",
+ "question": "As the recommendation-data analyst, report the collection’s baseline average star rating and the number of rating observations behind it for this release. Briefly describe the population summarized so the quality team can reproduce the figure.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/methods_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "mean_rating": {
+     "type": "number",
+     "desc": "Baseline average star rating for the delivered collection.",
+     "unit": "stars",
+     "rounding": "5 decimal places"
+    },
+    "rating_denominator": {
+     "type": "number",
+     "desc": "Rating observations contributing to the baseline average.",
+     "unit": "ratings",
+     "rounding": "integer"
+    },
+    "rating_sum": {
+     "type": "number",
+     "desc": "Total star points contributing to the baseline average.",
+     "unit": "star points",
+     "rounding": "1 decimal place"
+    },
+    "excluded_rows": {
+     "type": "number",
+     "desc": "Delivered records outside the baseline rating population.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 17,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

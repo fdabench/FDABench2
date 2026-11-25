@@ -1,0 +1,45 @@
+{
+ "task_id": "ny_labor_market.27",
+ "title": "Set the annual openings reference value",
+ "type": "report",
+ "persona_context": "You are a New York labor-market analytics lead preparing a recurring, auditable production brief.",
+ "question": "The annual labor-demand brief needs a New York job-openings reference for 2025. Prepare the year-end figure, add a monthly context statistic, confirm the months represented, and explain how the annual figure should be interpreted.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "year_end_openings": {
+     "type": "number",
+     "desc": "Seasonally adjusted year-end openings stock.",
+     "unit": "positions",
+     "rounding": "nearest position"
+    },
+    "monthly_mean_context": {
+     "type": "number",
+     "desc": "Mean of the distinct monthly stocks, retained only as context.",
+     "unit": "positions",
+     "rounding": "nearest position"
+    },
+    "months_observed": {
+     "type": "number",
+     "desc": "Distinct months represented in the year.",
+     "unit": "months",
+     "rounding": "integer"
+    },
+    "annual_handling": {
+     "type": "string",
+     "desc": "Annual interpretation of the openings measure.",
+     "allowed_values": [
+      "Year-end measure",
+      "Monthly total",
+      "Monthly average"
+     ]
+    }
+   }
+  }
+ }
+}

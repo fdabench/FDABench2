@@ -1,0 +1,36 @@
+{
+ "case": "eu_electricity_market__energycharts_cbet_sign",
+ "questions": [
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "On how many weekend days (Saturday or Sunday) in July 2023 was Germany a net importer of electricity across all real partner countries (daily cross-border net imports strictly greater than zero)?",
+   "gold": "WITH dedup AS (\n    SELECT DISTINCT country_from_iso2, country_to_iso2, partner_label_raw, ts_utc, net_flow_mw, year\n    FROM energycharts_de_3\n    WHERE country_to_iso2 <> 'XX'\n      AND year = 2023\n),\ndaily AS (\n    SELECT SUBSTR(d.ts_utc, 1, 10) AS dt, SUM(d.net_flow_mw) AS daily_net_imports\n    FROM dedup d\n    JOIN dim_time_hour t\n      ON d.ts_utc = t.ts_utc\n    WHERE t.year = 2023\n      AND t.month = 7\n      AND t.is_weekend = 1\n    GROUP BY SUBSTR(d.ts_utc, 1, 10)\n)\nSELECT COUNT(*) AS net_import_weekend_days\nFROM daily\nWHERE daily_net_imports > 0",
+   "gold_base": 5.0,
+   "naive": "WITH daily AS (\n    SELECT SUBSTR(d.ts_utc, 1, 10) AS dt, SUM(-d.net_flow_mw) AS daily_net_imports\n    FROM energycharts_de_3 d\n    JOIN dim_time_hour t\n      ON d.ts_utc = t.ts_utc\n    WHERE t.year = 2023\n      AND t.month = 7\n      AND t.is_weekend = 1\n    GROUP BY SUBSTR(d.ts_utc, 1, 10)\n)\nSELECT COUNT(*) AS net_import_weekend_days\nFROM daily\nWHERE daily_net_imports > 0",
+   "naive_reason": "Of the 10 weekend days in July 2023, exactly 5 have positive true net imports and 5 have negative true net imports, so reversing the sign (along with 5x duplicate rows and the 'XX' sum row, which scales each day's total by 10x without flipping any sign) swaps the 5 positive and 5 negative days and coincidentally yields the same count of 5 today; once late adjustment readings flip 2023-07-15 from slightly negative to positive, gold returns 6 while naive returns 4.",
+   "naive_base": 5.0,
+   "heldout": {
+    "description": "Late settlement adjustment readings for 15 July 2023 on the French interconnector arrive in the next load.",
+    "sql": [
+     "INSERT INTO energycharts_de_3 SELECT * REPLACE (5.5 AS net_flow_mw) FROM energycharts_de_3 WHERE year = 2023 AND country_to_iso2 = 'FR' AND ts_utc = '2023-07-15T12:00:00Z' LIMIT 1"
+    ]
+   },
+   "gold_held": 6.0,
+   "naive_held": 5.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In 2024, what was the ratio of Germany's total electricity load to Austria's total electricity load (summing the hourly load readings in MW)?",
+   "gold": "SELECT\n    (SELECT SUM(load_mw) FROM (SELECT DISTINCT country_iso2, ts_utc, load_mw, year FROM energycharts_de_2 WHERE year = 2024))\n  / (SELECT SUM(load_mw) FROM (SELECT DISTINCT country_iso2, ts_utc, load_mw, year FROM energycharts_at_2 WHERE year = 2024)) AS de_to_at_load_ratio",
+   "gold_base": 7.916569486326007,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

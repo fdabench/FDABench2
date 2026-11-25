@@ -1,0 +1,30 @@
+{
+  "nonprofit_mean": {
+    "context": "Average institution medians instead of taking their median.",
+    "correct": 52213.5,
+    "field": "earnings_summary",
+    "naive": 54312.45,
+    "tol": 0.01
+  },
+  "numeric_equals_population": {
+    "context": "Count nonnumeric outcomes as observed earnings.",
+    "correct": 1422,
+    "field": "numeric_earnings",
+    "naive": 1901,
+    "tol": 0
+  },
+  "restricted_earnings": {
+    "context": "Compute the median after excluding other jurisdictions.",
+    "correct": 52213.5,
+    "field": "earnings_summary",
+    "naive": 52927.0,
+    "tol": 0.01
+  },
+  "states_dc_only": {
+    "context": "Apply a fifty-state-plus-DC whitelist to the nonprofit national population.",
+    "correct": 1901,
+    "field": "institution_rows",
+    "naive": 1852,
+    "tol": 0
+  }
+}

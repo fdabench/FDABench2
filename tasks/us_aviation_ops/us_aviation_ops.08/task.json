@@ -1,0 +1,69 @@
+{
+ "task_id": "us_aviation_ops.08",
+ "title": "Validate the aircraft-model speed sentinel",
+ "type": "quality",
+ "persona_context": "You are an aviation operations analyst preparing a reproducible release decision.",
+ "question": "The fleet baseline looks implausibly low because some speed entries may be unavailable. Profile the aircraft-model population, separate usable and unavailable speed coverage, recompute the usable mean, and state how the model snapshot should be interpreted.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "model_rows": {
+     "type": "number",
+     "desc": "Aircraft-model records in the current model catalog.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "unavailable_speed_rows": {
+     "type": "number",
+     "desc": "Model records lacking a usable cruising-speed value.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "usable_speed_rows": {
+     "type": "number",
+     "desc": "Model records with a usable published cruising speed.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "usable_mean_mph": {
+     "type": "number",
+     "desc": "Average published cruising speed among models with a usable value, in mph.",
+     "unit": "mph",
+     "rounding": "4 decimals",
+     "critical": true
+    },
+    "all_rows_mean_mph": {
+     "type": "number",
+     "desc": "Average cruising-speed value across All model records, in mph.",
+     "unit": "mph",
+     "rounding": "4 decimals"
+    },
+    "unavailable_speed_share": {
+     "type": "number",
+     "desc": "Share of models lacking a usable speed value.",
+     "unit": "fraction",
+     "rounding": "6 decimals"
+    },
+    "speed_scope": {
+     "type": "string",
+     "desc": "Population used for the published speed average.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "Usable-speed population",
+      "All model records"
+     ]
+    }
+   }
+  }
+ }
+}

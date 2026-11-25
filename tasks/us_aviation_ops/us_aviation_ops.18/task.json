@@ -1,0 +1,70 @@
+{
+ "task_id": "us_aviation_ops.18",
+ "title": "Airport-year weather readiness queue",
+ "type": "report",
+ "persona_context": "You are an aviation operations analyst preparing an exception queue for a weather-linked airport review.",
+ "question": "The weather program manager is preparing an airport review for historical operations. Reconcile the station directory with the weather record, summarize how broadly airport-year coverage is supported, identify remaining gaps, and recommend whether the review is ready for release.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "station_directory_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Stations listed in the weather station directory used for reconciliation."
+    },
+    "weather_station_keys": {
+     "type": "number",
+     "unit": "stations",
+     "rounding": "integer",
+     "desc": "Distinct station identifiers represented in weather observations."
+    },
+    "directory_stations_without_weather": {
+     "type": "number",
+     "unit": "stations",
+     "rounding": "integer",
+     "desc": "Directory stations with no corresponding weather observations."
+    },
+    "flight_origin_year_pairs": {
+     "type": "number",
+     "unit": "pairs",
+     "rounding": "integer",
+     "desc": "Distinct flight origin and calendar-year combinations in the review population."
+    },
+    "matched_origin_year_pairs": {
+     "type": "number",
+     "unit": "pairs",
+     "rounding": "integer",
+     "desc": "Flight origin-year combinations supported by weather observations."
+    },
+    "unmatched_origin_year_pairs": {
+     "type": "number",
+     "unit": "pairs",
+     "rounding": "integer",
+     "desc": "Flight origin-year combinations without weather support."
+    },
+    "origin_year_coverage": {
+     "type": "number",
+     "unit": "fraction",
+     "rounding": "10 decimals",
+     "desc": "Supported origin-year combinations divided by all distinct flight origin-year combinations."
+    },
+    "release_status": {
+     "type": "string",
+     "unit": "classification",
+     "rounding": "none",
+     "allowed_values": [
+      "Partial weather support",
+      "Complete weather support"
+     ],
+     "desc": "Release conclusion for the historical airport review."
+    }
+   }
+  }
+ }
+}

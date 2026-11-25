@@ -1,0 +1,97 @@
+{
+ "task_id": "us_respiratory_surveillance.g11f_rs_r2s_02_src",
+ "items": [
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": true,
+   "text": "Statewide New York deaths include the city component absent from the New York jurisdiction row.",
+   "fails_when": "The jurisdiction row is used directly as the statewide count, producing the geographic-coverage fingerprint.",
+   "evidence": [
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "text": "The city component is reconciled against national and other-jurisdiction all-age counts in the selected period.",
+   "fails_when": "The city component is omitted, double counted, or taken from an unrelated period or age group.",
+   "evidence": [
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "text": "Archived city records are matched by reporting week and reconciled with the published jurisdiction and national counts.",
+   "fails_when": "City records are joined across weeks, age strata are mixed, or a reconciliation discrepancy is ignored.",
+   "evidence": [
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "text": "The reported results are derived from the shipped observations with intermediate precision retained until final reporting.",
+   "fails_when": "A result is guessed, taken from an unrelated release, or materially changed by premature rounding.",
+   "evidence": [
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": false,
+   "text": "Deaths occurring in New York City. The reported result agrees with the reference calculation within the answer contract.",
+   "fails_when": "The corresponding answer is absent or differs from the reference beyond the allowed tolerance.",
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "text": "Deaths occurring elsewhere in New York State. The reported result agrees with the reference calculation within the answer contract.",
+   "fails_when": "The corresponding answer is absent or differs from the reference beyond the allowed tolerance.",
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "The city’s percentage of statewide deaths. The reported result agrees with the reference calculation within the answer contract.",
+   "fails_when": "The corresponding answer is absent or differs from the reference beyond the allowed tolerance.",
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "text": "Statewide deaths divided by deaths elsewhere in the state. The reported result agrees with the reference calculation within the answer contract.",
+   "fails_when": "The corresponding answer is absent or differs from the reference beyond the allowed tolerance.",
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "binary": true
+  }
+ ]
+}

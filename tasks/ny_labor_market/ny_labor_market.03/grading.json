@@ -1,0 +1,84 @@
+{
+ "det": [
+  {
+   "id": "total_wages",
+   "check": "numeric_tolerance",
+   "field": "total_wages",
+   "expected": 258671817977,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "taxable_wages",
+   "check": "numeric_tolerance",
+   "field": "taxable_wages",
+   "expected": 68104399880,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "taxable_share_pct",
+   "check": "numeric_tolerance",
+   "field": "taxable_share_pct",
+   "expected": 26.3285,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "id": "wage_scope",
+   "check": "field_equals",
+   "field": "wage_scope",
+   "expected": "Broader compensation measure",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.03.taxable_as_total",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "total_wages",
+    "value": 68104399880,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.03.inverted_share",
+   "kind": "naive",
+   "tag": "wrong_denominator",
+   "detect": {
+    "field": "taxable_share_pct",
+    "value": 379.8166,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "total_wages": 258671817977,
+   "taxable_wages": 68104399880,
+   "taxable_share_pct": 26.3285,
+   "wage_scope": "Broader compensation measure"
+  },
+  "fingerprints": {
+   "compensation_scope_usd": {
+    "correct": 258671817977,
+    "naive": 68104399880,
+    "tol": 0,
+    "context": "US dollars"
+   },
+   "taxable_share_pct": {
+    "correct": 26.3285,
+    "naive": 379.8166,
+    "tol": 0.0001,
+    "context": "percent"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

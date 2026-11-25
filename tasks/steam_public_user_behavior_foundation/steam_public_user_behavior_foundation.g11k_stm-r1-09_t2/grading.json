@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "publisher_title_count",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "publisher_scored_title_count",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "publisher_average_available_score",
+   "check": "numeric_tolerance",
+   "expected": 91.0,
+   "atol": 0.01,
+   "critical": false
+  },
+  {
+   "field": "publisher_score_coverage_pct",
+   "check": "numeric_tolerance",
+   "expected": 50.0,
+   "atol": 0.01,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t2.trap_publisher_title_count",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "publisher_title_count",
+    "value": 4,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t2.trap_publisher_scored_title_count",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "publisher_scored_title_count",
+    "value": 4,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t2.trap_publisher_average_available_score",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "publisher_average_available_score",
+    "value": 45.5,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t2.trap_publisher_score_coverage_pct",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "publisher_score_coverage_pct",
+    "value": 100,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "publisher_title_count": 4,
+   "publisher_scored_title_count": 2,
+   "publisher_average_available_score": 91.0,
+   "publisher_score_coverage_pct": 50.0
+  },
+  "fingerprints": {
+   "publisher_title_count": {
+    "correct": 4,
+    "naive": 4,
+    "tol": 0,
+    "context": "K-dependent aggregation"
+   },
+   "publisher_scored_title_count": {
+    "correct": 2,
+    "naive": 4,
+    "tol": 0,
+    "context": "K-dependent aggregation"
+   },
+   "publisher_average_available_score": {
+    "correct": 91.0,
+    "naive": 45.5,
+    "tol": 0.01,
+    "context": "K-dependent aggregation"
+   },
+   "publisher_score_coverage_pct": {
+    "correct": 50.0,
+    "naive": 100,
+    "tol": 0.01,
+    "context": "K-dependent aggregation"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

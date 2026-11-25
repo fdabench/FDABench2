@@ -1,0 +1,52 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "energycharts_de_3",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"energycharts_de_3\" SET \"net_flow_mw\" = -10.0007 WHERE CAST(\"country_from_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"country_to_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'XX' AND CAST(\"partner_label_raw\" AS VARCHAR) IS NOT DISTINCT FROM 'sum' AND CAST(\"ts_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2024-05-01T15:00:00Z' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2024'"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "energycharts_de_3",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"energycharts_de_3\" SET \"net_flow_mw\" = 0.62178 WHERE CAST(\"country_from_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"country_to_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'XX' AND CAST(\"partner_label_raw\" AS VARCHAR) IS NOT DISTINCT FROM 'sum' AND CAST(\"ts_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2025-03-16T17:00:00Z' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2025'"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "energycharts_de_3",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"energycharts_de_3\" SET \"net_flow_mw\" = -1.0274 WHERE CAST(\"country_from_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"country_to_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DK' AND CAST(\"partner_label_raw\" AS VARCHAR) IS NOT DISTINCT FROM 'Denmark' AND CAST(\"ts_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2023-10-06T12:00:00Z' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "2023|DK": [
+    4575.049000000001,
+    4574.955600000004
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "energycharts_de_3",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"energycharts_de_3\" VALUES ('DE', 'DK', 'Denmark', '2023-10-06T12:00:00Z', -0.9339999999999999, 2023)"
+  ],
+  "expected_diff": {
+   "2023|DK": [
+    4575.049000000001,
+    4574.115000000002
+   ]
+  }
+ }
+]

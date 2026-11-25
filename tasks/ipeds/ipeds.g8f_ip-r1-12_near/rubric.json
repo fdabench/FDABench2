@@ -1,0 +1,96 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-12_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The nonprofit national population retains Puerto Rico under the IPEDS jurisdiction convention instead of treating a states-and-DC roster as the national universe.",
+   "fails_when": "A geographic whitelist removes Puerto Rico's nonprofit institutions from the national counts or earnings distribution."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Private nonprofit coverage is drawn from control category 2 in fact_scorecard_institution without merging the for-profit category into it.",
+   "fails_when": "Both private categories are combined or the earlier public CA/TX slice is reused."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Other-jurisdiction institution counts and their numeric-earnings subset refer to the same nonprofit population as the national summary.",
+   "fails_when": "The territorial subtotal is borrowed from all controls, counts only available outcomes as institutions, or disappears from the reconciliation."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The nonprofit coverage calculation counts all retained institution rows separately from successfully parsed ten-year earnings.",
+   "fails_when": "A parse filter precedes the population count or zero-filled unavailable entries inflate numeric coverage."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The state appendix reconciles its institution and unavailable counts to the nonprofit national totals while preserving every represented jurisdiction code.",
+   "fails_when": "Only the largest states appear, a territory is missing, or appendix counts do not reconcile to the overall population."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "National nonprofit quartiles use continuous interpolation across numeric institution earnings rather than combining the state medians.",
+   "fails_when": "The national spread is derived from state summary rows, discrete rank selection, or an arithmetic mean."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The jurisdiction count measures codes represented by private nonprofit institution records, so unused codes from a state reference do not enlarge it.",
+   "fails_when": "The count is taken from the complete state reference or includes only jurisdictions having numeric earnings."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The nonprofit headline summarizes the middle of the institution earnings distribution rather than its arithmetic average.",
+   "fails_when": "AVG of the nonprofit institution outcomes is presented as earnings_summary."
+  }
+ ]
+}

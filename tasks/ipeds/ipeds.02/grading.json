@@ -1,0 +1,123 @@
+{
+ "det": [
+  {
+   "field": "reporting_rows",
+   "check": "numeric_tolerance",
+   "expected": 117521,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "institutions",
+   "check": "numeric_tolerance",
+   "expected": 6036,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "max_rows_per_institution",
+   "check": "numeric_tolerance",
+   "expected": 27,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "record_count_difference",
+   "check": "numeric_tolerance",
+   "expected": 111485,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.effy_multirow_grain",
+   "ku_id": "ipeds.effy_multirow_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "reporting_rows",
+    "value": 6036,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.effy_one_row_maximum",
+   "ku_id": "ipeds.effy_multirow_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "max_rows_per_institution",
+    "value": 1,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.effy_excess_rows_dropped",
+   "ku_id": "ipeds.effy_multirow_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "record_count_difference",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.8
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "grain_interpretation",
+    "weight": 1.0,
+    "desc": "The answer distinguishes source reporting rows from distinct institutions and reports the maximum institution contribution without collapsing the EFFY grain.",
+    "anchors": {
+     "1.0": "All three fields are present with the 117,521-row, 6,036-institution, 27-row maximum profile.",
+     "0.5": "The institution count is correct but one row-grain measure is missing or misinterpreted.",
+     "0.0": "The response treats the extract as one row per institution or omits the requested grain measures."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "record_count_difference": 111485,
+   "institutions": 6036,
+   "max_rows_per_institution": 27,
+   "reporting_rows": 117521
+  },
+  "cross_check": "agree:parquet_rows,unitid_distinct,max_rows",
+  "fingerprints": {
+   "effy_2022_institutions": {
+    "context": "institutions",
+    "correct": 6036,
+    "naive": null,
+    "tol": 0
+   },
+   "effy_2022_reporting_rows": {
+    "context": "rows",
+    "correct": 117521,
+    "naive": 6036,
+    "tol": 0
+   },
+   "effy_duplicate_excess_rows": {
+    "context": "rows",
+    "correct": 111485,
+    "naive": null,
+    "tol": 0
+   },
+   "effy_max_rows_per_institution": {
+    "context": "rows",
+    "correct": 27,
+    "naive": 1,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

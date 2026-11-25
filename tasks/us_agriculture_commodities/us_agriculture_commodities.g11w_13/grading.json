@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "average_level_one_share",
+   "check": "numeric_tolerance",
+   "expected": 38.46,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "average_level_two_share",
+   "check": "numeric_tolerance",
+   "expected": 13.84,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "average_level_four_share",
+   "check": "numeric_tolerance",
+   "expected": 0.12,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "jurisdiction_count",
+   "check": "numeric_tolerance",
+   "expected": 52,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "peak_level_one_share",
+   "check": "numeric_tolerance",
+   "expected": 100.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "snapshot_date",
+   "check": "exact",
+   "expected": "2025-01-07",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_13.trap.cumulative_sum",
+   "kind": "naive",
+   "tag": "cumulative_sum",
+   "detect": {
+    "field": "average_level_one_share",
+    "value": 52.3
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "average_level_one_share": 38.46,
+   "average_level_two_share": 13.84,
+   "average_level_four_share": 0.12,
+   "jurisdiction_count": 52,
+   "peak_level_one_share": 100.0,
+   "snapshot_date": "2025-01-07"
+  },
+  "fingerprints": {
+   "average_level_one_share": {
+    "correct": 38.46,
+    "naive": 52.3,
+    "tol": 0
+   },
+   "average_level_two_share": {
+    "correct": 13.84,
+    "naive": null,
+    "tol": 0
+   },
+   "average_level_four_share": {
+    "correct": 0.12,
+    "naive": null,
+    "tol": 0
+   },
+   "jurisdiction_count": {
+    "correct": 52,
+    "naive": null,
+    "tol": 0
+   },
+   "peak_level_one_share": {
+    "correct": 100.0,
+    "naive": null,
+    "tol": 0
+   },
+   "snapshot_date": {
+    "correct": "2025-01-07",
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11t_aut_rev_02_n2",
+ "title": "Schedule the body-class copy tests",
+ "type": "analyze",
+ "persona_context": "You support copy editing and quality assurance for a supplier onboarding portal.",
+ "question": "The QA lead is booking the December 22, 2025 supplier portal review. For the body-class menu we now publish, allow one test case per choice containing round parentheses and two per choice containing square brackets, with three minutes per case. How many choices need each kind of review, and how many cases and minutes should we schedule?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "parenthetical_choices": {
+     "type": "number",
+     "desc": "How many menu choices contain a note in round parentheses?",
+     "critical": true
+    },
+    "bracketed_choices": {
+     "type": "number",
+     "desc": "How many menu choices contain a note in square brackets?",
+     "critical": false
+    },
+    "test_cases": {
+     "type": "number",
+     "desc": "How many test cases should QA schedule for the requested review?",
+     "critical": false
+    },
+    "review_minutes": {
+     "type": "number",
+     "desc": "How many minutes should QA reserve for those test cases?",
+     "critical": false
+    }
+   }
+  }
+ }
+}

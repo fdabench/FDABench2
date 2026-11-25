@@ -1,0 +1,184 @@
+{
+ "card_id": "us_power_sector__eia860_retired_exclusion",
+ "space": "us_power_sector",
+ "key_cols": [
+  "report_year",
+  "state"
+ ],
+ "metric": {
+  "name": "In-service nameplate capacity by state and report year",
+  "description": "Total nameplate generating capacity, in megawatts, of generators in service in a state during an EIA-860 report year. Generators with status Retired (RE), Canceled (CN) or Indefinitely Postponed (IP) are excluded. The code sums the source Nameplate Capacity (MW) values as stored and applies no AC/DC conversion, despite the AC wording in the certified title.",
+  "unit": "MW",
+  "grain": [
+   {
+    "column": "report_year",
+    "meaning": "Whole-number EIA-860 report year, taken from the report_year column of the source rows. One output row per report_year and state."
+   },
+   {
+    "column": "state",
+    "meaning": "The State column of the source with leading and trailing blanks removed; case is not changed. Rows with a missing State form one group whose state is missing."
+   }
+  ],
+  "tables": [
+   "dim_generator_yearly_operable",
+   "dim_generator_yearly_retired_and_canceled"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Stack the rows of the two source tables, dim_generator_yearly_operable and dim_generator_yearly_retired_and_canceled, matching columns by name. Do not remove duplicates: a generator that appears in both tables for the same report year is counted twice. Each stacked row keeps report_year, State, Plant Code, Generator ID, Status and Nameplate Capacity (MW). The year is converted to a whole number and State and Status have leading and trailing blanks removed before the filters below.",
+   "misreading": "Use only dim_generator_yearly_operable because it holds operating plants, or remove duplicate generator rows with a distinct step, or leave State and Status untrimmed.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Drop every row whose Plant Code is missing (NULL) or empty after removing leading and trailing blanks. These are spreadsheet footnote rows, not generators. This filter is applied before the status and capacity steps.",
+   "misreading": "Keep every row, or drop only rows where Plant Code is an empty string without treating missing values or blank-space values the same way.",
+   "sites": [
+    "s2",
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Keep a row only if its Status, after removing leading and trailing blanks, is not exactly 'RE', 'CN' or 'IP'. The match is case-sensitive. A missing (NULL) Status is dropped, because the test cannot be satisfied by an unknown value. A Status that is blank text is kept. Every other status, such as 'OP', 'SB' or 'OS', counts as in service.",
+   "misreading": "Count Status 'RE' generators as in service because they still appear in the file, or keep only Status 'OP' and drop standby or out-of-service units, or match the status values case-insensitively.",
+   "sites": [
+    "s3",
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Read Nameplate Capacity (MW) as a plain decimal number. Text that does not parse as a plain decimal becomes missing (NULL) and does not cause an error. The code does not remove thousands separators or unit text, so such values become missing. A missing value adds nothing to the total but the row is still counted in the kept rows.",
+   "misreading": "Strip commas and units from the text and then add the values, or treat unparseable capacity as zero, or stop the calculation on the first bad value.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "For each report_year and state, the value is the sum of the parsed nameplate MW over the kept rows; missing values are skipped. If every value in a group is missing, the value is missing, not 0. A group whose state is missing is reported as its own row with state missing. There is no rounding and no unit conversion; the result is in MW as stored in the source.",
+   "misreading": "Report the average capacity per generator, or a national total across states, or round to whole MW, or show 0 for a state-year where all capacities are missing.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(nameplate_mw)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "COALESCE(TRIM(plant_code), '') <> '' /* drop spreadsheet footnote rows */",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT status IN ('RE', 'CN', 'IP') /* retired / canceled / postponed: not in servi",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m06",
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "TRY_CAST(nameplate_raw AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "COALESCE(TRIM(plant_code), '')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "status IN ('RE', 'CN', 'IP') /* retired / canceled / postponed: not in service *",
+   "ops": [
+    "drop_in_item"
+   ],
+   "mids": [
+    "m10",
+    "m11",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

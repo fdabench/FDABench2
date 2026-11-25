@@ -1,0 +1,91 @@
+{
+ "task_id": "nyc_urban_mobility.05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The delivered subway event rows remain on the left side of a left join to dim_mta_station, so unmatched events stay in the coverage denominator.",
+   "fails_when": "Fails when an inner join or post-join reference filter removes uncovered events."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Matching uses station_complex_id from both the event feed and station reference after casting them to the same representation.",
+   "fails_when": "Fails when names, taxi zones, or row positions stand in for station_complex_id."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "unmatched_share is the unmatched event-row count divided by all raw event rows and is expressed as a percentage.",
+   "fails_when": "Fails when the denominator is matched rows, distinct identifiers, or ridership."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer distinguishes distinct unmatched station identifiers from the many event rows carrying those identifiers.",
+   "fails_when": "Fails when each missing identifier is reported as exactly one unmatched event row."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The station reference key is checked for uniqueness before joined row counts are interpreted as covered activity.",
+   "fails_when": "Fails when duplicate reference keys could multiply events without being tested."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The coverage verdict calls the current station reference incomplete and keeps an explicit unmatched population for downstream review.",
+   "fails_when": "Fails when the reference is declared complete or only matched events are presented as the feed."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Raw feed rows are counted before any station-hour deduplication, preserving repeated event observations in fact_rows.",
+   "fails_when": "Fails when station-hour collapse changes the feed denominator."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer includes both dimension row count and distinct dimension station identifiers so reference grain is auditable.",
+   "fails_when": "Fails when only a joined count is supplied with no dimension-grain evidence."
+  }
+ ]
+}

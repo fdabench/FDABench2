@@ -1,0 +1,59 @@
+{
+ "det": [
+  {
+   "field": "document_rows",
+   "check": "field_equals",
+   "expected": 62541,
+   "critical": true
+  },
+  {
+   "field": "usable_document_rows",
+   "check": "field_equals",
+   "expected": 16019,
+   "critical": true
+  },
+  {
+   "field": "missing_document_rows",
+   "check": "field_equals",
+   "expected": 46349,
+   "critical": false
+  },
+  {
+   "field": "unusable_document_rows",
+   "check": "field_equals",
+   "expected": 173,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11w_09.entity_denominator",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "document_rows",
+    "value": 18073,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "document_rows": 62541,
+   "usable_document_rows": 16019,
+   "missing_document_rows": 46349,
+   "unusable_document_rows": 173
+  },
+  "fingerprints": {
+   "document_rows": {
+    "correct": 62541,
+    "naive": 18073
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

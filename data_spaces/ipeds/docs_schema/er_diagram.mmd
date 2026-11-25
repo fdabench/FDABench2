@@ -1,0 +1,13 @@
+erDiagram
+  DIM_BEA_REGION                    ||--o{ DIM_STATE                             : "bea_region_id=bea_region_id"
+  XW_SECTOR_LEVEL                   ||--o{ DIM_LEVEL                             : "level_name=level_name"
+  DIM_SECTOR                        ||--o{ XW_SECTOR_LEVEL                       : "sector_name=sector_name"
+  XW_SECTOR_CONTROL                 ||--o{ DIM_CONTROL                           : "control_name=control_name"
+  DIM_SECTOR                        ||--o{ XW_SECTOR_CONTROL                     : "sector_name=sector_name"
+  XW_CONTROL_NAME                   ||--o{ FACT_SCORECARD_INSTITUTION            : "control=control_id"
+  DIM_CONTROL                       ||--o{ XW_CONTROL_NAME                       : "control_name_code_side=control_name"
+  XW_STATE_BEA_REGION               ||--o{ FACT_SCORECARD_INSTITUTION            : "state=state_code"
+  DIM_STATE                         ||--o{ XW_STATE_BEA_REGION                   : "fips_code=fips_code"
+  DIM_STATE                         ||--o{ XW_STATE_BEA_REGION                   : "state_name=state_name"
+  DIM_CONTROL                       ||--o{ FACT_SCORECARD_INSTITUTION            : "control=control_id"
+  DIM_STATE                         ||--o{ FACT_SCORECARD_INSTITUTION            : "state=state_code"

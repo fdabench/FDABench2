@@ -1,0 +1,108 @@
+{
+ "det": [
+  {
+   "field": "trip_type_breakdown",
+   "check": "field_equals",
+   "expected": [
+    {
+     "trip_type": "1",
+     "trip_count": 2476,
+     "street_hail_rate": 1.0
+    },
+    {
+     "trip_type": "2",
+     "trip_count": 57,
+     "street_hail_rate": 0.0
+    },
+    {
+     "trip_type": "missing",
+     "trip_count": 49,
+     "street_hail_rate": null
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "category_count",
+   "expected": 3,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "total_trip_rows",
+   "expected": 2582,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "nonnull_trip_type_rows",
+   "expected": 2533,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "missing_trip_type_rows",
+   "expected": 49,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "street_hail_rows",
+   "expected": 2476,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "dispatch_rows",
+   "expected": 57,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "trip_type_breakdown": [
+    {
+     "trip_type": "1",
+     "trip_count": 2476,
+     "street_hail_rate": 1.0
+    },
+    {
+     "trip_type": "2",
+     "trip_count": 57,
+     "street_hail_rate": 0.0
+    },
+    {
+     "trip_type": "missing",
+     "trip_count": 49,
+     "street_hail_rate": null
+    }
+   ],
+   "category_count": 3,
+   "total_trip_rows": 2582,
+   "nonnull_trip_type_rows": 2533,
+   "missing_trip_type_rows": 49,
+   "street_hail_rows": 2476,
+   "dispatch_rows": 57
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

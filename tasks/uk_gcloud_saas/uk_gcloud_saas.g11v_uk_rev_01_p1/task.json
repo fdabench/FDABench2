@@ -1,0 +1,44 @@
+{
+ "task_id": "uk_gcloud_saas.g11v_uk_rev_01_p1",
+ "title": "Prepare a G-Cloud 10 duration clearance",
+ "type": "audit",
+ "persona_context": "You support procurement assurance with documented call-off duration decisions.",
+ "question": "The procurement desk is preparing an approval file for a local authority’s G-Cloud 10 call-off proposed for award on 1 October 2018. The package has an 18-month initial commitment and two successive nine-month extension options, specified at award. Assess the duration package against the applicable agreement. Explain the remaining room for the initial commitment and extension options, the total commitment that can be cleared, and the agreement’s overall horizon. Limit the assessment to duration and award timing.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "term_clearance": {
+     "type": "enum",
+     "allowed_values": [
+      "Cleared",
+      "Requires revision"
+     ],
+     "critical": true,
+     "desc": "The procurement team’s decision on the proposed duration package."
+    },
+    "initial_term_headroom_months": {
+     "type": "number",
+     "desc": "Remaining room for the initial commitment, in months; show a negative balance if it is too long."
+    },
+    "extension_option_balance": {
+     "type": "number",
+     "desc": "Remaining capacity for extension options; show a negative balance if too many options are proposed."
+    },
+    "cleared_commitment_months": {
+     "type": "number",
+     "critical": true,
+     "desc": "The total months cleared for this proposal, including every option; report zero when the package cannot be cleared."
+    },
+    "framework_horizon_months": {
+     "type": "number",
+     "desc": "The longest total call-off duration available under the applicable agreement, in months."
+    }
+   }
+  }
+ }
+}

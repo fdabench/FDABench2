@@ -1,0 +1,32 @@
+{
+  "allocation_balance_delta_physical_rows": {
+    "context": "All physical prices_de_lu copies are allocated; absolute balance residual in EUR/MWh-hours.",
+    "correct": 0.0,
+    "naive": 1565028.81,
+    "tol": 0.005
+  },
+  "allocation_balance_delta_primary_only": {
+    "context": "Only the German weighted allocation is retained; absolute balance residual in EUR/MWh-hours.",
+    "correct": 0.0,
+    "naive": 23475.43,
+    "tol": 0.005
+  },
+  "allocation_balance_delta_unweighted": {
+    "context": "Full source price copied to each country; absolute balance residual in EUR/MWh-hours.",
+    "correct": 0.0,
+    "naive": 782514.41,
+    "tol": 0.005
+  },
+  "allocation_checksum_eur_mwh_hours": {
+    "context": "Weighted allocation total versus unweighted country copies.",
+    "correct": 782514.41,
+    "naive": 1565028.81,
+    "tol": 0.005
+  },
+  "artifact_rows": {
+    "context": "Hourly country rows versus allocation of repeated physical source rows.",
+    "correct": 17520,
+    "naive": 52560,
+    "tol": 0
+  }
+}

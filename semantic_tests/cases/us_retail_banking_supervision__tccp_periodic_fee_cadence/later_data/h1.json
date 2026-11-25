@@ -1,0 +1,6 @@
+{
+ "description": "TD Bank files a new monthly-fee card variant (re-filed copy of TD Clear 2000) with a 10 USD monthly fee; annualized it adds 120, naive adds 10.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('10' AS \"Monthly Fee\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Td Bank, National Association' AND \"Product Name\" = 'TD Clear 2000' LIMIT 1"
+ ]
+}

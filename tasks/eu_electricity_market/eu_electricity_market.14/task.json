@@ -1,0 +1,70 @@
+{
+ "task_id": "eu_electricity_market.14",
+ "title": "Local-day weather panel",
+ "type": "prepare",
+ "persona_context": "You are a German power-market data engineer preparing a weather panel for analysts who operate on Berlin calendar days.",
+ "question": "Our power desk needs a daily German weather panel for its Berlin operating calendar. Use every observation in the archived UTC window from April 2023 through March 2026. Deliver the temperature and wind panel with a coverage reconciliation, and summarize the archive-wide wind speed for the briefing. Explain any incomplete days and how the archive boundaries affect the panel.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/14/answer.json",
+   "files": [
+    "submission/14/germany_daily_weather.parquet",
+    "submission/14/coverage.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "daily_rows": {
+     "type": "number",
+     "desc": "Number of local-day observations in the submitted panel.",
+     "unit": "days",
+     "rounding": "integer"
+    },
+    "mean_wind": {
+     "type": "number",
+     "desc": "Mean of all observed hourly 10-metre wind readings in the archived UTC window, expressed in m/s.",
+     "unit": "m/s",
+     "rounding": "3 decimals"
+    },
+    "observed_hours": {
+     "type": "number",
+     "desc": "Total source-hour observations represented in the daily panel.",
+     "unit": "hours",
+     "rounding": "integer"
+    },
+    "incomplete_days": {
+     "type": "number",
+     "desc": "Number of local dates whose observed-hour count differs from their civil-day duration.",
+     "unit": "days",
+     "rounding": "integer"
+    }
+   }
+  },
+  "panel_spec": {
+   "path": "submission/14/germany_daily_weather.parquet",
+   "columns": {
+    "local_date": "DATE, Europe/Berlin calendar date",
+    "mean_temperature_c": "Daily mean in degrees Celsius, rounded to 3 decimals",
+    "mean_wind_10m_m_s": "Daily mean in metres per second, rounded to 3 decimals",
+    "observed_hours": "Count of observed hourly records assigned to this local date",
+    "expected_hours": "Duration of this civil day in hours"
+   },
+   "coverage": "submission/14/coverage.json: describe archive endpoints and any incomplete local days; also summarize this evidence in the final report."
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 28,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

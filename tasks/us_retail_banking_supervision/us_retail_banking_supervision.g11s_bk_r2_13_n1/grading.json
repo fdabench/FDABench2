@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "field": "exempt_institutions",
+   "check": "numeric_tolerance",
+   "expected": 21,
+   "atol": 0.1,
+   "critical": true
+  },
+  {
+   "field": "exempt_assets_usd",
+   "check": "numeric_tolerance",
+   "expected": 919572000,
+   "atol": 1,
+   "critical": false
+  },
+  {
+   "field": "exempt_deposits_usd",
+   "check": "numeric_tolerance",
+   "expected": 671483000,
+   "atol": 1,
+   "critical": true
+  },
+  {
+   "field": "exempt_deposit_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 0.08659,
+   "atol": 1e-06,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11s_bk_r2_13_n1.other_rule.exempt_institutions",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "exempt_institutions",
+    "value": 10,
+    "atol": 0.1
+   },
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11s_bk_r2_13_n1.other_rule.exempt_assets_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "exempt_assets_usd",
+    "value": 351536000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11s_bk_r2_13_n1.other_rule.exempt_deposits_usd",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "exempt_deposits_usd",
+    "value": 188713000,
+    "atol": 1
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11s_bk_r2_13_n1.other_rule.exempt_deposit_share_pct",
+   "kind": "naive",
+   "tag": "other_rule",
+   "detect": {
+    "field": "exempt_deposit_share_pct",
+    "value": 0.024335,
+    "atol": 1e-06
+   },
+   "rubric_item_ids": [
+    "r3"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "exempt_institutions": 21,
+   "exempt_assets_usd": 919572000,
+   "exempt_deposits_usd": 671483000,
+   "exempt_deposit_share_pct": 0.08659
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "at_risk_sales_gbp",
+   "expected": 501238937.85,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "field_equals",
+   "field": "crosswalk",
+   "expected": [
+    {
+     "framework": "g-cloud-10",
+     "lines": 1642,
+     "raw_label": "G-Cloud 10",
+     "sales_gbp": 86356279.27
+    },
+    {
+     "framework": "g-cloud-6",
+     "lines": 197,
+     "raw_label": "G-Cloud 6",
+     "sales_gbp": 8393842.32
+    },
+    {
+     "framework": "g-cloud-7",
+     "lines": 1466,
+     "raw_label": "G-Cloud 7",
+     "sales_gbp": 57713319.28
+    },
+    {
+     "framework": "g-cloud-8",
+     "lines": 1527,
+     "raw_label": "G-Cloud 8",
+     "sales_gbp": 101500342.46
+    },
+    {
+     "framework": "g-cloud-9",
+     "lines": 6008,
+     "raw_label": "G-Cloud 9",
+     "sales_gbp": 333631433.79
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "retained_lines",
+   "expected": 10840,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "retained_sales_gbp",
+   "expected": 587595217.12,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unmatched_lines",
+   "expected": 9198,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-05_generalized.retained_lines",
+   "tag": "retained_lines",
+   "kind": "naive",
+   "description": "Exact raw-label join to current dimension",
+   "detect": {
+    "field": "retained_lines",
+    "value": 1642,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-05_generalized.retained_sales_gbp",
+   "tag": "retained_sales_gbp",
+   "kind": "naive",
+   "description": "Dimension-inner-join sales loss",
+   "detect": {
+    "field": "retained_sales_gbp",
+    "value": 86356279.27,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "at_risk_sales_gbp": 501238937.85,
+   "crosswalk": [
+    {
+     "framework": "g-cloud-10",
+     "lines": 1642,
+     "raw_label": "G-Cloud 10",
+     "sales_gbp": 86356279.27
+    },
+    {
+     "framework": "g-cloud-6",
+     "lines": 197,
+     "raw_label": "G-Cloud 6",
+     "sales_gbp": 8393842.32
+    },
+    {
+     "framework": "g-cloud-7",
+     "lines": 1466,
+     "raw_label": "G-Cloud 7",
+     "sales_gbp": 57713319.28
+    },
+    {
+     "framework": "g-cloud-8",
+     "lines": 1527,
+     "raw_label": "G-Cloud 8",
+     "sales_gbp": 101500342.46
+    },
+    {
+     "framework": "g-cloud-9",
+     "lines": 6008,
+     "raw_label": "G-Cloud 9",
+     "sales_gbp": 333631433.79
+    }
+   ],
+   "retained_lines": 10840,
+   "retained_sales_gbp": 587595217.12,
+   "unmatched_lines": 9198
+  },
+  "script": "reference/gold.py"
+ }
+}

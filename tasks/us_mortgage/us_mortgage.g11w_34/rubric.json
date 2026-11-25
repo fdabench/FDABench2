@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.g11w_34",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The benchmark application count includes observations carrying a numeric interest rate.",
+   "fails_when": "The count includes dispositions with no observed rate or other unpriced applications."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The benchmark loan dollars correspond to the same rate-observed population.",
+   "fails_when": "Its amount denominator includes loans whose interest rates are unavailable."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The weighted rate weights each contributing rate by its reported loan amount.",
+   "fails_when": "It takes a simple mean of rates or treats absent rates as zero."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Rate coverage compares contributing applications with all applications in the extract.",
+   "fails_when": "The denominator is only originated loans or only dispositions that can carry rates."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The query or report establishes rate availability by application disposition.",
+   "fails_when": "It assumes all action codes contain usable rates without checking or explaining their availability."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The coverage note distinguishes a benchmark of observed rates from an estimate for unpriced applications.",
+   "fails_when": "It imputes a zero rate to missing observations or claims the benchmark directly measures every application."
+  }
+ ]
+}

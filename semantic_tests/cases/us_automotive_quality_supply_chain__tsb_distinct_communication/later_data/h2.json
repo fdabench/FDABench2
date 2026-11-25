@@ -1,0 +1,6 @@
+{
+ "description": "A new AUDI communication arrives (new NHTSA ID 11012451) covering the same 10 products as bulletin 11012485: one new communication represented by 10 product rows.",
+ "sql": [
+  "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_h2_' || substr(communication_row_id, 6) AS communication_row_id, '11012451' AS nhtsa_id_number) FROM fact_manufacturer_communication WHERE nhtsa_id_number = '11012485' AND make = 'AUDI'"
+ ]
+}

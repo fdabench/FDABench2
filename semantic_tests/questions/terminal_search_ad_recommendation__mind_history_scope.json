@@ -1,0 +1,54 @@
+{
+ "case": "terminal_search_ad_recommendation__mind_history_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "For MIND news recommendation impressions logged during morning hours (6AM through 11AM inclusive), how many distinct impressions recorded more than 2 current clicks?",
+   "gold": "WITH imp_stats AS (\n  SELECT\n    m.imp_id,\n    SUM(CASE WHEN m.click = '1' THEN 1 ELSE 0 END) AS curr_clicks\n  FROM content_interaction_mind_news_rec m\n  JOIN xw_stage1_hour_label h ON m.hour = h.hour_label\n  WHERE m.imp_id IS NOT NULL\n    AND CAST(h.hour_24 AS INT) BETWEEN 6 AND 11\n  GROUP BY m.imp_id\n)\nSELECT COUNT(*)\nFROM imp_stats\nWHERE curr_clicks > 2",
+   "gold_base": 280.0,
+   "naive": "WITH imp_stats AS (\n  SELECT\n    m.imp_id,\n    SUM(CASE WHEN m.click = '1' THEN 1 ELSE 0 END)\n      + MAX(CASE WHEN m.news_his IS NOT NULL AND m.news_his <> '' THEN ARRAY_LENGTH(STRING_SPLIT(m.news_his, '^')) ELSE 0 END) AS total_clicks\n  FROM content_interaction_mind_news_rec m\n  JOIN xw_stage1_hour_label h ON m.hour = h.hour_label\n  WHERE m.imp_id IS NOT NULL\n    AND CAST(h.hour_24 AS INT) BETWEEN 6 AND 11\n  GROUP BY m.imp_id\n)\nSELECT COUNT(*)\nFROM imp_stats\nWHERE total_clicks > 2",
+   "naive_reason": "The analyst does not know that current clicks come strictly from the impression row's click label and adds the count of news_his tokens logged on the impression to the impression's click count.",
+   "naive_base": 2345.0,
+   "heldout": {
+    "description": "Additional candidate rows arrive for an existing morning impression, adding two more clicked articles to that impression.",
+    "sql": [
+     "INSERT INTO content_interaction_mind_news_rec SELECT * REPLACE ('1' AS click) FROM content_interaction_mind_news_rec WHERE imp_id = '1' AND click = '0' LIMIT 2"
+    ]
+   },
+   "gold_held": 280.0,
+   "naive_held": 2345.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For the user group consisting of U18476, U33207, U38369, U46134, and U47824 in the MIND news recommendation dataset, what is the average number of current clicks per impression across all impressions logged for these users?",
+   "gold": "WITH imp_clicks AS (\n  SELECT\n    user_id,\n    imp_id,\n    SUM(CASE WHEN click = '1' THEN 1 ELSE 0 END) AS curr_clicks\n  FROM content_interaction_mind_news_rec\n  WHERE imp_id IS NOT NULL\n    AND user_id IN ('U18476', 'U33207', 'U38369', 'U46134', 'U47824')\n  GROUP BY user_id, imp_id\n)\nSELECT AVG(curr_clicks)\nFROM imp_clicks",
+   "gold_base": 3.2857142857142856,
+   "naive": "WITH imp_clicks AS (\n  SELECT\n    user_id,\n    imp_id,\n    SUM(CASE WHEN click = '1' THEN 1 ELSE 0 END)\n      + MAX(CASE WHEN news_his IS NOT NULL AND news_his <> '' THEN ARRAY_LENGTH(STRING_SPLIT(news_his, '^')) ELSE 0 END) AS total_clicks\n  FROM content_interaction_mind_news_rec\n  WHERE imp_id IS NOT NULL\n    AND user_id IN ('U18476', 'U33207', 'U38369', 'U46134', 'U47824')\n  GROUP BY user_id, imp_id\n)\nSELECT AVG(total_clicks)\nFROM imp_clicks",
+   "naive_reason": "The analyst adds the count of news_his tokens on each impression to the impression's current click count, which yields the same result on current data only because none of the impressions for these five users currently have prior click history logged in news_his.",
+   "naive_base": 3.2857142857142856,
+   "heldout": {
+    "description": "A subsequent impression log arrives for user U33207 that includes a populated prior click history in news_his.",
+    "sql": [
+     "INSERT INTO content_interaction_mind_news_rec SELECT * REPLACE ('U33207' AS user_id) FROM content_interaction_mind_news_rec WHERE imp_id = '1' LIMIT 2"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 4.125
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the MIND news recommendation dataset, for impressions logged at 9AM, what is the average number of prior historical article clicks per impression among impressions that have a non-empty user click history?",
+   "gold": "WITH imp_his AS (\n  SELECT DISTINCT\n    imp_id,\n    ARRAY_LENGTH(STRING_SPLIT(news_his, '^')) AS hist_count\n  FROM content_interaction_mind_news_rec\n  WHERE imp_id IS NOT NULL\n    AND hour = '9AM'\n    AND news_his IS NOT NULL\n    AND news_his <> ''\n)\nSELECT AVG(hist_count)\nFROM imp_his",
+   "gold_base": 24.891176470588235,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

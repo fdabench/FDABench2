@@ -1,0 +1,112 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "total_net_generation_mwh",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.5,
+   "critical": true,
+   "rtol": 0
+  },
+  {
+   "field": "filtered_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "sentinel_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "negative_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "top_fuels",
+   "check": "field_nonempty",
+   "critical": false
+  },
+  {
+   "field": "top_fuels.0.energy_source_code",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "top_fuels.0.net_generation_mwh",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.5,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "top_fuels.0.share",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "top_fuels.1.energy_source_code",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "top_fuels.1.net_generation_mwh",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.5,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "top_fuels.1.share",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "top_fuels.2.energy_source_code",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "top_fuels.2.net_generation_mwh",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.5,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "top_fuels.2.share",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

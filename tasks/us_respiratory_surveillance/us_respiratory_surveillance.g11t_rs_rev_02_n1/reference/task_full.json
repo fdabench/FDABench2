@@ -1,0 +1,56 @@
+{
+ "task_id": "us_respiratory_surveillance.g11t_rs_rev_02_n1",
+ "title": "September call queue",
+ "type": "audit",
+ "persona_context": "You support a U.S. community clinic planning outreach to adult patients.",
+ "question": "Please size the clinic's RSV vaccination call queue for September 3, 2024. The roster has 15 people at each whole-year age from 55 through 84, all community-dwelling, never vaccinated against RSV, and without increased-risk conditions. How many should we invite to discuss vaccination, how many remain outside the pool, and what percentage of the roster receives an invitation? The supervisor budgets 8 minutes per invitation and needs the total staff time.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "invitees": {
+     "type": "number",
+     "desc": "People to invite for a discussion about RSV vaccination.",
+     "unit": "people",
+     "rounding": "integer",
+     "critical": true
+    },
+    "outside_pool": {
+     "type": "number",
+     "desc": "People on the roster outside the outreach pool.",
+     "unit": "people",
+     "rounding": "integer",
+     "critical": false
+    },
+    "invited_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the roster receiving an invitation.",
+     "unit": "percent",
+     "rounding": "two decimal places",
+     "critical": false
+    },
+    "staff_minutes": {
+     "type": "number",
+     "desc": "Total staff time to handle the invitations.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ },
+ "position": null,
+ "split": "work",
+ "control": false,
+ "inputs": [],
+ "line": "g11t",
+ "revision_event": "RS-REV-02",
+ "revision_role": "N",
+ "period": "new"
+}

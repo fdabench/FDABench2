@@ -1,0 +1,62 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "energycharts_de",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de\" VALUES ('DE', 'Nuclear', '2023-09-16T19:00:00Z', 11492.65, 2023)"
+  ],
+  "expected_diff": {
+   "2023|9": [
+    34194462.87500001,
+    34205955.525
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "energycharts_de",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de\" VALUES ('DE', 'Nuclear', '2023-08-12T09:00:00Z', 7508.025, 2023)"
+  ],
+  "expected_diff": {
+   "2023|8": [
+    35055709.79999999,
+    35063217.82499999
+   ]
+  }
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "energycharts_de",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"energycharts_de\" SET \"generation_mw\" = 12641.92 WHERE CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"production_type_code\" AS VARCHAR) IS NOT DISTINCT FROM 'Cross border electricity trading' AND CAST(\"ts_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2023-09-16T19:00:00Z' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "2023|9": [
+    34194462.87500001,
+    34195612.145
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "energycharts_de",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"energycharts_de\" SET \"generation_mw\" = 8258.827 WHERE CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"production_type_code\" AS VARCHAR) IS NOT DISTINCT FROM 'Cross border electricity trading' AND CAST(\"ts_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2023-08-12T09:00:00Z' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "2023|8": [
+    35055709.79999999,
+    35056460.602
+   ]
+  }
+ }
+]

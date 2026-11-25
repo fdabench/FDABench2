@@ -1,0 +1,209 @@
+{
+  "det": [
+    {
+      "check": "field_equals",
+      "field": "artifact_path",
+      "expected": "submission/04/country_price_allocation.parquet",
+      "critical": true
+    },
+    {
+      "check": "numeric_tolerance",
+      "field": "coverage_gap_rows",
+      "expected": 1,
+      "atol": 0,
+      "critical": true
+    },
+    {
+      "check": "field_equals",
+      "field": "reconciliation_ok",
+      "expected": true,
+      "critical": true
+    },
+    {
+      "check": "artifact_check",
+      "path": "submission/04/country_price_allocation.parquet",
+      "format": "parquet",
+      "schema": {
+        "hour_utc": "string",
+        "bidding_zone_id": "string",
+        "country": "string",
+        "share_pct": "double",
+        "source_price_eur_mwh": "double",
+        "allocated_price_eur_mwh": "double"
+      },
+      "row_count": 96624,
+      "key_cols": [
+        "hour_utc",
+        "bidding_zone_id",
+        "country"
+      ],
+      "float_round": 6,
+      "canonical_sha256": "7c1c2f27faeb21a8520b41e0dd19c61fb0c8e4af2216b22f07153f9f2c68aba2",
+      "cell_probes": [
+        {
+          "key": {
+            "hour_utc": "2024-01-01T00:00:00Z",
+            "bidding_zone_id": "DE-LU",
+            "country": "DE"
+          },
+          "column": "share_pct",
+          "expected": 97.0,
+          "atol": 1e-06
+        },
+        {
+          "key": {
+            "hour_utc": "2024-01-01T00:00:00Z",
+            "bidding_zone_id": "DE-LU",
+            "country": "LU"
+          },
+          "column": "allocated_price_eur_mwh",
+          "expected": 0.0003,
+          "atol": 1e-06
+        },
+        {
+          "key": {
+            "hour_utc": "2024-07-15T12:00:00Z",
+            "bidding_zone_id": "DE-LU",
+            "country": "DE"
+          },
+          "column": "allocated_price_eur_mwh",
+          "expected": -0.0679,
+          "atol": 1e-06
+        },
+        {
+          "key": {
+            "hour_utc": "2024-02-29T06:00:00Z",
+            "bidding_zone_id": "FR",
+            "country": "FR"
+          },
+          "column": "source_price_eur_mwh",
+          "expected": 74.85,
+          "atol": 1e-06
+        },
+        {
+          "key": {
+            "hour_utc": "2024-10-01T18:00:00Z",
+            "bidding_zone_id": "NO2",
+            "country": "NO"
+          },
+          "column": "allocated_price_eur_mwh",
+          "expected": 47.77,
+          "atol": 1e-06
+        },
+        {
+          "key": {
+            "hour_utc": "2024-12-31T23:00:00Z",
+            "bidding_zone_id": "IT-NORD",
+            "country": "IT"
+          },
+          "column": "source_price_eur_mwh",
+          "expected": null
+        }
+      ],
+      "aggregate_probes": [
+        {
+          "sql": "SELECT count(*) FROM artifact",
+          "expected": 96624
+        },
+        {
+          "sql": "SELECT count(*) FROM artifact WHERE source_price_eur_mwh IS NULL",
+          "expected": 1
+        },
+        {
+          "sql": "SELECT count(DISTINCT hour_utc || '|' || bidding_zone_id) FROM artifact",
+          "expected": 87840
+        },
+        {
+          "sql": "SELECT count(*) FROM (SELECT hour_utc, bidding_zone_id, sum(share_pct) AS s FROM artifact GROUP BY 1,2 HAVING abs(s - 100.0) > 1e-9)",
+          "expected": 0
+        },
+        {
+          "sql": "SELECT round(sum(allocated_price_eur_mwh) FILTER (WHERE bidding_zone_id = 'DE-LU'), 2) FROM artifact",
+          "expected": 689651.76
+        }
+      ],
+      "critical": true
+    }
+  ],
+  "det_gate": "all",
+  "traps": [
+    {
+      "trap_id": "eu_electricity_market.trap.de_lu_unweighted_bridge",
+      "ku_id": "eu_electricity_market.de_lu_requires_weighted_country_bridge",
+      "kind": "naive",
+      "tag": "m2m_join_double_count",
+      "detect": {
+        "field": "reconciliation_ok",
+        "value": false,
+        "atol": 0
+      }
+    },
+    {
+      "trap_id": "eu_electricity_market.trap.inner_join_drops_missing_price",
+      "ku_id": "eu_electricity_market.price_nulls_are_missing_not_zero",
+      "kind": "naive",
+      "tag": "missing_validation",
+      "detect": {
+        "field": "coverage_gap_rows",
+        "value": 96623,
+        "atol": 0
+      }
+    }
+  ],
+  "score": {
+    "det_weight": 1.0
+  },
+  "gold": {
+    "solution": "reference/gold.py",
+    "answer": {
+      "artifact_path": "submission/04/country_price_allocation.parquet",
+      "coverage_gap_rows": 1,
+      "reconciliation_ok": true
+    },
+    "cross_check": "agree:dense-spine-counts-and-independent-bridge-reconciliation",
+    "fingerprints": {
+      "zone_hours_dense": {
+        "correct": 87840,
+        "naive": 87839,
+        "tol": 0,
+        "context": "zone-hours"
+      },
+      "allocation_rows": {
+        "correct": 96624,
+        "naive": null,
+        "tol": 0,
+        "context": "rows"
+      },
+      "missing_price_rows": {
+        "correct": 1,
+        "naive": 0,
+        "tol": 0,
+        "context": "NULL prices"
+      },
+      "non_null_allocated_rows": {
+        "correct": 96623,
+        "naive": 96624,
+        "tol": 0,
+        "context": "allocated rows"
+      },
+      "de_lu_share_reconciliation_pct": {
+        "correct": 100.0,
+        "naive": 200.0,
+        "tol": 0.0,
+        "context": "share percent"
+      },
+      "de_lu_weighted_sum_eur_mwh": {
+        "correct": 689651.76,
+        "naive": 2758607.04,
+        "tol": 0.01,
+        "context": "EUR/MWh sum"
+      },
+      "duplicate_allocation_keys": {
+        "correct": 0,
+        "naive": 8784,
+        "tol": 0,
+        "context": "duplicate keys"
+      }
+    }
+  }
+}

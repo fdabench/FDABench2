@@ -1,0 +1,185 @@
+{
+ "det": [
+  {
+   "field": "matched_rows",
+   "check": "numeric_tolerance",
+   "expected": 2558165,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "matched_applications",
+   "check": "numeric_tolerance",
+   "expected": 2558165,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unmatched_applications",
+   "check": "numeric_tolerance",
+   "expected": 276861,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "coverage_rate_pct",
+   "check": "numeric_tolerance",
+   "expected": 90.234,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.community_duplicate_profiles",
+   "ku_id": "us_mortgage.community_tract_duplicates",
+   "kind": "naive",
+   "detect": {
+    "field": "matched_rows",
+    "value": 2826951,
+    "atol": 0
+   },
+   "tag": "m2m_join_double_count"
+  },
+  {
+   "trap_id": "us_mortgage.trap.prefixed_tract_key",
+   "ku_id": "us_mortgage.community_tract_duplicates",
+   "kind": "naive",
+   "detect": {
+    "field": "matched_rows",
+    "value": 0,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  },
+  {
+   "trap_id": "us_mortgage.trap.union_replicated_applications",
+   "ku_id": "us_mortgage.replicated_application_tables",
+   "kind": "naive",
+   "detect": {
+    "field": "matched_rows",
+    "value": 7674495,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "c1",
+    "weight": 0.35,
+    "desc": "The analysis selects one HMDA application population for the 2020–2024 denominator.",
+    "anchors": {
+     "1.0": "States that fact_hmda_applications is the sole application population and that fact_applications and origination_applications are replicated layers, with the 2,835,026-row denominator reconciled.",
+     "0.5": "Uses the correct denominator but gives only partial evidence that the other layers are replicated.",
+     "0.0": "Unions the three application relations or uses a different denominator."
+    }
+   },
+   {
+    "id": "c2",
+    "weight": 0.4,
+    "desc": "The analysis preserves tract grain and the authoritative geography key before measuring coverage.",
+    "anchors": {
+     "1.0": "Explains that geography_communities is reduced to one row per census_tract_id and joined to dim_geography.census_tract; it distinguishes the 2,558,165 post-dedup rows from the 2,826,951 duplicated-profile result and does not use the prefixed census_tract_id join.",
+     "0.5": "Mentions deduplication or the tract key but omits one of the grain or wrong-key checks.",
+     "0.0": "Treats duplicate profiles as one-to-one without deduplication or joins on the prefixed identifier."
+    }
+   },
+   {
+    "id": "c3",
+    "weight": 0.25,
+    "desc": "The output makes row and entity coverage auditable and conserves the denominator.",
+    "anchors": {
+     "1.0": "Reports 2,558,165 matched rows, 2,558,165 distinct matched applications, and 276,861 unmatched applications, with matched plus unmatched equaling 2,835,026.",
+     "0.5": "Reports the three correct values but does not show the denominator reconciliation.",
+     "0.0": "Reports only a duplicated-row count, omits unmatched applications, or gives materially different coverage values."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "coverage_rate_pct": 90.234,
+   "matched_applications": 2558165,
+   "matched_rows": 2558165,
+   "unmatched_applications": 276861
+  },
+  "cross_check": "agree:deduplicated tract join and independent semi-join; coverage reconciles",
+  "fingerprints": {
+   "base_application_rows": {
+    "context": "application rows",
+    "correct": 2835026,
+    "naive": 8505078,
+    "tol": 0
+   },
+   "community_distinct_tracts": {
+    "context": "community tracts",
+    "correct": 5396,
+    "naive": 6593,
+    "tol": 0
+   },
+   "community_duplicate_rows": {
+    "context": "duplicate community rows",
+    "correct": 1197,
+    "naive": 0,
+    "tol": 0
+   },
+   "community_profile_rows": {
+    "context": "community profile rows",
+    "correct": 6593,
+    "naive": null,
+    "tol": 0
+   },
+   "coverage_conservation_rows": {
+    "context": "coverage rows",
+    "correct": 2835026,
+    "naive": null,
+    "tol": 0
+   },
+   "coverage_rate_pct": {
+    "context": "coverage percent",
+    "correct": 90.234,
+    "naive": null,
+    "tol": 0
+   },
+   "matched_application_entities": {
+    "context": "matched applications",
+    "correct": 2558165,
+    "naive": null,
+    "tol": 0
+   },
+   "matched_rows_after_dedup": {
+    "context": "matched association rows",
+    "correct": 2558165,
+    "naive": 2826951,
+    "tol": 0
+   },
+   "prefixed_key_matched_rows": {
+    "context": "tract-key matched rows",
+    "correct": 2558165,
+    "naive": 0,
+    "tol": 0
+   },
+   "triple_union_matched_rows": {
+    "context": "matched application rows",
+    "correct": 2558165,
+    "naive": 7674495,
+    "tol": 0
+   },
+   "unmatched_application_entities": {
+    "context": "unmatched applications",
+    "correct": 276861,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

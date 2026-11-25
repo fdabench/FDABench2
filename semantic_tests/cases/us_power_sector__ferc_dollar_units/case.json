@@ -1,0 +1,23 @@
+{
+ "case_id": "us_power_sector__ferc_dollar_units",
+ "space": "us_power_sector",
+ "def_id": "us_power_sector.doc.ferc_dollar_units",
+ "rule": "FERC Form 1 income-statement amounts (dollar_value) are reported in whole dollars, so they are summed as dollars and never rescaled as thousands of dollars.",
+ "quote": "Enter in whole numbers (dollars or MWH) only, except where otherwise noted.",
+ "doc_path": "output/documents/methodology/power_sector_data_methodology/raw/ferc_form1_instructions.pdf",
+ "doc_url": "https://web.archive.org/web/2023id_/https://www.ferc.gov/sites/default/files/2020-04/form-1.pdf",
+ "db": "${DATA_ROOT}/us_power_sector/output/duckdb/us_power_sector.duckdb",
+ "tables": [
+  "fact_ferc1_income_statement"
+ ],
+ "key_cols": [
+  "report_year",
+  "utility_type",
+  "income_type"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The unit scale of Form 1 amounts is stated only in the filing instructions; many financial datasets report in $000, so an analyst can plausibly rescale by 1000 and misstate every dollar total derived from the income statement."
+ },
+ "definition": "FERC Form 1 financial amounts are entered as whole dollars (unless otherwise noted), not thousands of dollars."
+}

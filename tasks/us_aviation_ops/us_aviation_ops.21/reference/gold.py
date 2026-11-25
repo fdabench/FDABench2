@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import json,duckdb
+DB=f"{_DATA_ROOT}/us_aviation_ops/output/duckdb/us_aviation_ops.duckdb"; c=duckdb.connect(DB,read_only=True)
+q="""WITH j AS (SELECT r.year_mfr,r.snapshot_date,m.mfr_mdl_code,m.cruising_speed_mph FROM dim_aircraft_registry r LEFT JOIN dim_aircraft_model m USING(mfr_mdl_code)), b AS (SELECT CASE WHEN year_mfr IS NULL THEN 'unknown' WHEN year_mfr<2000 THEN 'pre_2000' WHEN year_mfr<2010 THEN '2000s' WHEN year_mfr<2020 THEN '2010s' ELSE '2020_plus' END age_band,cruising_speed_mph,mfr_mdl_code,snapshot_date FROM j) SELECT age_band,count(*) n,count(*) FILTER(WHERE cruising_speed_mph=0) z FROM b GROUP BY age_band ORDER BY CASE age_band WHEN 'pre_2000' THEN 1 WHEN '2000s' THEN 2 WHEN '2010s' THEN 3 WHEN '2020_plus' THEN 4 ELSE 5 END"""
+rows=c.execute(q).fetchall(); audit=[{'age_band':band,'registry_rows':int(n),'zero_speed_rows':int(z),'zero_speed_share':round(int(z)/int(n),6) if n else 0.0} for band,n,z in rows]
+total,undated,linked=c.execute("SELECT count(*),count(*) FILTER(WHERE r.year_mfr IS NULL),count(*) FILTER(WHERE m.mfr_mdl_code IS NOT NULL) FROM dim_aircraft_registry r LEFT JOIN dim_aircraft_model m USING(mfr_mdl_code)").fetchone(); snap=str(c.execute('select max(snapshot_date) from dim_aircraft_registry').fetchone()[0])
+answer={'registry_rows':int(total),'undated_registry_rows':int(undated),'age_band_speed_coverage':audit,'model_linked_registry_rows':int(linked),'snapshot_date':snap,'snapshot_scope':'Loaded registry view'}
+fp={'registry_rows':{'correct':int(total),'naive':0,'tol':0,'context':'registry rows'},'undated_registry_rows':{'correct':int(undated),'naive':0,'tol':0,'context':'undated registry rows'},'model_linked_registry_rows':{'correct':int(linked),'naive':0,'tol':0,'context':'linked model rows'},'age_band_zero_speed_rows':{'correct':sum(x['zero_speed_rows'] for x in audit),'naive':0,'tol':0,'context':'age-band zero speed rows'},'snapshot_scope':{'correct':'Loaded registry view','naive':'Historical series','tol':0,'context':'snapshot scope'}}
+print(json.dumps({'task_id':'us_aviation_ops.21','answer':answer,'fingerprints':fp,'cross_check':'agree:registry-model age-cohort partition and snapshot dating'},sort_keys=True,separators=(',',':')))

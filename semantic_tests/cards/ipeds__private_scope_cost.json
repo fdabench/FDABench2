@@ -1,0 +1,192 @@
+{
+ "card_id": "ipeds__private_scope_cost",
+ "space": "ipeds",
+ "key_cols": [
+  "state"
+ ],
+ "metric": {
+  "name": "Average cost of attendance of private institutions by state (with national 'ALL' row)",
+  "description": "One value is the mean cost of attendance, in US dollars exactly as reported in cost_attendance, across private institutions — private nonprofit (control '2') and private for-profit (control '3') — located in that state that have a reported cost. The row with state = 'ALL' is the same mean over all such institutions pooled nationally, not an average of the state values.",
+  "unit": "USD (mean of institution-level cost_attendance; no conversion or scaling applied)",
+  "grain": [
+   {
+    "column": "state",
+    "meaning": "The institution's own state, read from fact_scorecard_institution.state and trimmed of leading/trailing spaces; one output row per distinct trimmed state value among the in-scope institutions (no join to any state or geography dimension, no filter on state, so a NULL or empty state would form its own group), plus one added row where state is the literal string 'ALL' holding the national average of the same in-scope institutions. Output has exactly two columns: state and value."
+   }
+  ],
+  "tables": [
+   "fact_scorecard_institution"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only private institutions are in scope: after TRIM removes surrounding spaces, control must equal the literal string '2' (private nonprofit) or '3' (private for-profit). Public institutions (control '1') and rows with any other, empty, or NULL control value are excluded (NULL fails the IN test).",
+   "misreading": "Read the metric as covering all institutions or only private nonprofits — e.g., include public (control '1') schools in the by-state comparison or drop for-profits — which changes every value; or compare control as a number and mishandle padded or NULL codes.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "cost_attendance is stored as text and is converted to a number with TRY_CAST to DOUBLE: numeric strings become numbers, while 'NA' (not available) and any other non-numeric text become NULL instead of raising an error; a NULL input stays NULL. Amounts are used exactly as reported, in US dollars, with no unit conversion.",
+   "misreading": "Assume cost_attendance is already numeric — a strict CAST would then fail on 'NA' — or convert 'NA' to 0 at load time instead of NULL, silently changing which rows qualify.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t01",
+    "t02",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Institutions without a usable cost_attendance (NULL after the cast, e.g. 'NA') are dropped before averaging: they count in neither the sum nor the divisor, and missing cost is never treated as 0 or imputed. Every reported value is therefore the average over private institutions with a known cost only, and this same exclusion applies to the national 'ALL' row.",
+   "misreading": "Keep all private institutions in the denominator, or fill missing costs with 0 or a state median, understating or distorting the average; or assume the number averaged equals the count of private institutions in the state.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The value is the simple unweighted arithmetic average (AVG) of institution-level cost_attendance within each group: every in-scope row of fact_scorecard_institution contributes once with equal weight — rows are not deduplicated on unitid (it is trimmed but never used downstream) and there is no weighting by enrollment or any other column.",
+   "misreading": "Compute an enrollment-weighted average, or pre-aggregate/deduplicate rows by unitid before averaging, producing a different mean.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The state key comes from the institution row itself — fact_scorecard_institution.state after TRIM (so ' CA' and 'CA' are one group) — with no join to a state dimension and no state filter. The output additionally contains one added row whose state is the literal string 'ALL': its value is the AVG recomputed over the same in-scope institution rows pooled across all states, not the average of the per-state values; 'ALL' is a label, not a state present in the data.",
+   "misreading": "Derive the national figure by averaging the state-level values, or treat the 'ALL' row as a real state and double-count it in national rollups, or join a state dimension that standardizes or merges state names before grouping.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "control IN ('2', '3')",
+   "ops": [
+    "drop_conjunct",
+    "drop_in_item"
+   ],
+   "mids": [
+    "m00",
+    "m13",
+    "m14"
+   ],
+   "tids": [
+    "t00",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT cost_attendance IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m15"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRY_CAST(cost_attendance AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t01",
+    "t02",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(cost_attendance)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_scorecard_institution.state",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

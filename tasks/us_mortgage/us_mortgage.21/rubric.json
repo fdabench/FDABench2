@@ -1,0 +1,74 @@
+{
+ "task_id": "us_mortgage.21",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The reported LTV average uses numeric values within the inclusive zero-to-one-hundred percent policy interval and rounds to three decimals.",
+   "fails_when": "Out-of-range LTV values enter the average or the rounded result disagrees with the valid-value calculation."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The reported included and excluded LTV counts partition the numeric LTV observations.",
+   "fails_when": "The counts omit numeric observations, include missing values, or fail to reconcile."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The findings identify the LTV range defect with its excluded-row magnitude and both valid and unfiltered means.",
+   "fails_when": "The LTV finding is missing or its magnitude or either mean disagrees with the population profile."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The calculation applies the 2020–2024 application window before profiling LTV and does not restrict LTV to observed-rate applications.",
+   "fails_when": "The LTV calculation uses a different window or an interest-rate availability denominator."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The findings distinguish the income reporting scale from dollar amounts and record the corresponding dollar total.",
+   "fails_when": "The income scale finding is missing or the unconverted total is described as dollars."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The findings locate the interest-rate missingness in action groups 3, 4, 5, and 7 and give their combined row magnitude.",
+   "fails_when": "Those groups are omitted, their rate values are described as observed, or the magnitude disagrees with their combined population."
+  }
+ ]
+}

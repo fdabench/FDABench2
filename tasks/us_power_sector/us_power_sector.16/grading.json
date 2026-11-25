@@ -1,0 +1,138 @@
+{
+ "det": [
+  {
+   "field": "boiler_rows",
+   "check": "numeric_tolerance",
+   "expected": 9264,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "distinct_plants",
+   "check": "numeric_tolerance",
+   "expected": 124,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "distinct_boilers",
+   "check": "numeric_tolerance",
+   "expected": 527,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 48,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "numeric_rows",
+   "check": "numeric_tolerance",
+   "expected": 9216,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "heat_range_low_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 2441948020.6,
+   "atol": 0.1,
+   "critical": true
+  },
+  {
+   "field": "heat_range_high_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 3784904984.5,
+   "atol": 0.1,
+   "critical": false
+  },
+  {
+   "field": "midpoint_heat_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 3113426502.5,
+   "atol": 0.1,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.16.trap.raw_units",
+   "ku_id": "us_power_sector.doc.eia923_fuel_mmbtu_units",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "midpoint_heat_mmbtu",
+    "value": 2322960306.0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_power_sector.16.trap.period_token",
+   "ku_id": "us_power_sector.eia923_dot_numeric_sentinel",
+   "kind": "naive",
+   "tag": "sentinel_coercion",
+   "detect": {
+    "field": "exception_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.16.trap.boiler_label_only",
+   "kind": "naive",
+   "tag": "wrong_identity_grain",
+   "detect": {
+    "field": "distinct_boilers",
+    "value": 246,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "boiler_rows": 9264,
+   "distinct_plants": 124,
+   "distinct_boilers": 527,
+   "exception_rows": 48,
+   "numeric_rows": 9216,
+   "heat_range_low_mmbtu": 2441948020.6,
+   "heat_range_high_mmbtu": 3784904984.5,
+   "midpoint_heat_mmbtu": 3113426502.5
+  },
+  "cross_check": "agree:row-level interval sum and fuel-group rollup",
+  "fingerprints": {
+   "fuel_rows": {
+    "context": "rows",
+    "correct": 1422528,
+    "naive": 0,
+    "tol": 0
+   },
+   "physical_units_total": {
+    "context": "reported units",
+    "correct": 125072187263.0,
+    "naive": 305212045041.0,
+    "tol": 0.1
+   },
+   "exception_rows": {
+    "context": "rows",
+    "correct": 48072,
+    "naive": 0,
+    "tol": 0
+   },
+   "total_heat_input_mmbtu": {
+    "context": "MMBtu",
+    "correct": 305212045041.0,
+    "naive": 125072187263.0,
+    "tol": 0.1
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

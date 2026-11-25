@@ -1,0 +1,170 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "net_generation",
+   "expected": 438074899.125,
+   "atol": 0.0005,
+   "critical": true,
+   "rtol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "storage_consumption",
+   "expected": -13051405.4,
+   "atol": 0.0005,
+   "critical": true,
+   "rtol": 1e-06
+  },
+  {
+   "field": "logical_observations",
+   "check": "numeric_tolerance",
+   "expected": 149329,
+   "atol": 0,
+   "critical": false,
+   "rtol": 0
+  },
+  {
+   "field": "source_record_surplus",
+   "check": "numeric_tolerance",
+   "expected": 597316,
+   "atol": 0,
+   "critical": false,
+   "rtol": 0
+  },
+  {
+   "field": "net_generation_without_storage",
+   "check": "numeric_tolerance",
+   "expected": 451126304.525,
+   "atol": 0.0005,
+   "critical": false,
+   "rtol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.08.raw_fivefold_sum",
+   "ku_id": "eu_electricity_market.generation_rows_repeat_fivefold",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "net_generation",
+    "value": 2190374495.625,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.08.absolute_storage",
+   "ku_id": "eu_electricity_market.pumped_storage_consumption_is_negative_load",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "storage_consumption",
+    "value": 13051405.4,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.08.exclude_storage",
+   "ku_id": "eu_electricity_market.pumped_storage_consumption_is_negative_load",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "net_generation",
+    "value": 451126304.525,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "deduplication_statement",
+    "weight": 0.5,
+    "desc": "The submitted implementation explains that five physical copies are collapsed to one timestamp/production-type observation before summing.",
+    "anchors": {
+     "1.0": "The five-copy grain and the collapse key are explicit.",
+     "0.5": "Deduplication is mentioned but the key or five-copy reason is incomplete.",
+     "0.0": "The implementation sums raw rows or gives no grain explanation."
+    }
+   },
+   {
+    "id": "storage_sign_statement",
+    "weight": 0.5,
+    "desc": "The submitted implementation explains that Hydro pumped storage consumption is storage load and its negative MWh remains in net generation.",
+    "anchors": {
+     "1.0": "The exact production type, negative sign, and inclusion in net generation are all explicit.",
+     "0.5": "Signed storage is recognized but its effect on net generation is not fully stated.",
+     "0.0": "Storage is made positive, excluded without qualification, or treated as ordinary generation."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "source_record_surplus": 597316,
+   "logical_observations": 149329,
+   "net_generation": 438074899.125,
+   "net_generation_without_storage": 451126304.525,
+   "storage_consumption": -13051405.4
+  },
+  "cross_check": "agree:avg_grouped_vs_distinct_copy_collapse",
+  "fingerprints": {
+   "de_2023_net_generation_mwh": {
+    "context": "2023 net generation MWh",
+    "correct": 321150887.325,
+    "naive": 330607570.35,
+    "tol": 0.001
+   },
+   "de_2024_duplicate_excess_rows": {
+    "context": "duplicate rows",
+    "correct": 597316,
+    "naive": 0,
+    "tol": 0
+   },
+   "de_2024_logical_rows": {
+    "context": "logical rows",
+    "correct": 149329,
+    "naive": 746645,
+    "tol": 0
+   },
+   "de_2024_net_generation_mwh": {
+    "context": "net generation MWh",
+    "correct": 438074899.125,
+    "naive": 2190374495.625,
+    "tol": 0.001
+   },
+   "de_2024_physical_rows": {
+    "context": "physical rows",
+    "correct": 746645,
+    "naive": 149329,
+    "tol": 0
+   },
+   "de_2024_storage_consumption_mwh": {
+    "context": "storage consumption MWh",
+    "correct": -13051405.4,
+    "naive": 13051405.4,
+    "tol": 0.001
+   },
+   "de_2024_without_storage_mwh": {
+    "context": "generation MWh",
+    "correct": 451126304.525,
+    "naive": 438074899.125,
+    "tol": 0.001
+   },
+   "de_2025_net_generation_mwh": {
+    "context": "2025 net generation MWh",
+    "correct": 433804891.975,
+    "naive": 446541330.25,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

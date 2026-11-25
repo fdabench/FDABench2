@@ -1,0 +1,70 @@
+{
+ "task_id": "us_aviation_ops.02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Cancellation coverage is evaluated on BTS records whose parsed Cancelled indicator equals one across 2023 through 2025.",
+   "fails_when": "Operated records enter the cancellation audit, or any of the three calendar years is omitted."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Each missing-delay share divides unavailable DepDelayMinutes or ArrDelayMinutes observations by the cancellation census before any imputation.",
+   "fails_when": "Either missingness numerator is measured after filling nulls, or either denominator contains noncancelled flights."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "A cancelled flight contributes to departure_observed_rows only if DepDelayMinutes parses as a number, including a measured zero.",
+   "fails_when": "A positive-only filter excludes observed zero delays, or null departure cells count as observations."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The annual cancellation audit contains chronological year rows whose cancellation counts and departure-observation counts each sum to the corresponding overall total.",
+   "fails_when": "An annual row is duplicated or omitted, or either partition sum disagrees with its overall count."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The KPI explanation distinguishes missing arrival information on a cancelled service from a measured departure delay recorded before that service was cancelled.",
+   "fails_when": "Cancellation is assumed to erase every departure observation, or one delay column is treated as evidence for both departure and arrival coverage."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The handoff retains unavailable cancellation delays as missing because replacing them with measured zeros would add unsupported observations to the delay average.",
+   "fails_when": "The recommendation zero-fills unavailable delays or claims that such imputation leaves the observed-delay denominator unchanged."
+  }
+ ]
+}

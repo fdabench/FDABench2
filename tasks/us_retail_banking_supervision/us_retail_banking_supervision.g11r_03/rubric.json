@@ -1,0 +1,93 @@
+{
+ "task_id": "us_retail_banking_supervision.g11r_03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Each source macro series retains its own observed start, end, and observation count within the requested period.",
+   "fails_when": "The histories are collapsed to the common panel or coverage is inferred from calendar duration."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Common-date coverage is computed from the intersection of dates observed by all source macro series after restricting the reporting window.",
+   "fails_when": "The analyst uses the date union, excludes a short-history series, or includes observations outside the requested period."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The synchronized observation count and retention percentage reconcile to the available long-format observations.",
+   "fails_when": "Available observations are reported as synchronized observations, or retention divides by the number of dates instead of observation rows."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The comparison recommendation supports the synchronized briefing and is consistent with the measured common-date coverage.",
+   "fails_when": "The answer recommends separate series histories for a synchronized comparison despite an available common panel."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis inventories series-specific histories before assessing the synchronized panel.",
+   "fails_when": "An all-series inner join is used as the source inventory and silently discards earlier or higher-frequency observations."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The note explains how synchronization changes both the retained historical window and the observation coverage.",
+   "fails_when": "The note claims that synchronizing dates preserves the full history or treats date coverage and row retention as interchangeable."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Coverage is assessed at the source observation grain, keeping date presence distinct from the numerical contents of the observations.",
+   "fails_when": "Coverage silently excludes nonnumeric observations or counts only values suitable for numerical aggregation."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The coverage note agrees with the structured answer and orders the series by their source labels.",
+   "fails_when": "The note is absent, contradicts the answer, invents labels, or omits a series."
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "case": "ny_labor_market__laus_resident_placework",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What was New York County's percentage share (0 to 100) of total county employment across the five counties of New York City (Bronx, Kings, New York, Queens, and Richmond counties) in June 2024?",
+   "gold": "SELECT\n    100.0 * SUM(CASE WHEN c.county_name = 'New York County' THEN f.value ELSE 0 END) / SUM(f.value) AS ny_county_share_pct\nFROM xw_ny_county_fips c\nJOIN xw_laus_series_area x\n    ON c.county_fips = x.county_fips\nJOIN fact_laus_monthly_ny f\n    ON TRIM(f.series_id) = TRIM(x.series_id)\nWHERE c.county_name IN ('Bronx County', 'Kings County', 'New York County', 'Queens County', 'Richmond County')\n  AND RIGHT(TRIM(x.series_id), 2) = '05'\n  AND f.year = 2024\n  AND f.period = 'M06'",
+   "gold_base": 21.94735101144272,
+   "naive": "SELECT\n    100.0 * SUM(CASE WHEN c.county_name = 'New York County' THEN CAST(q.month3_emplvl AS DOUBLE) ELSE 0 END) / SUM(CAST(q.month3_emplvl AS DOUBLE)) AS ny_county_share_pct\nFROM xw_ny_county_fips c\nJOIN fact_qcew_quarterly_ny q\n    ON c.county_fips = q.area_fips\nWHERE c.county_name IN ('Bronx County', 'Kings County', 'New York County', 'Queens County', 'Richmond County')\n  AND q.year = 2024\n  AND q.qtr = '2'\n  AND q.own_code = '0'\n  AND q.industry_code = '10'",
+   "naive_reason": "An analyst who does not know the county employment rule uses QCEW total covered payroll jobs at establishments located in each county (`month3_emplvl` in Q2 for June, `own_code = '0'`, `industry_code = '10'`), which heavily inflates Manhattan (New York County) due to commuters from the outer boroughs and suburbs, rather than using the LAUS residence-based count of employed residents (measure 05).",
+   "naive_base": 53.327482374056814,
+   "heldout": {
+    "description": "Revised QCEW Q2 2024 benchmark records arrive for New York County with updated payroll employment counts.",
+    "sql": [
+     "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE ('2500000' AS month3_emplvl) FROM fact_qcew_quarterly_ny WHERE area_fips = '36061' AND year = 2024 AND qtr = '2' AND own_code = '0' AND industry_code = '10' LIMIT 1"
+    ]
+   },
+   "gold_held": 21.94735101144272,
+   "naive_held": 69.63886102322711
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many New York State counties had county employment of at least 150,000 in June 2024?",
+   "gold": "SELECT\n    COUNT(*) AS counties_at_least_150k\nFROM xw_ny_county_fips c\nJOIN xw_laus_series_area x\n    ON c.county_fips = x.county_fips\nJOIN fact_laus_monthly_ny f\n    ON TRIM(f.series_id) = TRIM(x.series_id)\nWHERE RIGHT(TRIM(x.series_id), 2) = '05'\n  AND f.year = 2024\n  AND f.period = 'M06'\n  AND f.value >= 150000",
+   "gold_base": 14.0,
+   "naive": "SELECT\n    COUNT(*) AS counties_at_least_150k\nFROM xw_ny_county_fips c\nJOIN fact_qcew_quarterly_ny q\n    ON c.county_fips = q.area_fips\nWHERE q.year = 2024\n  AND q.qtr = '2'\n  AND q.own_code = '0'\n  AND q.industry_code = '10'\n  AND CAST(q.month3_emplvl AS DOUBLE) >= 150000",
+   "naive_reason": "Without the business rule, an analyst counts counties where QCEW establishment payroll employment in June 2024 (`month3_emplvl` in Q2 2024) is at least 150,000, which misses commuter residence counties like Richmond County (232,958 employed residents vs. 137,193 payroll jobs) and Rockland County (158,755 employed residents vs. 140,967 payroll jobs), returning 12 instead of 14.",
+   "naive_base": 12.0,
+   "heldout": {
+    "description": "Late Q2 2024 QCEW filings add an establishment payroll record for Saratoga County above the 150,000 threshold.",
+    "sql": [
+     "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE ('36091' AS area_fips, '155000' AS month3_emplvl) FROM fact_qcew_quarterly_ny WHERE area_fips = '36001' AND year = 2024 AND qtr = '2' AND own_code = '0' AND industry_code = '10' LIMIT 1"
+    ]
+   },
+   "gold_held": 14.0,
+   "naive_held": 13.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the difference in the civilian labor force between Erie County and Monroe County (Erie minus Monroe) in June 2024 according to LAUS?",
+   "gold": "SELECT\n    SUM(CASE WHEN c.county_name = 'Erie County' THEN f.value END) -\n    SUM(CASE WHEN c.county_name = 'Monroe County' THEN f.value END) AS labor_force_diff\nFROM xw_ny_county_fips c\nJOIN xw_laus_series_area x\n    ON c.county_fips = x.county_fips\nJOIN fact_laus_monthly_ny f\n    ON TRIM(f.series_id) = TRIM(x.series_id)\nWHERE c.county_name IN ('Erie County', 'Monroe County')\n  AND RIGHT(TRIM(x.series_id), 2) = '06'\n  AND f.year = 2024\n  AND f.period = 'M06'",
+   "gold_base": 91206.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

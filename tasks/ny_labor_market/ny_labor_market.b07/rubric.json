@@ -1,0 +1,81 @@
+{
+ "task_id": "ny_labor_market.b07",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The insured unemployment rate uses continued claims as the numerator and covered employment as the denominator.",
+   "fails_when": "Fails when initial claims or labor force replaces either ETA measure."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow applies the ETA 539 handbook equation for c19, including the percent scaling, to the all-program week-ending record.",
+   "fails_when": "Fails when the published rounded rate is copied without recomputing or the formula uses a different ETA column."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The initial-claims incidence is shown only as a comparator using the same covered-employment denominator.",
+   "fails_when": "Fails when initial claims are presented as the official insured-rate numerator."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The continued-claims numerator is the claims count used in the official rate calculation.",
+   "fails_when": "Fails when the numerator is the initial-claims count or a sum across program rows."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The covered-employment denominator is shared by the official rate and the initial-claims diagnostic.",
+   "fails_when": "Fails when either rate uses labor force, a different week, or a denominator from another program row."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The query restricts the source record to the all-program row for the requested report week before calculating either percentage.",
+   "fails_when": "Fails when multiple program codes are aggregated or a filed week is substituted for the report week."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation distinguishes a stock of continued claims from the new-claims incidence diagnostic.",
+   "fails_when": "Fails when the two rates are described as interchangeable measures of the same event."
+  }
+ ]
+}

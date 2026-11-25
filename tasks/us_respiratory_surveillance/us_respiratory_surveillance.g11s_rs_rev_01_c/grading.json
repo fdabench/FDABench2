@@ -1,0 +1,187 @@
+{
+ "det": [
+  {
+   "id": "d_components_per_formulation",
+   "field": "components_per_formulation",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_b_components_per_formulation",
+   "field": "b_components_per_formulation",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_egg_components",
+   "field": "egg_components",
+   "check": "list_exact",
+   "expected": [
+    "A/Victoria/4897/2022",
+    "A/Thailand/8/2022",
+    "B/Austria/1359417/2021"
+   ],
+   "critical": false
+  },
+  {
+   "id": "d_cell_recombinant_components",
+   "field": "cell_recombinant_components",
+   "check": "list_exact",
+   "expected": [
+    "A/Wisconsin/67/2022",
+    "A/Massachusetts/18/2022",
+    "B/Austria/1359417/2021"
+   ],
+   "critical": false
+  },
+  {
+   "id": "d_source_document",
+   "field": "source_document",
+   "check": "field_equals",
+   "expected": "output/documents/public_health_communication/cdc_mmwr_rr/raw/rr7305a1_acip_flu_2024_25.html",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_c.other_rule.components_per_formulation",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "components_per_formulation",
+    "value": 4,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_c.other_rule.b_components_per_formulation",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "b_components_per_formulation",
+    "value": 2,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_c.other_rule.egg_components",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "egg_components",
+    "value": [
+     "A/Victoria/4897/2022",
+     "A/Darwin/9/2021",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_c.other_rule.cell_recombinant_components",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "cell_recombinant_components",
+    "value": [
+     "A/Wisconsin/67/2022",
+     "A/Darwin/6/2021",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_c.other_rule.source_document",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "source_document",
+    "value": "output/documents/public_health_communication/cdc_mmwr_rr/raw/rr7202a1_acip_flu_2023_24.html",
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "components_per_formulation": 3,
+   "b_components_per_formulation": 1,
+   "egg_components": [
+    "A/Victoria/4897/2022",
+    "A/Thailand/8/2022",
+    "B/Austria/1359417/2021"
+   ],
+   "cell_recombinant_components": [
+    "A/Wisconsin/67/2022",
+    "A/Massachusetts/18/2022",
+    "B/Austria/1359417/2021"
+   ],
+   "source_document": "output/documents/public_health_communication/cdc_mmwr_rr/raw/rr7305a1_acip_flu_2024_25.html"
+  },
+  "fingerprints": {
+   "components_per_formulation": {
+    "correct": 3,
+    "naive": 4,
+    "tol": 0.01,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "b_components_per_formulation": {
+    "correct": 1,
+    "naive": 2,
+    "tol": 0.01,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "egg_components": {
+    "correct": [
+     "A/Victoria/4897/2022",
+     "A/Thailand/8/2022",
+     "B/Austria/1359417/2021"
+    ],
+    "naive": [
+     "A/Victoria/4897/2022",
+     "A/Darwin/9/2021",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "tol": 0,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "cell_recombinant_components": {
+    "correct": [
+     "A/Wisconsin/67/2022",
+     "A/Massachusetts/18/2022",
+     "B/Austria/1359417/2021"
+    ],
+    "naive": [
+     "A/Wisconsin/67/2022",
+     "A/Darwin/6/2021",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "tol": 0,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "source_document": {
+    "correct": "output/documents/public_health_communication/cdc_mmwr_rr/raw/rr7305a1_acip_flu_2024_25.html",
+    "naive": "output/documents/public_health_communication/cdc_mmwr_rr/raw/rr7202a1_acip_flu_2023_24.html",
+    "tol": 0,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

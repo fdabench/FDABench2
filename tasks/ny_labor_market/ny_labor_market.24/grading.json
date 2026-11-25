@@ -1,0 +1,159 @@
+{
+ "det": [
+  {
+   "id": "cell_count",
+   "field": "cell_count",
+   "check": "numeric_tolerance",
+   "expected": 21860,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "findings_match",
+   "field": "findings",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "defect_kind",
+    "location"
+   ],
+   "magnitude_field": "magnitude",
+   "magnitude_rtol": 0.0,
+   "min_recall": 1.0,
+   "min_precision": 1.0,
+   "critical": true
+  },
+  {
+   "id": "mean_impact",
+   "field": "mean_impact",
+   "check": "numeric_tolerance",
+   "expected": 11.065639,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "id": "published_cells",
+   "field": "published_cells",
+   "check": "numeric_tolerance",
+   "expected": 2741386,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "published_mean_establishments",
+   "field": "published_mean_establishments",
+   "check": "numeric_tolerance",
+   "expected": 1398.768666,
+   "critical": true,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.24.cell_count_naive",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "cell_count",
+    "value": 21859,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.24.published_mean_establishments_naive",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "published_mean_establishments",
+    "value": 1387.703026,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "cell_count": 21860,
+   "findings": [
+    {
+     "defect_kind": "confidentiality_sentinel",
+     "expected_treatment": "exclude_suppressed_from_average_retain_disclosure_flag",
+     "location": "fact_qcew_quarterly_ny.qtrly_estabs",
+     "magnitude": 21860,
+     "mean_impact": 11.065639
+    },
+    {
+     "defect_kind": "zero_coercion_bias",
+     "expected_treatment": "exclude_suppressed_from_average_retain_disclosure_flag",
+     "location": "fact_qcew_quarterly_ny.establishment_average",
+     "magnitude": 11.065639,
+     "mean_impact": 11.065639
+    },
+    {
+     "defect_kind": "audit_flag_loss",
+     "expected_treatment": "exclude_suppressed_from_average_retain_disclosure_flag",
+     "location": "fact_qcew_quarterly_ny.disclosure_code",
+     "magnitude": 21860,
+     "mean_impact": 11.065639
+    }
+   ],
+   "mean_impact": 11.065639,
+   "published_cells": 2741386,
+   "published_mean_establishments": 1398.768666
+  },
+  "cross_check": "agree:disclosure partition sum and direct marker count; dash cells are missing, ownership rows retained",
+  "fingerprints": {
+   "confidential_policy_rules": {
+    "context": "confidential rules",
+    "correct": 3,
+    "naive": 0,
+    "tol": 0
+   },
+   "dash_rows_with_zero_estabs": {
+    "context": "qtrly_estabs cells",
+    "correct": 21860,
+    "naive": 0,
+    "tol": 0
+   },
+   "establishment_partition_rows": {
+    "context": "rows",
+    "correct": 2741386,
+    "naive": 2763246,
+    "tol": 0
+   },
+   "establishment_snapshot_rows": {
+    "context": "rows",
+    "correct": 2763246,
+    "naive": null,
+    "tol": 0
+   },
+   "ownership_collapsed_suppressed_cells": {
+    "context": "cells",
+    "correct": 21860,
+    "naive": 21859,
+    "tol": 0
+   },
+   "suppressed_cells": {
+    "context": "cells",
+    "correct": 21860,
+    "naive": 0,
+    "tol": 0
+   },
+   "suppressed_zero_mean": {
+    "context": "establishments",
+    "correct": 1398.768666,
+    "naive": 1387.703026,
+    "tol": 1e-06
+   },
+   "suppressed_zero_mean_shift": {
+    "context": "mean establishments",
+    "correct": 11.065639,
+    "naive": 0.0,
+    "tol": 1e-06
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

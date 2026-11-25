@@ -1,0 +1,71 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r1-12_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The March table contains separate provider rows with TLC business names and ascending vendor identifiers.",
+   "fails_when": "Fails when a rare provider is omitted, merged, or left as a numeric-only label."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The provider rows reconcile trip volume and pickup-zone Manhattan volume to the complete March population.",
+   "fails_when": "Fails when the denominator drops provider 6 or 7, or Manhattan is derived from dropoff geography."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The share values use the complete monthly yellow row count and are not renormalized after provider selection.",
+   "fails_when": "Fails when shares are calculated over only the displayed high-volume providers or over Manhattan pickups."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The workflow resolves VendorID through the TLC provider dictionary before grouping and retains every observed code.",
+   "fails_when": "Fails when the dictionary is skipped or rare codes are discarded before aggregation."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The pickup geography comes from a left join of PULocationID to dim_taxi_zone and its borough attribute.",
+   "fails_when": "Fails when a dropoff join or an inner join supplies the Manhattan count."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The mapping rule and full-row denominator make the monthly provider coverage auditable.",
+   "fails_when": "Fails when the answer cannot explain how unmapped or low-volume observations were handled."
+  }
+ ]
+}

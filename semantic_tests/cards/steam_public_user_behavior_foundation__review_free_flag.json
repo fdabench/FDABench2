@@ -1,0 +1,191 @@
+{
+ "card_id": "steam_public_user_behavior_foundation__review_free_flag",
+ "space": "steam_public_user_behavior_foundation",
+ "key_cols": [
+  "steam_appid",
+  "review_created_month"
+ ],
+ "metric": {
+  "name": "Free-acquisition Steam reviews",
+  "description": "For one game (steam_appid) and one review-creation month (review_created_month): the number of that game's Steam reviews, counted once per review identifier (recommendationid), that were written by reviewers who ticked Steam's 'received for free' checkbox - i.e. reviews from players who received their copy for free (giveaway, promo key). Simply not having bought the game on Steam (steam_purchase = false, e.g. a key-reseller or retail copy) is still a paid copy and is NOT counted. Game-months whose reviews are all paid still appear in the output, with value 0.",
+  "unit": "count of reviews (emitted as DOUBLE in the column 'value')",
+  "grain": [
+   {
+    "column": "steam_appid",
+    "meaning": "Steam application ID of the reviewed game, read as text from fact_steam_review.steam_appid with surrounding whitespace trimmed; it is the value on the single row retained per recommendationid after deduplication, so a review recorded under several games is attributed to the game whose trimmed steam_appid comes first in ascending text (string) order."
+   },
+   {
+    "column": "review_created_month",
+    "meaning": "Creation month of the review, read as text from fact_steam_review.review_created_month with surrounding whitespace trimmed, taken from that same retained row; the output has one row per distinct (steam_appid, review_created_month) pair that has at least one retained review, including pairs whose value is 0."
+   }
+  ],
+  "tables": [
+   "fact_steam_review"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Reviews without an identifier are excluded: any fact_steam_review row whose recommendationid is NULL on the raw, untrimmed value is dropped before any other step, so it contributes to no game-month.",
+   "misreading": "An analyst would plausibly keep reviews with a missing recommendationid, letting them add to their game's monthly total or fall into a blank/'unknown' ID bucket, inflating the metric.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "One review = one recommendationid: after trimming, all rows sharing the same recommendationid are collapsed to the single row whose trimmed steam_appid sorts first in ascending text (lexicographic) order, e.g. '1000' before '99'; if the appids also tie, an arbitrary one of the tied rows is kept. The retained row's steam_appid and review_created_month are what the review is attributed to.",
+   "misreading": "An analyst would plausibly aggregate the raw rows without deduplicating, double-counting reviews that appear several times, or keep a different duplicate (latest row, highest appid, or dedupe on recommendationid plus steam_appid), shifting reviews between games or months.",
+   "sites": [
+    "s4",
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Free acquisition is defined solely by the 'received for free' checkbox: a review counts only when received_for_free is true. steam_purchase is normalized with the same trim, lowercase and boolean cast but is deliberately not used - steam_purchase = false only means the copy was not bought on Steam (key reseller, retail box) and is still a paid copy, never a free one.",
+   "misreading": "An analyst would plausibly define 'free' as 'not purchased on Steam' (steam_purchase = false), or count a review as free if either flag hints at it, pulling key-reseller and retail purchases into the metric and materially inflating it.",
+   "sites": [
+    "s5",
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The 'received for free' flag arrives as text and must be normalized before the true-test: strip surrounding whitespace, lowercase, then TRY_CAST to BOOLEAN (DuckDB text-to-boolean rules, e.g. ' True ' becomes true). Values that fail to cast (e.g. 'yes', 'n/a') become NULL, and NULL, like false, fails the received_for_free IS TRUE test - so such reviews are treated as not free instead of raising an error.",
+   "misreading": "An analyst would plausibly compare the raw string to 'true' exactly, missing entries like 'True' or ' true ' and undercounting, or would let unparsable values crash or void the whole load rather than silently treating them as not free.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The value is a plain count of free-acquisition reviews over the full review base: the deduplicated reviews are left-joined to their free-acquisition subset on the trimmed recommendationid alone (at most one match per review, since both sides hold one row per recommendationid), grouped by the retained row's steam_appid and review_created_month, and the count is taken on the joined side's recommendationid so reviews without a free copy contribute 0. Every game-month with at least one retained review therefore appears in the output (0 when none of its reviews is free); game-months with no reviews at all do not appear. Rows are returned ordered by steam_appid then review_created_month.",
+   "misreading": "An analyst would plausibly read this as the share or percentage of free reviews, inner-join so game-months with no free reviews disappear instead of showing 0, or count all reviews (counting every row) instead of only the free-acquisition ones.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "LEFT JOIN free_acquisition_reviews AS f ON f.recommendationid = d.recommendation",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "COUNT(f.recommendationid)",
+   "ops": [
+    "count_col_to_star"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT recommendationid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "ROW_NUMBER() OVER (PARTITION BY recommendationid ORDER BY steam_appid) = 1",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "received_for_free IS TRUE",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "TRY_CAST(LOWER(TRIM(received_for_free)) AS BOOLEAN)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "TRY_CAST(LOWER(TRIM(steam_purchase)) AS BOOLEAN)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "fact_steam_review.steam_appid",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11v_tsa_rev_01_p2",
+ "title": "Archived picker QA plan",
+ "type": "report",
+ "persona_context": "You manage taxonomy operations and release planning for business stakeholders.",
+ "question": "QA Operations needs a staffing plan for validating the archived Events and Attractions picker across supported locales and devices. Calculate the test workload and batching plan from the archived taxonomy. Cover three locales and two device types at five minutes per case, in batches of 25 cases.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "test_cases": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "Total picker test cases planned.",
+     "critical": true
+    },
+    "review_batches": {
+     "type": "number",
+     "unit": "batches",
+     "rounding": "integer",
+     "desc": "Number of review batches at the stated capacity."
+    },
+    "reviewer_hours": {
+     "type": "number",
+     "unit": "hours",
+     "rounding": "2 decimal places",
+     "desc": "Estimated reviewer time for the planned cases."
+    },
+    "unused_batch_capacity": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "Unallocated capacity across review batches."
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "det": [
+  {
+   "id": "pool_allowed",
+   "field": "pool_allowed",
+   "check": "field_equals",
+   "expected": false,
+   "critical": true
+  },
+  {
+   "id": "clinical_percent",
+   "field": "clinical_percent",
+   "check": "numeric_tolerance",
+   "expected": 6.161318,
+   "critical": true,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "public_health_percent",
+   "field": "public_health_percent",
+   "check": "numeric_tolerance",
+   "expected": 4.563578,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "combined_stream_percent",
+   "field": "combined_stream_percent",
+   "check": "numeric_tolerance",
+   "expected": 5.553375,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "source_reconciliation",
+   "field": "source_reconciliation",
+   "check": "list_exact",
+   "expected": [
+    {
+     "excluded_rows": 1892,
+     "positives": 2396644,
+     "source": "cdc_fluview_nrevss",
+     "specimens": 52516780,
+     "usable_rows": 3784
+    },
+    {
+     "excluded_rows": 26556,
+     "positives": 5268107,
+     "source": "cdc_resp_naat_positivity",
+     "specimens": 85502919,
+     "usable_rows": 12666
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.12.pooling",
+   "ku_id": "us_respiratory_surveillance.doc.virology_lab_separation",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "clinical_percent",
+    "value": 5.553375,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.12.source_swap",
+   "ku_id": "us_respiratory_surveillance.doc.virology_lab_separation",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "clinical_percent",
+    "value": 4.563578,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.12.unweighted_stream_rates",
+   "ku_id": "us_respiratory_surveillance.doc.virology_lab_separation",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "combined_stream_percent",
+    "value": 5.362448,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "clinical_percent": 6.161318,
+   "combined_stream_percent": 5.553375,
+   "pool_allowed": false,
+   "public_health_percent": 4.563578,
+   "source_reconciliation": [
+    {
+     "excluded_rows": 1892,
+     "positives": 2396644,
+     "source": "cdc_fluview_nrevss",
+     "specimens": 52516780,
+     "usable_rows": 3784
+    },
+    {
+     "excluded_rows": 26556,
+     "positives": 5268107,
+     "source": "cdc_resp_naat_positivity",
+     "specimens": 85502919,
+     "usable_rows": 12666
+    }
+   ]
+  },
+  "cross_check": "Python source ledgers agree with SQL paired-count sums",
+  "fingerprints": {
+   "pooling": {
+    "correct": 6.161318,
+    "field": "clinical_percent",
+    "naive": 5.553375,
+    "tol": 1e-06
+   },
+   "source_swap": {
+    "correct": 6.161318,
+    "field": "clinical_percent",
+    "naive": 4.563578,
+    "tol": 1e-06
+   },
+   "unweighted_stream_rates": {
+    "correct": 5.553375,
+    "field": "combined_stream_percent",
+    "naive": 5.362448,
+    "tol": 1e-06
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "task_id": "us_mortgage.g11k_mtg-r1-05_t1",
+ "title": "Reconcile local context coverage",
+ "type": "analyze",
+ "persona_context": "Origination Operations",
+ "question": "Origination Operations is checking the 2023 lender coverage slice. Report the local context row count and represented population, along with the combined number of local context and application records in that same year.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "local_context_rows": {
+     "type": "number",
+     "desc": "Number of local context records in the requested review year.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "population_total": {
+     "type": "number",
+     "desc": "Population represented by those local context records, summed to whole people.",
+     "unit": "people",
+     "rounding": "integer"
+    },
+    "source_rows": {
+     "type": "number",
+     "desc": "Combined count of local context and application records for the requested review year.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

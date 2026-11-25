@@ -1,0 +1,93 @@
+{
+ "task_id": "nyc_urban_mobility.d01",
+ "title": "Label yellow technology providers",
+ "type": "reconciliation",
+ "persona_context": "You are a TLC data analyst preparing a provider reconciliation for January 2024 yellow-taxi operations.",
+ "question": "The TLC data team is reconciling January 2024 yellow-taxi technology activity before publishing the monthly operations pack. Preserve every provider represented in the file, attach its documented label, and make the provider shares reconcile to the complete trip population.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "provider_breakdown": {
+     "type": "list",
+     "desc": "One row for every provider code observed in January 2024, ordered by provider code; each row gives the code, its documented provider name, trip-row count, and percentage of all January rows. Each item carries the keys provider_name, share_pct, trip_count, vendor_id.",
+     "membership": "Include every distinct provider code present in the source file.",
+     "item_fields": {
+      "provider_name": {
+       "type": "string",
+       "desc": "Provider name of the item."
+      },
+      "share_pct": {
+       "type": "number",
+       "desc": "Share percent of the item."
+      },
+      "trip_count": {
+       "type": "number",
+       "desc": "Trip count of the item."
+      },
+      "vendor_id": {
+       "type": "number",
+       "desc": "Vendor id of the item."
+      }
+     }
+    },
+    "total_trips": {
+     "type": "integer",
+     "desc": "Total yellow-taxi trip rows recorded for January 2024.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "provider_group_count": {
+     "type": "integer",
+     "desc": "Number of provider groupings represented in the January records.",
+     "unit": "groups",
+     "rounding": "integer"
+    },
+    "group_sum_rows": {
+     "type": "integer",
+     "desc": "Sum of trip counts across the reported provider rows.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "conservation_delta_rows": {
+     "type": "integer",
+     "desc": "Difference between the January row total and the reported provider-row counts.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unmapped_vendor_rows": {
+     "type": "integer",
+     "desc": "January rows for which no reference label was matched.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "legend_code_count": {
+     "type": "integer",
+     "desc": "Number of entries consulted in the provider reference.",
+     "unit": "codes",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 18,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

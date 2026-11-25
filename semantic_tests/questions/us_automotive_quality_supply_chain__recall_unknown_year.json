@@ -1,0 +1,74 @@
+{
+ "case": "us_automotive_quality_supply_chain__recall_unknown_year",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In our recall campaign records, what is the average number of recall rows per distinct model year for BMW?",
+   "gold": "SELECT COUNT(*) * 1.0 / COUNT(DISTINCT model_year)\nFROM fact_recall_campaign\nWHERE make = 'BMW'\n  AND model_year <> '9999'",
+   "gold_base": 392.74074074074076,
+   "naive": "SELECT COUNT(*) * 1.0 / COUNT(DISTINCT model_year)\nFROM fact_recall_campaign\nWHERE make = 'BMW'",
+   "naive_reason": "The analyst computes the average recall rows per model year across all BMW rows without filtering out the sentinel model_year '9999' (unknown or not applicable), inflating both the numerator by 36 rows and the denominator by 1 distinct model year.",
+   "naive_base": 380.0,
+   "heldout": {
+    "description": "Additional equipment recall document index rows for BMW with unknown model year ('9999') arrive in the next data load.",
+    "sql": [
+     "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_heldout_bmw_' || ROW_NUMBER() OVER () AS recall_row_id, '9999' AS model_year) FROM fact_recall_campaign WHERE make = 'BMW' AND model_year = '9999' LIMIT 10"
+    ]
+   },
+   "gold_held": 392.74074074074076,
+   "naive_held": 380.35714285714283
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many component families in our component code dimension have recall campaign records across at least 21 distinct model years?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT dc.component_family\n    FROM fact_recall_campaign f\n    JOIN dim_component_code dc ON f.component = dc.component_name\n    WHERE f.model_year <> '9999'\n    GROUP BY dc.component_family\n    HAVING COUNT(DISTINCT f.model_year) >= 21\n) t",
+   "gold_base": 3.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT dc.component_family\n    FROM fact_recall_campaign f\n    JOIN dim_component_code dc ON f.component = dc.component_name\n    GROUP BY dc.component_family\n    HAVING COUNT(DISTINCT f.model_year) >= 21\n) t",
+   "naive_reason": "The analyst counts distinct model_year values per component family directly without excluding the sentinel '9999', causing SEATS and STEERING (each having 20 valid model years plus '9999') to be mistakenly included above the 21-model-year threshold.",
+   "naive_base": 5.0,
+   "heldout": {
+    "description": "New equipment-level recall records for the VISIBILITY component family arrive for model year '1995' and '1996' alongside records with sentinel model year '9999'.",
+    "sql": [
+     "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_heldout_vis_1995_' || ROW_NUMBER() OVER () AS recall_row_id, '1995' AS model_year) FROM fact_recall_campaign WHERE component = 'VISIBILITY' LIMIT 1",
+     "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_heldout_vis_1996_' || ROW_NUMBER() OVER () AS recall_row_id, '1996' AS model_year) FROM fact_recall_campaign WHERE component = 'VISIBILITY' LIMIT 1",
+     "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_heldout_vis_9999_' || ROW_NUMBER() OVER () AS recall_row_id, '9999' AS model_year) FROM fact_recall_campaign WHERE component = 'VISIBILITY' LIMIT 2"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 6.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In our recall campaign records, what is the difference between TOYOTA and MERCEDES-BENZ in the number of distinct model years with recall rows (TOYOTA minus MERCEDES-BENZ)?",
+   "gold": "SELECT\n    COUNT(DISTINCT CASE WHEN make = 'TOYOTA' THEN model_year END)\n    - COUNT(DISTINCT CASE WHEN make = 'MERCEDES-BENZ' THEN model_year END)\nFROM fact_recall_campaign\nWHERE make IN ('TOYOTA', 'MERCEDES-BENZ')\n  AND model_year <> '9999'",
+   "gold_base": 2.0,
+   "naive": "SELECT\n    COUNT(DISTINCT CASE WHEN make = 'TOYOTA' THEN model_year END)\n    - COUNT(DISTINCT CASE WHEN make = 'MERCEDES-BENZ' THEN model_year END)\nFROM fact_recall_campaign\nWHERE make IN ('TOYOTA', 'MERCEDES-BENZ')",
+   "naive_reason": "The analyst counts distinct model_year values for TOYOTA and MERCEDES-BENZ without excluding the sentinel '9999'; currently neither make has any '9999' rows, so both queries return 2 (26 minus 24).",
+   "naive_base": 2.0,
+   "heldout": {
+    "description": "Late-filed equipment recall notices for TOYOTA with unknown model year ('9999') are ingested in the next batch.",
+    "sql": [
+     "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_heldout_toyota_9999_' || ROW_NUMBER() OVER () AS recall_row_id, '24E099' AS nhtsa_campaign_number, '9999' AS model_year, '24E' AS recall_type) FROM fact_recall_campaign WHERE make = 'TOYOTA' LIMIT 5"
+    ]
+   },
+   "gold_held": 2.0,
+   "naive_held": 3.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across all recall campaign records (regardless of whether a specific vehicle model year is applicable), what is the ratio of distinct NHTSA campaign numbers for equipment recalls (recall type ending in 'E') to distinct NHTSA campaign numbers for tire recalls (recall type ending in 'T')?",
+   "gold": "SELECT\n    COUNT(DISTINCT CASE WHEN recall_type LIKE '%E' THEN nhtsa_campaign_number END) * 1.0\n    / COUNT(DISTINCT CASE WHEN recall_type LIKE '%T' THEN nhtsa_campaign_number END)\nFROM fact_recall_campaign",
+   "gold_base": 5.9375,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

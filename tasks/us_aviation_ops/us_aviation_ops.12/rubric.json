@@ -1,0 +1,69 @@
+{
+ "task_id": "us_aviation_ops.12",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The methodology-backed answer names gate arrival as the actual-arrival event.",
+   "fails_when": "fails when actual arrival is identified as WheelsOn touchdown rather than the BTS gate event."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The metric explanation says gate delay includes taxi-in or post-touchdown ground movement.",
+   "fails_when": "fails when the explanation says the gate delay excludes taxi-in or post-touchdown ground movement."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The gate mean uses observed arrival delay rows while the touchdown comparison uses paired WheelsOn and CRSArrTime values.",
+   "fails_when": "fails when the gate mean uses touchdown differences or a denominator unrelated to observed arrival delay rows."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The touchdown reconstruction applies midnight rollover before averaging its clock difference.",
+   "fails_when": "fails when the WheelsOn-to-CRSArrTime subtraction ignores a midnight rollover across the day boundary."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report gives separate eligible row counts for gate delay and touchdown pairs.",
+   "fails_when": "fails when the report merges gate-delay and touchdown-pair row counts into one eligibility count."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The note connects the event choice to the BTS arrival-delay definition.",
+   "fails_when": "fails when the note omits the BTS gate-arrival definition or treats the touchdown timestamp as the KPI event."
+  }
+ ]
+}

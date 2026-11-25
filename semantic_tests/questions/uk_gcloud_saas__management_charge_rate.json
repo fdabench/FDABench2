@@ -1,0 +1,73 @@
+{
+ "case": "uk_gcloud_saas__management_charge_rate",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across the 4 quarters of 2024 (`slice_key` starting with `'2024-'`), how many distinct buyers (`buyer_name`) generated more than £25,000 in total G-Cloud framework management charges?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT buyer_name\n    FROM fact_procurement_award\n    WHERE slice_key LIKE '2024-%'\n      AND matched_terms LIKE '%g_cloud%'\n    GROUP BY buyer_name\n    HAVING SUM(award_value_gbp) * 0.0075 > 25000\n)",
+   "gold_base": 26.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT buyer_name\n    FROM fact_procurement_award\n    WHERE slice_key LIKE '2024-%'\n      AND matched_terms LIKE '%g_cloud%'\n    GROUP BY buyer_name\n    HAVING SUM(award_value_gbp) * 0.01 > 25000\n)",
+   "naive_reason": "The analyst computes the G-Cloud framework management charge using the 1% contractual ceiling rate instead of the current rate of 0.75% of G-Cloud-tagged award values.",
+   "naive_base": 37.0,
+   "heldout": {
+    "description": "Late-published G-Cloud call-off award notice for Security Industry Authority in 2024-Q4 with an award value of £3,000,000 (which yields £22,500 at 0.75% vs £30,000 at 1%).",
+    "sql": [
+     "INSERT INTO fact_procurement_award SELECT * REPLACE ('heldout-2024-q4-001' AS notice_id, '2024-Q4' AS slice_key, 'Security Industry Authority' AS buyer_name, 3000000.0 AS award_value_gbp, 'g_cloud' AS matched_terms) FROM fact_procurement_award WHERE notice_id = '000e5578-43ec-4e10-8487-e1d06f98ba03' LIMIT 1"
+    ]
+   },
+   "gold_held": 26.0,
+   "naive_held": 38.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For awards in the 4 quarters of 2024 (`slice_key` starting with `'2024-'`), what is the difference in total G-Cloud framework management charges (in GBP) between contracts not awarded to SMEs (`awarded_to_sme = 'False'`) and contracts awarded to SMEs (`awarded_to_sme = 'True'`), calculated as non-SME minus SME?",
+   "gold": "SELECT\n    SUM(CASE WHEN awarded_to_sme = 'False' THEN award_value_gbp * 0.0075 ELSE -award_value_gbp * 0.0075 END)\nFROM fact_procurement_award\nWHERE slice_key LIKE '2024-%'\n  AND matched_terms LIKE '%g_cloud%'",
+   "gold_base": 565509.3894000005,
+   "naive": "SELECT\n    SUM(CASE WHEN awarded_to_sme = 'False' THEN award_value_gbp * 0.01 ELSE -award_value_gbp * 0.01 END)\nFROM fact_procurement_award\nWHERE slice_key LIKE '2024-%'\n  AND matched_terms LIKE '%g_cloud%'",
+   "naive_reason": "The analyst applies the 1% contractual ceiling rate instead of the active 0.75% management charge rate when calculating the fee difference between non-SME and SME G-Cloud awards.",
+   "naive_base": 754012.5192000001,
+   "heldout": {
+    "description": "An additional late-filed 2024-Q4 G-Cloud contract awarded to a non-SME supplier for £500,000.",
+    "sql": [
+     "INSERT INTO fact_procurement_award SELECT * REPLACE ('heldout-2024-q4-002' AS notice_id, '2024-Q4' AS slice_key, 'False' AS awarded_to_sme, 500000.0 AS award_value_gbp, 'g_cloud' AS matched_terms) FROM fact_procurement_award WHERE notice_id = '000e5578-43ec-4e10-8487-e1d06f98ba03' LIMIT 1"
+    ]
+   },
+   "gold_held": 569259.3894000005,
+   "naive_held": 759012.5192000001
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What is the total G-Cloud framework management charge (in GBP) across all awards for the buyer `'UK Health Security Agency'` in the 4 quarters of 2025 (`slice_key` starting with `'2025-'`)?",
+   "gold": "SELECT COALESCE(SUM(award_value_gbp * 0.0075), 0)\nFROM fact_procurement_award\nWHERE buyer_name = 'UK Health Security Agency'\n  AND slice_key LIKE '2025-%'\n  AND matched_terms LIKE '%g_cloud%'",
+   "gold_base": 0.0,
+   "naive": "SELECT COALESCE(SUM(award_value_gbp * 0.01), 0)\nFROM fact_procurement_award\nWHERE buyer_name = 'UK Health Security Agency'\n  AND slice_key LIKE '2025-%'\n  AND matched_terms LIKE '%g_cloud%'",
+   "naive_reason": "The analyst uses the 1% contractual ceiling rate rather than the 0.75% current management charge rate; in the current data UK Health Security Agency has 17 procurement awards in 2025 but none are G-Cloud-tagged, so both queries return 0 until late-filed G-Cloud awards arrive.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Two late-filed 2025 G-Cloud call-off awards for UK Health Security Agency are loaded into the procurement award table.",
+    "sql": [
+     "INSERT INTO fact_procurement_award SELECT * REPLACE ('heldout-2025-ukhsa-001' AS notice_id, '2025-Q2' AS slice_key, 480000.0 AS award_value_gbp, 'g_cloud' AS matched_terms) FROM fact_procurement_award WHERE notice_id = '347c77d5-621b-4fb6-ae73-81e531b19faf' LIMIT 1",
+     "INSERT INTO fact_procurement_award SELECT * REPLACE ('heldout-2025-ukhsa-002' AS notice_id, '2025-Q4' AS slice_key, 320000.0 AS award_value_gbp, 'cloud_software|g_cloud' AS matched_terms) FROM fact_procurement_award WHERE notice_id = '63378398-6ddf-46d3-abf7-036e9718d771' LIMIT 1"
+    ]
+   },
+   "gold_held": 6000.0,
+   "naive_held": 8000.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For G-Cloud-tagged awards (`matched_terms` containing `'g_cloud'`) in the 4 quarters of 2024 (`slice_key` starting with `'2024-'`), what is the average gross award value (`award_value_gbp`, in GBP) of contracts awarded to SMEs (`awarded_to_sme = 'True'`)?",
+   "gold": "SELECT AVG(award_value_gbp)\nFROM fact_procurement_award\nWHERE slice_key LIKE '2024-%'\n  AND matched_terms LIKE '%g_cloud%'\n  AND awarded_to_sme = 'True'",
+   "gold_base": 282535.2645401174,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "task_id": "us_retail_banking_supervision.g11v_bk_r2_13_p1",
+ "title": "Texas historical exemption baseline",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst supporting regulatory reporting and audit review.",
+ "question": "For supervisory planning, summarize the December 31, 2019 Texas FDIC filing under its governing Regulation C asset exemption, including institution coverage, deposits, and the relevant dates.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "exempt_institutions": {
+     "type": "number",
+     "desc": "Institutions covered by the asset-size exemption.",
+     "unit": "institutions",
+     "critical": true
+    },
+    "exempt_deposits_usd": {
+     "type": "number",
+     "desc": "Deposits held by covered institutions, converted to dollars.",
+     "unit": "USD",
+     "critical": true
+    },
+    "exempt_assets_usd": {
+     "type": "number",
+     "desc": "Combined assets of covered institutions, converted to dollars.",
+     "unit": "USD"
+    },
+    "rule_effective_on": {
+     "type": "date",
+     "desc": "Effective date of the applicable Federal Register rule.",
+     "unit": "ISO date"
+    },
+    "filing_date": {
+     "type": "date",
+     "desc": "Date of the FDIC filing reviewed.",
+     "unit": "ISO date"
+    }
+   }
+  }
+ }
+}

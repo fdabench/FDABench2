@@ -1,0 +1,69 @@
+{
+ "task_id": "us_power_sector.11",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported capacity is an AC nameplate total for the 2023 commercial-operation population.",
+   "fails_when": "fails when summer capacity, another year, or a mixed capacity basis is reported."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The inclusion rule treats Status OP as commercial operation and keeps OA, OS, SB, and blank statuses outside the baseline.",
+   "fails_when": "fails when any non-OP status is counted as operating."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer supplies both the included record count and the complementary non-OP record count for the same 2023 snapshot.",
+   "fails_when": "fails when row counts are omitted or use different populations."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The excluded capacity is the sum of AC nameplate values on the non-OP complement, rather than a second operating metric.",
+   "fails_when": "fails when the complement is treated as zero or summed from a different year."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The query filters report_year to 2023 before separating Status OP from the complement.",
+   "fails_when": "fails when all filing years are pooled."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The analyst reconciles the OP and non-OP status groups to the full snapshot population.",
+   "fails_when": "fails when the two status groups do not form the reported snapshot complement."
+  }
+ ]
+}

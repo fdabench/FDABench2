@@ -1,0 +1,43 @@
+{
+ "task_id": "ny_labor_market.g11k_nyl-r2-10_t1",
+ "title": "Downturn contingency planning",
+ "type": "query",
+ "question": "The regional outlook team is reviewing the Empire State Survey future capital-spending indicator from January 2024 through December 2025. Report the share of readings below zero, a proportional contingency reserve at 1.2 million dollars, the median, and the lower quartile.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "deterioration_share_pct": {
+     "type": "number",
+     "desc": "Share of readings below zero.",
+     "unit": "percent",
+     "rounding": "three decimals",
+     "critical": true
+    },
+    "contingency_reserve": {
+     "type": "number",
+     "desc": "Contingency reserve proportional to that share.",
+     "unit": "dollars",
+     "rounding": "three decimals",
+     "critical": true
+    },
+    "median_index": {
+     "type": "number",
+     "desc": "Median of index readings.",
+     "unit": "index points",
+     "rounding": "three decimals"
+    },
+    "lower_quartile_index": {
+     "type": "number",
+     "desc": "Lower quartile of index readings.",
+     "unit": "index points",
+     "rounding": "three decimals"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "task_id": "us_mortgage.g11r_03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the matched row and matched application coverage for the 2022 mortgage application population.",
+   "fails_when": "Fails when either matched measure is missing or incorrect."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the unmatched application count and coverage percentage for the same 2022 population.",
+   "fails_when": "Fails when either unmatched applications or the percentage is missing or incorrect."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Restricts the application records and community profiles to the 2022 filing-year review before measuring coverage.",
+   "fails_when": "Fails when records from another filing year enter the calculation."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Reduces community profiles to one profile per tract before joining them to application records.",
+   "fails_when": "Fails when repeated profiles create duplicate application matches."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Shows matched and unmatched applications as separate outcomes and identifies the coverage denominator.",
+   "fails_when": "Fails when the response cannot distinguish matched, unmatched, and denominator populations."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Provides an auditable reconciliation of the reported coverage measures.",
+   "fails_when": "Fails when the reviewer cannot trace the measures to source evidence or a conservation check."
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_03_t1",
+ "title": "Fund Ford fleet operations",
+ "type": "query",
+ "question": "Finance is budgeting one vehicle of every 2011 Ford configuration in our extract, each covering 24,000 miles annually. Keep EPA's published fuel prices and driving mix. What annual fuel budget and monthly reserve would this fleet need? Against a $350,000 annual allocation, give the signed funding gap and say whether additional funding is needed.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "annual_fleet_fuel_usd": {
+     "type": "number",
+     "desc": "Fuel expense for a full year of fleet operation.",
+     "critical": true,
+     "unit": "USD",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "monthly_fuel_reserve_usd": {
+     "type": "number",
+     "desc": "Equal monthly reserve for the annual fuel expense.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "funding_gap_usd": {
+     "type": "number",
+     "desc": "Required annual fuel spending minus the allocation; a negative value means a surplus.",
+     "critical": true,
+     "unit": "USD",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "funding_status": {
+     "type": "enum",
+     "desc": "Whether the allocation covers the projected fuel expense.",
+     "critical": false,
+     "allowed_values": [
+      "Within budget",
+      "Additional funding needed"
+     ]
+    }
+   },
+   "critical_fields": [
+    "annual_fleet_fuel_usd",
+    "funding_gap_usd"
+   ]
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "Design target; no empirical timing claim."
+  }
+ }
+}

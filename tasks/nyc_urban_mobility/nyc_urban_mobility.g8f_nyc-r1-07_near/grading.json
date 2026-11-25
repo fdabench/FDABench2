@@ -1,0 +1,79 @@
+{
+ "det": [
+  {
+   "field": "cbd_column_present",
+   "check": "field_equals",
+   "expected": false,
+   "critical": true
+  },
+  {
+   "field": "fee_nonnull_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "fee_sum",
+   "check": "field_equals",
+   "expected": null,
+   "critical": false
+  },
+  {
+   "field": "fee_unavailable_rows",
+   "check": "numeric_tolerance",
+   "expected": 2700131,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 2700131,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-07_near.naive_cbd_column_present",
+   "ku_id": "nyc_urban_mobility.yellow_cbd_fee_schema_drift",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "cbd_column_present",
+    "value": true,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-07_near.naive_fee_unavailable_rows",
+   "ku_id": "nyc_urban_mobility.yellow_cbd_fee_schema_drift",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "fee_unavailable_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "cbd_column_present": false,
+   "fee_nonnull_rows": 0,
+   "fee_sum": null,
+   "fee_unavailable_rows": 2700131,
+   "total_rows": 2700131
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

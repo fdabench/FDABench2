@@ -1,0 +1,6 @@
+{
+ "description": "Late filers: 10 institutions that filed for 20250930 but are missing a 20251231 report get a Q4 2025 filing cloned from their Q3 row.",
+ "sql": [
+  "INSERT INTO fact_fdic_financials_quarterly SELECT * REPLACE ('20251231' AS REPDTE) FROM fact_fdic_financials_quarterly a WHERE a.REPDTE = '20250930' AND NOT EXISTS (SELECT 1 FROM fact_fdic_financials_quarterly b WHERE b.CERT = a.CERT AND b.REPDTE = '20251231') ORDER BY a.CERT LIMIT 10"
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g9s_03",
+ "title": "Interpret the MIND hour field",
+ "type": "quality",
+ "persona_context": "You are the temporal-data lead checking a recurring news-seasonality extract.",
+ "question": "The product team wants to segment news impressions by time of day and asks whether the available time indicator supports timestamp-level analysis. Characterize the observed labels, note the article rows without a value, and give a few representative labels for the implementation notes.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "time_label_count": {
+     "type": "number",
+     "desc": "Distinct non-null hour labels on impression events.",
+     "unit": "labels",
+     "rounding": "integer"
+    },
+    "time_label_examples": {
+     "type": "list",
+     "desc": "Representative labels exactly as observed.",
+     "unit": "labels",
+     "rounding": "none"
+    },
+    "time_semantics": {
+     "type": "string",
+     "desc": "Business interpretation of the observed hour labels.",
+     "allowed_values": [
+      "Categorized time labels",
+      "Timestamp data",
+      "Whole-hour values"
+     ]
+    },
+    "article_time_coverage_gap": {
+     "type": "number",
+     "desc": "Article rows counted in the time-coverage gap.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

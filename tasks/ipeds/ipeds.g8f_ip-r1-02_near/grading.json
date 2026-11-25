@@ -1,0 +1,33 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "available_earnings_institutions",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "national_earnings",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "non_numeric_earnings",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

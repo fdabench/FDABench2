@@ -1,0 +1,77 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "available_earnings_institutions",
+   "expected": 3167,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "national_earnings",
+   "expected": 38933,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "non_numeric_earnings",
+   "expected": 1059,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "average_instead_of_median",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "national_earnings",
+    "value": 42815
+   }
+  },
+  {
+   "trap_id": "all_rows_as_usable",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "available_earnings_institutions",
+    "value": 4226
+   }
+  },
+  {
+   "trap_id": "zero_fill_missing",
+   "kind": "naive",
+   "tag": "missingness_handling",
+   "detect": {
+    "field": "national_earnings",
+    "value": 31102
+   }
+  },
+  {
+   "trap_id": "copy_source_population",
+   "kind": "naive",
+   "tag": "instance_recomputation",
+   "detect": {
+    "field": "median_lower_middle_dollars",
+    "value": 40782.0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "available_earnings_institutions": 3167,
+   "median_lower_middle_dollars": 38933.0,
+   "median_upper_middle_dollars": 38933.0,
+   "national_earnings": 38933,
+   "non_numeric_earnings": 1059
+  },
+  "program": "reference/gold.py"
+ }
+}

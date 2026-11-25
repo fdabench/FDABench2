@@ -1,0 +1,175 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "source_physical_rows",
+   "expected": 6552,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "source_logical_hours",
+   "expected": 2184,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "allocated_rows",
+   "expected": 4368,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "DE_weighted_total",
+   "expected": 147725.762,
+   "critical": false,
+   "atol": 0.0005,
+   "rtol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "LU_weighted_total",
+   "expected": 4568.838,
+   "critical": false,
+   "atol": 0.0005,
+   "rtol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "source_comparison_total",
+   "expected": 152294.6,
+   "critical": false,
+   "atol": 0.0005,
+   "rtol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "allocation_total_check",
+   "expected": 304589.2,
+   "critical": false,
+   "atol": 0.0005,
+   "rtol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "allocation_gap",
+   "expected": 152294.6,
+   "critical": false,
+   "atol": 0.0005,
+   "rtol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "max_reconciliation_delta",
+   "expected": 0.0,
+   "critical": false,
+   "atol": 5e-07,
+   "rtol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "bridge_share_sum",
+   "expected": 100.0,
+   "critical": false,
+   "atol": 5e-07,
+   "rtol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "failed_hours",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-03_near.naive",
+   "ku_id": "eu_electricity_market.de_lu_requires_weighted_country_bridge",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "source_physical_rows",
+    "value": "event-invariant naive aggregate"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "DE_weighted_total": 147725.762,
+   "LU_weighted_total": 4568.838,
+   "source_physical_rows": 6552,
+   "source_logical_hours": 2184,
+   "allocated_rows": 4368,
+   "max_reconciliation_delta": 0.0,
+   "bridge_share_sum": 100.0,
+   "failed_hours": 0,
+   "source_comparison_total": 152294.6,
+   "allocation_total_check": 304589.2,
+   "allocation_gap": 152294.6
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "fingerprints": {
+   "source_physical_rows": {
+    "correct": 6552,
+    "naive": 2184,
+    "tol": 0,
+    "context": "rows"
+   },
+   "source_logical_hours": {
+    "correct": 2184,
+    "naive": 6552,
+    "tol": 0,
+    "context": "hours"
+   },
+   "allocated_rows": {
+    "correct": 4368,
+    "naive": 2184,
+    "tol": 0,
+    "context": "allocation rows"
+   },
+   "bridge_share_sum": {
+    "correct": 100.0,
+    "naive": 200.0,
+    "tol": 0.0,
+    "context": "share percent"
+   },
+   "max_reconciliation_delta": {
+    "correct": 0.0,
+    "naive": 1.0,
+    "tol": 0.001,
+    "context": "EUR/MWh"
+   },
+   "source_comparison_total": {
+    "correct": 152294.6,
+    "naive": 304589.2,
+    "tol": 0.001,
+    "context": "EUR/MWh-hours"
+   },
+   "allocation_total_check": {
+    "correct": 304589.2,
+    "naive": 152294.6,
+    "tol": 0.001,
+    "context": "EUR/MWh-hours"
+   },
+   "allocation_gap": {
+    "correct": 152294.6,
+    "naive": 0.0,
+    "tol": 0.001,
+    "context": "EUR/MWh-hours"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "det": [
+  {
+   "id": "separations_thousands",
+   "field": "separations_thousands",
+   "check": "numeric_tolerance",
+   "expected": 1631,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "monthly_separations_thousands",
+   "field": "monthly_separations_thousands",
+   "check": "numeric_tolerance",
+   "expected": 271.8333,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "transition_reserve",
+   "field": "transition_reserve",
+   "check": "numeric_tolerance",
+   "expected": 16310000,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "months_covered",
+   "field": "months_covered",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_02_t1.trap.separations_thousands",
+   "kind": "naive",
+   "tag": "overlapping_source_copies",
+   "detect": {
+    "field": "separations_thousands",
+    "value": 3262,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_02_t1.trap.monthly_separations_thousands",
+   "kind": "naive",
+   "tag": "overlapping_source_copies",
+   "detect": {
+    "field": "monthly_separations_thousands",
+    "value": 543.6667,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_02_t1.trap.transition_reserve",
+   "kind": "naive",
+   "tag": "overlapping_source_copies",
+   "detect": {
+    "field": "transition_reserve",
+    "value": 32620000,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "monthly_separations_thousands": 271.8333,
+   "months_covered": 6,
+   "separations_thousands": 1631.0,
+   "transition_reserve": 16310000.0
+  },
+  "naive": {
+   "monthly_separations_thousands": 543.6667,
+   "months_covered": 6,
+   "separations_thousands": 3262.0,
+   "transition_reserve": 32620000.0
+  },
+  "fingerprints": {
+   "monthly_separations_thousands": {
+    "context": "2023 January through month 06; source-file copies counted as additional observations",
+    "correct": 271.8333,
+    "naive": 543.6667,
+    "tol": 0.01
+   },
+   "separations_thousands": {
+    "context": "2023 January through month 06; source-file copies counted as additional observations",
+    "correct": 1631.0,
+    "naive": 3262.0,
+    "tol": 0.01
+   },
+   "transition_reserve": {
+    "context": "2023 January through month 06; source-file copies counted as additional observations",
+    "correct": 16310000.0,
+    "naive": 32620000.0,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

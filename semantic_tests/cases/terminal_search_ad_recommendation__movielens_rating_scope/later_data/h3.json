@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving ratings: 10 low 1.0-star 2018 ratings by user 1 on movies they had not rated (cloned from real 2018 rating rows).",
+ "sql": [
+  "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('1' AS userId, '1.0' AS rating) FROM content_interaction_movielens_small WHERE rating IS NOT NULL AND year(make_timestamp(CAST(\"timestamp\" AS BIGINT) * 1000000)) = 2018 AND movieId NOT IN (SELECT movieId FROM content_interaction_movielens_small WHERE userId = '1' AND rating IS NOT NULL) ORDER BY userId, movieId, \"timestamp\" LIMIT 10"
+ ]
+}

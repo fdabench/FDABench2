@@ -1,0 +1,42 @@
+{
+ "task_id": "us_retail_banking_supervision.g11t_bk_rev_02_n2",
+ "title": "North Carolina escrow capacity review",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst preparing asset-size screening exhibits for regulatory planning.",
+ "question": "For the current North Carolina escrow capacity review, use the shipped current evidence for the insured-depository HPML escrow exemption. Apply the FDIC asset-size screen and report how many institutions pass, their combined assets and deposits in dollars, and the assets of the largest institution that passes.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "screened_institutions": {
+     "type": "number",
+     "desc": "Number of FDIC institutions passing the requested asset-size screen.",
+     "unit": "institutions",
+     "critical": true
+    },
+    "screened_assets_usd": {
+     "type": "number",
+     "desc": "Combined assets of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": false
+    },
+    "screened_deposits_usd": {
+     "type": "number",
+     "desc": "Combined deposits of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": true
+    },
+    "largest_screened_assets_usd": {
+     "type": "number",
+     "desc": "Assets of the largest institution passing the screen.",
+     "unit": "USD",
+     "critical": false
+    }
+   }
+  }
+ }
+}

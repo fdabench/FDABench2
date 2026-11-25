@@ -1,0 +1,66 @@
+{
+ "task_id": "ofac_sanctions.g11f_ofc_r2s_01_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Correctly reports median publication volume per month.",
+   "fails_when": "fails when the principal result disagrees with the data-derived reference within the stated tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the remaining requested measures and decision, where requested, consistently with the principal result.",
+   "fails_when": "fails when a companion measure is missing or inconsistent with the reference calculation."
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "tool_trace"
+   ],
+   "text": "Uses a complete calendar for the requested period before calculating monthly statistics.",
+   "fails_when": "fails when only months represented in the aggregate table enter the denominator or distribution."
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "tool_trace"
+   ],
+   "text": "Applies the requested entity or time window and uses the relevant aggregation for this deliverable.",
+   "fails_when": "fails when records outside the requested scope enter the result or the requested aggregation is replaced."
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "tool_trace",
+    "answer"
+   ],
+   "text": "Understands that an omitted category-month represents no publications, as reconciled against the activity log.",
+   "fails_when": "fails when an absent aggregate row is treated as an unobserved month."
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Keeps amounts, percentages, counts and dates in the requested units and output types.",
+   "fails_when": "fails when an answer changes units, confuses percentages with proportions, or supplies invalid output types."
+  }
+ ]
+}

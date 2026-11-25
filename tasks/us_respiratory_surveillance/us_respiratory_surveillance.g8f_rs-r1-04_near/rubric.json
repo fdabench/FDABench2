@@ -1,0 +1,91 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-04_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The summer migration audit inventories source/pathogen pairs in fact_vaccination_coverage_weekly_2 before restricting its observation-key analysis to the jurisdiction COVID product.",
+   "fails_when": "FluVaxView keys contribute to the COVID distinct-key count, even if all records share similar adult labels and dose classes."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Summer COVID conflicts require distinct coverage, confidence-width or sample-size tuples at the same observation key; repeated copies of one tuple do not establish a conflict.",
+   "fails_when": "Every key with multiple stored rows is counted as a conflicting measurement."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The product inventory retains the redundant summer copies in its stored-row counts even though the observation-key diagnostic collapses them.",
+   "fails_when": "SELECT DISTINCT is applied before counting product_rows, making the inventory describe cleaned observations instead of the warehouse extract."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The summer comparison normalizes year storage types between the standalone and combined COVID tables and compares row multiplicities across all stored columns.",
+   "fails_when": "An INTEGER-versus-VARCHAR difference is called a migration mismatch, or a set comparison discards repeated-row multiplicities."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The identical-repeat diagnostic removes only extra copies of complete COVID rows and leaves distinct measurements at a shared observation key intact.",
+   "fails_when": "The repeat surplus is calculated as stored COVID rows minus distinct observation keys, thereby treating conflicting measurements as redundant copies."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The migration note treats FluVaxView and jurisdiction COVID coverage as different vaccine products despite their shared vaccination-and-intent dose wording.",
+   "fails_when": "The note recommends adding or averaging those coverage observations into one vaccination total solely because the dose_class strings match."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The repeat analysis keeps demographic_level and season_label in the summer COVID observation key so reused demographic labels remain distinguishable.",
+   "fails_when": "Grouping by age_group_code alone merges health-insurance populations or observations from different seasonal contexts."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The release conclusion separates preservation of the summer standalone COVID rows from resolution of conflicting observations already present in both extracts.",
+   "fails_when": "Matching standalone and combined extracts is presented as evidence that the underlying COVID measurements are conflict-free."
+  }
+ ]
+}

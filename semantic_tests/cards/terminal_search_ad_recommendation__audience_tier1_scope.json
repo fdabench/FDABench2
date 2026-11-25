@@ -1,0 +1,194 @@
+{
+ "card_id": "terminal_search_ad_recommendation__audience_tier1_scope",
+ "space": "terminal_search_ad_recommendation",
+ "key_cols": [
+  "tier_2"
+ ],
+ "metric": {
+  "name": "Purchase Intent segments by Tier 2 branch",
+  "description": "For each Tier 2 branch, the number of distinct audience segments (identified by unique_id) that the taxonomy classifies under the Tier 1 label 'Purchase Intent*'; the extra 'ALL' row counts those segments across all Tier 2 branches combined.",
+  "unit": "segments (distinct count of segment ids, returned as DOUBLE)",
+  "grain": [
+   {
+    "column": "tier_2",
+    "meaning": "One row per Tier 2 branch of the Purchase Intent taxonomy, plus one added total row. The key is the segment's tier_2 value from audience_taxonomy_iab_audience_taxonomy, stripped of leading/trailing whitespace; a NULL tier_2 or one that is empty after trimming is replaced by the literal label '(Purchase Intent root)'. The total row carries the fixed literal key 'ALL'."
+   }
+  ],
+  "tables": [
+   "audience_taxonomy_iab_audience_taxonomy"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Scope: only segments whose Tier 1 label is exactly the literal text 'Purchase Intent*' are counted. tier_1 is stripped of leading/trailing whitespace before an exact, case-sensitive equality test — the trailing asterisk is part of the label itself, not a wildcard. Demographic, Interest and every other Tier 1 label, as well as rows with a NULL tier_1, are excluded.",
+   "misreading": "An analyst could read 'Purchase Intent*' as a wildcard pattern and include any label starting with 'Purchase Intent' (e.g. 'Purchase Intent' or 'Purchase Intent - Auto'), or assume all Tier 1 categories are counted, inflating the counts.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Segment identity: a source row is eligible only if its raw unique_id is not NULL (the NULL test runs before any trimming, so a whitespace-only id still passes). The counting key is unique_id stripped of leading/trailing whitespace, so ids differing only in padding are the same segment; a whitespace-only id becomes the empty-string id.",
+   "misreading": "An analyst might also drop rows whose unique_id is blank or whitespace-only (treating them as missing), or skip the trimming and count ' ABC123' and 'ABC123' as two different segments.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "De-duplication: eligible rows are collapsed to one row per distinct combination of segment id, Tier 1 label and Tier 2 branch before counting. If the same segment id appears with two different Tier 2 branches, both combinations survive, so that segment is counted in each of those branches.",
+   "misreading": "An analyst might skip de-duplication and count raw table rows (over-counting repeated taxonomy entries), or de-duplicate on segment id alone and silently drop a segment's additional Tier 2 branches.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Branch label: the grouping key comes from the tier_2 column of audience_taxonomy_iab_audience_taxonomy. The value is stripped of leading/trailing whitespace; if tier_2 is NULL or empty after trimming, the segment is assigned to the catch-all branch '(Purchase Intent root)' rather than dropped.",
+   "misreading": "An analyst might exclude segments with no Tier 2 label (understating counts), keep NULL and blank as separate groups, or not trim the label so ' Retail ' and 'Retail' split into two branches.",
+   "sites": [
+    "s4",
+    "s6"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Aggregation: the value is the number of distinct segment ids in the branch — a segment whose row repeats is still counted once within that branch — and the count is cast to DOUBLE.",
+   "misreading": "An analyst might count table rows instead of distinct segments, or count distinct branch labels, overstating branches whose rows repeat.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Total row: besides the per-branch rows, one extra row with the fixed key 'ALL' is appended, holding the distinct count of segment ids across all Purchase Intent branches combined. Because it is a distinct count over the whole scope, it can be smaller than the sum of the branch values whenever one segment id maps to several Tier 2 branches.",
+   "misreading": "An analyst might derive the total by summing the branch rows (double-counting segments that sit in multiple branches) or mistake 'ALL' for a real branch of the taxonomy.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT unique_id IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "tier_1_label = 'Purchase Intent*'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m02",
+    "m05"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "COALESCE(NULLIF(TRIM(tier_2), ''), '(Purchase Intent root)')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "COUNT(DISTINCT segment_id)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m06",
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "audience_taxonomy_iab_audience_taxonomy.tier_2",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

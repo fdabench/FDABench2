@@ -1,0 +1,74 @@
+{
+ "case": "ipeds__private_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across all scorecard institutions with a reported cost of attendance, by how many dollars does the average cost of attendance at private institutions exceed the average cost of attendance at public institutions?",
+   "gold": "SELECT\n    AVG(TRY_CAST(cost_attendance AS DOUBLE)) FILTER (WHERE control IN ('2', '3'))\n    - AVG(TRY_CAST(cost_attendance AS DOUBLE)) FILTER (WHERE control = '1')\nFROM fact_scorecard_institution",
+   "gold_base": 24610.105013390676,
+   "naive": "SELECT\n    AVG(TRY_CAST(cost_attendance AS DOUBLE)) FILTER (WHERE control = '2')\n    - AVG(TRY_CAST(cost_attendance AS DOUBLE)) FILTER (WHERE control = '1')\nFROM fact_scorecard_institution",
+   "naive_reason": "A naive analyst equates \"private institutions\" with private not-for-profit institutions (control = '2') and omits private for-profit institutions (control = '3'), which are also under private control.",
+   "naive_base": 27662.416291607784,
+   "heldout": {
+    "description": "Additional private for-profit institutions report their cost of attendance in a subsequent scorecard update.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('999001' AS unitid, '27153' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '231004' LIMIT 1"
+    ]
+   },
+   "gold_held": 24599.891633884574,
+   "naive_held": 27662.416291607784
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In how many states and U.S. jurisdictions in the scorecard dataset do private institutions outnumber public institutions?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT state\n    FROM fact_scorecard_institution\n    GROUP BY state\n    HAVING COUNT(*) FILTER (WHERE control IN ('2', '3')) > COUNT(*) FILTER (WHERE control = '1')\n)",
+   "gold_base": 41.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT state\n    FROM fact_scorecard_institution\n    GROUP BY state\n    HAVING COUNT(*) FILTER (WHERE control = '2') > COUNT(*) FILTER (WHERE control = '1')\n)",
+   "naive_reason": "A naive analyst counts only private not-for-profit institutions (control = '2') when computing the private-institution total for each state, leaving out private for-profit institutions (control = '3').",
+   "naive_base": 16.0,
+   "heldout": {
+    "description": "Newly accredited private for-profit branch campuses in Guam are added in the next scorecard release, causing private institutions in Guam to outnumber public ones.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('999002' AS unitid, 'GU' AS state, '3' AS control) FROM fact_scorecard_institution WHERE unitid = '439862' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('999003' AS unitid, 'GU' AS state, '3' AS control) FROM fact_scorecard_institution WHERE unitid = '439862' LIMIT 1"
+    ]
+   },
+   "gold_held": 42.0,
+   "naive_held": 16.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In Vermont (state code 'VT'), by how many dollars does the average 10-year median earnings across private institutions exceed the average 10-year median earnings across public institutions among institutions reporting 10-year median earnings?",
+   "gold": "SELECT\n    AVG(TRY_CAST(earnings_md_10yr AS DOUBLE)) FILTER (WHERE control IN ('2', '3'))\n    - AVG(TRY_CAST(earnings_md_10yr AS DOUBLE)) FILTER (WHERE control = '1')\nFROM fact_scorecard_institution\nWHERE state = 'VT'",
+   "gold_base": 1787.142857142855,
+   "naive": "SELECT\n    AVG(TRY_CAST(earnings_md_10yr AS DOUBLE)) FILTER (WHERE control = '2')\n    - AVG(TRY_CAST(earnings_md_10yr AS DOUBLE)) FILTER (WHERE control = '1')\nFROM fact_scorecard_institution\nWHERE state = 'VT'",
+   "naive_reason": "A naive analyst filters only for private not-for-profit institutions (control = '2') instead of both private nonprofit ('2') and private for-profit ('3') institutions. Currently, both private for-profit institutions in Vermont have 'NA' for 10-year median earnings, so the two queries return the same value today.",
+   "naive_base": 1787.142857142855,
+   "heldout": {
+    "description": "Late-arriving 10-year median earnings records are loaded for private for-profit institutions in Vermont.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('999004' AS unitid, '35946' AS earnings_md_10yr) FROM fact_scorecard_institution WHERE unitid = '231004' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('999005' AS unitid, '38681' AS earnings_md_10yr) FROM fact_scorecard_institution WHERE unitid = '456001' LIMIT 1"
+    ]
+   },
+   "gold_held": -1357.8888888888905,
+   "naive_held": 1787.142857142855
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across all scorecard institutions with a reported cost of attendance, by how many dollars does the average cost of attendance at private not-for-profit institutions exceed the average cost of attendance at public institutions?",
+   "gold": "SELECT\n    AVG(TRY_CAST(cost_attendance AS DOUBLE)) FILTER (WHERE control = '2')\n    - AVG(TRY_CAST(cost_attendance AS DOUBLE)) FILTER (WHERE control = '1')\nFROM fact_scorecard_institution",
+   "gold_base": 27662.416291607784,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

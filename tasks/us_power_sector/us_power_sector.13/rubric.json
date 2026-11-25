@@ -1,0 +1,68 @@
+{
+ "task_id": "us_power_sector.13",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The live capacity comes from the 2023 operable generator population, while the comparison capacity comes from Status RE records in the retired-and-canceled population.",
+   "fails_when": "Fails when retired records are added to the live total or the retired total uses a status other than RE."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation interprets RE as no longer in service and therefore excludes that historical population from a current inventory denominator.",
+   "fails_when": "Fails when the retirement archive is treated as part of the currently operating fleet."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports row counts for both 2023 populations alongside their respective nameplate-capacity totals.",
+   "fails_when": "Fails when either population count or its paired capacity total is missing."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Capacity text is trimmed and converted to numeric values consistently in both the operable and retired tables.",
+   "fails_when": "Fails when blanks are treated as capacity or parsing causes silent row loss in either source."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The reconciliation shows the live total as a separate calculation from the retired capacity rather than combining the two archives.",
+   "fails_when": "Fails when a single all-history sum is used as the live inventory."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Retired nameplate capacity remains visible as an excluded diagnostic so reviewers can distinguish historical scale from live capacity.",
+   "fails_when": "Fails when retired capacity is omitted or folded into the live figure."
+  }
+ ]
+}

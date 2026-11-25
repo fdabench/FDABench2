@@ -1,0 +1,67 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.20",
+ "title": "Audit the historical funny total",
+ "type": "audit",
+ "persona_context": "You are a data-quality auditor reviewing an editorial ranking built from Steam's historical review corpus.",
+ "question": "An editorial ranking cites a funny-reaction total for the historical review corpus. Please audit the published figure against the source records and reporting guidance, then return the verdict, corrected total, discrepancy, and number of affected review records.",
+ "inputs": [
+  "inbox/submission/historical_funny_published.csv"
+ ],
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/historical_funny_audit.json",
+   "files": [
+    "submission/audit_notes.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "audit_verdict": {
+     "type": "string",
+     "desc": "Whether the published figure passes the audit against the historical source records.",
+     "allowed_values": [
+      "pass",
+      "fail"
+     ],
+     "unit": "none",
+     "rounding": "none",
+     "critical": true
+    },
+    "clean_funny_total": {
+     "type": "number",
+     "desc": "The corrected funny-reaction total for the historical review corpus.",
+     "unit": "votes",
+     "rounding": "integer",
+     "critical": true
+    },
+    "published_clean_delta": {
+     "type": "number",
+     "desc": "The difference between the published figure and the corrected total, positive when the published figure is higher.",
+     "unit": "votes",
+     "rounding": "integer"
+    },
+    "affected_review_count": {
+     "type": "number",
+     "desc": "The number of historical review records whose funny-reaction counts require correction.",
+     "unit": "reviews",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

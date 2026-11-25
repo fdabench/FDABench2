@@ -1,0 +1,93 @@
+{
+ "task_id": "us_respiratory_surveillance.08",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The stream inventory preserves cdc_covid_vax_jurisdiction/COVID and cdc_fluvaxview/FLU as distinct source-pathogen products when attributing stored row counts.",
+   "fails_when": "A union-wide count is attributed to COVID or the inventory groups records by pathogen while discarding their source identity."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "COVID key and conflict calculations restrict fact_vaccination_coverage_weekly_2 to the jurisdiction source and COVID pathogen before grouping records.",
+   "fails_when": "FluVaxView records enter the jurisdiction key population or are used to decide whether a COVID key conflicts."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "A vaccination key retains demographic_level alongside age_group_code because the latter also stores demographic names such as race and ethnicity categories.",
+   "fails_when": "Every age_group_code is treated as an age band or demographic_level is dropped when identifying repeated observations."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The repeated-key analysis keeps season_label and dose_class, so observations from different vaccination seasons or survey indicators cannot be collapsed merely because their state and week agree.",
+   "fails_when": "The analyst deduplicates by geography and week alone or removes the season and survey-indicator dimensions from the key."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "A COVID key is classified as conflicting only when its coverage, confidence-interval half-width, or unweighted sample size differs across records; identical repetitions do not meet that definition.",
+   "fails_when": "Every repeated key is counted as a conflict, only coverage is compared, or conflicts are resolved by keeping an arbitrary first row."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The standalone comparison matches the COVID portion of fact_vaccination_coverage_weekly to the COVID portion of the combined table as multisets, preserving repeated-row multiplicity after normalizing year storage types.",
+   "fails_when": "The full combined feed is compared to standalone COVID, distinct sets erase multiplicity, or matching stops at equal row totals."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The source explanation identifies Received a vaccination as the raw indicator category retained by vaccination.py and distinguishes it from the intent categories left in raw survey pages.",
+   "fails_when": "Intent and hesitancy estimates are treated as observed coverage or dose_class is described as a count of administered doses."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The release note explains that vaccination coverage percentages describe source-specific survey populations and seasons, so the product row inventory is not an additive count of vaccinated people.",
+   "fails_when": "The row counts or percentages are added across the FLU and COVID streams and interpreted as a combined vaccination coverage total."
+  }
+ ]
+}

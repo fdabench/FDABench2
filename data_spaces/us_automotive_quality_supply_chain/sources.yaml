@@ -1,0 +1,499 @@
+---
+scenario_id: us_automotive_quality_supply_chain
+sources:
+- id: vpic_api
+  name: NHTSA vPIC API and MID reference data
+  layer: manufacturer_master
+  official_url: https://vpic.nhtsa.dot.gov/api/
+  description: 'Public vehicle product information catalog endpoints for manufacturers,
+    makes, models, vehicle variables, variable values, vehicle types, and equipment
+    plant codes.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2010-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - manufacturer
+  - make
+  - model
+  - vehicle_type
+  - equipment_plant
+  join_keys:
+  - manufacturer_id
+  - make_id
+  - model_id
+  - vehicle_type_id
+  - equipment_plant_code
+  join_strength: strong
+  supports_tables:
+  - dim_manufacturer
+  - dim_make
+  - dim_model
+  - dim_vehicle_type
+  - dim_vehicle_variable
+  - dim_vehicle_variable_value
+  - dim_equipment_plant
+  outputs:
+  - output/datasets/vpic_api/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_vpic
+  implementation_status: implemented
+  companion_docs:
+  - https://vpic.nhtsa.dot.gov/
+  - https://vpic.nhtsa.dot.gov/api/
+  - https://vpic.nhtsa.dot.gov/downloads/
+  - https://vpic.nhtsa.dot.gov/api/Home/Index/FAQ
+  - https://vpic.nhtsa.dot.gov/api/Home/Index/ReleaseNotes
+  - https://vpic.nhtsa.dot.gov/documents/ManufacturerHandbook.pdf
+- id: nhtsa_recalls_flat
+  name: NHTSA ODI recalls flat files
+  layer: recalls
+  official_url: https://www.nhtsa.gov/es/nhtsa-datasets-and-apis
+  description: 'Public flat-file recall campaign data with manufacturer, component,
+    campaign, remedy, consequence, and affected-population fields.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: zip
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2020-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - recall_campaign
+  - manufacturer
+  - component
+  - model_year
+  join_keys:
+  - nhtsa_campaign_number
+  - manufacturer
+  - make
+  - model
+  - model_year
+  - component
+  join_strength: strong
+  supports_tables:
+  - fact_recall_campaign
+  - bridge_recall_component
+  - dim_component_code
+  outputs:
+  - output/datasets/nhtsa_recalls_flat/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_recalls
+  implementation_status: implemented
+  companion_docs:
+  - https://static.nhtsa.gov/odi/ffdd/rcl/RCL.txt
+  - https://static.nhtsa.gov/odi/ffdd/rcl/Import_Instructions_Recalls.pdf
+- id: nhtsa_complaints_api
+  name: NHTSA complaints API for selected vehicle programs
+  layer: complaints
+  official_url: https://www.nhtsa.gov/es/nhtsa-datasets-and-apis
+  description: 'Public complaint records for selected model-year, make, and model
+    combinations. The API returns complaint narratives, component references, incident
+    dates, crash/fire/injury flags, VIN prefix fields, and ODI ids.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - consumer_complaint
+  - vehicle
+  - component
+  join_keys:
+  - odi_number
+  - make
+  - model
+  - model_year
+  - component
+  join_strength: moderate
+  supports_tables:
+  - fact_consumer_complaint
+  - bridge_consumer_complaint_component
+  - dim_component_code
+  outputs:
+  - output/datasets/nhtsa_complaints_api/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_complaints
+  implementation_status: implemented
+  companion_docs:
+  - https://static.nhtsa.gov/odi/ffdd/cmpl/CMPL.txt
+  - https://static.nhtsa.gov/odi/ffdd/cmpl/Import_Instructions_Excel_All.pdf
+- id: nhtsa_investigations_flat
+  name: NHTSA ODI investigations flat file
+  layer: investigations
+  official_url: https://www.nhtsa.gov/es/nhtsa-datasets-and-apis
+  description: 'Public defect investigation records covering NHTSA action numbers,
+    statuses, open/close dates, subjects, components, makes, models, and model-year
+    ranges.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: zip
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2010-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - defect_investigation
+  - manufacturer
+  - component
+  join_keys:
+  - action_number
+  - make
+  - model
+  - component
+  join_strength: strong
+  supports_tables:
+  - fact_defect_investigation
+  - dim_component_code
+  outputs:
+  - output/datasets/nhtsa_investigations_flat/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_investigations
+  implementation_status: implemented
+  companion_docs:
+  - https://static.nhtsa.gov/odi/ffdd/inv/INV.txt
+- id: nhtsa_manufacturer_comms_flat
+  name: NHTSA manufacturer communications and technical service bulletins
+  layer: technical_service_bulletins
+  official_url: https://www.nhtsa.gov/es/nhtsa-datasets-and-apis
+  description: 'Public manufacturer communications and technical service bulletin
+    flat file, plus sampled PDF bulletins from NHTSA static document storage.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: zip
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2020-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - manufacturer_communication
+  - technical_service_bulletin
+  - component
+  - model_year
+  join_keys:
+  - nhtsa_id_number
+  - make
+  - model
+  - model_year
+  - nhtsa_components
+  join_strength: strong
+  supports_tables:
+  - fact_manufacturer_communication
+  - dim_component_code
+  - dim_source_document
+  outputs:
+  - output/datasets/nhtsa_manufacturer_comms_flat/
+  - output/documents/nhtsa_manufacturer_comms_flat/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_manufacturer_comms
+  implementation_status: implemented
+  companion_docs:
+  - https://static.nhtsa.gov/odi/ffdd/tsbs/TSBS.txt
+  - https://static.nhtsa.gov/odi/ffdd/tsbs/Manufacturer_Communications.pdf
+- id: nhtsa_safety_ratings
+  name: NHTSA Safety Ratings / Safercar data
+  layer: safety_ratings
+  official_url: https://www.nhtsa.gov/ratings
+  description: 'Public New Car Assessment Program safety-rating records and API detail
+    responses for selected crash-tested vehicle variants.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2010-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - safety_rating
+  - vehicle
+  - model_year
+  join_keys:
+  - vehicle_id
+  - make
+  - model
+  - model_year
+  join_strength: strong
+  supports_tables:
+  - fact_safety_rating
+  outputs:
+  - output/datasets/nhtsa_safety_ratings/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_safety_ratings
+  implementation_status: implemented
+  companion_docs:
+  - https://static.nhtsa.gov/nhtsa/downloads/Safercar_data_READ_ME_file.txt
+- id: fueleconomy_download
+  name: FuelEconomy.gov EPA vehicle data downloads
+  layer: fuel_economy
+  official_url: https://www.fueleconomy.gov/feg/download.shtml
+  description: 'Public EPA/FuelEconomy.gov vehicle-level data with model-year, make,
+    model, fuel type, drivetrain, engine, emissions, consumption, and rating fields.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: zip
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2010-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - fuel_economy_test_vehicle
+  - vehicle
+  - model_year
+  join_keys:
+  - id
+  - make
+  - model
+  - year
+  join_strength: strong
+  supports_tables:
+  - fact_fuel_economy_vehicle
+  outputs:
+  - output/datasets/fueleconomy_download/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_fuel_economy
+  implementation_status: implemented
+  companion_docs:
+  - https://www.fueleconomy.gov/feg/download.shtml
+  - https://www.fueleconomy.gov/feg/ws/
+- id: usaspending_awards_api
+  name: USAspending automotive manufacturing and parts awards
+  layer: procurement
+  official_url: https://api.usaspending.gov/
+  description: 'Public no-key federal award search API filtered to automotive vehicle,
+    body/trailer, and parts manufacturing NAICS codes. This acts as the real public
+    procurement proxy for the scenario.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2020-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - procurement_award
+  - vendor
+  - agency
+  - naics_code
+  join_keys:
+  - award_id
+  - recipient_name
+  - naics_code
+  join_strength: moderate
+  supports_tables:
+  - fact_procurement_award
+  - dim_procurement_naics
+  outputs:
+  - output/datasets/usaspending_awards_api/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_usaspending
+  implementation_status: implemented
+  companion_docs:
+  - https://api.usaspending.gov/docs/endpoints
+  - https://www.usaspending.gov/download_center/custom_award_data
+- id: census_trade_api
+  name: Census International Trade API for automotive HS codes
+  layer: trade
+  official_url: https://api.census.gov/data/timeseries/intltrade/imports/hs
+  description: 'Public Census International Trade HS API responses for automotive
+    and vehicle-parts HS codes, including monthly import/export value by country.
+
+'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2024-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - trade_flow
+  - country
+  - hs_code
+  - time
+  join_keys:
+  - hs_code
+  - country_code
+  - month
+  join_strength: moderate
+  supports_tables:
+  - fact_trade_flow
+  outputs:
+  - output/datasets/census_trade_api/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_trade
+  implementation_status: implemented
+  companion_docs:
+  - https://www.census.gov/data/developers/data-sets/international-trade.html
+  - https://www.trade.gov/automotive-trade-data
+- id: reference_documents
+  name: Official automotive manufacturing reference document archive
+  layer: methodology_reference
+  official_url: https://www.nhtsa.gov/es/nhtsa-datasets-and-apis
+  description: 'Public English official documentation, methodology pages, PDFs, TXT
+    dictionaries, generated HTML snapshots, recall PDFs, and TSB PDFs that explain
+    and evidence the structured tables.
+
+'
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2010-01
+    end: 2026-05
+    last_extracted: '2026-05-21T00:00:00+08:00'
+  entities:
+  - source_document
+  - recall_campaign
+  - manufacturer_communication
+  - defect_investigation
+  join_keys:
+  - source_id
+  - document_id
+  - nhtsa_campaign_number
+  - nhtsa_id_number
+  join_strength: strong
+  supports_tables:
+  - dim_source_document
+  outputs:
+  - output/documents/
+  - output/datasets/tables/
+  script: scripts/bootstrap.py::fetch_reference_documents
+  implementation_status: implemented
+  companion_docs:
+  - https://www.nhtsa.gov/es/nhtsa-datasets-and-apis
+
+- id: transport_canada_recalls
+  name: Transport Canada vehicle recalls (cross-jurisdiction)
+  layer: recalls_international
+  official_url: https://opendatatc.tc.canada.ca/vrdb_full_monthly.csv
+  description: 'Transport Canada Vehicle Recalls Database (no-key full monthly CSV). The same defect/make/model is frequently recalled in Canada with a different recall number, date, affected-unit count, and component wording than the NHTSA US recall. Not unioned with NHTSA; fuzzy-matched via bridge_recall_crossjurisdiction.'
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope: {start: 2010-01, end: 2026-05, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [recall_campaign_ca, manufacturer, component, model_year]
+  join_keys: [tc_recall_number, make, model, model_year, component]
+  join_strength: moderate
+  supports_tables: [fact_recall_campaign_ca, bridge_recall_crossjurisdiction]
+  outputs: [output/datasets/transport_canada_recalls/, output/datasets/tables/]
+  script: scripts/fetch_tc_recalls.py
+  implementation_status: implemented
+  notes: 'Cross-jurisdiction conflict; not unioned with NHTSA recalls; fuzzy bridge only, disagreement preserved (task_design_hooks).'
+- id: eu_safety_gate_recalls
+  name: EU Safety Gate (RAPEX) automotive recalls (cross-jurisdiction)
+  layer: recalls_international
+  official_url: https://ec.europa.eu/safety-gate-alerts/screen/webReport
+  description: 'EU Safety Gate rapid-alert recalls for motor vehicles. Third jurisdiction for the same defect with different identifiers/dates/risk wording. Not reconciled.'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope: {start: 2010-01, end: 2026-05, last_extracted: null}
+  entities: [recall_campaign_eu, manufacturer, component]
+  join_keys: [eu_alert_number, make, model, component]
+  join_strength: weak
+  supports_tables: [fact_recall_campaign_eu, bridge_recall_crossjurisdiction]
+  outputs: [output/datasets/eu_safety_gate_recalls/, output/datasets/tables/]
+  script: scripts/bootstrap.py::fetch_eu_safety_gate
+  implementation_status: deferred
+  notes: 'EU JSON API returns 405/SPA; US<->CA already provides the cross-jurisdiction comparison. Deferred.'
+- id: nhtsa_recall_amendments
+  name: NHTSA recall amendment / expansion history (investigation->recall conversion)
+  layer: recalls
+  official_url: https://www.nhtsa.gov/recalls
+  description: 'First-pass amendment/supersession derived from investigations that convert into recalls: a recall''s scope can be enlarged/narrowed and investigations later become recalls. prior_* columns retain the superseded value.'
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope: {start: 2010-01, end: 2026-05, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [recall_campaign, recall_amendment]
+  join_keys: [nhtsa_campaign_number, amendment_seq]
+  join_strength: strong
+  supports_tables: [fact_recall_amendment]
+  outputs: [output/datasets/nhtsa_recalls_flat/, output/datasets/tables/]
+  script: scripts/fetch_recall_amendments.py
+  implementation_status: implemented
+  notes: 'amendment_seq orders the revision chain; old values preserved, not overwritten.'
+- id: sec_edgar_oem_suppliers
+  name: SEC EDGAR OEM 10-K supplier / sourcing disclosures (supply chain)
+  layer: supply_chain
+  official_url: https://efts.sec.gov/LATEST/search-index
+  description: 'EDGAR full-text search over OEM 10-K filings for sourcing / single-source disclosures. Disclosure-occurrence proxy (which OEM discloses a single-source / semiconductor / battery dependency in which filing). EDGAR FTS returns filing metadata only, not text, so named suppliers are not extracted (preserves the no-private-BOM principle).'
+  acquisition_mode: api_search
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope: {start: 2010-01, end: 2026-05, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [oem, component_family, sec_filing]
+  join_keys: [cik, oem_name, component_family]
+  join_strength: weak
+  supports_tables: [fact_oem_supplier_disclosure, dim_oem]
+  outputs: [output/datasets/supply_chain/, output/datasets/tables/, output/documents/supply_chain/sec_edgar_oem_suppliers/]
+  script: scripts/fetch_sec_edgar_suppliers.py
+  implementation_status: implemented
+  notes: 'Disclosure-occurrence proxy; no named suppliers (FTS gives no text). Makes the supply-chain layer non-empty while keeping the public-proxy hook.'
+- id: nhtsa_ewr_cbi_access_rules
+  name: NHTSA EWR + Confidential Business Information access rules
+  layer: data_access_policy
+  official_url: https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-512
+  description: 'TREAD-Act Early Warning Reporting and 49 CFR Part 512 rules governing which NHTSA fields are public vs aggregate-only vs confidential. Parsed into a field-level access-rule table; governing regulation text preserved so a restricted-field request can be declined with a citation.'
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope: {start: 2010-01, end: 2026-05, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [data_access_rule, nhtsa_dataset, field]
+  join_keys: [dataset_id, field_name, access_class]
+  join_strength: strong
+  supports_tables: [fact_data_access_rule]
+  outputs: [output/datasets/data_access_policy/, output/datasets/tables/, output/documents/data_access_policy/nhtsa_ewr_cbi_access_rules/]
+  script: scripts/fetch_ewr_cbi_rules.py
+  implementation_status: implemented

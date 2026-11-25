@@ -1,0 +1,66 @@
+{
+ "task_id": "us_aviation_ops.14",
+ "title": "Prepare the aircraft-registry validity memo",
+ "type": "semantic",
+ "persona_context": "You are a compliance analyst documenting the FAA aircraft-registration validity rule for an audit memo.",
+ "question": "Before the registry team signs its aircraft-validity memo, establish the FAA certificate term and assess current status in the mounted snapshot. Quantify the current and remaining shares, and provide an evidence note explaining the date basis and any records whose status cannot be established.",
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/registry_validity_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "term_rule": {
+     "type": "string",
+     "allowed_values": [
+      "Month-end term basis",
+      "Issue-date term basis"
+     ],
+     "desc": "Certificate-term interpretation selected from the governing authority text.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "validity_field": {
+     "type": "string",
+     "allowed_values": [
+      "Expiration-based status",
+      "Registration-date status"
+     ],
+     "desc": "Certificate date basis used to assess current status.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "current_valid_share": {
+     "type": "number",
+     "desc": "Share of registry records considered current under the selected date basis.",
+     "unit": "fraction",
+     "rounding": "6 decimals"
+    },
+    "expired_share": {
+     "type": "number",
+     "desc": "Share of registry records not current under the selected date basis, including records without a usable date.",
+     "unit": "fraction",
+     "rounding": "6 decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 35,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,632 @@
+scenario_id: steam_public_user_behavior_foundation
+primary_anchor:
+  table: fact_steam_review
+  source: steam_reviews_api
+  rationale: >
+    Steam public reviews provide the closest no-auth behavior grain: one row
+    per public review plus playtime, vote, public author and purchase-flag
+    metadata.
+
+entities:
+  - name: game
+    candidate_pk: [steam_appid]
+    natural_keys: [name]
+    backed_by: [steam_appdetails_api, steam_reviews_api, cheapshark_api, steam_news_api, steamspy_api]
+
+  - name: public_reviewer
+    candidate_pk: [author_steamid]
+    natural_keys: [author_steamid]
+    backed_by: [steam_reviews_api]
+    privacy_class: public_platform_identifier
+
+  - name: developer
+    candidate_pk: [developer_id]
+    natural_keys: [developer_name]
+    backed_by: [steam_appdetails_api]
+
+  - name: publisher
+    candidate_pk: [publisher_id]
+    natural_keys: [publisher_name]
+    backed_by: [steam_appdetails_api]
+
+  - name: genre
+    candidate_pk: [genre_id]
+    natural_keys: [genre_description]
+    backed_by: [steam_appdetails_api]
+
+  - name: category
+    candidate_pk: [category_id]
+    natural_keys: [category_description]
+    backed_by: [steam_appdetails_api]
+
+  - name: platform_requirement
+    candidate_pk: [requirement_id]
+    natural_keys: [steam_appid, platform_name]
+    backed_by: [steam_appdetails_api]
+
+  - name: hardware_category
+    candidate_pk: [hardware_category_id]
+    natural_keys: [survey_category]
+    backed_by: [steam_hardware_survey]
+
+  - name: store
+    candidate_pk: [storeID]
+    natural_keys: [storeName]
+    backed_by: [cheapshark_api]
+
+  - name: attention_page
+    candidate_pk: [wiki_title]
+    natural_keys: [project, article]
+    backed_by: [wikimedia_pageviews]
+
+  - name: source_document
+    candidate_pk: [document_id]
+    natural_keys: [source_url]
+    backed_by: [steam_store_html, reference_docs, steam_search_and_comingsoon]
+
+tables:
+  - name: dim_game
+    grain: one row per Steam app
+    primary_key: [steam_appid]
+    sources: [steam_appdetails_api]
+    columns_minimum:
+      - steam_appid
+      - type
+      - name
+      - required_age
+      - is_free
+      - controller_support
+      - dlc_count
+      - detailed_description
+      - about_the_game
+      - short_description
+      - supported_languages
+      - reviews
+      - header_image
+      - capsule_image
+      - capsule_imagev5
+      - website
+      - legal_notice
+      - drm_notice
+      - ext_user_account_notice
+      - metacritic_score
+      - metacritic_url
+      - recommendations_total
+      - achievements_total
+      - release_coming_soon
+      - release_date
+      - support_url
+      - support_email
+      - background
+      - background_raw
+      - content_descriptor_notes
+      - has_pc
+      - has_mac
+      - has_linux
+      - price_currency
+      - price_initial
+      - price_final
+      - price_discount_percent
+      - price_initial_formatted
+      - price_final_formatted
+      - package_count
+      - package_group_count
+      - screenshot_count
+      - movie_count
+      - raw_categories_count
+      - raw_genres_count
+      - raw_developers_count
+      - raw_publishers_count
+      - extracted_at
+      - source_url
+
+  - name: dim_game_developer
+    grain: one row per developer name
+    primary_key: [developer_id]
+    sources: [steam_appdetails_api]
+    columns_minimum: [developer_id, developer_name, first_seen_appid, source_url, extracted_at]
+
+  - name: bridge_game_developer
+    grain: one row per game-developer relationship
+    primary_key: [steam_appid, developer_id]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+      - {column: developer_id, references: dim_game_developer.developer_id}
+    sources: [steam_appdetails_api]
+    columns_minimum: [steam_appid, developer_id, developer_name, developer_order, source_url, extracted_at]
+
+  - name: dim_game_publisher
+    grain: one row per publisher name
+    primary_key: [publisher_id]
+    sources: [steam_appdetails_api]
+    columns_minimum: [publisher_id, publisher_name, first_seen_appid, source_url, extracted_at]
+
+  - name: bridge_game_publisher
+    grain: one row per game-publisher relationship
+    primary_key: [steam_appid, publisher_id]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+      - {column: publisher_id, references: dim_game_publisher.publisher_id}
+    sources: [steam_appdetails_api]
+    columns_minimum: [steam_appid, publisher_id, publisher_name, publisher_order, source_url, extracted_at]
+
+  - name: dim_game_genre
+    grain: one row per Steam genre id
+    primary_key: [genre_id]
+    sources: [steam_appdetails_api]
+    columns_minimum: [genre_id, genre_description, first_seen_appid, source_url, extracted_at]
+
+  - name: bridge_game_genre
+    grain: one row per game-genre relationship
+    primary_key: [steam_appid, genre_id]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+      - {column: genre_id, references: dim_game_genre.genre_id}
+    sources: [steam_appdetails_api]
+    columns_minimum: [steam_appid, genre_id, genre_description, genre_order, source_url, extracted_at]
+
+  - name: dim_game_category
+    grain: one row per Steam category id
+    primary_key: [category_id]
+    sources: [steam_appdetails_api]
+    columns_minimum: [category_id, category_description, first_seen_appid, source_url, extracted_at]
+
+  - name: bridge_game_category
+    grain: one row per game-category relationship
+    primary_key: [steam_appid, category_id]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+      - {column: category_id, references: dim_game_category.category_id}
+    sources: [steam_appdetails_api]
+    columns_minimum: [steam_appid, category_id, category_description, category_order, source_url, extracted_at]
+
+  - name: dim_platform_requirement
+    grain: one row per app and platform requirement profile
+    primary_key: [requirement_id]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+    sources: [steam_appdetails_api]
+    columns_minimum:
+      - requirement_id
+      - steam_appid
+      - platform_name
+      - platform_supported
+      - minimum
+      - recommended
+      - minimum_html
+      - recommended_html
+      - source_url
+      - extracted_at
+
+  - name: dim_content_descriptor
+    grain: one row per content descriptor id
+    primary_key: [descriptor_id]
+    sources: [steam_appdetails_api]
+    columns_minimum: [descriptor_id, descriptor_name, first_seen_appid, source_url, extracted_at]
+
+  - name: bridge_game_content_descriptor
+    grain: one row per game-content-descriptor relationship
+    primary_key: [steam_appid, descriptor_id]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+      - {column: descriptor_id, references: dim_content_descriptor.descriptor_id}
+    sources: [steam_appdetails_api]
+    columns_minimum: [steam_appid, descriptor_id, descriptor_notes, source_url, extracted_at]
+
+  - name: dim_review_author_public
+    grain: one row per public Steam review author id observed
+    primary_key: [author_steamid]
+    sources: [steam_reviews_api]
+    columns_minimum:
+      - author_steamid
+      - source_appid_first_seen
+      - first_seen_recommendationid
+      - num_games_owned
+      - num_reviews
+      - playtime_forever
+      - playtime_last_two_weeks
+      - playtime_at_review
+      - last_played
+      - extracted_at
+
+  - name: fact_steam_review
+    grain: one row per public review
+    primary_key: [recommendationid]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+      - {column: author_steamid, references: dim_review_author_public.author_steamid}
+    sources: [steam_reviews_api]
+    time_key: review_created_month
+    columns_minimum:
+      - recommendationid
+      - steam_appid
+      - author_steamid
+      - language
+      - review
+      - timestamp_created
+      - timestamp_updated
+      - review_created_month
+      - voted_up
+      - votes_up
+      - votes_funny
+      - weighted_vote_score
+      - comment_count
+      - steam_purchase
+      - received_for_free
+      - written_during_early_access
+      - hidden_in_steam_china
+      - steam_china_location
+      - primarily_steam_deck
+      - developer_response
+      - timestamp_dev_responded
+      - cursor_page
+      - source_url
+      - extracted_at
+
+  - name: fact_review_vote_signal
+    grain: one row per public review vote aggregate
+    primary_key: [recommendationid]
+    foreign_keys:
+      - {column: recommendationid, references: fact_steam_review.recommendationid}
+      - {column: steam_appid, references: dim_game.steam_appid}
+    sources: [steam_reviews_api]
+    time_key: review_created_month
+    columns_minimum: [recommendationid, steam_appid, review_created_month, voted_up, votes_up, votes_funny, weighted_vote_score, comment_count, extracted_at]
+
+  - name: fact_review_purchase_signal
+    grain: one row per public review purchase/provenance flag
+    primary_key: [recommendationid]
+    foreign_keys:
+      - {column: recommendationid, references: fact_steam_review.recommendationid}
+      - {column: steam_appid, references: dim_game.steam_appid}
+    sources: [steam_reviews_api]
+    time_key: review_created_month
+    columns_minimum: [recommendationid, steam_appid, review_created_month, steam_purchase, received_for_free, written_during_early_access, primarily_steam_deck, extracted_at]
+
+  - name: fact_zenodo_historical_steam_review
+    grain: one row per historical public Steam review record from Zenodo
+    primary_key: [zenodo_review_id]
+    sources: [zenodo_steam_reviews_2010_2019]
+    time_key: review_month
+    notes: >
+      Historical review records are kept separate from current Steam Reviews API
+      records because the Zenodo source uses title/date fields rather than
+      Steam recommendation IDs.
+    columns_minimum:
+      - zenodo_review_id
+      - date_posted
+      - review_month
+      - funny
+      - helpful
+      - hour_played
+      - is_early_access_review
+      - recommendation
+      - review
+      - title
+      - source_dataset
+      - source_url
+      - extracted_at
+
+  - name: dim_hardware_category
+    grain: one row per hardware survey category
+    primary_key: [hardware_category_id]
+    sources: [steam_hardware_survey]
+    columns_minimum: [hardware_category_id, survey_category, table_index, source_url, extracted_at]
+
+  - name: fact_hardware_survey_item
+    grain: one row per hardware survey category item
+    primary_key: [hardware_category_id, item_rank, item_name]
+    foreign_keys:
+      - {column: hardware_category_id, references: dim_hardware_category.hardware_category_id}
+    sources: [steam_hardware_survey]
+    time_key: extracted_month
+    columns_minimum:
+      - hardware_category_id
+      - survey_category
+      - item_rank
+      - item_name
+      - percentage
+      - percentage_point_change
+      - raw_col_0
+      - raw_col_1
+      - raw_col_2
+      - raw_col_3
+      - extracted_month
+      - source_url
+      - extracted_at
+
+  - name: dim_store
+    grain: one row per CheapShark store
+    primary_key: [storeID]
+    sources: [cheapshark_api]
+    columns_minimum: [storeID, storeName, isActive, banner, logo, icon, source_url, extracted_at]
+
+  - name: fact_cheapshark_deal
+    grain: one row per public deal snapshot
+    primary_key: [dealID]
+    foreign_keys:
+      - {column: steamAppID, references: dim_game.steam_appid}
+      - {column: storeID, references: dim_store.storeID}
+    sources: [cheapshark_api]
+    time_key: extracted_month
+    columns_minimum:
+      - dealID
+      - steamAppID
+      - storeID
+      - gameID
+      - title
+      - internalName
+      - salePrice
+      - normalPrice
+      - isOnSale
+      - savings
+      - metacriticScore
+      - metacriticLink
+      - steamRatingText
+      - steamRatingPercent
+      - steamRatingCount
+      - releaseDate
+      - lastChange
+      - dealRating
+      - thumb
+      - extracted_month
+      - source_url
+      - extracted_at
+
+  - name: dim_attention_page
+    grain: one row per English Wikimedia game page
+    primary_key: [wiki_title]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+    sources: [wikimedia_pageviews]
+    columns_minimum: [wiki_title, steam_appid, page_title, project, access, agent, source_url, extracted_at]
+
+  - name: fact_wikimedia_pageview
+    grain: one row per page per month
+    primary_key: [wiki_title, month_key]
+    foreign_keys:
+      - {column: wiki_title, references: dim_attention_page.wiki_title}
+      - {column: steam_appid, references: dim_game.steam_appid}
+    sources: [wikimedia_pageviews]
+    time_key: month_key
+    columns_minimum: [wiki_title, steam_appid, month_key, project, article, granularity, views, source_url, extracted_at]
+
+  - name: fact_steam_news
+    grain: one row per Steam news item
+    primary_key: [steam_appid, gid]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+    sources: [steam_news_api]
+    documentation:
+      - output/documents/reference_docs/steam_isteamnews_web_api.html
+    time_key: news_month
+    columns_minimum: [steam_appid, gid, title, url, is_external_url, author, contents, feedlabel, date, news_month, source_url, extracted_at]
+
+  - name: fact_steamspy_metrics
+    grain: one row per SteamSpy app metric snapshot
+    primary_key: [steam_appid]
+    foreign_keys:
+      - column: steam_appid
+        references: dim_game.steam_appid
+        discovered: true
+        evidence: stage1_discovered inclusion=1.0 and DuckDB recheck found 20/20 distinct steam_appid values present in dim_game.
+    sources: [steamspy_api]
+    time_key: extracted_at
+    columns_minimum:
+      - steam_appid
+      - name
+      - source
+      - owners_low
+      - owners_high
+      - ccu
+      - players_forever
+      - average_forever
+      - positive
+      - negative
+      - price_cents
+      - initialprice_cents
+      - discount_pct
+      - extracted_at
+
+  - name: fact_steam_rss_item
+    grain: one row per Steam RSS/XML item
+    primary_key: [steam_appid, guid]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+    sources: [steam_news_rss_xml]
+    time_key: rss_month
+    columns_minimum:
+      - steam_appid
+      - guid
+      - title
+      - link
+      - pubDate
+      - rss_month
+      - description
+      - category
+      - source_url
+      - local_path
+      - extracted_at
+
+  - name: fact_search_suggestion
+    grain: one row per query-result suggestion
+    primary_key: [query_term, result_rank, steam_appid]
+    sources: [steam_search_and_comingsoon]
+    time_key: extracted_month
+    columns_minimum:
+      - query_term
+      - result_rank
+      - steam_appid
+      - result_title
+      - result_url
+      - result_price
+      - result_img
+      - raw_text
+      - extracted_month
+      - source_url
+      - extracted_at
+
+  - name: fact_upcoming_release_signal
+    grain: one row per coming-soon search result
+    primary_key: [result_rank, steam_appid]
+    sources: [steam_search_and_comingsoon]
+    time_key: extracted_month
+    columns_minimum:
+      - result_rank
+      - steam_appid
+      - title
+      - release_date_text
+      - reviews_summary
+      - price_text
+      - tags_text
+      - result_url
+      - extracted_month
+      - source_url
+      - extracted_at
+
+  - name: dim_media_asset
+    grain: one row per media URL or downloaded media asset
+    primary_key: [media_id]
+    foreign_keys:
+      - {column: steam_appid, references: dim_game.steam_appid}
+    sources: [steam_appdetails_api]
+    columns_minimum:
+      - media_id
+      - steam_appid
+      - media_type
+      - media_url
+      - thumbnail_url
+      - local_path
+      - width
+      - height
+      - bytes
+      - sha256
+      - source_url
+      - extracted_at
+
+  - name: dim_source_document
+    grain: one row per archived documentation or HTML evidence file
+    primary_key: [document_id]
+    sources: [steam_store_html, reference_docs, rich_nonstructured_docs, esa_pdf_report_archive, game_rating_safety_html_assets, valve_open_source_markdown_text, public_crawl_xml_txt_indexes, steam_news_rss_xml, steam_hardware_survey, steam_search_and_comingsoon]
+    document_corrections:
+      - wrong_reference: output/documents/esa_pdf_report_archive/esa_report_2025_1.pdf
+        correct_reference: output/documents/rich_nonstructured_docs/esa_essential_facts_2025.pdf
+      - wrong_reference: output/documents/esa_pdf_report_archive/esa_report_2024_2.pdf
+        correct_reference: output/documents/rich_nonstructured_docs/esa_essential_facts_2024.pdf
+      - wrong_reference: output/documents/valve_open_source_markdown_text/proton_readme.md
+        correct_reference: output/documents/rich_nonstructured_docs/valve_proton_readme.md
+      - wrong_reference: output/documents/valve_open_source_markdown_text/steam_for_linux_readme.md
+        correct_reference: output/documents/rich_nonstructured_docs/valve_steam_for_linux_readme.md
+      - wrong_reference: output/documents/valve_open_source_markdown_text/steam_runtime_readme.md
+        correct_reference: output/documents/rich_nonstructured_docs/valve_steam_runtime_readme.md
+    columns_minimum:
+      - document_id
+      - source_id
+      - layer
+      - title
+      - document_kind
+      - source_url
+      - local_path
+      - content_type
+      - bytes
+      - sha256
+      - visible_text_bytes
+      - language
+      - extracted_at
+
+join_map:
+  - left: fact_steam_review.steam_appid
+    right: dim_game.steam_appid
+    strength: strong
+  - left: fact_cheapshark_deal.steamAppID
+    right: dim_game.steam_appid
+    strength: moderate
+  - left: fact_wikimedia_pageview.steam_appid
+    right: dim_game.steam_appid
+    strength: moderate
+  - left: fact_steam_news.steam_appid
+    right: dim_game.steam_appid
+    strength: strong
+  - left: fact_steamspy_metrics.steam_appid
+    right: dim_game.steam_appid
+    strength: discovered
+    discovered: true
+  - left: fact_search_suggestion.steam_appid
+    right: dim_game.steam_appid
+    strength: partial_context_only
+
+stage1_land_s1land_steam_public_user_behavior_foundation:
+  backup_before_edit: modeling.yaml.bak_stage1
+  generated_audit:
+    summary: output/audit/stage1_land_steam_public_user_behavior_foundation.json
+    review_cards: output/audit/stage1_review_cards_steam_public_user_behavior_foundation.json
+  crosswalk_reference_tables:
+    - name: xw_steam_appid_from_url
+      location: output/duckdb/steam_public_user_behavior_foundation.duckdb
+      grain: one row per source-table row and URL/image/API field containing or paired with a Steam app id
+      build_method: existing row steam_appid/steamAppID when present, otherwise regex extraction from Steam URL tokens
+      join_pattern: child.source_value = xw.source_value and xw.parent_matched = true; then xw.steam_appid = parent.steam_appid
+    - name: xw_wikimedia_article_from_url
+      location: output/duckdb/steam_public_user_behavior_foundation.duckdb
+      grain: one row per source-table row with a Wikimedia Pageviews per-article URL
+      build_method: URL-decode per-article path token and normalize spaces to underscores
+      join_pattern: child.source_value = xw.source_value and xw.parent_matched = true; then xw.wiki_article/decoded_article = parent article key
+  crosswalk_decisions:
+    kept:
+      - {left: bridge_game_category.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: bridge_game_content_descriptor.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: bridge_game_developer.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: bridge_game_genre.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: bridge_game_publisher.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: dim_attention_page.source_url, right: fact_wikimedia_pageview.article, via: xw_wikimedia_article_from_url, cardinality: "1:M", coverage: 1.0}
+      - {left: dim_content_descriptor.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: dim_game.background, right: fact_steamspy_metrics.steam_appid, via: xw_steam_appid_from_url, cardinality: "1:1", coverage: 1.0}
+      - {left: dim_game.capsule_image, right: fact_steamspy_metrics.steam_appid, via: xw_steam_appid_from_url, cardinality: "1:1", coverage: 1.0}
+      - {left: dim_game.header_image, right: fact_steamspy_metrics.steam_appid, via: xw_steam_appid_from_url, cardinality: "1:1", coverage: 1.0}
+      - {left: dim_game.source_url, right: fact_steamspy_metrics.steam_appid, via: xw_steam_appid_from_url, cardinality: "1:1", coverage: 1.0}
+      - {left: dim_game_category.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: dim_game_developer.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: dim_game_genre.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: dim_game_publisher.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: dim_media_asset.media_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: dim_media_asset.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: dim_platform_requirement.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: fact_cheapshark_deal.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: fact_cheapshark_deal.thumb, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: fact_steam_news.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: fact_steam_review.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: fact_steam_rss_item.link, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+      - {left: fact_steam_rss_item.source_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, cardinality: "M:1", coverage: 1.0}
+    dropped_partial_not_dependencies:
+      - {left: dim_attention_page.source_url, right: fact_wikimedia_pageview.wiki_title, via: xw_wikimedia_article_from_url, coverage: 0.85, reason: "different population: not enough article/wiki_title values appear in parent"}
+      - {left: dim_media_asset.thumbnail_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, coverage: 0.801193, reason: "incomplete mapping: 100 child rows have null thumbnail_url"}
+      - {left: fact_wikimedia_pageview.source_url, right: dim_attention_page.wiki_title, via: xw_wikimedia_article_from_url, coverage: 0.83874, reason: "different population: monthly pageview rows include titles outside dim_attention_page"}
+      - {left: fact_search_suggestion.result_url, right: dim_game.steam_appid, via: xw_steam_appid_from_url, coverage: 0.142857, reason: "different population: search suggestions contain many Steam apps outside dim_game"}
+  schema_match_prune:
+    rule: prune generic columns or semantic types such as year, month, date, id, uuid, name, title, code, type, status, count, total, url, and description; keep only non-generic matches with similar value distributions and compatible semantic roles
+    kept: 9
+    pruned: 96
+    kept_edges:
+      - {left: dim_game.price_final, right: fact_cheapshark_deal.salePrice, semantic_type: currency_amount, value_overlap: 1.0}
+      - {left: dim_game.price_final, right: fact_search_suggestion.result_price, semantic_type: currency_amount, value_overlap: 1.0}
+      - {left: dim_game.price_final_formatted, right: fact_cheapshark_deal.salePrice, semantic_type: currency_amount, value_overlap: 1.0}
+      - {left: dim_game.price_final_formatted, right: fact_search_suggestion.result_price, semantic_type: currency_amount, value_overlap: 1.0}
+      - {left: dim_game.price_initial, right: fact_cheapshark_deal.normalPrice, semantic_type: currency_amount, value_overlap: 1.0}
+      - {left: dim_game.price_initial, right: fact_steamspy_metrics.initialprice_cents, semantic_type: currency_amount, value_overlap: 1.0}
+      - {left: dim_game.price_initial_formatted, right: fact_cheapshark_deal.normalPrice, semantic_type: currency_amount, value_overlap: 1.0}
+      - {left: dim_game.price_initial_formatted, right: fact_steamspy_metrics.initialprice_cents, semantic_type: currency_amount, value_overlap: 1.0}
+      - {left: fact_cheapshark_deal.normalPrice, right: fact_steamspy_metrics.initialprice_cents, semantic_type: currency_amount, value_overlap: 1.0}
+  series_prune:
+    rule: represent SERIES as groups only when members share a real date sequence or version-token stem; prune pairs based only on same directory/source_id
+    kept_groups: 2
+    pruned_pairs: 556
+    groups:
+      - group_id: esa_pdf_report_archive_by_year_sequence
+        basis: shared esa_report stem with YYYY plus sequence token; archive page is collection index
+        member_count: 25
+      - group_id: esa_essential_facts_annual
+        basis: shared esa_essential_facts stem with annual YYYY token
+        member_count: 2
+  review_cards:
+    count: 145
+    path: output/audit/stage1_review_cards_steam_public_user_behavior_foundation.json

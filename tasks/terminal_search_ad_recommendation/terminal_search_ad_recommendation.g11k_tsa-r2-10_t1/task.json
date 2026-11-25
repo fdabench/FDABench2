@@ -1,0 +1,46 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11k_tsa-r2-10_t1",
+ "title": "Assess historic comedy support",
+ "type": "analyze",
+ "persona_context": "You advise Film Licensing on historical audience support for comedy.",
+ "question": "Film Licensing wants a historical demand check for comedy before 2012. Using the MovieLens genre catalog and ratings, how much feedback supports that slice, how many films and reviewers does it cover, and how many ratings awarded at least four stars? Apply the cutoff in UTC.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "comedy_reviews": {
+     "type": "number",
+     "desc": "Ratings of Comedy titles recorded before 2012 UTC.",
+     "unit": "ratings",
+     "rounding": "integer",
+     "critical": true
+    },
+    "comedy_films": {
+     "type": "number",
+     "desc": "Distinct Comedy films with ratings before 2012 UTC.",
+     "unit": "films",
+     "rounding": "integer",
+     "critical": false
+    },
+    "comedy_reviewers": {
+     "type": "number",
+     "desc": "Distinct reviewers of Comedy films before 2012 UTC.",
+     "unit": "reviewers",
+     "rounding": "integer",
+     "critical": false
+    },
+    "comedy_endorsements": {
+     "type": "number",
+     "desc": "Ratings of at least four stars for Comedy titles before 2012 UTC.",
+     "unit": "ratings",
+     "rounding": "integer",
+     "critical": false
+    }
+   }
+  }
+ }
+}

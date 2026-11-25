@@ -1,0 +1,6 @@
+{
+ "description": "Three existing blocked vessels designated under RUSSIA-EO14024 (but not yet under VENEZUELA-EO13850) receive an additional VENEZUELA-EO13850 designation.",
+ "sql": [
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('VENEZUELA-EO13850' AS program_code) FROM fact_sdn_program_designation d WHERE d.program_code = 'RUSSIA-EO14024' AND d.entity_uid IN (SELECT entity_uid FROM fact_sdn_entity WHERE entity_type = 'vessel') AND d.entity_uid NOT IN (SELECT entity_uid FROM fact_sdn_program_designation WHERE program_code = 'VENEZUELA-EO13850') ORDER BY d.entity_uid LIMIT 3"
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "det": [
+  {
+   "field": "domestic_book_gwh",
+   "check": "numeric_tolerance",
+   "expected": 1599342.427,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "headline_gap_gwh",
+   "check": "numeric_tolerance",
+   "expected": 41867.034,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "domestic_fraction_pct",
+   "check": "numeric_tolerance",
+   "expected": 97.449013,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "headline_assessment",
+   "check": "field_equals",
+   "expected": "Overstates domestic book",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_03_src.naive.domestic_book_gwh",
+   "kind": "naive",
+   "tag": "Gross inland consumption used for inland fuel deliveries",
+   "detect": {
+    "field": "domestic_book_gwh",
+    "value": 1641209.461,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_03_src.naive.headline_gap_gwh",
+   "kind": "naive",
+   "tag": "Gross inland consumption used for inland fuel deliveries",
+   "detect": {
+    "field": "headline_gap_gwh",
+    "value": 0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_03_src.naive.domestic_fraction_pct",
+   "kind": "naive",
+   "tag": "Gross inland consumption used for inland fuel deliveries",
+   "detect": {
+    "field": "domestic_fraction_pct",
+    "value": 100.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_03_src.naive.headline_assessment",
+   "kind": "naive",
+   "tag": "Gross inland consumption used for inland fuel deliveries",
+   "detect": {
+    "field": "headline_assessment",
+    "value": "Matches domestic book",
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "domestic_book_gwh": 1599342.427,
+   "headline_gap_gwh": 41867.034,
+   "domestic_fraction_pct": 97.449013,
+   "headline_assessment": "Overstates domestic book"
+  },
+  "program": "reference/gold.py"
+ }
+}

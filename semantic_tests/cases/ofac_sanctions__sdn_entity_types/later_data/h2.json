@@ -1,0 +1,7 @@
+{
+ "description": "Three vessels newly blocked under SDGT (cloned from existing vessel listings, new unused uids, designation re-pointed to SDGT).",
+ "sql": [
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE (CASE entity_uid WHEN '4238' THEN '50022' WHEN '4243' THEN '50023' WHEN '4249' THEN '50024' END AS entity_uid) FROM fact_sdn_entity WHERE entity_uid IN ('4238','4243','4249')",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE (CASE entity_uid WHEN '4238' THEN '50022' WHEN '4243' THEN '50023' WHEN '4249' THEN '50024' END AS entity_uid, 'SDGT' AS program_code) FROM fact_sdn_program_designation WHERE entity_uid IN ('4238','4243','4249') QUALIFY row_number() OVER (PARTITION BY entity_uid ORDER BY program_code) = 1"
+ ]
+}

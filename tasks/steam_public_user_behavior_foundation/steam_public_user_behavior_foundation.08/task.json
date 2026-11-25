@@ -1,0 +1,55 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.08",
+ "title": "Repair optional review fields",
+ "type": "repair",
+ "persona_context": "You maintain a Steam review-ingestion pipeline and must preserve the source record shape for downstream analysts.",
+ "question": "As the ingestion pipeline owner, repair the review transform so downstream analysts receive complete optional metadata without changing source values. Submit the module and summarize optional-field coverage.",
+ "inputs": [
+  "inbox/reviews_transform_broken.py"
+ ],
+ "deliverable": {
+  "kind": "patched_file",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/reviews_transform_fixed.py"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "patched_path": {
+     "type": "string",
+     "desc": "Path of the repaired transform.",
+     "unit": "none",
+     "rounding": "none"
+    },
+    "optional_hardware_rate": {
+     "type": "number",
+     "desc": "Percentage of captured reviews with device metadata present, rounded to two decimals.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    },
+    "optional_deck_rate": {
+     "type": "number",
+     "desc": "Percentage of captured reviews with playtime metadata present, rounded to two decimals.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 19,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

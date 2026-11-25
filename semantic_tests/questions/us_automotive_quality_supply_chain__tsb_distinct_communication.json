@@ -1,0 +1,76 @@
+{
+ "case": "us_automotive_quality_supply_chain__tsb_distinct_communication",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "How many vehicle makes have at least 20 manufacturer communications in the dataset?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT make\n    FROM fact_manufacturer_communication\n    GROUP BY make\n    HAVING COUNT(DISTINCT nhtsa_id_number) >= 20\n)",
+   "gold_base": 7.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT make\n    FROM fact_manufacturer_communication\n    GROUP BY make\n    HAVING COUNT(*) >= 20\n)",
+   "naive_reason": "The analyst counts rows in `fact_manufacturer_communication` directly as separate manufacturer communications, unaware that the table stores one record per product/component row and that communications must be counted once per distinct `nhtsa_id_number`.",
+   "naive_base": 32.0,
+   "heldout": {
+    "description": "Additional affected model-year product rows are loaded for an existing Ford manufacturer communication.",
+    "sql": [
+     "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_heldout_adhoc1_01' AS communication_row_id, '2024' AS model_year) FROM fact_manufacturer_communication WHERE make = 'FORD' LIMIT 1",
+     "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_heldout_adhoc1_02' AS communication_row_id, '2023' AS model_year) FROM fact_manufacturer_communication WHERE make = 'FORD' LIMIT 1"
+    ]
+   },
+   "gold_held": 7.0,
+   "naive_held": 32.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For manufacturer communications received in January 2025 (`received_month = '2025-01'`), what is the difference between the number of Service Bulletin/Repair Instructions communications and the number of Service Campaign communications?",
+   "gold": "SELECT\n    COUNT(DISTINCT CASE WHEN communication_type = 'Service Bulletin/Repair Instructions' THEN nhtsa_id_number END)\n    - COUNT(DISTINCT CASE WHEN communication_type = 'Service Campaign' THEN nhtsa_id_number END) AS comm_diff\nFROM fact_manufacturer_communication\nWHERE received_month = '2025-01'",
+   "gold_base": 58.0,
+   "naive": "SELECT\n    COUNT(CASE WHEN communication_type = 'Service Bulletin/Repair Instructions' THEN 1 END)\n    - COUNT(CASE WHEN communication_type = 'Service Campaign' THEN 1 END) AS comm_diff\nFROM fact_manufacturer_communication\nWHERE received_month = '2025-01'",
+   "naive_reason": "The analyst counts product/component rows (`COUNT(*)`) for each communication type rather than counting distinct communications (`COUNT(DISTINCT nhtsa_id_number)`).",
+   "naive_base": 865.0,
+   "heldout": {
+    "description": "Late-filed product rows for a January 2025 Service Bulletin/Repair Instructions communication are loaded for additional model years of the same bulletin.",
+    "sql": [
+     "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_heldout_adhoc2_01' AS communication_row_id, '2022' AS model_year) FROM fact_manufacturer_communication WHERE received_month = '2025-01' AND communication_type = 'Service Bulletin/Repair Instructions' LIMIT 1",
+     "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_heldout_adhoc2_02' AS communication_row_id, '2021' AS model_year) FROM fact_manufacturer_communication WHERE received_month = '2025-01' AND communication_type = 'Service Bulletin/Repair Instructions' LIMIT 1"
+    ]
+   },
+   "gold_held": 58.0,
+   "naive_held": 867.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For manufacturer communications received in January 2025 (`received_month = '2025-01'`) involving the ENGINE component (`nhtsa_components = 'ENGINE'`), how many more communications were there for VOLVO than for MACK?",
+   "gold": "SELECT\n    COUNT(DISTINCT CASE WHEN make = 'VOLVO' THEN nhtsa_id_number END)\n    - COUNT(DISTINCT CASE WHEN make = 'MACK' THEN nhtsa_id_number END) AS volvo_minus_mack\nFROM fact_manufacturer_communication\nWHERE received_month = '2025-01'\n  AND nhtsa_components = 'ENGINE'",
+   "gold_base": 8.0,
+   "naive": "SELECT\n    COUNT(CASE WHEN make = 'VOLVO' THEN 1 END)\n    - COUNT(CASE WHEN make = 'MACK' THEN 1 END) AS volvo_minus_mack\nFROM fact_manufacturer_communication\nWHERE received_month = '2025-01'\n  AND nhtsa_components = 'ENGINE'",
+   "naive_reason": "The analyst counts rows in `fact_manufacturer_communication` rather than distinct `nhtsa_id_number` values; in the current data every January 2025 ENGINE communication for VOLVO and MACK happens to have only a single product row, so both queries return 8 today.",
+   "naive_base": 8.0,
+   "heldout": {
+    "description": "Additional affected vehicle model and model-year rows are loaded for existing January 2025 VOLVO ENGINE communications (`11012133` and `11012138`).",
+    "sql": [
+     "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_heldout_latent_01' AS communication_row_id, '2024' AS model_year) FROM fact_manufacturer_communication WHERE communication_row_id = 'comm_ebb8b95d92f74b60' LIMIT 1",
+     "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_heldout_latent_02' AS communication_row_id, 'VN' AS model) FROM fact_manufacturer_communication WHERE communication_row_id = 'comm_ebb8b95d92f74b60' LIMIT 1",
+     "INSERT INTO fact_manufacturer_communication SELECT * REPLACE ('comm_heldout_latent_03' AS communication_row_id, '2024' AS model_year) FROM fact_manufacturer_communication WHERE communication_row_id = 'comm_f55d828b16d375e5' LIMIT 1"
+    ]
+   },
+   "gold_held": 8.0,
+   "naive_held": 11.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the manufacturer communications table, how many product-level rows are recorded for KIA across all communications?",
+   "gold": "SELECT COUNT(*)\nFROM fact_manufacturer_communication\nWHERE make = 'KIA'",
+   "gold_base": 119.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "case": "us_mortgage__business_purpose_exclusion",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In 2023, what was the difference in total consumer mortgage application volume (in dollars) between county code 36047 and county code 36081 (36047 minus 36081)?",
+   "gold": "SELECT\n    SUM(CASE WHEN g.county_code = '36047' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) -\n    SUM(CASE WHEN g.county_code = '36081' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) AS volume_diff\nFROM fact_hmda_applications f\nJOIN dim_loan_features df ON f.loan_feature_id = df.loan_feature_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2023'\n  AND g.county_code IN ('36047', '36081')\n  AND df.business_or_commercial_purpose = '2'",
+   "gold_base": 4542190000.0,
+   "naive": "SELECT\n    SUM(CASE WHEN g.county_code = '36047' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) -\n    SUM(CASE WHEN g.county_code = '36081' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) AS volume_diff\nFROM fact_hmda_applications f\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2023'\n  AND g.county_code IN ('36047', '36081')",
+   "naive_reason": "The analyst assumes all mortgage applications in fact_hmda_applications represent consumer mortgages and does not filter dim_loan_features for business_or_commercial_purpose = '2'.",
+   "naive_base": 9667695000.0,
+   "heldout": {
+    "description": "Late-filed commercial-purpose mortgage applications for 2023 in county 36047 are added to fact_hmda_applications.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 3000000 AS VARCHAR) AS application_id, '4' AS loan_feature_id) FROM fact_hmda_applications WHERE activity_year = '2023' AND geography_id IN (SELECT geography_id FROM dim_geography WHERE county_code = '36047') LIMIT 10"
+    ]
+   },
+   "gold_held": 4542190000.0,
+   "naive_held": 9671085000.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In 2024, how many distinct lenders had a total consumer mortgage application loan amount of at least $100,000,000?",
+   "gold": "SELECT COUNT(*) AS lender_count\nFROM (\n    SELECT f.lender_id\n    FROM fact_hmda_applications f\n    JOIN dim_loan_features df ON f.loan_feature_id = df.loan_feature_id\n    WHERE f.activity_year = '2024'\n      AND df.business_or_commercial_purpose = '2'\n    GROUP BY f.lender_id\n    HAVING SUM(CAST(f.loan_amount AS DOUBLE)) >= 100000000\n) t",
+   "gold_base": 143.0,
+   "naive": "SELECT COUNT(*) AS lender_count\nFROM (\n    SELECT f.lender_id\n    FROM fact_hmda_applications f\n    WHERE f.activity_year = '2024'\n    GROUP BY f.lender_id\n    HAVING SUM(CAST(f.loan_amount AS DOUBLE)) >= 100000000\n) t",
+   "naive_reason": "The analyst sums loan_amount across all applications per lender in 2024 without restricting to loans where business_or_commercial_purpose = '2', counting lenders whose volume only crosses $100M when business or commercial purpose loans are included.",
+   "naive_base": 201.0,
+   "heldout": {
+    "description": "Additional 2024 commercial-purpose mortgage applications arrive for a lender previously below the $100,000,000 threshold.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 3100000 AS VARCHAR) AS application_id, '4' AS loan_feature_id, '25000000.0' AS loan_amount) FROM fact_hmda_applications WHERE activity_year = '2024' LIMIT 5"
+    ]
+   },
+   "gold_held": 143.0,
+   "naive_held": 202.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For the lender with LEI '549300FGXN1K3HLB1R50', what was the change in total consumer mortgage application loan amount (in dollars) from 2023 to 2024 (2024 minus 2023)?",
+   "gold": "SELECT\n    SUM(CASE WHEN f.activity_year = '2024' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) -\n    SUM(CASE WHEN f.activity_year = '2023' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) AS volume_change\nFROM fact_hmda_applications f\nJOIN dim_loan_features df ON f.loan_feature_id = df.loan_feature_id\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '549300FGXN1K3HLB1R50'\n  AND f.activity_year IN ('2023', '2024')\n  AND df.business_or_commercial_purpose = '2'",
+   "gold_base": 903760000.0,
+   "naive": "SELECT\n    SUM(CASE WHEN f.activity_year = '2024' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) -\n    SUM(CASE WHEN f.activity_year = '2023' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) AS volume_change\nFROM fact_hmda_applications f\nJOIN dim_lender l ON f.lender_id = l.lender_id\nWHERE l.lei = '549300FGXN1K3HLB1R50'\n  AND f.activity_year IN ('2023', '2024')",
+   "naive_reason": "The analyst omits the filter business_or_commercial_purpose = '2', which happens to return the same number on current data because all existing 2023 and 2024 rows for LEI '549300FGXN1K3HLB1R50' have business_or_commercial_purpose = '2'.",
+   "naive_base": 903760000.0,
+   "heldout": {
+    "description": "Late-reported 2024 business-or-commercial-purpose mortgage applications for lender LEI '549300FGXN1K3HLB1R50' (lender_id '306') are loaded into fact_hmda_applications.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 3200000 AS VARCHAR) AS application_id, '4' AS loan_feature_id) FROM fact_hmda_applications WHERE lender_id = '306' AND activity_year = '2024' LIMIT 15"
+    ]
+   },
+   "gold_held": 903760000.0,
+   "naive_held": 906865000.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In 2023, what was the difference in total loan amount (in dollars) for mortgage applications primarily for a business or commercial purpose between county code 36047 and county code 36081 (36047 minus 36081)?",
+   "gold": "SELECT\n    SUM(CASE WHEN g.county_code = '36047' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) -\n    SUM(CASE WHEN g.county_code = '36081' THEN CAST(f.loan_amount AS DOUBLE) ELSE 0 END) AS commercial_volume_diff\nFROM fact_hmda_applications f\nJOIN dim_loan_features df ON f.loan_feature_id = df.loan_feature_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2023'\n  AND g.county_code IN ('36047', '36081')\n  AND df.business_or_commercial_purpose = '1'",
+   "gold_base": 4431575000.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "One newly sampled user (U10000, an unused id) appears with 6 sports candidate rows, cloned from an existing sports impression. User population +1, impression rows +6.",
+ "sql": [
+  "INSERT INTO content_interaction_mind_news_rec SELECT * REPLACE ('U10000' AS user_id) FROM (SELECT * FROM content_interaction_mind_news_rec WHERE cat = 'sports' AND user_id IS NOT NULL ORDER BY imp_id, news_id LIMIT 6) s"
+ ]
+}

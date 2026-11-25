@@ -1,0 +1,49 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_01_t1",
+ "title": "Plan Garry's Mod engagement outreach",
+ "type": "analyze",
+ "question": "The community team is sizing engagement outreach for Garry's Mod. Among the captured reviewers who recommend the game, how large is the group and how much lifetime playtime have they logged in it? Include the typical experience as both a mean and a median, with playtime in minutes.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "positive_review_count": {
+     "type": "number",
+     "desc": "Captured reviewers who recommend Garry's Mod.",
+     "unit": "reviewers",
+     "rounding": "integer",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "total_tracked_minutes": {
+     "type": "number",
+     "desc": "Combined lifetime playtime in Garry's Mod for the outreach group.",
+     "unit": "minutes",
+     "rounding": "4 decimals",
+     "critical": true,
+     "tolerance": 0.005
+    },
+    "mean_tracked_minutes": {
+     "type": "number",
+     "desc": "Mean lifetime playtime in Garry's Mod for the outreach group.",
+     "unit": "minutes",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "median_tracked_minutes": {
+     "type": "number",
+     "desc": "Median lifetime playtime in Garry's Mod for the outreach group.",
+     "unit": "minutes",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    }
+   }
+  }
+ }
+}

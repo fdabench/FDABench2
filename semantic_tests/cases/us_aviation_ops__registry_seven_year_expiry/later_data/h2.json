@@ -1,0 +1,6 @@
+{
+ "description": "Lapsed recent registrations: 20 TX records registered within the last 7 years but whose recorded expiration_date already passed (e.g. a registration cancelled/expired early) are added (expiration set to 2026-06-30, an expiration value already in the registry). Not current under the rule; the registration-date window counts them current.",
+ "sql": [
+  "INSERT INTO dim_aircraft_registry SELECT * REPLACE ('H2' || unique_id AS unique_id, 'F2' || mode_s_code_hex AS mode_s_code_hex, DATE '2026-06-30' AS expiration_date) FROM dim_aircraft_registry WHERE registrant_state = 'TX' AND registration_date >= DATE '2020-01-01' AND expiration_date >= snapshot_date ORDER BY unique_id LIMIT 20"
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "task_id": "us_retail_banking_supervision.17",
+ "title": "Reconstruct the 2018 rule scope",
+ "type": "semantic",
+ "persona_context": "You are regulatory counsel reconstructing the rule text that governed a historical lending case.",
+ "question": "Counsel needs the Regulation B section inventory that governed a case opened on 1 January 2018. Select the dated rule version in force on that date, then report its effective date, numbered-section count, and section identifiers in document order, excluding appendices.",
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/regulation_scope_2018.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "section_count": {
+     "type": "number",
+     "desc": "Number of numbered sections in the selected Regulation B snapshot, excluding appendices.",
+     "unit": "sections",
+     "rounding": "integer"
+    },
+    "effective_snapshot_date": {
+     "type": "string",
+     "desc": "ISO effective date of the latest Regulation B snapshot on or before 2018-01-01.",
+     "unit": "date",
+     "rounding": "ISO date"
+    },
+    "section_ids": {
+     "type": "list",
+     "desc": "Exactly the ordered section identifiers in the selected Regulation B snapshot; include each numbered section once and exclude appendices.",
+     "unit": "sections",
+     "rounding": ""
+    },
+    "selected_snapshot_candidates": {
+     "type": "number",
+     "desc": "Number of dated Regulation B snapshots eligible on or before the case date.",
+     "unit": "snapshots",
+     "rounding": "integer"
+    },
+    "historical_section_rows": {
+     "type": "number",
+     "desc": "Number of numbered section elements parsed from the selected XML snapshot.",
+     "unit": "sections",
+     "rounding": "integer"
+    },
+    "part_only_reference_rows": {
+     "type": "number",
+     "desc": "Rows produced by matching mapped references to every Regulation B snapshot without the case-date filter.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "duplicate_section_ids": {
+     "type": "number",
+     "desc": "Duplicate identifiers in the selected numbered-section inventory.",
+     "unit": "duplicates",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 15,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

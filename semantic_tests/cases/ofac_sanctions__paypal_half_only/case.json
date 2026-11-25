@@ -1,0 +1,22 @@
+{
+ "case_id": "ofac_sanctions__paypal_half_only",
+ "space": "ofac_sanctions",
+ "def_id": "ofac_sanctions.doc.paypal_half_only",
+ "rule": "The base penalty for PayPal's Cuba (CACR) transaction set, which OFAC found voluntarily self-disclosed and non-egregious, is one-half of that set's transaction value, counted once per case.",
+ "quote": "The total base penalty for this set of apparent violations was $9,672.45.",
+ "doc_path": "output/documents/enforcement_settlement/ofac_enforcement_pdfs/case_43720f7278a9daa3.pdf",
+ "db": "${DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb",
+ "tables": [
+  "fact_enforcement_settlement",
+  "fact_enforcement_violation"
+ ],
+ "key_cols": [
+  "respondent_name",
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "PayPal's case release applies OFAC's Enforcement Guidelines: a non-egregious, voluntarily self-disclosed set of apparent violations gets a base penalty of one-half its transaction value (CACR: $19,344.89 -> $9,672.45), while the egregious WMDPSR set is handled differently. An analyst who reports the full value, sums the value repeated on each program row, or mixes in another program's set breaks the rule. The scope is narrow: the rate is a document fact for one case, because the warehouse's VSD/egregious flags are empty."
+ },
+ "definition": "The PayPal case pins the non-egregious self-disclosed base-penalty rate at one-half of transactional value."
+}

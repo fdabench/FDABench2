@@ -1,0 +1,45 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_02_t2",
+ "title": "Joint borrower outreach",
+ "type": "analyze",
+ "question": "Customer Operations plans one welcome packet per joint origination in the 2024 HMDA extract. How many households would that reach and how much originated principal do they represent? We can mail 250 packets per batch, including a partial final batch, and each packet costs $45. Give the required batches and mailing budget.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "outreach_households": {
+     "type": "number",
+     "desc": "Households represented by the planned welcome packets.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": true
+    },
+    "outreach_principal_usd": {
+     "type": "number",
+     "desc": "Originated principal represented by the outreach.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    },
+    "mailing_batches": {
+     "type": "number",
+     "desc": "Mailing batches required for the outreach.",
+     "unit": "batches",
+     "rounding": "integer",
+     "critical": false
+    },
+    "mailing_budget_usd": {
+     "type": "number",
+     "desc": "Total cost of the welcome packets.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    }
+   }
+  }
+ }
+}

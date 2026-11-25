@@ -1,0 +1,54 @@
+{
+ "task_id": "nyc_urban_mobility.12",
+ "title": "Measure pay for completed pooled rides",
+ "type": "semantic",
+ "question": "The labor-policy team is reviewing January 2025 pooled service. Measure net driver earnings for rides that carried separately booked passengers, reconcile those earnings with passenger base fares, calculate the earnings rate per passenger hour, and separately report compensation for pooling requests that did not become shared rides. Add a brief explanation of these two populations in the accompanying analysis note (analysis.md).",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "pooled_trip_rows": {
+     "type": "integer",
+     "desc": "Completed shared-vehicle trips included in the shared-service earnings review.",
+     "unit": "trips"
+    },
+    "net_compensation_usd": {
+     "type": "number",
+     "desc": "Net driver compensation for the completed shared-ride cohort.",
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "passenger_fare_gap_usd": {
+     "type": "number",
+     "desc": "Difference between the passenger-fare total and the driver-compensation total for the completed shared-ride cohort.",
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "passenger_hours": {
+     "type": "number",
+     "desc": "Sum of reported passenger-trip duration for the completed pooled cohort, converted to hours.",
+     "unit": "hours",
+     "rounding": "6 decimals"
+    },
+    "net_usd_per_hour": {
+     "type": "number",
+     "desc": "Total net compensation divided by total unrounded passenger hours for the completed pooled cohort.",
+     "unit": "USD/hour",
+     "rounding": "6 decimals"
+    },
+    "requested_unmatched_pay_usd": {
+     "type": "number",
+     "desc": "Driver compensation for the separately reported request cohort.",
+     "unit": "USD",
+     "rounding": "2 decimals"
+    }
+   }
+  }
+ }
+}

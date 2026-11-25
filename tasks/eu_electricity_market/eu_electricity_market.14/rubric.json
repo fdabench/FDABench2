@@ -1,0 +1,95 @@
+{
+ "task_id": "eu_electricity_market.14",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The daily panel assigns openmeteo_de.ts_utc instants to Europe/Berlin dates before aggregating temperature and wind.",
+   "fails_when": "UTC dates are grouped first, or the stored UTC clock readings are localized directly as Berlin wall times."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The wind calculation identifies Open-Meteo's default kmh setting and divides those speeds by the kilometres-per-hour to metres-per-second conversion factor.",
+   "fails_when": "wind_speed_10m is interpreted as already expressed in m/s or the conversion is multiplied instead of divided."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Expected coverage for a Berlin date is computed from consecutive local midnights measured in UTC, allowing daylight-saving days to differ in duration.",
+   "fails_when": "A constant nominal day length is assigned to spring and autumn clock-change dates."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The coverage account includes observations that fall on a Berlin date beyond the archive's final UTC date and identifies that local date as an incomplete endpoint.",
+   "fails_when": "A local March-end cutoff discards the observations that belong to the following Berlin date."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Summed daily observed_hours is reconciled to COUNT(*) of openmeteo_de over the archived UTC window, with no padding of the initial or final local day.",
+   "fails_when": "Conservation is claimed without naming the hourly source count, or derived endpoint readings are included in the count."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The archive wind average weights each observed hour equally, so short endpoint days and daylight-saving dates do not receive the weight of complete ordinary days.",
+   "fails_when": "Daily mean wind values are averaged with equal day weights instead of using the underlying hourly observations."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The Parquet construction stores Berlin local_date as DATE and rounds the daily Celsius and m/s averages only after aggregating the hourly readings.",
+   "fails_when": "The date column is serialized as text or hourly speeds are rounded before their daily mean is formed."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The incomplete-day count compares observed coverage with each Berlin civil day's own duration rather than classifying every clock-change day as missing data.",
+   "fails_when": "A spring-short or autumn-long day with full observed coverage is counted as incomplete merely because it is not an ordinary day."
+  }
+ ]
+}

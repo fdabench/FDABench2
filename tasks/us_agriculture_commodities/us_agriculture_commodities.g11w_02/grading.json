@@ -1,0 +1,51 @@
+{
+ "det": [
+  {
+   "field": "commodity",
+   "check": "exact",
+   "expected": "SOYBEANS",
+   "critical": false
+  },
+  {
+   "field": "completed_production_bushels",
+   "check": "exact",
+   "expected": 4374228000,
+   "critical": true
+  },
+  {
+   "field": "report_year",
+   "check": "exact",
+   "expected": 2024,
+   "critical": false
+  },
+  {
+   "field": "snapshot_count",
+   "check": "exact",
+   "expected": 5,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_02.trap.mixed_frequency",
+   "ku_id": "us_agriculture_commodities.nass_mixed_frequency",
+   "kind": "naive",
+   "tag": "include_forecasts",
+   "detect": {
+    "field": "completed_production_bushels",
+    "value": 22592601000,
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "commodity": "SOYBEANS",
+   "completed_production_bushels": 4374228000,
+   "report_year": 2024,
+   "snapshot_count": 5
+  },
+  "program": "reference/gold.py"
+ }
+}

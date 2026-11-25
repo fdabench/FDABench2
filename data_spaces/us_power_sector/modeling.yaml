@@ -1,0 +1,714 @@
+scenario_id: us_power_sector
+objective: >
+  Maintain a relation-friendly public power-sector data foundation. EIA-923
+  monthly is the primary fact anchor; EIA-860 annual cycles are the SCD2
+  base for plant/generator/utility dimensions; EPA CEMS is the high-frequency
+  emissions fact table joined via boiler-generator-unit bridges; FERC Form 1
+  supplies utility-level financial facts; NOAA nClimDiv is a monthly
+  state-level climate context.
+
+time_scope:
+  start: "2018-01"
+  end: "2025-12"
+  last_extracted: null
+
+anchor_model:
+  primary_source: eia923_monthly
+  primary_keys:
+    plant: plant_id_eia
+    generator: [plant_id_eia, generator_id]
+    boiler: [plant_id_eia, boiler_id]
+    unit_camd: [plant_id_eia, emissions_unit_id_epa]
+    utility_eia: utility_id_eia
+    utility_ferc1: utility_id_ferc1
+  supporting_modules:
+    - generator_inventory       # eia860
+    - emissions_hourly          # epa_cems
+    - utility_finance           # ferc1
+    - climate_context           # noaa_nclimdiv
+    - regulation_documents      # eia_form_instructions, epa_camd_qa_docs, policy_actions
+    - event_evidence            # grid_events
+
+core_entities:
+
+  - name: plant
+    natural_keys: [plant_id_eia]
+    surrogate_key: plant_pk
+    scd_type: scd2
+    scd_effective_key: report_year
+    notes:
+      - >
+        plant_id_eia (a.k.a. ORIS plant_id) is the universal anchor across
+        EIA-923, EIA-860, EPA CEMS (via PUDL mapping). Plant attributes
+        change yearly (capacity additions, ownership changes, retirements);
+        snapshot per cycle in dim_plant_yearly.
+
+  - name: generator
+    natural_keys: [plant_id_eia, generator_id]
+    surrogate_key: generator_pk
+    scd_type: scd2
+    scd_effective_key: report_year
+    notes:
+      - >
+        generator_id is alphanumeric, plant-scoped (e.g. "1", "2A", "GT3").
+        Status field tracks operational stage (OP, SB, RE, OS, OA, etc.);
+        retirement events derived by diffing dim_generator_yearly across
+        consecutive cycles.
+
+  - name: boiler
+    natural_keys: [plant_id_eia, boiler_id]
+    surrogate_key: boiler_pk
+    scd_type: scd2
+    scd_effective_key: report_year
+    notes:
+      - >
+        Boilers are the physical fuel-burning units. CEMS unit_id usually
+        corresponds to a boiler or a multi-boiler stack. Linked to
+        generators via the EIA boiler-generator association (bridge_boiler_generator).
+
+  - name: unit_camd
+    natural_keys: [plant_id_eia, emissions_unit_id_epa]
+    surrogate_key: unit_camd_pk
+    notes:
+      - >
+        EPA CAMD unit identifier. Joins to boiler/generator via
+        bridge_eia_camd_unit (PUDL core_epa__assn_eia_epacamd_subplant_ids).
+        Many-to-many relationship at the subplant level.
+
+  - name: utility
+    natural_keys: [utility_id_eia]
+    alternate_keys: [utility_id_ferc1, utility_name]
+    surrogate_key: utility_pk
+    scd_type: scd2
+    scd_effective_key: report_year
+    notes:
+      - >
+        utility_id_eia from EIA-860; utility_id_ferc1 from FERC Form 1.
+        Bridge bridge_utility_ferc1_eia maintained by PUDL covers ~70% of
+        FERC1 respondents. Remaining are non-jurisdictional or name-only.
+
+  - name: state
+    natural_keys: [state_fips]
+    alternate_keys: [state_abbr, state_name]
+    surrogate_key: state_pk
+
+  - name: fuel_type
+    natural_keys: [energy_source_code]
+    surrogate_key: fuel_type_pk
+    notes:
+      - >
+        EIA energy source codes (NG, BIT, SUB, LIG, NUC, WND, SUN, WAT,
+        DFO, RFO, GEO, BLQ, OTH, etc.). Source-of-truth is EIA-923 form
+        instructions. Codes evolved over 8-year window (e.g. battery
+        storage codes added 2020+).
+
+  - name: prime_mover
+    natural_keys: [prime_mover_code]
+    surrogate_key: prime_mover_pk
+
+  - name: time
+    natural_keys: [date, year, month, hour_utc]
+    surrogate_key: time_pk
+
+  - name: climate_division
+    natural_keys: [state_fips, climate_division_id]
+    surrogate_key: climate_division_pk
+
+  - name: regulator
+    natural_keys: [regulator_name]
+    surrogate_key: regulator_pk
+
+  - name: document
+    natural_keys: [source_id, source_url, retrieved_at]
+    surrogate_key: document_pk
+
+  - name: policy_event
+    natural_keys: [policy_id]
+    surrogate_key: policy_event_pk
+    notes:
+      - >
+        Discrete regulatory milestones with effective dates: MATS final
+        compliance 2015, ACE final rule 2019, ACE vacatur 2021, IRA enacted
+        2022-08, GHG NSPS final 2024-05, etc.
+
+  - name: grid_event
+    natural_keys: [event_id]
+    surrogate_key: grid_event_pk
+
+join_keys:
+  strong:
+    - plant_id_eia
+    - report_year
+    - operating_datetime_utc      # CEMS hourly timestamp
+    - state_fips
+    - utility_id_eia
+    - generator_id
+    - boiler_id
+    - emissions_unit_id_epa
+    - energy_source_code
+    - prime_mover_code
+  moderate:
+    - utility_id_ferc1            # 70% mapped to utility_id_eia
+    - subplant_id_pudl            # PUDL derived identifier
+  weak:
+    - utility_name                # fuzzy
+    - plant_name                  # fuzzy
+    - policy_id
+    - event_id
+  notes:
+    - >
+      Universal join: every fact table can reach plant_id_eia. CEMS hourly
+      can be rolled up to monthly via floor(operating_datetime_utc, 'month')
+      and then joined to EIA-923 monthly on (plant_id_eia, report_year,
+      report_month, prime_mover_code) — note that CEMS reports at
+      stack/unit level so allocation to prime_mover requires bridge.
+    - >
+      Cross-source utility joins require bridge_utility_ferc1_eia (moderate).
+      Where the bridge is missing, a fact table should NOT be force-joined;
+      keep utility_id_ferc1 as the FK and accept partial coverage.
+
+facts:
+
+  - name: fact_eia923_generation
+    grain: [plant_id_eia, report_year, report_month, prime_mover_code, energy_source_code]
+    time_key: [report_year, report_month]
+    measures:
+      - net_generation_mwh
+      - elec_fuel_consumption_mmbtu
+    fks:
+      - plant_id_eia → dim_plant_yearly.Plant Code
+      - prime_mover_code → dim_prime_mover.prime_mover_code
+      - energy_source_code → dim_fuel_type.energy_source_code
+      - (report_year, report_month) → dim_time_month
+    source: eia923_monthly
+
+  - name: fact_eia923_fuel_consumption
+    grain: [plant_id_eia, report_year, report_month, energy_source_code, prime_mover_code]
+    time_key: [report_year, report_month]
+    measures:
+      - fuel_consumed_units
+      - fuel_consumed_for_electricity_units
+      - fuel_mmbtu_per_unit
+    fks:
+      - plant_id_eia → dim_plant_yearly.Plant Code
+      - energy_source_code → dim_fuel_type.energy_source_code
+    source: eia923_monthly
+
+  - name: fact_eia923_fuel_receipts
+    grain: [plant_id_eia, report_year, report_month, contract_id, energy_source_code, supplier_name]
+    time_key: [report_year, report_month]
+    measures:
+      - quantity_units
+      - average_heat_content_mmbtu_per_unit
+      - average_sulfur_content_pct
+      - average_ash_content_pct
+      - fuel_cost_per_mmbtu_cents
+    fks:
+      - plant_id_eia → dim_plant_yearly.Plant Code
+      - energy_source_code → dim_fuel_type.energy_source_code
+    source: eia923_monthly
+
+  - name: fact_cems_hourly_emissions
+    grain: [plant_id_eia, emissions_unit_id_epa, operating_datetime_utc]
+    time_key: operating_datetime_utc
+    measures:
+      - gross_load_mw
+      - steam_load_1000_lbs
+      - so2_mass_lbs
+      - nox_mass_lbs
+      - co2_mass_short_tons
+      - heat_content_mmbtu
+      - operating_time_hours
+    flags:
+      - so2_mass_measure_flag         # M / S / O / NA — preserve as raw string
+      - nox_mass_measure_flag
+      - co2_mass_measure_flag
+    fks:
+      - plant_id_eia → dim_plant_yearly.Plant Code
+      - emissions_unit_id_epa → dim_unit_camd
+      - operating_datetime_utc → dim_time_hour
+    partition_by: report_year
+    source: epa_cems_hourly
+
+  - name: fact_ferc1_steam_plant_operations
+    grain: [utility_id_ferc1, plant_name_ferc1, report_year]
+    time_key: report_year
+    measures:
+      - capacity_mw
+      - net_generation_mwh
+      - total_cost_of_plant_dollars
+      - opex_total_dollars
+      - fuel_cost_per_mwh_dollars
+    fks:
+      - utility_id_ferc1 → dim_utility_ferc1.utility_id_ferc1
+      - report_year → dim_time_year
+      - record_id → fact_ferc1_all_plants.record_id
+    source: ferc_form1_finance
+    notes:
+      - >
+        record_id FK confirmed in Stage-1 final adversarial recheck:
+        inclusion=1.0, parent_unique=true, child_distinct=7148,
+        parent_distinct=13935.
+
+  - name: fact_ferc1_fuel_by_plant
+    grain: [utility_id_ferc1, plant_name_ferc1, fuel_type_code_pudl, report_year]
+    time_key: report_year
+    measures:
+      - fuel_consumed_units
+      - fuel_mmbtu_per_unit
+      - fuel_cost_per_unit_delivered
+      - fuel_cost_per_mmbtu
+    fks:
+      - utility_id_ferc1 → dim_utility_ferc1.utility_id_ferc1
+    source: ferc_form1_finance
+
+  - name: fact_climate_monthly_state
+    grain: [state_fips, report_year, report_month]
+    time_key: [report_year, report_month]
+    measures:
+      - avg_temp_f
+      - precip_inches
+      - heating_degree_days
+      - cooling_degree_days
+      - palmer_drought_severity_index
+    fks:
+      - state_fips → dim_state.state_fips
+    source: noaa_climate_state_monthly
+
+  - name: fact_generator_status_event
+    grain: [plant_id_eia, generator_id, report_year]
+    time_key: report_year
+    measures:
+      - capacity_mw
+    flags:
+      - status                  # OP, SB, RE, OS, OA, IP, etc.
+      - status_change_from_prior_year  # derived: NEW, RETIRED, MOD, UNCHANGED
+    fks:
+      - plant_id_eia → dim_plant_yearly.Plant Code
+    source: eia860_annual
+    notes:
+      - >
+        Derived by self-diffing dim_generator_yearly across consecutive
+        cycles. Captures SCD2 evolution as discrete events.
+
+dimensions:
+
+  - name: dim_plant_yearly
+    grain: [plant_id_eia, report_year]
+    columns_from_eia860:
+      - plant_name_eia
+      - utility_id_eia
+      - state
+      - county
+      - latitude
+      - longitude
+      - balancing_authority_code
+      - nerc_region
+      - primary_purpose_naics_id
+      - regulatory_status_code
+      - sector_id_eia
+      - grid_voltage_kv
+    notes:
+      - SCD2 by report_year. Each EIA-860 cycle contributes one row per plant.
+
+  - name: dim_generator_yearly
+    grain: [plant_id_eia, generator_id, report_year]
+    columns_from_eia860:
+      - utility_id_eia
+      - capacity_mw
+      - prime_mover_code
+      - energy_source_code_1
+      - technology_description
+      - operational_status_code
+      - operating_date
+      - planned_retirement_date
+      - retirement_date
+      - associated_combined_heat_power
+      - reactive_power_output_mvar
+
+  - name: dim_boiler_yearly
+    grain: [plant_id_eia, boiler_id, report_year]
+    columns_from_eia860:
+      - prime_mover_code
+      - max_steam_flow_1000_lbs_per_hour
+      - firing_type_1
+      - so2_control_id_eia
+      - nox_control_id_eia
+      - particulate_control_id_eia
+      - mercury_control_id_eia
+
+  - name: dim_unit_camd
+    grain: [plant_id_eia, emissions_unit_id_epa]
+    physical_table: output/datasets/emissions/tables/dim_unit_camd/part-0.parquet
+    columns_from_cems:
+      - unit_type_code
+      - fuel_type_primary
+      - so2_control_code
+      - nox_control_code
+    notes:
+      - >
+        Unit is a CEMS reporting entity. Join to dim_boiler_yearly via
+        bridge_eia_camd_unit (subplant mapping from PUDL).
+
+  - name: dim_utility_yearly
+    grain: [utility_id_eia, report_year]
+    columns_from_eia860:
+      - utility_name_eia
+      - state
+      - city
+      - zip
+      - entity_type
+      - rto_iso
+
+  - name: dim_utility_ferc1
+    grain: [utility_id_ferc1]
+    columns_from_ferc1:
+      - utility_name_ferc1
+      - report_year_first
+      - report_year_last
+
+  - name: dim_state
+    grain: [state_fips]
+    columns:
+      - state_abbr
+      - state_name
+      - census_region
+      - census_division
+
+  - name: dim_fuel_type
+    grain: [energy_source_code]
+    physical_table: output/datasets/reference/tables/dim_fuel_type/part-0.parquet
+    columns:
+      - fuel_group_code
+      - fuel_name
+      - is_renewable
+      - first_year_in_data
+    notes:
+      - first_year_in_data captures schema evolution (e.g. battery storage codes).
+
+  - name: dim_prime_mover
+    grain: [prime_mover_code]
+    physical_table: output/datasets/reference/tables/dim_prime_mover/part-0.parquet
+    columns:
+      - prime_mover_name
+      - is_combustion
+
+  - name: dim_time_month
+    grain: [report_year, report_month]
+    physical_table: output/datasets/reference/tables/dim_time_month/part-0.parquet
+    columns:
+      - month_start_date
+      - quarter
+      - heating_season_flag
+      - cooling_season_flag
+
+  - name: dim_time_year
+    grain: [report_year]
+    physical_table: output/datasets/reference/tables/dim_time_year/part-0.parquet
+    columns:
+      - year_start_date
+      - year_end_date
+
+  - name: dim_time_hour
+    grain: [operating_datetime_utc]
+    physical_table: output/datasets/reference/tables/dim_time_hour/part-0.parquet
+    notes:
+      - >
+        Materialized as a generated UTC hour dimension from 2018-01-01
+        through the max CEMS timestamp observed in the 2025 partition
+        (2026-01-01 08:00:00 UTC).
+
+  - name: dim_document
+    grain: [document_pk]
+    columns:
+      - source_id
+      - source_url
+      - title
+      - retrieved_at
+      - sha256
+      - layer
+
+  - name: dim_policy_event
+    grain: [policy_id]
+    columns:
+      - policy_name
+      - effective_date
+      - federal_register_citation
+      - rulemaking_stage              # proposed, final, vacated, etc.
+
+bridges:
+
+  - name: bridge_boiler_generator
+    grain: [plant_id_eia, boiler_id, generator_id, report_year]
+    source: eia860_annual              # boiler-generator association schedule
+    scd_type: scd2                     # year-versioned, 7 partitions
+    notes:
+      - Many-to-many. Captures shared-boiler and shared-generator cases.
+
+  - name: bridge_eia_camd_unit
+    grain: [plant_id_eia, emissions_unit_id_epa, generator_id, subplant_id_pudl]
+    source: epa_cems_hourly            # via PUDL core_epa__assn_eia_epacamd_subplant_ids
+    scd_type: static_mapping           # NOT year-versioned — see notes
+    notes:
+      - >
+        PUDL subplant_id_pudl groups CEMS units that share a fuel/operation
+        regime with EIA generators when the natural many-to-many cannot be
+        cleanly resolved.
+      - >
+        DELIBERATE IMPERFECTION (task design hook 1): Unlike
+        bridge_boiler_generator and bridge_utility_ferc1_eia, this bridge
+        is NOT year-versioned. PUDL upstream treats CEMS-EIA unit topology
+        as approximately stable; retrofits / repowering / stack
+        reconfigurations between 2018 and 2025 are silently flattened to
+        the most recent topology. Agents joining CEMS hourly to EIA-860
+        generator attributes across the full window must either flag this
+        as a data-quality limitation OR reconstruct an SCD2 version using
+        bridge_boiler_generator × per-year CEMS unit roster.
+      - "See notes/task_design_hooks.md Hook 1 for full agent-side handling."
+
+  - name: bridge_utility_ferc1_eia
+    grain: [utility_id_ferc1, utility_id_eia]
+    source: ferc_form1_finance         # via PUDL hand-curated mapping
+    scd_type: scd2                     # via report_year on PUDL plant_parts
+    notes:
+      - ~70% coverage. Moderate-strength join only.
+
+stage1_landing_and_pruning:
+  agent: s1land-us_power_sector
+  audit_outputs:
+    summary: output/audit/stage1_land_us_power_sector.json
+    detail: output/audit/stage1_land_us_power_sector.detail.json
+    review_cards: output/audit/stage1_review_cards_us_power_sector.json
+
+  crosswalk_tables:
+    - name: xw_us_state_fips
+      source: "U.S. Census state.txt; fallback embedded from Census state/FIPS reference if network is unavailable"
+      physical_table: output/datasets/reference/tables/xw_us_state_fips/part-0.csv
+      columns: [state_fips, state_abbr, state_name, state_name_norm, statens, source_url]
+      cardinality: "state_abbr/state_name/state_fips -> state_fips is 1:1; row-level table joins are M:N unless the child grain is state-level"
+
+  crosswalk_join_decisions:
+    - edge: [dim_generator_yearly_operable.State, dim_state.state_fips]
+      decision: KEEP
+      join: "dim_generator_yearly_operable.State via xw_us_state_fips.state_abbr/state_name to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999404
+    - edge: [dim_generator_yearly_operable.State, fact_climate_monthly_state.state_fips]
+      decision: KEEP
+      join: "dim_generator_yearly_operable.State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999404
+    - edge: [dim_generator_yearly_proposed.State, dim_state.state_fips]
+      decision: KEEP
+      join: "dim_generator_yearly_proposed.State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.998057
+    - edge: [dim_generator_yearly_proposed.State, fact_climate_monthly_state.state_fips]
+      decision: KEEP
+      join: "dim_generator_yearly_proposed.State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.998057
+    - edge: [dim_generator_yearly_retired_and_canceled.State, dim_state.state_fips]
+      decision: KEEP
+      join: "dim_generator_yearly_retired_and_canceled.State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999738
+    - edge: [dim_generator_yearly_retired_and_canceled.State, fact_climate_monthly_state.state_fips]
+      decision: KEEP
+      join: "dim_generator_yearly_retired_and_canceled.State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999738
+    - edge: [dim_owner_yearly.Owner State, dim_state.state_fips]
+      decision: KEEP
+      join: "dim_owner_yearly.Owner State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.959568
+    - edge: [dim_owner_yearly.Owner State, fact_climate_monthly_state.state_fips]
+      decision: KEEP
+      join: "dim_owner_yearly.Owner State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.959568
+    - edge: [dim_owner_yearly.State, dim_state.state_fips]
+      decision: KEEP
+      join: "dim_owner_yearly.State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999663
+    - edge: [dim_owner_yearly.State, fact_climate_monthly_state.state_fips]
+      decision: KEEP
+      join: "dim_owner_yearly.State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999663
+    - edge: [dim_plant_yearly.State, dim_state.state_fips]
+      decision: KEEP
+      join: "dim_plant_yearly.State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.998982
+    - edge: [dim_plant_yearly.State, fact_climate_monthly_state.state_fips]
+      decision: KEEP
+      join: "dim_plant_yearly.State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.998982
+    - edge: [dim_plant_yearly.Transmission or Distribution System Owner State, dim_state.state_fips]
+      decision: KEEP
+      join: "dim_plant_yearly.Transmission or Distribution System Owner State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.943546
+    - edge: [dim_plant_yearly.Transmission or Distribution System Owner State, fact_climate_monthly_state.state_fips]
+      decision: KEEP
+      join: "dim_plant_yearly.Transmission or Distribution System Owner State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.943546
+    - edge: [dim_state.state_fips, dim_utility_yearly.State]
+      decision: KEEP
+      join: "dim_utility_yearly.State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.988147
+    - edge: [dim_state.state_fips, fact_cems_hourly_emissions.state]
+      decision: KEEP
+      join: "fact_cems_hourly_emissions.state via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.998759
+    - edge: [dim_state.state_fips, fact_eia923_boiler_fuel.Plant State]
+      decision: KEEP
+      join: "fact_eia923_boiler_fuel.Plant State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 1.0
+    - edge: [dim_state.state_fips, fact_eia923_fuel_consumption.Plant State]
+      decision: KEEP
+      join: "fact_eia923_fuel_consumption.Plant State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999131
+    - edge: [dim_state.state_fips, fact_eia923_fuel_receipts.Coalmine State]
+      decision: DROPPED_PARTIAL
+      join: "not declared as dependency; only 65,832 / 280,799 rows map via xw_us_state_fips"
+      cardinality: M:N
+      coverage: 0.234445
+      reason: "different universe / incomplete mapping: coal mine state is mostly NULL or outside state-FIPS parent coverage"
+    - edge: [dim_state.state_fips, fact_eia923_fuel_receipts.Plant State]
+      decision: KEEP
+      join: "fact_eia923_fuel_receipts.Plant State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 1.0
+    - edge: [dim_state.state_fips, fact_eia923_generation.Plant State]
+      decision: KEEP
+      join: "fact_eia923_generation.Plant State via xw_us_state_fips to dim_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999131
+    - edge: [dim_utility_yearly.State, fact_climate_monthly_state.state_fips]
+      decision: KEEP
+      join: "dim_utility_yearly.State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.988147
+    - edge: [fact_cems_hourly_emissions.state, fact_climate_monthly_state.state_fips]
+      decision: KEEP
+      join: "fact_cems_hourly_emissions.state via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.998759
+    - edge: [fact_climate_monthly_state.state_fips, fact_eia923_boiler_fuel.Plant State]
+      decision: KEEP
+      join: "fact_eia923_boiler_fuel.Plant State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 1.0
+    - edge: [fact_climate_monthly_state.state_fips, fact_eia923_fuel_consumption.Plant State]
+      decision: KEEP
+      join: "fact_eia923_fuel_consumption.Plant State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999131
+    - edge: [fact_climate_monthly_state.state_fips, fact_eia923_fuel_receipts.Coalmine State]
+      decision: DROPPED_PARTIAL
+      join: "not declared as dependency; only 65,832 / 280,799 rows map via xw_us_state_fips"
+      cardinality: M:N
+      coverage: 0.234445
+      reason: "different universe / incomplete mapping: coal mine state is mostly NULL or outside state-FIPS parent coverage"
+    - edge: [fact_climate_monthly_state.state_fips, fact_eia923_fuel_receipts.Plant State]
+      decision: KEEP
+      join: "fact_eia923_fuel_receipts.Plant State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 1.0
+    - edge: [fact_climate_monthly_state.state_fips, fact_eia923_generation.Plant State]
+      decision: KEEP
+      join: "fact_eia923_generation.Plant State via xw_us_state_fips to fact_climate_monthly_state.state_fips"
+      cardinality: M:N
+      coverage: 0.999131
+
+  schema_match_pruning:
+    before_edges: 1014
+    kept_edges: 200
+    pruned_edges: 814
+    rule: "drop generic year/month/date/id/name/code/type/status/count/total/url/description-style matches; keep only non-generic matches with semantic type present and value_overlap >= 0.75"
+    pruned_generic_edges: 287
+    pruned_distribution_edges: 527
+
+  series_pruning:
+    before_pair_edges: 311
+    kept_groups: 3
+    pruned_pair_edges: 249
+    representation: "groups, not pairwise explosion"
+    kept_group_keys:
+      - name_number_series:hurricane_helene_situation_report
+      - name_date_series:helene_esf_12_sit_rep
+      - name_year_series:nerc_sor
+    pruned_rule: "exclude same directory/source/source_role without a shared date sequence, version token, or numbered stem"
+
+minimal_integrity_checks:
+  - >
+    Every plant_id_eia in fact_eia923_generation matches dim_plant_yearly.Plant Code
+    for the same report_year (else WARN; EIA-923 sometimes adds plants
+    mid-year that EIA-860 captures next cycle).
+  - >
+    Every (plant_id_eia, emissions_unit_id_epa) in fact_cems_hourly_emissions
+    appears in dim_unit_camd (FAIL if violated).
+  - >
+    Every utility_id_ferc1 with a fact row appears in dim_utility_ferc1.
+  - >
+    operating_datetime_utc in fact_cems_hourly_emissions falls within
+    [time_scope.start, time_scope.end + 31d).
+  - >
+    No duplicate (plant_id_eia, report_year, report_month, prime_mover_code,
+    energy_source_code) in fact_eia923_generation.
+
+er_diagram_sketch: |
+  erDiagram
+    DIM_PLANT_YEARLY ||--o{ FACT_EIA923_GENERATION       : "plant_id_eia + report_year"
+    DIM_PLANT_YEARLY ||--o{ FACT_EIA923_FUEL_CONSUMPTION : "plant_id_eia + report_year"
+    DIM_PLANT_YEARLY ||--o{ FACT_EIA923_FUEL_RECEIPTS    : "plant_id_eia + report_year"
+    DIM_PLANT_YEARLY ||--o{ FACT_CEMS_HOURLY_EMISSIONS   : "plant_id_eia"
+    DIM_PLANT_YEARLY ||--o{ FACT_GENERATOR_STATUS_EVENT  : "plant_id_eia + report_year"
+    DIM_GENERATOR_YEARLY ||--o{ FACT_GENERATOR_STATUS_EVENT : "plant_id_eia + generator_id + report_year"
+    DIM_BOILER_YEARLY }|..|{ DIM_GENERATOR_YEARLY        : "via BRIDGE_BOILER_GENERATOR"
+    DIM_UNIT_CAMD ||--o{ FACT_CEMS_HOURLY_EMISSIONS      : "plant_id_eia + emissions_unit_id_epa"
+    DIM_UNIT_CAMD }|..|{ DIM_BOILER_YEARLY               : "via BRIDGE_EIA_CAMD_UNIT"
+    DIM_UTILITY_YEARLY ||--o{ DIM_PLANT_YEARLY           : "utility_id_eia + report_year"
+    DIM_UTILITY_FERC1 ||--o{ FACT_FERC1_STEAM_PLANT_OPS  : "utility_id_ferc1"
+    DIM_UTILITY_FERC1 }|..|{ DIM_UTILITY_YEARLY          : "via BRIDGE_UTILITY_FERC1_EIA"
+    DIM_STATE ||--o{ FACT_CLIMATE_MONTHLY_STATE          : "state_fips"
+    DIM_STATE ||--o{ DIM_PLANT_YEARLY                    : "state"
+    DIM_FUEL_TYPE ||--o{ FACT_EIA923_GENERATION          : "energy_source_code"
+    DIM_FUEL_TYPE ||--o{ FACT_EIA923_FUEL_CONSUMPTION    : "energy_source_code"
+    DIM_PRIME_MOVER ||--o{ FACT_EIA923_GENERATION        : "prime_mover_code"
+    DIM_DOCUMENT }|..|{ DIM_POLICY_EVENT                 : "documents back policy"
+
+# ---------------------------------------------------------------------------
+# Round-3 patch-fetch additions (2026-05-08)
+# ---------------------------------------------------------------------------
+
+round3_additions:
+  facts:
+    - name: fact_ghcn_daily_event_months
+      grain: one row per (DATE, station_id) — daily, event-month-scoped
+      primary_key: [DATE, station_id]
+      source: noaa_ghcn_daily_event_months
+      physical_table: output/datasets/weather/tables/fact_ghcn_daily_event_months/part-0.parquet
+      schema_sidecar: output/datasets/weather/tables/fact_ghcn_daily_event_months/_schema.json
+      methodology_doc: output/documents/methodology/raw/ghcnd_readme.txt
+      coverage_status: event_window_scoped  # 4 windows × 12 stations; full-window CSVs in raw/ for future expansion
+      event_windows:
+        - south_central_cold_2018: 2017-12-15..2018-02-28
+        - uri_2021: 2021-01-15..2021-03-31
+        - elliott_2022: 2022-11-15..2023-01-31
+        - helene_2024: 2024-08-15..2024-10-31
+      stations: [USW00094728 NYC_CENTRAL_PARK, USW00012977 HOUSTON_HOBBY_TX, USW00012960 DALLAS_FORT_WORTH_TX, USW00013968 TULSA_OK, USW00013963 LITTLE_ROCK_AR, USW00012916 NEW_ORLEANS_LA, USW00014739 BOSTON_LOGAN, USW00094846 CHICAGO_OHARE, USW00013874 ATLANTA_HARTSFIELD_GA, USW00012842 TAMPA_FL, USW00013722 RALEIGH_NC, USW00003812 ASHEVILLE_NC]
+      pairs_with: [fact_cems_hourly_emissions, fact_climate_monthly_state]
+      notes:
+        - "163 columns (NOAA GHCN-Daily wide weather variable schema); only 43 are >50%-filled across the 12 stations × 4 event windows (TMAX/TMIN/PRCP/SNOW + meta). See _schema.json:column_density_summary."
+        - "Pairs with CEMS hourly for event-month grid-impact analyses (Uri/Elliott/Helene). nClimDiv state-monthly remains the canonical full-window weather layer."

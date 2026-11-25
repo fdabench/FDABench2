@@ -1,0 +1,6 @@
+{
+ "description": "Eight new Texas for-profit institutions appear without ten-year earnings yet (earnings_md_10yr = 'NA'), cloned from existing TX for-profit rows. They are in the for-profit population but carry no usable earnings.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 80000000 AS VARCHAR) AS unitid, 'NA' AS earnings_md_10yr) FROM fact_scorecard_institution WHERE state = 'TX' AND control = '3' ORDER BY unitid LIMIT 8"
+ ]
+}

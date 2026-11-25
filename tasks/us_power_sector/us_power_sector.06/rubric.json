@@ -1,0 +1,93 @@
+{
+ "task_id": "us_power_sector.06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The submitted parser is exercised against the archived Page 1 Generation and Fuel Data workbooks for both sides of the 2022 header rename and the 2025 release.",
+   "fails_when": "Regression evidence runs only a pre-rename workbook or omits the release with duplicate headers."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The 2024 missing-value count comes from normalized Netgen month observations whose original period character survived the parser.",
+   "fails_when": "The parser drops period cells, replaces them with zero, or counts only source rows containing any period."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Repeated Reserved names in the 2025 header row denote separate column positions and receive stable distinct dictionary keys.",
+   "fails_when": "Duplicate header names cause the workbook to be rejected or overwrite an earlier column position."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Canonical fuel-column selection examines which of AER Fuel Type Code and MER Fuel Type Code is present and refuses a missing or ambiguous canonical choice.",
+   "fails_when": "The code hard-codes the old alias, accepts both aliases without disambiguation, or falls back to Reported Fuel Type Code."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The normalized population expands the January-through-December measure columns for each nonempty page-one record while retaining that record's report year.",
+   "fails_when": "The returned population is the annual wide-row count or calendar months are assigned to the wrong report year."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Natural-gas slice evidence uses the aggregate workbook fuel classification that becomes energy_source_code, rather than treating the reported fuel classification as an interchangeable fallback.",
+   "fails_when": "Fuel regression compares only total rows and never validates a classified slice, or derives the NG slice from Reported Fuel Type Code."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Header recognition locates Plant Id on the page-one sheet and collapses header whitespace before constructing monthly Netgen and Elec_MMBtu lookups.",
+   "fails_when": "The loader assumes a fixed header-row offset or lets embedded header whitespace make monthly measures disappear."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The 2018 output retains separate total-fuel heat, electricity-use heat, physical quantity, and per-unit heat-content columns after the newer workbook repair.",
+   "fails_when": "The repair passes newer files by dropping a normalized measure column or putting a physical quantity into a heat-output column."
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "case_id": "terminal_search_ad_recommendation__mind_history_scope",
+ "space": "terminal_search_ad_recommendation",
+ "def_id": "terminal_search_ad_recommendation.doc.mind_history_scope",
+ "rule": "Current clicks are counted only from each MIND impression row's click label; the news_his history tokens are prior behavior and are never added to current clicks.",
+ "quote": "Each impression log contains the click events, non-clicked events and historical news click behaviors of this user before this impression.",
+ "doc_path": "output/documents/content_interaction/mind_news_rec/reczoo_mind_small_x1_card.html",
+ "doc_url": "https://huggingface.co/datasets/reczoo/MIND_small_x1",
+ "db": "${DATA_ROOT}/terminal_search_ad_recommendation/output/duckdb/terminal_search_ad_recommendation.duckdb",
+ "tables": [
+  "content_interaction_mind_news_rec"
+ ],
+ "key_cols": [
+  "cat"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The click label and the history list live in the same row, so an analyst can easily inflate current engagement by counting history tokens as clicks; the documented scope of news_his (behavior before the impression) determines which rows/tokens count as current click events."
+ },
+ "definition": "A MIND impression's click label is the event for that impression; news_his is prior behavior and must not be added to current impression clicks."
+}

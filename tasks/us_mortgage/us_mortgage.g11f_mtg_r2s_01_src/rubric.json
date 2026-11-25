@@ -1,0 +1,82 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_01_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the count of denied applications supporting the 2022 positive-income profile.",
+   "fails_when": "The supporting application count is missing or incorrect."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the median annual income for the same denied positive-income profile in dollars.",
+   "fails_when": "The median income is missing or incorrect."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the lower quartile annual income for the requested profile.",
+   "fails_when": "The lower quartile is missing or incorrect."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the upper quartile annual income for the requested profile.",
+   "fails_when": "The upper quartile is missing or incorrect."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Builds the profile from denied applications in the stated filing year with positive reported income.",
+   "fails_when": "Another outcome, filing year, or nonpositive income enters the profile."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provides reproducible calculation evidence from the supplied mortgage data.",
+   "fails_when": "The answer cannot be traced to a calculation over the supplied data."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Expresses the income statistics in dollars with the requested precision.",
+   "fails_when": "Income remains in another unit or is reported with incompatible precision."
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "case_id": "eu_electricity_market__entsoe_total_load_formula",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.entsoe_total_load_formula",
+ "rule": "Actual total load (incl. losses) equals net generation plus net imports (imports minus exports) minus the energy absorbed by storage (consumption series), computed on deduplicated hourly observations.",
+ "quote": "Actual total load (including losses without stored energy) = net generation – exports + imports – absorbed energy",
+ "doc_path": "output/documents/methodology/eu_data_methodology/raw/entsoe_mop_ref2_ddd_v3r4.pdf",
+ "doc_url": "https://eepublicdownloads.entsoe.eu/clean-documents/Transparency/MoP_Ref2_DDD_v3r4.pdf",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "energycharts_de"
+ ],
+ "key_cols": [
+  "year",
+  "month"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The ENTSO-E load definition fixes which series enter the generation balance; in energycharts_de storage charging is a separate signed 'consumption' series that an analyst can easily drop (treating storage as a generation subtype only), overstating July-2024 load by ~3.6%, and the table has 5x duplicate rows to collapse. Questions name the balance source explicitly, because the DB also holds a published load series (energycharts_de_2) that measures a broader quantity (incl. industrial self-supply) and is not what this certified metric computes."
+ },
+ "definition": "ENTSO-E total load including losses is net generation minus exports plus imports minus energy absorbed by storage."
+}

@@ -1,0 +1,55 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_02_t2",
+ "title": "Estimate Ford fleet energy demand",
+ "type": "query",
+ "question": "Fleet planning wants ten vehicles of every 2013 Ford plug-in hybrid configuration in our extract, each driving 18,000 miles annually with typical gasoline-and-electricity use. How many vehicles would that be, and how much annual energy would they need in gasoline-equivalent gallons? Compare that demand with a fleet of the same size and mileage rated at 40 MPGe, giving the gallons saved and percentage reduction.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "fleet_vehicles": {
+     "type": "number",
+     "desc": "Vehicles in the proposed fleet.",
+     "critical": false,
+     "unit": "vehicles",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "equivalent_gallons_needed": {
+     "type": "number",
+     "desc": "Annual fleet energy demand expressed in gasoline-equivalent gallons.",
+     "critical": true,
+     "unit": "gasoline-equivalent gallons",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "equivalent_gallons_saved": {
+     "type": "number",
+     "desc": "Annual energy saved relative to the comparison fleet.",
+     "critical": true,
+     "unit": "gasoline-equivalent gallons",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "energy_reduction_pct": {
+     "type": "number",
+     "desc": "Reduction in annual energy demand relative to the comparison fleet.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "Up to six decimal places; counts are integers."
+    }
+   },
+   "critical_fields": [
+    "equivalent_gallons_needed",
+    "equivalent_gallons_saved"
+   ]
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "Design target; no empirical timing claim."
+  }
+ }
+}

@@ -1,0 +1,314 @@
+{
+ "card_id": "ny_labor_market__jolts_seasonal_adjustment",
+ "space": "ny_labor_market",
+ "key_cols": [
+  "report_month",
+  "dataelement_code",
+  "ratelevel_code"
+ ],
+ "metric": {
+  "name": "JOLTS New York statewide estimates (seasonally adjusted, all industries, all size classes)",
+  "description": "One value is the published JOLTS estimate for New York State as a whole — statewide, all industries, all establishment size classes, seasonally adjusted — for a single reference month, one data element (e.g., job openings, hires, quits, total separations) and one form of that element (rate or level). It is the estimate of one specific catalog series, never a sum over areas, industries, size classes, elements or files; when the same estimate was loaded from several source files, only one row survives and the largest reported value wins. Mechanics: observations from fact_jolts_state_monthly_ny are matched to the series catalog dim_jolts_series_ny on series_id (trailing whitespace removed on both sides, unmatched observations dropped); value is read as a double-precision number, year is read but unused, and no unit conversion is applied.",
+  "unit": "As published, and it depends on ratelevel_code: rate rows carry a rate (JOLTS rates are percent of employment, i.e., events per 100 employees), level rows carry a quantity of jobs (published in thousands). The two forms are separate output rows and must not be mixed, summed or converted.",
+  "grain": [
+   {
+    "column": "report_month",
+    "meaning": "Reference month of the observation, taken as-is from fact_jolts_state_monthly_ny.report_month; only calendar-month rows are kept (period begins with 'M' and is not 'M13'), so every key is a real month. It is never rebuilt from the year and period columns."
+   },
+   {
+    "column": "dataelement_code",
+    "meaning": "JOLTS element code of the matched catalog series, from dim_jolts_series_ny.dataelement_code with surrounding whitespace removed; it identifies the measure (job openings, hires, quits, layoffs and discharges, other separations, total separations, and so on). An observation is eligible only if its series_id matches (after removing trailing whitespace on both sides) a catalog row whose trimmed codes pass the scope filters: seasonal = 'S', state_code = '36', area_code = '00000', industry_code = '000000', sizeclass_code = '00'."
+   },
+   {
+    "column": "ratelevel_code",
+    "meaning": "From dim_jolts_series_ny.ratelevel_code of the same matched catalog series (surrounding whitespace removed); it flags whether the value is the rate form or the level form of the element — these are separate rows with different units."
+   }
+  ],
+  "tables": [
+   "dim_jolts_series_ny",
+   "fact_jolts_state_monthly_ny"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only calendar-month observations are used. In fact_jolts_state_monthly_ny, period must begin with 'M' (a monthly period) and must not equal 'M13': 'M13' is the annual average, not a 13th month. Non-monthly periods and the annual average are dropped before anything else.",
+   "misreading": "An analyst who does not know 'M13' is the annual average would plausibly keep it as an extra month (double-counting the year next to the twelve real months), or keep non-monthly period rows (annual aggregates) in the monthly series.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Observations whose value is NULL are dropped entirely, not counted as zero. If an estimate is missing for a month and element, that key simply has no row in the output.",
+   "misreading": "An analyst would plausibly fill missing values with 0 (creating spurious zero job-openings or hires months) or include NULL rows when counting or averaging, understating the metric.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t08",
+    "t09"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only the seasonally adjusted versions of each series are used: the matched dim_jolts_series_ny row must have seasonal = 'S'. The not-seasonally-adjusted ('U') versions of the same elements are excluded, so adjusted and unadjusted values never mix or double-count.",
+   "misreading": "An analyst would plausibly load both the 'S' and 'U' series for an element and blend them, or use unadjusted series for month-over-month comparisons and read seasonal patterns (holidays, summer hiring) as real movements.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t08",
+    "t09"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The geography is New York State, statewide only: state_code = '36' and area_code = '00000' (codes compared after whitespace trimming). '00000' is the whole-state total — not a metro or sub-state area — so no regional breakdowns are included, and observations whose series is not in this geography are dropped by the match.",
+   "misreading": "An analyst would plausibly pull all states or the national totals instead of state '36', or include New York metro-area series next to the statewide figure and add them together, double-counting the state.",
+   "sites": [
+    "s5",
+    "s6"
+   ],
+   "tests": [
+    "t03",
+    "t05",
+    "t08",
+    "t09"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Only the all-industry, all-size aggregate series are used: industry_code = '000000' (total, all industries) and sizeclass_code = '00' (all establishment size classes), compared after trimming. The total is the published total, not a sum of industry or size-class detail series; those detail series are excluded.",
+   "misreading": "An analyst would plausibly rebuild the total by adding up industry-level or size-class-level series (which will not match the published total), or include the detail series alongside the total and double-count.",
+   "sites": [
+    "s7",
+    "s8"
+   ],
+   "tests": [
+    "t02",
+    "t04",
+    "t06",
+    "t07",
+    "t08",
+    "t09"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Duplicate loads collapse to one row and the largest value wins. The same observation (same series_id, report_month and value) is often loaded from several source files; exact copies are collapsed to one, and if more than one value still remains for the same report_month + dataelement_code + ratelevel_code (conflicting revisions, or several in-scope series mapping to the same element), the largest value is reported. The metric is never a sum or average across files or series.",
+   "misreading": "An analyst would plausibly treat each loaded copy as a separate observation and sum them (inflating the estimate), or average conflicting revisions instead of taking the highest reported value.",
+   "sites": [
+    "s9"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "Every data element is reported as its own output row, keyed by dataelement_code taken from dim_jolts_series_ny (the JOLTS measure: job openings, hires, quits, layoffs and discharges, other separations, total separations, each in rate or level form). Values for different elements are never added together — e.g., total separations is read from its own element row, not computed as quits + layoffs and discharges + other separations.",
+   "misreading": "An analyst would plausibly sum elements to derive totals (quits + layoffs and discharges + other separations, or all elements into a 'total churn'), or expect a single headline number instead of one row per element; or parse the element out of the series_id text instead of using the catalog column and mislabel rows.",
+   "sites": [
+    "s10"
+   ],
+   "tests": [
+    "t08"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r8",
+   "statement": "The time key is report_month exactly as stored in fact_jolts_state_monthly_ny (the reference month of the observation). It is used as-is — never rebuilt from the year and period columns — and the grain stays monthly: one row per report_month per element per rate/level, with no roll-up to quarters or years.",
+   "misreading": "An analyst would plausibly reconstruct the month from year + period (mapping 'M01'–'M12' to month numbers) and produce keys that do not line up with report_month — plus an orphaned 'M13' annual row — or aggregate the months into quarterly or annual figures.",
+   "sites": [
+    "s11"
+   ],
+   "tests": [
+    "t08",
+    "t09"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "period LIKE 'M%'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "period <> 'M13'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT value IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m09"
+   ],
+   "tids": [
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "seasonal = 'S'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m03",
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "state_code = '36'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m04",
+    "m14"
+   ],
+   "tids": [
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "area_code = '00000'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m12"
+   ],
+   "tids": [
+    "t03",
+    "t05",
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "industry_code = '000000'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m06",
+    "m11"
+   ],
+   "tids": [
+    "t02",
+    "t07",
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "sizeclass_code = '00'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m07",
+    "m10"
+   ],
+   "tids": [
+    "t04",
+    "t06",
+    "t08",
+    "t09"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s10",
+   "fragment": "dim_jolts_series_ny.dataelement_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t08"
+   ]
+  },
+  {
+   "sid": "s11",
+   "fragment": "fact_jolts_state_monthly_ny.report_month",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t08",
+    "t09"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 10,
+  "tests_run": 10
+ }
+}

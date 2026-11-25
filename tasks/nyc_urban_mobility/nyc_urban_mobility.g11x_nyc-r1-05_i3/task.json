@@ -1,0 +1,52 @@
+{
+ "task_id": "nyc_urban_mobility.g11x_nyc-r1-05_i3",
+ "title": "March 2025 Vendor 1 payment-mix close",
+ "type": "query",
+ "persona_context": "You are preparing a payment-mix brief for a New York City taxi-program finance team.",
+ "question": "Finance is closing the March 2025 yellow-taxi file for vendor 1. Please reconcile that vendor slice with the complete file and prepare a payment-mix brief showing the trip volume, the payment outcomes observed, the trips in each outcome, and the total settled outside credit.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "total_trips": {
+     "type": "number",
+     "desc": "All yellow-taxi trip records in the 2025-03 file for vendor 1.",
+     "unit": "trips",
+     "rounding": "integer"
+    },
+    "category_count": {
+     "type": "number",
+     "desc": "Number of payment outcomes observed in the 2025-03 vendor 1 slice.",
+     "unit": "outcomes",
+     "rounding": "integer"
+    },
+    "payment_outcomes": {
+     "type": "list",
+     "desc": "Payment outcomes observed in the 2025-03 vendor 1 slice, with the business label and trip count for each outcome.",
+     "unit": "trips",
+     "rounding": "integer",
+     "item_fields": {
+      "outcome": {
+       "type": "string",
+       "desc": "Business label for the payment outcome."
+      },
+      "trip_count": {
+       "type": "number",
+       "desc": "Number of trips with this payment outcome."
+      }
+     }
+    },
+    "non_credit_trips": {
+     "type": "number",
+     "desc": "Trips in the 2025-03 vendor 1 slice settled as cash, no charge, dispute, or voided trip.",
+     "unit": "trips",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

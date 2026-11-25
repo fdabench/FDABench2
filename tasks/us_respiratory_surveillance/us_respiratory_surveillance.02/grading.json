@@ -1,0 +1,178 @@
+{
+ "det": [
+  {
+   "field": "shared_label_count",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "comparison_basis",
+   "check": "field_equals",
+   "expected": "SOURCE_SCOPED_NATIVE_BINS",
+   "critical": true
+  },
+  {
+   "field": "audit_age_dimension_rows",
+   "check": "numeric_tolerance",
+   "expected": 31,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_age_dimension_review_count",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_crosswalk_equivalent_rows",
+   "check": "numeric_tolerance",
+   "expected": 20,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "audit_crosswalk_unmapped_rows",
+   "check": "numeric_tolerance",
+   "expected": 106,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "audit_distinct_age_tokens",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "audit_ilinet_rows",
+   "check": "numeric_tolerance",
+   "expected": 1142828,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "audit_matched_ili_rows",
+   "check": "numeric_tolerance",
+   "expected": 1142828,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.age_code_only_matching",
+   "ku_id": "us_respiratory_surveillance.source_specific_age_bins",
+   "kind": "naive",
+   "detect": {
+    "field": "comparison_basis",
+    "value": "CODE_ONLY_MATCH",
+    "atol": 0
+   },
+   "tag": "schema_drift"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "source_key",
+    "weight": 0.45,
+    "desc": "The analysis states that source_id and age_group_code form the lookup key and that code-only matching multiplies ILINet rows.",
+    "anchors": {
+     "1.0": "Names both key fields, preserves the 1,142,828-row source-aware population, and identifies the 2,116,295-row code-only multiplication (or equivalent validation).",
+     "0.5": "Recommends source-aware matching but omits one row-count anchor.",
+     "0.0": "Uses age_group_code alone or treats the duplicated codes as globally unique."
+    }
+   },
+   {
+    "id": "native_bins",
+    "weight": 0.35,
+    "desc": "The analysis preserves native source bins and uses only explicit crosswalk equivalences.",
+    "anchors": {
+     "1.0": "Explains that native labels remain source-specific, only 20 equivalent_label mappings are exact, and 106 unmapped entries are not relabelled.",
+     "0.5": "Mentions native bins or unmapped values but lacks one of the crosswalk counts.",
+     "0.0": "Forces every source into a common age taxonomy or treats all 126 mappings as equivalent."
+    }
+   },
+   {
+    "id": "communication",
+    "weight": 0.2,
+    "desc": "The recommendation is communicated as the requested enum and the note is actionable for comparison work.",
+    "anchors": {
+     "1.0": "Uses SOURCE_SCOPED_NATIVE_BINS and clearly says comparisons require source context before aggregation.",
+     "0.5": "Uses the enum but gives only a partial operational explanation.",
+     "0.0": "Uses CODE_ONLY_MATCH or gives no reproducible comparison rule."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "audit_age_dimension_rows": 31,
+   "audit_age_dimension_review_count": 6,
+   "audit_crosswalk_equivalent_rows": 20,
+   "audit_crosswalk_unmapped_rows": 106,
+   "audit_distinct_age_tokens": 15,
+   "audit_ilinet_rows": 1142828,
+   "audit_matched_ili_rows": 1142828,
+   "comparison_basis": "SOURCE_SCOPED_NATIVE_BINS",
+   "shared_label_count": 6
+  },
+  "cross_check": "agree:source-aware join and independent source-set census",
+  "fingerprints": {
+   "age_dimension_rows": {
+    "context": "age dimension rows",
+    "correct": 31,
+    "naive": null,
+    "tol": 0
+   },
+   "distinct_age_tokens": {
+    "context": "distinct age tokens",
+    "correct": 15,
+    "naive": null,
+    "tol": 0
+   },
+   "ambiguous_age_codes": {
+    "context": "ambiguous age codes",
+    "correct": 6,
+    "naive": null,
+    "tol": 0
+   },
+   "ilinet_rows": {
+    "context": "ILINet rows",
+    "correct": 1142828,
+    "naive": null,
+    "tol": 0
+   },
+   "source_aware_ili_join_rows": {
+    "context": "source-aware ILINet joined rows",
+    "correct": 1142828,
+    "naive": 2116295,
+    "tol": 0
+   },
+   "crosswalk_equivalent_rows": {
+    "context": "equivalent crosswalk rows",
+    "correct": 20,
+    "naive": 126,
+    "tol": 0
+   },
+   "crosswalk_unmapped_rows": {
+    "context": "unmapped crosswalk rows",
+    "correct": 106,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_02_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Alaska aircraft approved for both requested operations under standard certification. The submitted value agrees with the runtime reference within the grading tolerance.",
+   "fails_when": "The value is missing or differs from the reference beyond the permitted tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct aircraft model codes represented in the Alaska group. The submitted value agrees with the runtime reference within the grading tolerance.",
+   "fails_when": "The value is missing or differs from the reference beyond the permitted tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Median known manufacture year within the Alaska group. The submitted value agrees with the runtime reference within the grading tolerance.",
+   "fails_when": "The value is missing or differs from the reference beyond the permitted tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Percentage of Alaska standard-certified aircraft represented by the group. The submitted value agrees with the runtime reference within the grading tolerance.",
+   "fails_when": "The value is missing or differs from the reference beyond the permitted tolerance."
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Interpret the standard certificate prefix and all approved-operation characters when selecting aircraft.",
+   "fails_when": "A combined-operation certificate is omitted because the complete text is matched to a single-operation code."
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Use the requested entity, calendar period, and population consistently throughout the calculation.",
+   "fails_when": "The calculation includes records outside the requested scope or uses inconsistent populations."
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Ground the interpretation in the retained source documentation or a reproducible check against source records.",
+   "fails_when": "The interpretation is asserted without supporting documentation or a reproducible source check."
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Submit the requested answer as valid JSON with the specified units and precision.",
+   "fails_when": "The answer cannot be parsed or uses incompatible units or precision."
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "task_id": "us_aviation_ops.02",
+ "title": "Certify cancellation missingness before averaging",
+ "type": "analyze",
+ "persona_context": "You are an aviation operations analyst preparing a reproducible release decision.",
+ "question": "Network planning is closing its 2023–2025 delay KPI and needs to know what cancellation records can support. Audit departure and arrival delay availability, reconcile the annual cancellation counts, and recommend how the KPI should handle unavailable delays. Include enough evidence for the planning team to distinguish a missing observation from a measured delay.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "cancelled_flights": {
+     "type": "number",
+     "desc": "Cancelled flight records in the three-year review population.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "departure_delay_missing_share": {
+     "type": "number",
+     "desc": "Share of cancelled records without an observed departure-delay measurement, rounded to four decimals.",
+     "unit": "fraction",
+     "rounding": "4 decimals",
+     "critical": true
+    },
+    "arrival_delay_missing_share": {
+     "type": "number",
+     "desc": "Share of cancelled records without an observed arrival-delay measurement, rounded to four decimals.",
+     "unit": "fraction",
+     "rounding": "4 decimals",
+     "critical": true
+    },
+    "departure_observed_rows": {
+     "type": "number",
+     "desc": "Cancelled records with an observed departure-delay measurement.",
+     "unit": "flights",
+     "rounding": "integer"
+    },
+    "implication": {
+     "type": "string",
+     "desc": "Recommended treatment of unavailable delay observations in averages.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "Retain unavailable observations",
+      "Impute unavailable observations"
+     ]
+    },
+    "annual_cancellation_audit": {
+     "type": "array",
+     "desc": "Annual reconciliation from 2023 through 2025, comparing cancellation counts and observed departure-delay counts with the overall totals. Each item carries the keys cancelled_rows, departure_observed_rows, year.",
+     "item_fields": {
+      "cancelled_rows": {
+       "type": "number",
+       "desc": "Cancelled rows of the item."
+      },
+      "departure_observed_rows": {
+       "type": "number",
+       "desc": "Departure observed rows of the item."
+      },
+      "year": {
+       "type": "number",
+       "desc": "Year of the item."
+      }
+     }
+    }
+   }
+  }
+ }
+}

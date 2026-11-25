@@ -1,0 +1,220 @@
+{
+ "card_id": "ipeds__state_scope_earnings",
+ "space": "ipeds",
+ "key_cols": [
+  "control"
+ ],
+ "metric": {
+  "name": "Mean 10-year median earnings by institution control (College Scorecard)",
+  "description": "For each institution control (ownership/sector) group, the unweighted average across institutions of the institution-level median earnings of students 10 years after entry, plus one extra row with control = 'ALL' that averages every in-scope institution regardless of control. Each institution counts exactly once (no student or enrollment weighting); it is a mean of institutional medians, not a student-level figure. Computed from the single table fact_scorecard_institution with no joins.",
+  "unit": "US dollars (nominal, as reported in the source)",
+  "grain": [
+   {
+    "column": "control",
+    "meaning": "One row per distinct value of fact_scorecard_institution.control after removing leading/trailing whitespace with trim (case is NOT normalized, so 'Public' and 'public' would form separate groups), restricted to in-scope institutions with a numeric earnings_md_10yr; plus one added row with control = 'ALL' averaging across all those institutions, appended with UNION ALL."
+   }
+  ],
+  "tables": [
+   "fact_scorecard_institution"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The national universe includes every institution regardless of location. State is read from fact_scorecard_institution.state and normalized as upper(trim(state)). Rows whose state code is one of 'AS', 'FM', 'GU', 'MH', 'MP', 'PW', 'PR', 'VI' (territories and freely associated states) are tagged 'other_jurisdictions'; all other rows — including blank, NULL, or unrecognized state codes — are tagged 'states_plus_dc'. The scope filter keeps BOTH tags, so no institution is dropped for its location and there is no whitelist of valid state codes; the tag is for transparency only.",
+   "misreading": "An analyst would assume 'national' means the 50 states plus DC and filter out the territory and freely-associated-state codes (or drop rows with missing/invalid state), silently excluding institutions in PR, GU, VI, etc. — or, seeing the jurisdiction tag, would believe the metric is restricted to the 'states_plus_dc' group only.",
+   "sites": [
+    "s2",
+    "s5",
+    "s6",
+    "s7"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "earnings_md_10yr is converted to a number with try_cast to DOUBLE: any value that is not a valid number — such as the strings 'NA' or 'PrivacySuppressed' — becomes NULL. It is never treated as 0 and never compared as text.",
+   "misreading": "An analyst would special-case only the literal 'NA' (e.g. replace 'NA' with NULL) and let other non-numeric sentinel values crash the cast or survive as text, or would read 'NA' as zero.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only institutions with a non-NULL (valid numeric) earnings_md_10yr after the cast enter the metric: rows with missing earnings are excluded entirely, from both the numerator and the denominator (complete-case). Missing earnings are not imputed and do not count as zero.",
+   "misreading": "An analyst would keep institutions with missing earnings in the denominator or impute them as 0, which drags the average down, instead of dropping those institutions altogether.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Within each control group the value is the simple arithmetic average (AVG) of the institution-level median earnings: each institution weighs exactly once, with no weighting by enrollment, cohort size, or number of students.",
+   "misreading": "An analyst would compute a student-weighted average (weighting each institution by its enrollment or cohort size) or interpret the value as the median earnings of the typical student, rather than an unweighted mean of institutional medians.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The output also contains one row with control = 'ALL', whose value is the average recomputed over every in-scope institution pooled together (the same filtered set, appended with UNION ALL). It is not the average of the per-control group values, so control groups with more institutions implicitly carry more weight in the 'ALL' figure.",
+   "misreading": "An analyst would compute 'ALL' as the unweighted average of the per-control values instead of pooling all institutions, which gives a different number whenever the control groups differ in size.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "AVG(earnings_md_10yr)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "jurisdiction_group IN ('states_plus_dc', 'other_jurisdictions')",
+   "ops": [
+    "drop_conjunct",
+    "drop_in_item"
+   ],
+   "mids": [
+    "m10",
+    "m14",
+    "m15"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT earnings_md_10yr IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m11",
+    "m16"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "TRY_CAST(earnings_md_10yr AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "CASE WHEN s.state IN ('AS', 'FM', 'GU', 'MH', 'MP', 'PW', 'PR', 'VI') THEN 'othe",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m13"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "s.state IN ('AS', 'FM', 'GU', 'MH', 'MP', 'PW', 'PR', 'VI')",
+   "ops": [
+    "drop_in_item"
+   ],
+   "mids": [
+    "m17",
+    "m18",
+    "m19",
+    "m20",
+    "m21",
+    "m22",
+    "m23",
+    "m24"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_scorecard_institution.state",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

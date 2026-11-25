@@ -1,0 +1,121 @@
+{
+ "det": [
+  {
+   "id": "all_in_pct",
+   "field": "all_in_pct",
+   "check": "numeric_tolerance",
+   "expected": 6.625,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "id": "benchmark_pct",
+   "field": "benchmark_pct",
+   "check": "numeric_tolerance",
+   "expected": 5.375,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "id": "budget_remaining_usd",
+   "field": "budget_remaining_usd",
+   "check": "numeric_tolerance",
+   "expected": 13750,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "interest_usd",
+   "field": "interest_usd",
+   "check": "numeric_tolerance",
+   "expected": 66250,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11t_mtg_rev_02_p1.other_directive.all_in_pct",
+   "kind": "naive",
+   "tag": "other_directive",
+   "detect": {
+    "field": "all_in_pct",
+    "value": 6.125,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11t_mtg_rev_02_p1.other_directive.benchmark_pct",
+   "kind": "naive",
+   "tag": "other_directive",
+   "detect": {
+    "field": "benchmark_pct",
+    "value": 4.875,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11t_mtg_rev_02_p1.other_directive.budget_remaining_usd",
+   "kind": "naive",
+   "tag": "other_directive",
+   "detect": {
+    "field": "budget_remaining_usd",
+    "value": 18750,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11t_mtg_rev_02_p1.other_directive.interest_usd",
+   "kind": "naive",
+   "tag": "other_directive",
+   "detect": {
+    "field": "interest_usd",
+    "value": 61250,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "all_in_pct": 6.625,
+   "benchmark_pct": 5.375,
+   "budget_remaining_usd": 13750,
+   "interest_usd": 66250
+  },
+  "fingerprints": {
+   "all_in_pct": {
+    "context": "Funding quote calculated with the other operative directive.",
+    "correct": 6.625,
+    "naive": 6.125,
+    "tol": 0.001
+   },
+   "benchmark_pct": {
+    "context": "Funding quote calculated with the other operative directive.",
+    "correct": 5.375,
+    "naive": 4.875,
+    "tol": 0.001
+   },
+   "budget_remaining_usd": {
+    "context": "Funding quote calculated with the other operative directive.",
+    "correct": 13750,
+    "naive": 18750,
+    "tol": 0.01
+   },
+   "interest_usd": {
+    "context": "Funding quote calculated with the other operative directive.",
+    "correct": 66250,
+    "naive": 61250,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

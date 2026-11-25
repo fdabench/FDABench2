@@ -1,0 +1,42 @@
+{
+ "task_id": "us_mortgage.g11t_mtg_rev_02_n1",
+ "title": "Closing desk funding allowance",
+ "type": "analyze",
+ "persona_context": "You support mortgage warehouse funding and treasury reporting.",
+ "question": "The closing desk needs its warehouse allowance for the October 15, 2024 briefing. Price a $18,000,000 draw for 20 days at the federal funds target-range midpoint plus 175 basis points, using simple interest on a 360-day basis. Against a $75,000 interest budget, how much interest should we allow and what remains? Include the benchmark and all-in annual rate supporting the quote.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "benchmark_pct": {
+     "type": "number",
+     "desc": "Annual benchmark supporting the warehouse quote, expressed as a percentage.",
+     "unit": "percent",
+     "critical": true
+    },
+    "all_in_pct": {
+     "type": "number",
+     "desc": "Annual funding rate payable on the draw, expressed as a percentage.",
+     "unit": "percent",
+     "critical": false
+    },
+    "interest_usd": {
+     "type": "number",
+     "desc": "Interest to allow for the draw, rounded to the nearest cent.",
+     "unit": "USD",
+     "critical": true
+    },
+    "budget_remaining_usd": {
+     "type": "number",
+     "desc": "Interest budget left after funding the draw, rounded to the nearest cent.",
+     "unit": "USD",
+     "critical": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11t_aut_rev_02_p1",
+ "title": "Prepare the body-class copy exhibit",
+ "type": "analyze",
+ "persona_context": "You support copy editing and quality assurance for a supplier onboarding portal.",
+ "question": "The supplier portal editor needs a body-class menu exhibit for the November 20, 2025 design review. How many choices are there, how many contain notes in round parentheses or square brackets, and what percentage contain round parentheses? Include the menu wording for the three-wheeled motorcycle with two rear wheels so the designer can set its caption.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "menu_choices": {
+     "type": "number",
+     "desc": "How many choices belong in the requested body-class menu?",
+     "critical": false
+    },
+    "parenthetical_choices": {
+     "type": "number",
+     "desc": "How many menu choices contain a note in round parentheses?",
+     "critical": true
+    },
+    "bracketed_choices": {
+     "type": "number",
+     "desc": "How many menu choices contain a note in square brackets?",
+     "critical": false
+    },
+    "parenthetical_share_pct": {
+     "type": "number",
+     "desc": "What percentage of all menu choices contain a note in round parentheses?",
+     "critical": false
+    },
+    "rear_pair_label": {
+     "type": "string",
+     "desc": "What wording belongs on the choice for a three-wheeled motorcycle with two rear wheels?",
+     "critical": false
+    }
+   }
+  }
+ }
+}

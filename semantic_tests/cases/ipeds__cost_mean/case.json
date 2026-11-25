@@ -1,0 +1,21 @@
+{
+ "case_id": "ipeds__cost_mean",
+ "space": "ipeds",
+ "def_id": "ipeds.doc.cost_mean",
+ "rule": "Institutional affordability is the arithmetic mean of the full published cost of attendance (sticker price) over institutions with an available numeric amount, not a median or another price concept.",
+ "quote": "the full published cost of attendance (the “sticker price”),",
+ "doc_path": "output/documents/domain_analysis/finance/brookings_affordability_update.pdf",
+ "doc_url": "https://www.brookings.edu/articles/is-college-becoming-less-affordable-an-update/",
+ "db": "${DATA_ROOT}/ipeds/output/duckdb/ipeds.duckdb",
+ "tables": [
+  "fact_scorecard_institution"
+ ],
+ "key_cols": [
+  "control"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The documented affordability statistic fixes both the price concept (published cost of attendance) and the aggregate (mean over available values); an analyst can easily switch to a median for skewed costs or zero-fill/keep NA tokens, producing a different number from the same data."
+ },
+ "definition": "The documented affordability concept is the full published cost of attendance (the sticker price), so aggregate the reported cost field rather than substituting a different price concept."
+}

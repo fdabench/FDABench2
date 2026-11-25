@@ -1,0 +1,78 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r2-01_generalized",
+ "title": "Spain unit-representation profile",
+ "type": "analyze",
+ "persona_context": "You are a Spanish energy-statistics analyst investigating a release extraction.",
+ "question": "The Spanish statistics team is diagnosing the 2023 AFC (available for final consumption) balance extract. Using Spain’s 2023 Eurostat annual energy-balance AFC (final-consumption) slice, profile the GWH, KTOE, and TJ representations for every product. Reconcile product coverage and report the publication GWH total alongside an aggregate comparison.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "unit_profile": {
+     "type": "list",
+     "desc": "For each native unit in the filtered slice, report its physical row count, distinct product count, and native-unit total, keeping the units in alphabetical order. Each item carries the keys logical_products, native_total, physical_rows, unit.",
+     "item_fields": {
+      "logical_products": {
+       "type": "number",
+       "desc": "Logical products of the item."
+      },
+      "native_total": {
+       "type": "number",
+       "desc": "Native total of the item."
+      },
+      "physical_rows": {
+       "type": "number",
+       "desc": "Physical rows of the item."
+      },
+      "unit": {
+       "type": "string",
+       "desc": "Unit of the item."
+      }
+     }
+    },
+    "product_count": {
+     "type": "number",
+     "unit": "products",
+     "rounding": "integer",
+     "desc": "Count of distinct SIEC products in the filtered balance slice."
+    },
+    "gwh_total": {
+     "type": "number",
+     "unit": "GWh",
+     "rounding": "3 decimals",
+     "desc": "Total of GWH representations across the slice."
+    },
+    "representation_total": {
+     "type": "number",
+     "unit": "native units",
+     "rounding": "3 decimals",
+     "desc": "Aggregate of the native representation totals for comparison."
+    },
+    "representation_factor": {
+     "type": "number",
+     "unit": "ratio",
+     "rounding": "3 decimals",
+     "desc": "Physical unit rows divided by distinct SIEC products."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 17,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 17
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

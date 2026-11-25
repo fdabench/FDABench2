@@ -1,0 +1,43 @@
+{
+ "task_id": "us_retail_banking_supervision.g11f_bk_r2s_03_t2",
+ "title": "Prioritize vehicle-finance complaint remediation",
+ "type": "analysis",
+ "question": "The vehicle-finance remediation lead needs the leading issue for Vehicle loan or lease complaints received in 2023. Identify it and give its complaint volume and share of that year's product total, alongside its all-time complaint count in the complaint dataset for that product. Break any volume tie alphabetically by issue name.",
+ "deliverable": {
+  "kind": "json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "leading_issue": {
+     "type": "string",
+     "desc": "Leading issue in the requested annual product review.",
+     "critical": true,
+     "rounding": "none"
+    },
+    "annual_complaints": {
+     "type": "number",
+     "desc": "Complaints about the leading issue during the review year.",
+     "critical": true,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "catalog_lifetime_complaints": {
+     "type": "number",
+     "desc": "Lifetime complaints recorded for the leading issue within the vehicle loan or lease product directory.",
+     "critical": false,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "annual_issue_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the product review-year total attributable to the leading issue.",
+     "critical": false,
+     "rounding": "6 decimal places",
+     "unit": "percent"
+    }
+   }
+  }
+ }
+}

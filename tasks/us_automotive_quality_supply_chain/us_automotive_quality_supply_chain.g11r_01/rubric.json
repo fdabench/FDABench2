@@ -1,0 +1,69 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11r_01",
+ "items": [
+  {
+   "id": "g11r_01_r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Campaign count is reported as the number of rows in the recall campaign source.",
+   "fails_when": "Missing or incorrect: campaign count is reported as the number of rows in the recall campaign source."
+  },
+  {
+   "id": "g11r_01_r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Affected units total uses the campaign-level potential units measure.",
+   "fails_when": "Missing or incorrect: affected units total uses the campaign-level potential units measure."
+  },
+  {
+   "id": "g11r_01_r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The workflow loads the recall campaign source before calculating totals.",
+   "fails_when": "Missing or incorrect: the workflow loads the recall campaign source before calculating totals."
+  },
+  {
+   "id": "g11r_01_r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer keeps campaign count and affected units as separate measures.",
+   "fails_when": "Missing or incorrect: the answer keeps campaign count and affected units as separate measures."
+  },
+  {
+   "id": "g11r_01_r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The submission states the archive slice used for the totals.",
+   "fails_when": "Missing or incorrect: the submission states the archive slice used for the totals."
+  },
+  {
+   "id": "g11r_01_r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The explanation identifies the units for both reported measures.",
+   "fails_when": "Missing or incorrect: the explanation identifies the units for both reported measures."
+  }
+ ],
+ "line": "g11r",
+ "reorg_class": "R1",
+ "reorg_event": "AUT-R2-02",
+ "reorg_role": "near"
+}

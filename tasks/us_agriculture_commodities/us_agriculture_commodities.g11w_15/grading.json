@@ -1,0 +1,134 @@
+{
+ "det": [
+  {
+   "field": "top_five",
+   "check": "json_exact",
+   "expected": [
+    {
+     "d1_or_worse": 100.0,
+     "jurisdiction": "DC"
+    },
+    {
+     "d1_or_worse": 100.0,
+     "jurisdiction": "DE"
+    },
+    {
+     "d1_or_worse": 100.0,
+     "jurisdiction": "NJ"
+    },
+    {
+     "d1_or_worse": 100.0,
+     "jurisdiction": "SD"
+    },
+    {
+     "d1_or_worse": 99.13,
+     "jurisdiction": "AZ"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "median_d1_or_worse",
+   "check": "numeric_tolerance",
+   "expected": 38.59,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "snapshot_date",
+   "check": "exact",
+   "expected": "2025-03-04",
+   "critical": false
+  },
+  {
+   "field": "jurisdiction_count",
+   "check": "exact",
+   "expected": 52,
+   "critical": true
+  },
+  {
+   "field": "lowest_five",
+   "check": "json_exact",
+   "expected": [
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "AK"
+    },
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "KY"
+    },
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "LA"
+    },
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "OR"
+    },
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "PR"
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "median_d1_or_worse": 38.59,
+   "snapshot_date": "2025-03-04",
+   "top_five": [
+    {
+     "d1_or_worse": 100.0,
+     "jurisdiction": "DC"
+    },
+    {
+     "d1_or_worse": 100.0,
+     "jurisdiction": "DE"
+    },
+    {
+     "d1_or_worse": 100.0,
+     "jurisdiction": "NJ"
+    },
+    {
+     "d1_or_worse": 100.0,
+     "jurisdiction": "SD"
+    },
+    {
+     "d1_or_worse": 99.13,
+     "jurisdiction": "AZ"
+    }
+   ],
+   "lowest_five": [
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "AK"
+    },
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "KY"
+    },
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "LA"
+    },
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "OR"
+    },
+    {
+     "d1_or_worse": 0.0,
+     "jurisdiction": "PR"
+    }
+   ],
+   "jurisdiction_count": 52
+  },
+  "program": "reference/gold.py"
+ }
+}

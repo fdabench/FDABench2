@@ -1,0 +1,110 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/yellow/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" VALUES (2, '2023-03-02 12:21:30', '2023-03-02 13:07:52', 1.0, 13.98, 1.0, 'N', 132, 226, '0', 63.2, 0.0, 0.5, 8.0, 0.0, 1.0, 73.95, 0.0, 1.25, NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/yellow/yellow_tripdata_2023-03.parquet', '2023-03-02 12:00:00', '2023-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/yellow/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" VALUES (2, '2023-03-02 12:21:30', '2023-03-02 13:07:52', 1.0, 13.98, 1.0, 'N', 132, 226, '2', 63.2, 0.0, 0.5, 8.0, 0.0, 1.0, 73.95, 0.0, 1.25, NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/yellow/yellow_tripdata_2023-03.parquet', '2023-03-02 12:00:00', '2023-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/yellow/*.parquet",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" VALUES (2, '2023-03-02 12:21:30', '2023-03-02 13:07:52', 1.0, 13.98, 1.0, 'N', 132, 226, 1, 63.2, 0.0, 0.5, 8.0, 0.0, 1.0, 73.95, 0.0, 1.25, NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/yellow/yellow_tripdata_2023-03.parquet', '2023-03-02 12:00:00', '2023-03')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    4.3663945639182,
+    4.366394603699447
+   ],
+   "2023": [
+    4.396300929040688,
+    4.396301049739678
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/yellow/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" VALUES (2, '2023-03-02 12:21:30', '2023-03-02 13:07:52', 1.0, 13.98, 1.0, 'N', 132, 226, '1', 63.2, 0.0, 0.5, 8.0, 0.0, 1.0, 73.95, 0.0, 1.25, NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/yellow/yellow_tripdata_2023-03.parquet', '2023-03-02 12:00:00', '2023-03')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    4.3663945639182,
+    4.366394603689354
+   ],
+   "2023": [
+    4.396300929040688,
+    4.396301049739152
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/yellow/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" VALUES (2, '2024-03-23 01:00:16', '2024-03-23 01:21:17', NULL, 2.81, NULL, 'N', 158, 148, 0, 18.6, 0.0, 0.5, 0.0, 0.0, 1.0, 22.6, NULL, NULL, NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/yellow/yellow_tripdata_2024-03.parquet', '2024-03-23 01:00:00', '2024-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t05",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/yellow/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" VALUES (2, '2024-03-23 01:00:16', '2024-03-23 01:21:17', NULL, 2.81, NULL, NULL, 158, 148, 0, 18.6, 0.0, 0.5, 0.0, 0.0, 1.0, 22.6, NULL, 0.0, NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/yellow/yellow_tripdata_2024-03.parquet', '2024-03-23 01:00:00', '2024-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t06",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/yellow/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" VALUES (2, '2024-03-23 01:00:16', '2024-03-23 01:21:17', NULL, 2.81, 1.0, NULL, 158, 148, 0, 18.6, 0.0, 0.5, 0.0, 0.0, 1.0, 22.6, NULL, NULL, NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/yellow/yellow_tripdata_2024-03.parquet', '2024-03-23 01:00:00', '2024-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t07",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/yellow/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" VALUES (2, '2024-03-23 01:00:16', '2024-03-23 01:21:17', NULL, 2.81, NULL, NULL, 158, 148, 0, 18.6, 0.0, 0.5, 0.0, 0.0, 1.0, 22.6, 2.5, NULL, NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/yellow/yellow_tripdata_2024-03.parquet', '2024-03-23 01:00:00', '2024-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t08",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/yellow/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" VALUES (2, '2024-03-23 01:00:16', '2024-03-23 01:21:17', 1.0, 2.81, NULL, NULL, 158, 148, 0, 18.6, 0.0, 0.5, 0.0, 0.0, 1.0, 22.6, NULL, NULL, NULL, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/yellow/yellow_tripdata_2024-03.parquet', '2024-03-23 01:00:00', '2024-03')"
+  ],
+  "expected_diff": {}
+ }
+]

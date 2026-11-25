@@ -1,0 +1,95 @@
+{
+ "det": [
+  {
+   "field": "audit_verdict",
+   "check": "field_equals",
+   "expected": "fail",
+   "critical": true
+  },
+  {
+   "field": "clean_funny_total",
+   "check": "numeric_tolerance",
+   "expected": 162989,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "published_clean_delta",
+   "check": "numeric_tolerance",
+   "expected": 231928233917,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "affected_review_count",
+   "check": "numeric_tolerance",
+   "expected": 54,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.accept_raw_funny_sum",
+   "ku_id": "steam_public_user_behavior_foundation.zenodo_funny_sentinel",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "clean_funny_total",
+    "value": 231928396906,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.accept_published_verdict",
+   "ku_id": "steam_public_user_behavior_foundation.zenodo_funny_sentinel",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "audit_verdict",
+    "value": "pass",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "r1",
+    "weight": 0.6,
+    "desc": "The audit_notes.md makes the audit decision traceable to a comparison of the published total with a cleaned historical total.",
+    "anchors": {
+     "1.0": "Names both totals or their difference and clearly states why the verdict follows.",
+     "0.5": "States the verdict and one relevant total but leaves the comparison implicit.",
+     "0.0": "No traceable comparison is provided."
+    }
+   },
+   {
+    "id": "r2",
+    "weight": 0.4,
+    "desc": "The audit_notes.md identifies the impossible unsigned-counter band as the defect source without claiming source rows were deleted.",
+    "anchors": {
+     "1.0": "Identifies wraparound sentinel counters and describes exclusion/treat-as-missing semantics.",
+     "0.5": "Mentions anomalous counters but does not specify the treatment.",
+     "0.0": "Attributes the discrepancy to an unrelated cause or claims the source was rewritten."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "affected_review_count": 54,
+   "audit_verdict": "fail",
+   "clean_funny_total": 162989,
+   "published_clean_delta": 231928233917
+  },
+  "cross_check": "agree:conditional-null cleaning and independent valid-range subquery",
+  "program": "reference/gold.py"
+ }
+}

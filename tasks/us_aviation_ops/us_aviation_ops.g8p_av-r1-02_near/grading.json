@@ -1,0 +1,85 @@
+{
+ "det": [
+  {
+   "field": "diverted_flights",
+   "check": "numeric_tolerance",
+   "expected": 85,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "final_arrival_delay_available",
+   "check": "numeric_tolerance",
+   "expected": 76,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "ordinary_arrival_delay_available",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "mean_final_arrival_delay",
+   "check": "numeric_tolerance",
+   "expected": 240.53,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "mean_signed_departure_delay",
+   "check": "numeric_tolerance",
+   "expected": 75.82,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "field": "arrival_concept",
+   "check": "field_equals",
+   "expected": "Final arrival delay",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g8p_av-r1-02_near.ordinary_arrival_substitution",
+   "ku_id": "us_aviation_ops.diverted_arrdelay_null",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "final_arrival_delay_available",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g8p_av-r1-02_near.ordinary_arrival_filter",
+   "ku_id": "us_aviation_ops.diverted_arrdelay_null",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "arrival_concept",
+    "value": "Ordinary arrival delay",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "diverted_flights": 85,
+   "final_arrival_delay_available": 76,
+   "ordinary_arrival_delay_available": 0,
+   "mean_final_arrival_delay": 240.53,
+   "mean_signed_departure_delay": 75.82,
+   "arrival_concept": "Final arrival delay"
+  },
+  "cross_check": "agree:Delta October diversion reconciliation uses one filtered cohort for both arrival fields and signed departure check",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "total_complaints",
+   "expected": 14156252,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "na_count",
+   "expected": 14156252,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "yes_count",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "no_count",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "null_count",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "eligible_response_count",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "eligible_rate",
+   "expected": 0.0,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "release_decision",
+   "expected": "do not publish",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g8f_bk-r2-08_exposure.naive_definition",
+   "ku_id": "us_retail_banking_supervision.consumer_disputed_unavailable",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "eligible_rate",
+    "value": 1.0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "total_complaints": 14156252,
+   "na_count": 14156252,
+   "yes_count": 0,
+   "no_count": 0,
+   "null_count": 0,
+   "eligible_response_count": 0,
+   "eligible_rate": 0.0,
+   "release_decision": "do not publish"
+  },
+  "cross_check": "agree:parameterized shared g8f core",
+  "program": "reference/gold.py"
+ }
+}

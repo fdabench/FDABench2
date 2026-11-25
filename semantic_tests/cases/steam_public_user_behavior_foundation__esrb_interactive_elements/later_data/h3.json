@@ -1,0 +1,8 @@
+{
+ "description": "A monetization update flags paid titles Garry's Mod (4000) and Valheim (892970) with the In-App Purchases category and adds descriptor 2 to Garry's Mod. Naive adds both titles; the documented count adds only Garry's Mod.",
+ "sql": [
+  "INSERT INTO bridge_game_category SELECT * REPLACE ('4000' AS steam_appid) FROM bridge_game_category WHERE steam_appid = '218620' AND category_id = '35' LIMIT 1",
+  "INSERT INTO bridge_game_category SELECT * REPLACE ('892970' AS steam_appid) FROM bridge_game_category WHERE steam_appid = '218620' AND category_id = '35' LIMIT 1",
+  "INSERT INTO bridge_game_content_descriptor SELECT * REPLACE ('4000' AS steam_appid) FROM bridge_game_content_descriptor WHERE steam_appid = '218620' AND descriptor_id = '2' LIMIT 1"
+ ]
+}

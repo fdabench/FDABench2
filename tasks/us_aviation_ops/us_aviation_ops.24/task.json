@@ -1,0 +1,100 @@
+{
+ "task_id": "us_aviation_ops.24",
+ "title": "Reconcile arrival punctuality by airport month",
+ "type": "semantic",
+ "persona_context": "You are an aviation operations analyst preparing the 2024 network scorecard for leadership.",
+ "question": "Leadership needs a defensible 2024 network scorecard before publication. Reconcile monthly arrival punctuality and boundary-day exceptions, check how many origins resolve to the airport reference, and state which operational arrival event underlies the scorecard.",
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/arrival_airport_reconciliation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "airport_context_rows": {
+     "type": "number",
+     "desc": "Rows in the mounted airport reference.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "arrival_rows_2024": {
+     "type": "number",
+     "desc": "All 2024 flight rows in the scorecard population.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "origin_airport_matched_rows": {
+     "type": "number",
+     "desc": "2024 flight rows whose origin resolves to the airport reference.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "strict_on_time_rate": {
+     "type": "number",
+     "desc": "Observed-delay punctuality fraction under the documented arrival rule.",
+     "unit": "fraction",
+     "rounding": "6 decimals"
+    },
+    "boundary_arrival_rate": {
+     "type": "number",
+     "desc": "Observed-delay fraction exactly at the documented lateness boundary.",
+     "unit": "fraction",
+     "rounding": "6 decimals"
+    },
+    "peak_boundary_day": {
+     "type": "string",
+     "desc": "Earliest calendar date with the largest count at the documented lateness boundary.",
+     "unit": "date",
+     "rounding": "none"
+    },
+    "peak_boundary_count": {
+     "type": "number",
+     "desc": "Boundary arrivals on the selected peak date.",
+     "unit": "arrivals",
+     "rounding": "integer"
+    },
+    "monthly_reconciliation": {
+     "type": "list",
+     "desc": "January-to-December records with observed arrivals, strict punctual arrivals, boundary arrivals, and delay sums. Each item carries the keys boundary_arrivals, delay_sum_minutes, month, observed_arrivals, strict_punctual_arrivals.",
+     "unit": "month records",
+     "rounding": "calendar order",
+     "item_fields": {
+      "boundary_arrivals": {
+       "type": "number",
+       "desc": "Boundary arrivals of the item."
+      },
+      "delay_sum_minutes": {
+       "type": "number",
+       "desc": "Delay sum minutes of the item."
+      },
+      "month": {
+       "type": "string",
+       "desc": "Month of the item."
+      },
+      "observed_arrivals": {
+       "type": "number",
+       "desc": "Observed arrivals of the item."
+      },
+      "strict_punctual_arrivals": {
+       "type": "number",
+       "desc": "Strict punctual arrivals of the item."
+      }
+     }
+    },
+    "arrival_event_basis": {
+     "type": "string",
+     "allowed_values": [
+      "Gate arrival",
+      "Airborne touchdown"
+     ],
+     "desc": "Operational event treated as actual arrival.",
+     "unit": "event",
+     "rounding": "none"
+    }
+   }
+  }
+ }
+}

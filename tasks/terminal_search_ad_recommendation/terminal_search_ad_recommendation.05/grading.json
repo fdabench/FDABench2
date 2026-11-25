@@ -1,0 +1,109 @@
+{
+ "det": [
+  {
+   "field": "relevant_labels",
+   "check": "list_exact",
+   "expected": [
+    "Complement",
+    "Exact",
+    "Substitute"
+   ],
+   "critical": true
+  },
+  {
+   "field": "excluded_label",
+   "check": "field_equals",
+   "expected": "Irrelevant",
+   "critical": true
+  },
+  {
+   "field": "excluded_judgment_rows",
+   "check": "numeric_tolerance",
+   "expected": 263165,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "relevant_judgment_rows",
+   "check": "numeric_tolerance",
+   "expected": 2358123,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.strict_exact_relevance",
+   "ku_id": "terminal_search_ad_recommendation.doc.esci_relevance_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "relevant_labels",
+    "value": [
+     "Exact"
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.all_four_relevant",
+   "ku_id": "terminal_search_ad_recommendation.doc.esci_relevance_scope",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "relevant_labels",
+    "value": [
+     "Complement",
+     "Exact",
+     "Irrelevant",
+     "Substitute"
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "inclusive_scope",
+    "weight": 0.6,
+    "desc": "The response treats Exact, Substitute, and Complement as the complete relevant set, rather than collapsing relevance to a strict Exact match.",
+    "anchors": {
+     "1.0": "All three named relevant labels are present and no other label is included.",
+     "0.5": "Most of the relevant set is present but one class is omitted or an ordering/label detail is unclear.",
+     "0.0": "Only Exact is treated as relevant or Irrelevant is included as relevant."
+    }
+   },
+   {
+    "id": "excluded_class",
+    "weight": 0.4,
+    "desc": "The response identifies Irrelevant as the sole excluded judgment class.",
+    "anchors": {
+     "1.0": "Irrelevant is explicitly and solely identified as excluded.",
+     "0.5": "The exclusion is implied but not clearly identified as the only excluded class.",
+     "0.0": "A relevant class is called excluded or Irrelevant is counted as relevant."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "excluded_judgment_rows": 263165,
+   "excluded_label": "Irrelevant",
+   "relevant_judgment_rows": 2358123,
+   "relevant_labels": [
+    "Complement",
+    "Exact",
+    "Substitute"
+   ]
+  },
+  "cross_check": "agree:README label list and grouped/raw ESCI counts",
+  "program": "reference/gold.py"
+ }
+}

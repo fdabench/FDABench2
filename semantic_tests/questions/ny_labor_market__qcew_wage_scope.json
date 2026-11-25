@@ -1,0 +1,72 @@
+{
+ "case": "ny_labor_market__qcew_wage_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In New York QCEW for full-year 2024, how many named New York counties had total covered county-wide QCEW wages across all four quarters combined exceeding $1,000,000,000?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT q.area_fips\n    FROM fact_qcew_quarterly_ny q\n    JOIN xw_ny_county_fips c ON q.area_fips = c.county_fips\n    WHERE q.year = 2024\n      AND q.own_code = '0'\n      AND q.agglvl_code = '70'\n    GROUP BY q.area_fips\n    HAVING SUM(q.total_qtrly_wages) > 1000000000\n) t",
+   "gold_base": 45.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT q.area_fips\n    FROM fact_qcew_quarterly_ny q\n    JOIN xw_ny_county_fips c ON q.area_fips = c.county_fips\n    WHERE q.year = 2024\n      AND q.own_code = '0'\n      AND q.agglvl_code = '70'\n    GROUP BY q.area_fips\n    HAVING SUM(CAST(q.taxable_qtrly_wages AS DOUBLE)) > 1000000000\n) t",
+   "naive_reason": "The analyst sums UI-taxable quarterly wages (`taxable_qtrly_wages`) instead of total compensation paid in the quarter (`total_qtrly_wages`), causing mid-sized counties whose total wages exceed $1B but whose UI-taxable wages fall below $1B to be omitted from the count.",
+   "naive_base": 16.0,
+   "heldout": {
+    "description": "Late Q4 2024 amended QCEW county summary filing arrives for Albany County.",
+    "sql": [
+     "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE (total_qtrly_wages + 50000000.0 AS total_qtrly_wages) FROM fact_qcew_quarterly_ny WHERE area_fips = '36001' AND own_code = '0' AND agglvl_code = '70' AND year = 2024 AND qtr = '4' LIMIT 1"
+    ]
+   },
+   "gold_held": 45.0,
+   "naive_held": 16.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For New York statewide in Q1 2024 (area_fips '36000', agglvl_code '51'), what was the ratio of private-sector QCEW wages to local-government QCEW wages?",
+   "gold": "SELECT\n    SUM(CASE WHEN own_code = '5' THEN total_qtrly_wages ELSE 0 END) /\n    SUM(CASE WHEN own_code = '3' THEN total_qtrly_wages ELSE 0 END)\nFROM fact_qcew_quarterly_ny\nWHERE area_fips = '36000'\n  AND agglvl_code = '51'\n  AND year = 2024\n  AND qtr = '1'",
+   "gold_base": 10.375395921777631,
+   "naive": "SELECT\n    SUM(CASE WHEN own_code = '5' THEN CAST(taxable_qtrly_wages AS DOUBLE) ELSE 0 END) /\n    SUM(CASE WHEN own_code = '3' THEN CAST(taxable_qtrly_wages AS DOUBLE) ELSE 0 END)\nFROM fact_qcew_quarterly_ny\nWHERE area_fips = '36000'\n  AND agglvl_code = '51'\n  AND year = 2024\n  AND qtr = '1'",
+   "naive_reason": "The analyst computes the ratio using `taxable_qtrly_wages` rather than `total_qtrly_wages`, which distorts the comparison because most government employment is reimbursable rather than UI-taxable.",
+   "naive_base": 432.7087483564449,
+   "heldout": {
+    "description": "Next quarterly revision adds late-reported Q1 2024 statewide private-sector bonus compensation.",
+    "sql": [
+     "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE (500000000.0 AS total_qtrly_wages, '10000000' AS taxable_qtrly_wages) FROM fact_qcew_quarterly_ny WHERE area_fips = '36000' AND agglvl_code = '51' AND own_code = '5' AND year = 2024 AND qtr = '1' LIMIT 1"
+    ]
+   },
+   "gold_held": 10.398244361413958,
+   "naive_held": 432.7724434012838
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In Wayne County, NY during 2025, what was the total QCEW wages in dollars for private-sector 6-digit NAICS industry 611610 (Fine Arts Schools) across all reported quarters?",
+   "gold": "SELECT SUM(q.total_qtrly_wages)\nFROM fact_qcew_quarterly_ny q\nJOIN xw_ny_county_fips c ON q.area_fips = c.county_fips\nWHERE c.county_name = 'Wayne County'\n  AND q.year = 2025\n  AND q.own_code = '5'\n  AND q.agglvl_code = '78'\n  AND q.industry_code = '611610'",
+   "gold_base": 69639.0,
+   "naive": "SELECT SUM(CAST(q.taxable_qtrly_wages AS DOUBLE))\nFROM fact_qcew_quarterly_ny q\nJOIN xw_ny_county_fips c ON q.area_fips = c.county_fips\nWHERE c.county_name = 'Wayne County'\n  AND q.year = 2025\n  AND q.own_code = '5'\n  AND q.agglvl_code = '78'\n  AND q.industry_code = '611610'",
+   "naive_reason": "The analyst sums `taxable_qtrly_wages` instead of `total_qtrly_wages`. In the current Q1-Q3 2025 data for this small cell, all paid wages happened to fall under the annual UI taxable wage cap so both columns equal $69,639, but once Q4 2025 wages arrive above the cap the two columns diverge.",
+   "naive_base": 69639.0,
+   "heldout": {
+    "description": "The Q4 2025 QCEW filing arrives for Wayne County Fine Arts Schools (NAICS 611610), where year-end wages and bonuses exceed the UI taxable wage base.",
+    "sql": [
+     "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE ('4' AS qtr, 42500.0 AS total_qtrly_wages, '12400' AS taxable_qtrly_wages) FROM fact_qcew_quarterly_ny WHERE area_fips = '36117' AND own_code = '5' AND agglvl_code = '78' AND industry_code = '611610' AND year = 2025 AND qtr = '3' LIMIT 1"
+    ]
+   },
+   "gold_held": 112139.0,
+   "naive_held": 82039.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In New York statewide QCEW for full-year 2024 (area_fips '36000', own_code '0', agglvl_code '50'), what was the total UI-taxable quarterly wages in dollars across all four quarters?",
+   "gold": "SELECT SUM(CAST(taxable_qtrly_wages AS DOUBLE))\nFROM fact_qcew_quarterly_ny\nWHERE area_fips = '36000'\n  AND own_code = '0'\n  AND agglvl_code = '50'\n  AND year = 2024",
+   "gold_base": 109752166701.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

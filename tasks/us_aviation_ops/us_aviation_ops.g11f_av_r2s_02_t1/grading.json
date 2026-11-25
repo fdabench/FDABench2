@@ -1,0 +1,37 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "briefing_sessions",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "mailing_budget_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "field": "outreach_aircraft",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "outreach_models",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1.0
+ }
+}

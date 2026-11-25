@@ -1,0 +1,82 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r2-03_target",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The borough-day table uses one representative row per station complex and hour and retains the Unknown borough group.",
+   "fails_when": "Fails when raw duplicates inflate a borough total or unmapped stations disappear."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The five-station ranking is ordered by deduplicated ridership and reports transfers and retained-hour counts for each station.",
+   "fails_when": "Fails when ranking uses raw rows, station ID alone, or a different metric."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reconciliation reports raw rows, distinct station-hour keys, duplicate rows, and deduplicated ridership and transfers as separate quantities.",
+   "fails_when": "Fails when raw and retained populations are conflated or the sums cannot be reproduced."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The station-hour key is station_complex_id plus timestamp truncated to the hour, with coordinates determining the retained representative.",
+   "fails_when": "Fails when the key omits hour or station complex, or the representative rule is not applied before aggregation."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Borough and day-type aggregates are computed after the representative rows are selected.",
+   "fails_when": "Fails when weekend/weekday totals are calculated from the unreduced feed."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Ridership and transfers remain separate units and the deduplication method is named in the answer.",
+   "fails_when": "Fails when transfers are substituted for ridership or the method is left unspecified."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report ties the ranking and borough totals to January 2024 rather than the full historical MTA feed.",
+   "fails_when": "Fails when another period or an all-history denominator is used."
+  }
+ ]
+}

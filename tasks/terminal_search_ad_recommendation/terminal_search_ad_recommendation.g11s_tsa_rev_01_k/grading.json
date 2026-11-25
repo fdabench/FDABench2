@@ -1,0 +1,37 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "test_cases",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.1,
+   "critical": true
+  },
+  {
+   "field": "review_batches",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.1,
+   "critical": false
+  },
+  {
+   "field": "reviewer_hours",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.01,
+   "critical": false
+  },
+  {
+   "field": "unused_batch_capacity",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.1,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

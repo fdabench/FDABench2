@@ -1,0 +1,510 @@
+scenario_id: us_retail_banking_supervision
+objective: 'Maintain a 3NF-leaning relational foundation anchored on the CFPB Consumer
+  Complaint Database (event-time) and a strong versioned dimension layer (regulations,
+  complaint taxonomies, companies), sufficient to support twin-pair task generation
+  across the six pain shapes from the task design note. Mortgage / HMDA
+  / QM / ATR are out of scope (us_mortgage territory).
+
+  '
+time_scope:
+  start: 2018-01
+  end: 2026-04
+  last_extracted: null
+anchor_model:
+  primary_source: cfpb_complaints
+  primary_model: cfpb_complaints
+  supporting_modules:
+  - regulation_text
+  - enforcement_universe
+  - judicial_universe
+  - supervisory_doc
+  - industry_context
+core_entities:
+- name: consumer_complaint
+  natural_keys:
+  - complaint_id
+  surrogate_key: complaint_pk
+  notes: anchored on CFPB complaint_id (string, globally unique)
+- name: company
+  natural_keys:
+  - company_name_canonical
+  alternate_keys:
+  - company_name_raw
+  - rssd_id
+  - fdic_cert
+  - lei
+  surrogate_key: company_canonical_id
+  notes: 'Entity-resolution layer that maps a single underlying enterprise to its
+    many name variants across CFPB complaints, FDIC/OCC enforcement, and NY DFS settlements.
+    Bridge table built post-bootstrap.
+
+    '
+- name: bank_institution
+  natural_keys:
+  - rssd_id
+  alternate_keys:
+  - fdic_cert
+  - charter_number
+  - lei
+  surrogate_key: bank_id
+  notes: subset of company that is also an FDIC-insured depository
+- name: regulation_version
+  natural_keys:
+  - cfr_title
+  - cfr_part
+  - effective_from
+  surrogate_key: regulation_version_id
+  notes: each effective date is a discrete versioned row
+- name: complaint_taxonomy_version
+  natural_keys:
+  - taxonomy_kind
+  - label
+  - effective_from
+  surrogate_key: taxonomy_version_id
+- name: enforcement_action
+  natural_keys:
+  - issuer
+  - action_id
+  surrogate_key: enforcement_action_id
+  notes: issuer ∈ {cfpb, fdic, occ, fed}
+- name: ny_dfs_action
+  natural_keys:
+  - dfs_action_id
+  surrogate_key: ny_dfs_action_pk
+- name: federal_register_notice
+  natural_keys:
+  - document_number
+  surrogate_key: fr_notice_id
+- name: judicial_opinion
+  natural_keys:
+  - case_number
+  - docket_number
+  surrogate_key: opinion_id
+- name: supervisory_finding
+  natural_keys:
+  - publication_id
+  - finding_seq
+  surrogate_key: finding_id
+- name: examiner_manual_section
+  natural_keys:
+  - manual_section_id
+  - revision_date
+  surrogate_key: manual_section_pk
+- name: geography_state
+  natural_keys:
+  - state_code
+  surrogate_key: state_id
+join_keys:
+  strong:
+  - complaint_id
+  - rssd_id
+  - fdic_cert
+  - cfr_title_part
+  - effective_from
+  - document_number
+  - case_number
+  - docket_number
+  moderate:
+  - company_name_canonical
+  - charter_number
+  - issued_date
+  - dfs_action_id
+  weak:
+  - state
+  - publication_date
+  - title_match
+facts:
+- name: cfpb_complaints
+  grain: one row per CFPB complaint_id
+  primary_key:
+  - complaint_id
+  time_key: date_received
+  fks:
+  - Company → dim_company.company_name_canonical
+  - State → dim_geography_state.state_code
+  - Product → dim_complaint_taxonomy_version.label
+  source: cfpb_complaints
+  drift_applicable: true
+  storage: parquet (partition by year of date_received)
+  notes: P3/P4 hook — product/issue values evolve across taxonomy revisions
+- name: fact_cfpb_enforcement_action
+  grain: one row per CFPB enforcement filing
+  primary_key:
+  - action_id
+  time_key: filed_date
+  fks:
+  - company_canonical_id → dim_company
+  - regulation_version_id → dim_regulation_version
+  source: cfpb_enforcement_actions
+  drift_applicable: true
+- name: fact_fdic_enforcement_action
+  grain: one row per FDIC enforcement order
+  primary_key:
+  - order_id
+  time_key: issued_date
+  fks:
+  - bank_id → dim_bank_institution
+  source: fdic_enforcement
+  drift_applicable: false
+  materialized: not_materialized
+  materialized_reason: >
+    Source skipped after 7-rung fallback ladder. orders.fdic.gov is a Salesforce
+    Lightning shell behind per-session OAuth; no public archive exists. No
+    fact rows on disk. See decisions.jsonl for the ladder walk.
+- name: fact_occ_enforcement_action
+  grain: one row per OCC enforcement action
+  primary_key:
+  - document_number
+  time_key: complete_date
+  fks:
+  - bank_id → dim_bank_institution (via charter_number)
+  - bank_name → dim_company.company_name_canonical
+  source: occ_enforcement
+  drift_applicable: true
+  materialized: full
+  storage: output/datasets/enforcement_action/fact_occ_enforcement_action.parquet
+  notes: >
+    697 rows in 2018-2026 window of 6042 total. Native OCC EASearch JSON fields
+    preserved (Amount, BankName, CharterNumber, EnforcementTypeCode, etc.).
+- name: fact_fed_enforcement_action
+  grain: one row per Federal Reserve enforcement action
+  primary_key:
+  - press_release_url
+  time_key: effective_date
+  fks:
+  - banking_organization → dim_company (string match)
+  source: fed_enforcement
+  drift_applicable: true
+  materialized: full
+  storage: output/datasets/enforcement_action/fact_fed_enforcement_action.csv
+  notes: >
+    450 rows in 2018-2026 window of 2870 total. From Fed's official
+    enforcementactions.csv index.
+- name: fact_ny_dfs_action
+  grain: one row per NY DFS banking-related press release (slug-level pointer)
+  primary_key:
+  - dfs_action_id
+  time_key: issued_date
+  fks:
+  - company_canonical_id → dim_company (post-bootstrap resolution from html prose)
+  source: ny_dfs_actions
+  drift_applicable: true
+  materialized: pointer
+  storage: output/datasets/enforcement_action/fact_ny_dfs_action.csv
+  notes: >
+    16 rows pointing to html_path under documents/. Shallow fact table — extracting
+    company / penalty / cited_law fields requires reading the linked HTML.
+- name: fact_cfpb_enforcement_action
+  grain: one row per CFPB enforcement action (slug-level pointer)
+  primary_key:
+  - action_id
+  time_key: filed_date_from_documents
+  fks:
+  - company_canonical_id → dim_company (post-bootstrap resolution from html prose)
+  - regulation_version_id → dim_regulation_version
+  source: cfpb_enforcement_actions
+  drift_applicable: true
+  materialized: pointer
+  storage: output/datasets/enforcement_action/fact_cfpb_enforcement_action.parquet
+  notes: >
+    387 rows pointing to html_path + pdf_paths under documents/. PDF deep
+    fields (filed_date, respondent, cited_reg, penalty) are NOT extracted —
+    agent must read the linked PDF.
+- name: fact_federal_register_notice
+  grain: one row per FR notice (agency = CFPB)
+  primary_key:
+  - document_number
+  time_key: publication_date
+  fks:
+  - regulation_version_id → dim_regulation_version
+  source: cfpb_rules_fr
+  drift_applicable: true
+  materialized: full
+  storage: output/datasets/regulation/fact_federal_register_notice.parquet
+  notes: 752 rows; all 2018-01 → 2026-04 CFPB FR notices.
+- name: fact_supervisory_finding
+  grain: one row per CFPB Supervisory Highlights issue OR Advisory Opinion (PDF-level pointer)
+  primary_key:
+  - publication_id
+  time_key: publication_year
+  fks:
+  - regulation_version_id → dim_regulation_version
+  source: cfpb_supervisory_highlights + cfpb_advisory_opinions
+  drift_applicable: false
+  materialized: pointer
+  storage: output/datasets/supervisory_doc/fact_supervisory_finding.csv
+  notes: >
+    117 rows = 35 supervisory_highlights + 82 advisory_opinions, each pointing
+    to pdf_path under documents/. Specific findings inside each PDF are NOT
+    extracted; agent must read.
+- name: fact_examiner_manual_section
+  grain: one row per FDIC CCEM section HTML page (pointer)
+  primary_key:
+  - manual_section_id
+  fks: []
+  source: fdic_consumer_compliance_manual
+  drift_applicable: false
+  materialized: pointer
+  storage: output/datasets/supervisory_doc/fact_examiner_manual_section.csv
+  notes: >
+    78 rows pointing to FDIC manual HTML sections under documents/.
+- name: fact_judicial_opinion
+  grain: one row per docket entry / opinion PDF (pointer)
+  primary_key:
+  - docket_number
+  fks: []
+  source: scotus_cfpb_v_cfsa + credit_card_court_filings
+  drift_applicable: false
+  materialized: pointer
+  storage: output/datasets/judicial_opinion/fact_judicial_opinion.csv
+  notes: >
+    39 rows = 2 SCOTUS PDFs + 37 ND-TX/5th Cir credit-card litigation PDFs.
+    Pointer-only; opinion text not extracted.
+- name: fact_industry_aggregate
+  grain: would be one row per (quarter, metric, scope)
+  primary_key:
+  - quarter
+  - metric
+  - scope
+  time_key: quarter
+  fks: []
+  source: fdic_qbp
+  drift_applicable: false
+  materialized: document_only
+  materialized_reason: >
+    Only 1 FDIC QBP narrative PDF on disk; the quarterly metric tables embedded
+    inside the PDF are not extracted. Treated as document-only context layer.
+dimensions:
+- name: dim_company
+  primary_key: company_canonical_id
+  natural_keys:
+  - company_name_canonical
+  drift_applicable: false
+  materialized: full
+  storage: output/datasets/company/tables/dim_company/dim_company.parquet
+  notes: >
+    Stage-1 final materialized a normalized raw-name bridge from local official
+    CFPB complaint, CFPB enforcement HTML, Fed enforcement, OCC EASearch, NY DFS,
+    and TCCP rows. It is string-normalized entity resolution, not a legal entity
+    master.
+- name: dim_bank_institution
+  primary_key: bank_id
+  natural_keys:
+  - rssd_id
+  alternate_keys:
+  - fdic_cert
+  - charter_number
+  - lei
+  drift_applicable: false
+  materialized: full
+  storage: output/datasets/bank_institution/tables/dim_bank_institution/dim_bank_institution.parquet
+  notes: >
+    Stage-1 final materialized FDIC CERT rows from local FDIC Financial API
+    quarterly facts and OCC charter-only rows from local EASearch enforcement
+    data. RSSD/LEI remain mostly unfilled until live Institution API access is
+    available.
+- name: dim_regulation_version
+  primary_key:
+  - cfr_title
+  - cfr_part
+  - effective_from
+  drift_applicable: false
+  notes: P3 workhorse — each effective_from is a discrete versioned row with valid_from
+    / valid_to
+- name: dim_complaint_taxonomy_version
+  primary_key:
+  - taxonomy_kind
+  - label
+  - effective_from
+  drift_applicable: false
+  materialized: full
+  storage: output/datasets/complaint_event/tables/dim_complaint_taxonomy_version/dim_complaint_taxonomy_version.parquet
+  notes: >
+    Stage-1 final materialized observed CFPB complaint Product/Sub-product/Issue/
+    Sub-issue values. effective_from is first observed complaint date, not an
+    official taxonomy release timestamp.
+- name: dim_geography_state
+  primary_key: state_id
+  natural_keys:
+  - state_code
+  drift_applicable: false
+- name: dim_cfr_part
+  primary_key:
+  - cfr_title
+  - cfr_part
+  drift_applicable: false
+join_map:
+  cfpb_complaint_to_company:
+    bridge: dim_company.company_canonical_id
+    source: name-resolution bridge built post-bootstrap
+    strength: moderate
+    notes: fuzzy resolution from raw company names; preserve raw alongside canonical
+  enforcement_to_regulation:
+    via: regulation_version_id
+    strength: moderate
+    notes: enforcement orders cite specific 12 CFR Part / § sections; matched to dim_regulation_version's
+      effective date as_of filed_date. PDF text extraction required.
+  ny_dfs_to_company:
+    via: company_canonical_id
+    strength: moderate
+    notes: NY DFS press releases name companies in prose; entity-resolution via dim_company
+  fr_notice_to_regulation_version:
+    via: effective_date
+    strength: strong
+    notes: FR API exposes effective_date directly; align to dim_regulation_version.effective_from
+  cfpb_complaint_to_taxonomy:
+    via: (taxonomy_kind, label, as_of date_received)
+    strength: strong
+    notes: CFPB publishes the taxonomy with effective dates in API release notes
+integrity_checks:
+- check: orphan_fks
+  targets:
+  - cfpb_complaints.company_canonical_id → dim_company
+  - fact_cfpb_enforcement_action.regulation_version_id → dim_regulation_version
+- check: duplicate_pks
+  targets:
+  - cfpb_complaints.complaint_id
+  - dim_regulation_version (cfr_title, cfr_part, effective_from)
+- check: null_rate_core_fks
+  threshold: 0.1
+  targets:
+  - cfpb_complaints.company_canonical_id
+  notes: complaint.company is sometimes blank in source ("N/A") — keep raw value
+er_sketch: "dim_company ─── 1:N ─── cfpb_complaints\n     │                  \
+  \        │\n     ├── 1:N ── fact_cfpb_enforcement_action ── N:1 ── dim_regulation_version\n\
+  \     ├── 1:N ── fact_ny_dfs_action\n     │\n     └── superset of ── dim_bank_institution\n\
+  \                                │\n                                ├── 1:N ── fact_fdic_enforcement_action\n\
+  \                                ├── 1:N ── fact_occ_enforcement_action\n      \
+  \                          └── 1:N ── fact_fed_enforcement_action\n\ndim_regulation_version\
+  \ ─── 1:N ─── fact_federal_register_notice\n                │\n                └──\
+  \ cited by ── fact_*_enforcement_action\n\ndim_complaint_taxonomy_version ─── 1:N\
+  \ ─── cfpb_complaints\n\nfact_judicial_opinion (SCOTUS CFPB v CFSA + Late-Fee\
+  \ litigation) is\na standalone fact referenced by name in F1 / F3 / F4 questions;\
+  \ no\nhard FK to other facts.\n"
+task_design_hooks_pointer: notes/task_design_hooks.md
+stage1_landing_pruning:
+  generated_at: '2026-07-08'
+  agent: s1land-us_retail_banking_supervision
+  backup_before_edit: modeling.yaml.bak_stage1
+  audit:
+    summary: output/audit/stage1_land_us_retail_banking_supervision.json
+    review_cards: output/audit/stage1_review_cards_us_retail_banking_supervision.json
+    crosswalk_detail: output/audit/stage1_crosswalk_detail_us_retail_banking_supervision.json
+    schema_prune_detail: output/audit/stage1_schema_prune_detail_us_retail_banking_supervision.json
+    series_groups: output/audit/stage1_series_groups_us_retail_banking_supervision.json
+  crosswalk_reference_tables:
+  - name: xw_us_state
+    rows: 56
+    source: existing dim_geography_state carries both USPS/territory code and state_name
+    purpose: state abbreviation/name canonicalization for landed joins
+  - name: xw_cfr_part_reference
+    rows: 399
+    source: parsed fact_federal_register_notice.cfr_references checked against dim_regulation_version
+    purpose: CFR reference token to cfr_title/cfr_part; retained as audit table only because edge coverage failed
+  - name: xw_date_yyyymmdd_iso
+    rows: 3052
+    source: local parsed ISO dates and FDIC REPDTE yyyymmdd values
+    purpose: deterministic date-format bridge for landed high-coverage date joins
+  crosswalk_gate:
+    threshold: 0.9
+    kept: 11
+    dropped_partial: 12
+    rule: child row maps through crosswalk to a non-null parent key at coverage >= threshold
+  landed_crosswalk_joins:
+  - edge: cfpb_complaints.State <-> dim_geography_state.state_name
+    join_via: xw_us_state
+    child: cfpb_complaints.State
+    parent: dim_geography_state.state_name
+    cardinality: N:1
+    coverage: 0.996002
+  - edge: cfpb_complaints.State <-> fact_occ_enforcement_action.state_name
+    join_via: xw_us_state
+    child: fact_occ_enforcement_action.state_name
+    parent: cfpb_complaints.State
+    cardinality: N:1
+    coverage: 0.998565
+  - edge: dim_bank_institution.state_code <-> dim_geography_state.state_name
+    join_via: xw_us_state
+    child: dim_bank_institution.state_code
+    parent: dim_geography_state.state_name
+    cardinality: N:1
+    coverage: 0.999498
+  - edge: dim_bank_institution.state_code <-> fact_occ_enforcement_action.state_name
+    join_via: xw_us_state
+    child: fact_occ_enforcement_action.state_name
+    parent: dim_bank_institution.state_code
+    cardinality: N:1
+    coverage: 0.998565
+  - edge: dim_geography_state.state_code <-> fact_occ_enforcement_action.state_name
+    join_via: xw_us_state
+    child: fact_occ_enforcement_action.state_name
+    parent: dim_geography_state.state_code
+    cardinality: N:1
+    coverage: 0.998565
+  - edge: dim_geography_state.state_name <-> fact_fdic_financials_quarterly.STALP
+    join_via: xw_us_state
+    child: fact_fdic_financials_quarterly.STALP
+    parent: dim_geography_state.state_name
+    cardinality: N:1
+    coverage: 0.999595
+  - edge: dim_geography_state.state_name <-> fact_occ_enforcement_action.state_abbreviation
+    join_via: xw_us_state
+    child: fact_occ_enforcement_action.state_abbreviation
+    parent: dim_geography_state.state_name
+    cardinality: N:1
+    coverage: 0.998565
+  - edge: fact_fdic_financials_quarterly.STALP <-> fact_occ_enforcement_action.state_name
+    join_via: xw_us_state
+    child: fact_occ_enforcement_action.state_name
+    parent: fact_fdic_financials_quarterly.STALP
+    cardinality: M:N
+    coverage: 0.998565
+  - edge: dim_bank_institution.first_observed <-> fact_fdic_financials_quarterly.REPDTE
+    join_via: xw_date_yyyymmdd_iso
+    child: dim_bank_institution.first_observed
+    parent: fact_fdic_financials_quarterly.REPDTE
+    cardinality: N:1
+    coverage: 0.963545
+  - edge: dim_bank_institution.last_observed <-> fact_fdic_financials_quarterly.REPDTE
+    join_via: xw_date_yyyymmdd_iso
+    child: dim_bank_institution.last_observed
+    parent: fact_fdic_financials_quarterly.REPDTE
+    cardinality: N:1
+    coverage: 0.963545
+  - edge: fact_cc_terms_survey.Report Date <-> fact_fdic_financials_quarterly.REPDTE
+    join_via: xw_date_yyyymmdd_iso
+    child: fact_cc_terms_survey.Report Date
+    parent: fact_fdic_financials_quarterly.REPDTE
+    cardinality: M:N
+    coverage: 1.0
+  dropped_partial_examples:
+  - edge: dim_regulation_version.cfr_part <-> fact_federal_register_notice.cfr_references
+    coverage: 0.101064
+    reason: only 76 of 752 FR notice rows map to modeled CFR parts; retain xw_cfr_part_reference for audit, not dependency
+  - edge: cfpb_complaints.State <-> fact_cc_terms_survey.State (Multiple)
+    coverage: 0.092006
+    reason: fact_cc_terms_survey.State (Multiple) is mostly NULL, so the apparent state semantic match is not a dependable join
+  - edge: cfpb_complaints.Date received <-> fact_fdic_financials_quarterly.REPDTE
+    coverage: 0.01
+    reason: daily complaint dates and quarterly FDIC report dates are different populations
+  schema_match_pruning:
+    kept: 20
+    pruned: 21
+    deterministic_rule: prune generic date/id/name/code/type/status/count/total/url/description-style matches unless semantic type is specific and value overlap >= 0.9
+    kept_families:
+    - high-overlap organization names
+    - high-overlap USPS state code fields
+    - high-overlap complaint taxonomy labels
+    pruned_families:
+    - generic date/date-like matches
+    - regulatory document id/docket/document_number zero-overlap matches
+    - low-overlap organization-name candidates needing human/entity-resolution review
+  series_pruning:
+    input_pairs: 3787
+    kept_groups: 519
+    pruned_pairs: 1583
+    grouping_rule: keep grouped series only when a shared stem has true date-sequence or version-token evidence; prune same-source/same-directory-only pairs
+    detail: output/audit/stage1_series_groups_us_retail_banking_supervision.json
+  review_cards:
+    count: 48
+    file: output/audit/stage1_review_cards_us_retail_banking_supervision.json

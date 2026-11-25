@@ -1,0 +1,112 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100571835844', 'ar wrench', '10079', 'B08563RFGS', 'us', 'I', '1', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "search_query_amazon_query_product",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100646287425', 'amazon essentials boots', '8545', 'B07BKFLLJN', 'us', 'I', '1', '1', 'test', 'amazon_query_product')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100571835844', 'ar wrench', '10079', 'B08563RFGS', 'us', 'C', '1', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {
+   "us|train|1": [
+    348537.0,
+    348538.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100757172936', 'backpacks for men', '12484', 'B077MPM91B', 'us', 'C', '0', '1', 'test', 'amazon_query_product')"
+  ],
+  "expected_diff": {
+   "us|test|0": [
+    231954.0,
+    231955.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "search_query_amazon_query_product",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100571835844', 'ar wrench', '10079', 'B08563RFGS', 'us', 'S', '1', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {
+   "us|train|1": [
+    348537.0,
+    348538.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100571835844', 'ar wrench', '10079', 'B08563RFGS', 'es', 'S', '1', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {
+   "es|train|1": [
+    126419.0,
+    126420.0
+   ]
+  }
+ },
+ {
+  "tid": "t06",
+  "kind": "shift",
+  "table": "search_query_amazon_query_product",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100757172936', 'backpacks for men', '12484', 'B077MPM91B', 'us', 'E', '0', '1', 'test', 'amazon_query_product')"
+  ],
+  "expected_diff": {
+   "us|test|0": [
+    231954.0,
+    231955.0
+   ]
+  }
+ },
+ {
+  "tid": "t07",
+  "kind": "shift",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100571835844', 'ar wrench', '10079', 'B08563RFGS', 'us', 'E', '1', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {
+   "us|train|1": [
+    348537.0,
+    348538.0
+   ]
+  }
+ }
+]

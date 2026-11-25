@@ -1,0 +1,51 @@
+{
+ "task_id": "ny_labor_market.b07",
+ "title": "Recompute the insured unemployment rate",
+ "type": "analyze",
+ "persona_context": "You are a New York labor-market analytics lead preparing a recurring, auditable production brief.",
+ "question": "The UI quality review is reproducing the all-program rate for the week ending April 4, 2020 from the underlying ETA 539 record. Use the handbook formula, expose the initial-claims rate as a diagnostic, show the supporting claims count and employment base, and describe the basis of the production rate.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "recomputed_insured_rate": {
+     "type": "number",
+     "desc": "Insured unemployment rate reported for the period.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    },
+    "initial_claims_incidence": {
+     "type": "number",
+     "desc": "Initial-claims incidence for comparison.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    },
+    "insured_rate_numerator": {
+     "type": "number",
+     "desc": "Claims count supporting the official rate.",
+     "unit": "claims",
+     "rounding": "integer"
+    },
+    "formula_basis": {
+     "type": "string",
+     "desc": "Describe the basis of the production rate in ordinary language; choose one of the listed options.",
+     "allowed_values": [
+      "Continued claims divided by covered employment",
+      "Initial claims divided by covered employment",
+      "Continued claims divided by labor force"
+     ]
+    },
+    "rate_denominator": {
+     "type": "number",
+     "desc": "Employment base supporting the reported rates.",
+     "unit": "covered workers",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

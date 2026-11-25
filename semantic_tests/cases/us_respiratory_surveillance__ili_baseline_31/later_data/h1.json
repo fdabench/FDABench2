@@ -1,0 +1,6 @@
+{
+ "description": "A new ILINet publication issue (202601) revises national all-age 2024 week 13 upward from 3.04% to 3.15%, crossing the 3.1% baseline but not changing its status versus 2.0%.",
+ "sql": [
+  "INSERT INTO fact_ili_weekly SELECT * REPLACE ('202601' AS issue, CAST(TRY_CAST(lag AS INTEGER) + 16 AS VARCHAR) AS lag, '3.15473' AS ili) FROM fact_ili_weekly WHERE state_code = 'US' AND age_group_code = 'total' AND mmwr_year = '2024' AND mmwr_week = '13' AND issue = '202538' LIMIT 1"
+ ]
+}

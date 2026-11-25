@@ -1,0 +1,6 @@
+{
+ "description": "15 new 2022 applications cloned from existing 2022 applications on one-unit properties (new application IDs). Both gold and naive rise by 15.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 4000000 AS VARCHAR) AS application_id) FROM fact_hmda_applications WHERE activity_year = '2022' AND property_id IN (SELECT property_id FROM dim_property WHERE total_units = '1') ORDER BY CAST(application_id AS BIGINT) LIMIT 15"
+ ]
+}

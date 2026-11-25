@@ -1,0 +1,46 @@
+{
+ "task_id": "us_aviation_ops.g11s_av_rev_01_k",
+ "title": "Reconstruct the archived national operations exhibit",
+ "type": "analyze",
+ "persona_context": "Aviation operations analyst supporting compliance and station planning.",
+ "question": "The controller is rebuilding the national operations exhibit for the archived March 20, 2023 compliance meeting. For the opening month of that year, how many flights were scheduled by airlines required to report to DOT, how many were cancelled, what percentage was cancelled, and how much departure delay accumulated? Include a short calculation note for the archive.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "scheduled_flights": {
+     "type": "number",
+     "desc": "Flights on the schedule for the requested group and brief.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "cancelled_flights": {
+     "type": "number",
+     "desc": "Scheduled flights cancelled in the requested group.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "cancellation_pct": {
+     "type": "number",
+     "desc": "Percentage of the requested schedule that was cancelled.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "departure_delay_minutes": {
+     "type": "number",
+     "desc": "Total departure delay accumulated by flights in the requested group.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": false
+    }
+   }
+  }
+ }
+}

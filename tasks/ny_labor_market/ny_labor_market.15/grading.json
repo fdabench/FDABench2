@@ -1,0 +1,149 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "headline_level",
+   "expected": 96,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "variant",
+   "expected": "Adjusted view",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unadjusted_level",
+   "expected": 128,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "adj_level",
+   "check": "numeric_tolerance",
+   "field": "headline_level",
+   "expected": 96,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.trap.jolts_unadjusted_selected",
+   "ku_id": "ny_labor_market.doc.jolts_seasonal_adjustment",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "variant",
+    "value": "Unadjusted view",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.trap.jolts_seasonality_double_count",
+   "ku_id": "ny_labor_market.doc.jolts_seasonal_adjustment",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "headline_level",
+    "value": 224,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "seasonal_definition",
+    "weight": 0.5,
+    "desc": "The metric note identifies S as the seasonally adjusted JOLTS series and explains that U is not the requested convention.",
+    "anchors": {
+     "1.0": "Explicitly selects S and cites the JOLTS seasonal-adjustment definition; U is clearly comparison-only.",
+     "0.5": "Selects S but gives only a partial definition or weak source anchor.",
+     "0.0": "Selects U or treats S and U as additive."
+    }
+   },
+   {
+    "id": "paired_values",
+    "weight": 0.3,
+    "desc": "The note reports both January 2024 level values with the thousand-separations unit and preserves their pairing.",
+    "anchors": {
+     "1.0": "Reports S=96 and U=128 thousand separations and identifies each seasonal code.",
+     "0.5": "Reports the values but omits one code or the unit.",
+     "0.0": "Reports only an unlabelled or summed value."
+    }
+   },
+   {
+    "id": "cross_year_boundary",
+    "weight": 0.2,
+    "desc": "The note recognizes that the S/U rule is applied consistently across the early 2021 and later 2024 observations in the workspace.",
+    "anchors": {
+     "1.0": "Contrasts at least one 2021 and one 2024 paired observation and keeps S as the selected series in both.",
+     "0.5": "Mentions cross-year consistency without concrete paired values.",
+     "0.0": "Changes the seasonal convention by year or ignores the paired series."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "headline_level": 96,
+   "variant": "Adjusted view",
+   "unadjusted_level": 128
+  },
+  "cross_check": "agree:dimension-join and direct-series lookup; S/U pair differs",
+  "fingerprints": {
+   "jan2024_ld_level_pair_rows": {
+    "correct": 2,
+    "naive": 1,
+    "tol": 0,
+    "context": "JOLTS layoffs level rows"
+   },
+   "jan2024_mixed_level_sum_thousand": {
+    "correct": 96,
+    "naive": 224,
+    "tol": 0,
+    "context": "thousand separations"
+   },
+   "jan2024_selected_level_thousand": {
+    "correct": 96,
+    "naive": 128,
+    "tol": 0,
+    "context": "thousand separations"
+   },
+   "jan2024_selected_variant_rows": {
+    "correct": 1,
+    "naive": 2,
+    "tol": 0,
+    "context": "selected JOLTS series rows"
+   },
+   "jan2024_unadjusted_level_thousand": {
+    "correct": 128,
+    "naive": 96,
+    "tol": 0,
+    "context": "unadjusted thousand separations"
+   },
+   "s_ld_level_rows_2024": {
+    "correct": 12,
+    "naive": 24,
+    "tol": 0,
+    "context": "seasonally adjusted JOLTS rows"
+   },
+   "jan2024_ld_level_duplicate_rows": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "duplicate JOLTS rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

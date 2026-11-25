@@ -1,0 +1,92 @@
+{
+ "task_id": "us_respiratory_surveillance.12",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The publication decision rejects a single clinical/public-health positivity headline because diagnostic testing and surveillance submissions do not constitute a common testing frame.",
+   "fails_when": "The editor's combined headline is endorsed merely because both feeds provide specimen and positive counts."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The stream assignment places cdc_resp_naat_positivity on the clinical side of the reconciliation and cdc_fluview_nrevss on the public-health side.",
+   "fails_when": "The source identifiers are swapped or the public-health source is substituted for the clinical calculation."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The release note cites the separate-presentation passage of ilinet_overview.html and connects it to the risk of duplicate reporting between laboratory networks.",
+   "fails_when": "The rationale relies only on a difference between the two computed percentages and never addresses the source methodology or duplicate reporting."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Each source ledger draws its specimen sum and positive sum from the same paired-count rows, excluding a record from both sums when either required count is unavailable.",
+   "fails_when": "Numerator and denominator are independently summed over different eligible row sets or missing counts are inferred from a rounded published rate."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The clinical headline is tied to the clinical ledger, while the rate formed from both ledgers is explicitly identified as the editor's counterfactual pooling calculation.",
+   "fails_when": "The pooled rate is relabeled as the clinical result or is reported without distinguishing it from a publishable stream-specific rate."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Reconstructing the editor's figure adds the two specimen totals and the two positive totals before division, allowing their unequal specimen volumes to affect the result.",
+   "fails_when": "The counterfactual pooled percentage is the arithmetic mean of the two stream percentages."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The reconciliation preserves the full stored virology extract across dates and geography/subtype rows and identifies the sums as extract-level counts rather than unique tested people.",
+   "fails_when": "The analysis silently restricts the extract to a recent year, deduplicates on an incomplete virology key, or calls the resulting sum a count of unique people."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Both laboratory ledgers disclose excluded as well as usable records, so missing paired counts in the public-health feed cannot disappear behind a clinical-only availability summary.",
+   "fails_when": "The public-health ledger omits its unavailable-count rows or treats all of its stored rows as usable."
+  }
+ ]
+}

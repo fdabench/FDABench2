@@ -1,0 +1,44 @@
+{
+ "task_id": "us_respiratory_surveillance.g11f_rs_r2s_02_t2",
+ "title": "Check New York weekly processing capacity",
+ "type": "analyze",
+ "question": "New York's statewide records operation can handle 3,000 death records a week. Looking at all-cause deaths in MMWR weeks 27–39 of 2023, which week was busiest, how many deaths occurred then, how far above or below capacity was that peak, and how many weeks exceeded capacity? Use the earliest week if the peak was tied.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "busiest_week": {
+     "type": "number",
+     "desc": "MMWR week with the greatest statewide death count.",
+     "unit": "MMWR week",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "peak_deaths": {
+     "type": "number",
+     "desc": "Statewide deaths during the busiest week.",
+     "unit": "deaths",
+     "critical": true,
+     "rounding": "integer"
+    },
+    "peak_capacity_margin": {
+     "type": "number",
+     "desc": "Peak deaths minus weekly processing capacity.",
+     "unit": "deaths",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "weeks_above_capacity": {
+     "type": "number",
+     "desc": "Weeks with deaths exceeding processing capacity.",
+     "unit": "weeks",
+     "critical": false,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

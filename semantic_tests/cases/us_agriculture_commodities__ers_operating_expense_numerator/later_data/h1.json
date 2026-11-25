@@ -1,0 +1,7 @@
+{
+ "description": "ERS releases California 2025 state estimates: CA's 2024 total production expenses, operating expenses, value of production and Government payments rows are cloned as Year 2025, while interest expenses and capital consumption carry the CA levels reported for 2022. Gold reacts through the subtracted components; the labeled Operating expenses line does not see them.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year) FROM fact_farm_income_annual WHERE State='CA' AND Year=2024 AND artificialKey IN ('EXACAPE--EXP','EXACAPEOEEXP','FIACAVPAS--P','GPACAGPTLVAP')",
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year) FROM fact_farm_income_annual WHERE State='CA' AND Year=2022 AND artificialKey IN ('EXACAIN--EXP','EXACACC--EXP')"
+ ]
+}

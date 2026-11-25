@@ -1,0 +1,114 @@
+{
+ "det": [
+  {
+   "field": "dti_mean_percent",
+   "check": "numeric_tolerance",
+   "expected": 42.838577,
+   "atol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "dti_unit",
+   "check": "field_equals",
+   "expected": "rate-point convention",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "income_sum_usd",
+   "check": "numeric_tolerance",
+   "expected": 166040083000.0,
+   "atol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "income_unit",
+   "check": "field_equals",
+   "expected": "thousands of currency units",
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.14.dti_mean_percent",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "dti_mean_percent",
+    "value": 0.428386,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_mortgage.14.dti_unit",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "dti_unit",
+    "value": "decimal",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.14.income_sum_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "income_sum_usd",
+    "value": 166040083.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_mortgage.14.income_unit",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "income_unit",
+    "value": "dollars",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "dti_mean_percent": 42.838577,
+   "dti_unit": "rate-point convention",
+   "income_sum_usd": 166040083000.0,
+   "income_unit": "thousands of currency units"
+  },
+  "cross_check": "agree:SQL aggregates and independent Python raw-value aggregation",
+  "fingerprints": {
+   "dti_mean_percent": {
+    "context": "dti mean percent",
+    "correct": 42.838577,
+    "naive": 0.428386,
+    "tol": 1e-06
+   },
+   "dti_unit": {
+    "context": "dti unit",
+    "correct": "percentage",
+    "naive": "decimal",
+    "tol": 0
+   },
+   "income_sum_usd": {
+    "context": "income sum usd",
+    "correct": 166040083000.0,
+    "naive": 166040083.0,
+    "tol": 1e-06
+   },
+   "income_unit": {
+    "context": "income unit",
+    "correct": "thousand dollars",
+    "naive": "dollars",
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

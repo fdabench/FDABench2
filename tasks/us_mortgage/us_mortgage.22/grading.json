@@ -1,0 +1,127 @@
+{
+ "det": [
+  {
+   "field": "complaint_entities",
+   "check": "numeric_tolerance",
+   "expected": 18901,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "dated_intake_rows",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 20091,
+   "atol": 0
+  },
+  {
+   "field": "repeated_case_rows",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 1190,
+   "atol": 0
+  },
+  {
+   "field": "unassigned_date_rows",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 1264,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.complaint_raw_rows_as_entities",
+   "ku_id": "us_mortgage.complaint_key_quality",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "complaint_entities",
+    "value": 21355,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "entity_definition",
+    "weight": 0.5,
+    "desc": "The report states that the denominator counts each distinct non-null complaint_id once and excludes rows without an identifier.",
+    "anchors": {
+     "1.0": "Explicitly states distinct non-null complaint_id once and excludes null/unidentified rows.",
+     "0.5": "Recognizes deduplication or missing identifiers but leaves one part implicit.",
+     "0.0": "Uses raw rows or treats complaint_id as a complete unvalidated row key."
+    }
+   },
+   {
+    "id": "period_scope",
+    "weight": 0.25,
+    "desc": "The report identifies the covered period as 2015 through 2026 inclusive.",
+    "anchors": {
+     "1.0": "Clearly labels the count as covering 2015–2026 inclusive.",
+     "0.5": "Mentions the period but is ambiguous about an endpoint.",
+     "0.0": "Uses a different or unstated time scope."
+    }
+   },
+   {
+    "id": "quality_evidence",
+    "weight": 0.25,
+    "desc": "The report notes that the raw relation contains null identifiers and repeated non-null identifiers, motivating the entity denominator.",
+    "anchors": {
+     "1.0": "Reports both null-ID and repeated-ID defects as the reason raw rows are not entities.",
+     "0.5": "Mentions only one of the two key-quality defects.",
+     "0.0": "Provides no quality rationale or claims raw rows are already entities."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "complaint_entities": 18901,
+   "dated_intake_rows": 20091,
+   "repeated_case_rows": 1190,
+   "unassigned_date_rows": 1264
+  },
+  "fingerprints": {
+   "distinct_identified_entities": {
+    "context": "complaint entities",
+    "correct": 18901,
+    "naive": 21355,
+    "tol": 0
+   },
+   "duplicate_nonnull_extras": {
+    "context": "duplicate complaint rows",
+    "correct": 1190,
+    "naive": null,
+    "tol": 0
+   },
+   "null_complaint_id_rows": {
+    "context": "null complaint IDs",
+    "correct": 1264,
+    "naive": null,
+    "tol": 0
+   },
+   "processed_entity_rows": {
+    "context": "processed complaint rows",
+    "correct": 18901,
+    "naive": 21355,
+    "tol": 0
+   },
+   "raw_event_rows": {
+    "context": "raw complaint rows",
+    "correct": 21355,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "cross_check": "agree:processed CFPB complaint CSV",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "task_id": "us_retail_banking_supervision.g11r_04",
+ "title": "Describe macro-series coverage",
+ "type": "analyze",
+ "persona_context": "You are the macro-data analyst preparing a coverage note for a retail-banking briefing.",
+ "question": "As the macro-data analyst supporting the retail-banking briefing, prepare a coverage summary for January 2005 through April 2026. Show how much history each series provides, quantify the dates in the comparison, and explain which basis gives the briefing team a reliable view of coverage.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/macro_coverage_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "series_periods": {
+     "type": "list",
+     "desc": "Exactly one object per macro series, with keys series_name, first_month, last_month, and observation_count, using its series label and reporting the first month, last month, and observation count in label order. Each item carries the keys first_month, last_month, observation_count, series_name.",
+     "unit": "observations",
+     "rounding": "integer",
+     "item_fields": {
+      "first_month": {
+       "type": "string",
+       "desc": "First month of the item."
+      },
+      "last_month": {
+       "type": "string",
+       "desc": "Last month of the item."
+      },
+      "observation_count": {
+       "type": "number",
+       "desc": "Observation count of the item."
+      },
+      "series_name": {
+       "type": "string",
+       "desc": "Series name of the item."
+      }
+     }
+    },
+    "common_dates": {
+     "type": "number",
+     "desc": "Count of dates represented in the requested comparison.",
+     "unit": "dates",
+     "rounding": "integer"
+    },
+    "recommended_denominator": {
+     "type": "string",
+     "desc": "Recommended basis for assessing the historical coverage available to the briefing team.",
+     "allowed_values": [
+      "Full-history basis",
+      "Common-date basis"
+     ],
+     "unit": "enum",
+     "rounding": "none"
+    },
+    "series_count": {
+     "type": "number",
+     "desc": "Number of distinct macro series in the source table.",
+     "unit": "series",
+     "rounding": "integer"
+    },
+    "long_format_observations": {
+     "type": "number",
+     "desc": "Total observations retained in the series-specific long-format table.",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "common_panel_observations": {
+     "type": "number",
+     "desc": "Observations in the synchronized panel formed by the common dates and all series.",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "common_panel_retention_pct": {
+     "type": "number",
+     "desc": "Percentage of all long-format observations retained by the synchronized panel.",
+     "unit": "percent",
+     "rounding": "two decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 11,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 8,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 8
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

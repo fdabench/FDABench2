@@ -1,0 +1,7 @@
+{
+ "description": "Four new corporate entities designated under RUSSIA-EO14024 (cloned from existing entity listings, new unused uids).",
+ "sql": [
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE (CASE entity_uid WHEN '10392' THEN '50025' WHEN '12055' THEN '50026' WHEN '16418' THEN '50027' WHEN '16806' THEN '50028' END AS entity_uid) FROM fact_sdn_entity WHERE entity_uid IN ('10392','12055','16418','16806')",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE (CASE entity_uid WHEN '10392' THEN '50025' WHEN '12055' THEN '50026' WHEN '16418' THEN '50027' WHEN '16806' THEN '50028' END AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid IN ('10392','12055','16418','16806') AND program_code = 'RUSSIA-EO14024'"
+ ]
+}

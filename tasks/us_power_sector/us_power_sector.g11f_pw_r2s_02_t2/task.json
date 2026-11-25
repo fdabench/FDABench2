@@ -1,0 +1,47 @@
+{
+ "task_id": "us_power_sector.g11f_pw_r2s_02_t2",
+ "title": "Missouri next renewal appointment",
+ "type": "analysis",
+ "question": "For the contracts behind Missouri’s December 2023 subbituminous coal purchases, the supplier-relations team needs the first renewal appointment after that December. Which calendar month comes next, how many short tons of those purchases are attached to it, how many suppliers are involved, and what share of the month’s contract tonnage does it cover?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "next_renewal_month": {
+     "type": "string",
+     "description": "First contract expiration month after the reporting month, written as YYYY-MM.",
+     "critical": true,
+     "desc": "Next renewal month for the scope stated in the request."
+    },
+    "scheduled_volume_tons": {
+     "type": "number",
+     "description": "Purchased tonnage attached to that expiration month.",
+     "critical": true,
+     "unit": "short tons",
+     "rounding": "6 decimals",
+     "desc": "Scheduled volume tons for the scope stated in the request."
+    },
+    "scheduled_supplier_count": {
+     "type": "number",
+     "description": "Number of distinct supplier names attached to that expiration month.",
+     "critical": false,
+     "unit": "count",
+     "rounding": "integer",
+     "desc": "Scheduled supplier count for the scope stated in the request."
+    },
+    "scheduled_volume_share_pct": {
+     "type": "number",
+     "description": "Percentage of all contract tonnage attached to that expiration month.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals",
+     "desc": "Scheduled volume share percent for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

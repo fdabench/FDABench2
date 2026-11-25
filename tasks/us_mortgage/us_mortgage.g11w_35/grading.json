@@ -1,0 +1,107 @@
+{
+ "det": [
+  {
+   "id": "above_80_share_pct",
+   "field": "above_80_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 25.89,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "id": "excluded_numeric_ltv",
+   "field": "excluded_numeric_ltv",
+   "check": "numeric_tolerance",
+   "expected": 31746,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "mean_ltv_pct",
+   "field": "mean_ltv_pct",
+   "check": "numeric_tolerance",
+   "expected": 68.7142,
+   "critical": false,
+   "atol": 0.0001
+  },
+  {
+   "id": "usable_ltv_applications",
+   "field": "usable_ltv_applications",
+   "check": "numeric_tolerance",
+   "expected": 1959648,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_35.trap.above_80_share_pct",
+   "kind": "naive",
+   "tag": "above_80_share_pct",
+   "detect": {
+    "field": "above_80_share_pct",
+    "value": 27.07,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_35.trap.mean_ltv_pct",
+   "kind": "naive",
+   "tag": "mean_ltv_pct",
+   "detect": {
+    "field": "mean_ltv_pct",
+    "value": 202.7424,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_35.trap.usable_ltv_applications",
+   "kind": "naive",
+   "tag": "usable_ltv_applications",
+   "detect": {
+    "field": "usable_ltv_applications",
+    "value": 1991394,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "above_80_share_pct": 25.89,
+   "excluded_numeric_ltv": 31746,
+   "mean_ltv_pct": 68.7142,
+   "usable_ltv_applications": 1959648
+  },
+  "fingerprints": {
+   "above_80_share_pct": {
+    "context": "above_80_share_pct",
+    "correct": 25.89,
+    "naive": 27.07,
+    "tol": 0.01
+   },
+   "excluded_numeric_ltv": {
+    "context": "excluded_numeric_ltv",
+    "correct": 31746,
+    "naive": null,
+    "tol": 0
+   },
+   "mean_ltv_pct": {
+    "context": "mean_ltv_pct",
+    "correct": 68.7142,
+    "naive": 202.7424,
+    "tol": 0.0001
+   },
+   "usable_ltv_applications": {
+    "context": "usable_ltv_applications",
+    "correct": 1959648,
+    "naive": 1991394,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

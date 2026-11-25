@@ -1,0 +1,192 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "case_id",
+   "expected": "7b2cd5acba8808be",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "total_apparent_violations",
+   "expected": 1339,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "list_exact",
+   "field": "program_split",
+   "expected": [
+    {
+     "program": "CACR",
+     "apparent_violations": 54
+    },
+    {
+     "program": "ITSR",
+     "apparent_violations": 30
+    },
+    {
+     "program": "SySR",
+     "apparent_violations": 3
+    },
+    {
+     "program": "URSR",
+     "apparent_violations": 1252
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "case_id",
+   "expected": "7b2cd5acba8808be",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.trap.c03.structured_denominator",
+   "ku_id": "ofac_sanctions.c.microsoft_violation_count",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "total_apparent_violations",
+    "value": 1017,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.trap.c03.repeated_program_rows",
+   "ku_id": "ofac_sanctions.enforcement_violation_coverage",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "total_apparent_violations",
+    "value": 1017,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "document_authority",
+    "weight": 0.4,
+    "desc": "The evidence note identifies the Microsoft settlement PDF as the authority for the 1,339-violation denominator and gives a checkable page locator.",
+    "anchors": {
+     "1.0": "Names the settlement PDF and pages 1-2 (Description of the OFAC Apparent Violations), with the 1,339 total.",
+     "0.5": "States the total and identifies the PDF but omits a page/section locator.",
+     "0.0": "Uses only the structured extract or gives no source attribution."
+    }
+   },
+   {
+    "id": "program_split",
+    "weight": 0.35,
+    "desc": "The note reports CACR 54, ITSR 30, SySR 3, and URSR 1,252 and explains that they sum to the total.",
+    "anchors": {
+     "1.0": "All four labels and counts are present and their sum is explicitly reconciled to 1,339.",
+     "0.5": "Most counts are present or the sum is stated without a complete four-program listing.",
+     "0.0": "The split is missing or uses the repeated 339 structured value."
+    }
+   },
+   {
+    "id": "structured_comparison",
+    "weight": 0.25,
+    "desc": "The note records that the structured extract has three repeated 339 rows (a 1,017 sum) and is not the authoritative denominator.",
+    "anchors": {
+     "1.0": "Reports three rows/repeated 339 and the 1,017 sum, clearly distinguishing it from 1,339.",
+     "0.5": "Mentions incomplete or repeated structured data but omits one of the quantitative comparison values.",
+     "0.0": "Treats the structured sum as Microsoft's total."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "case_id": "7b2cd5acba8808be",
+   "total_apparent_violations": 1339,
+   "program_split": [
+    {
+     "program": "CACR",
+     "apparent_violations": 54
+    },
+    {
+     "program": "ITSR",
+     "apparent_violations": 30
+    },
+    {
+     "program": "SySR",
+     "apparent_violations": 3
+    },
+    {
+     "program": "URSR",
+     "apparent_violations": 1252
+    }
+   ]
+  },
+  "cross_check": "agree:Microsoft settlement PDF total and four-program split; structured CSV reconciliation shows three repeated 339 rows",
+  "fingerprints": {
+   "pdf_total_apparent_violations": {
+    "correct": 1339,
+    "naive": 1017,
+    "tol": 0,
+    "context": "apparent violations"
+   },
+   "cacr_violation_count": {
+    "correct": 54,
+    "naive": 339,
+    "tol": 0,
+    "context": "CACR violations"
+   },
+   "itsr_violation_count": {
+    "correct": 30,
+    "naive": 339,
+    "tol": 0,
+    "context": "ITSR violations"
+   },
+   "sysr_violation_count": {
+    "correct": 3,
+    "naive": 339,
+    "tol": 0,
+    "context": "SySR violations"
+   },
+   "ursr_violation_count": {
+    "correct": 1252,
+    "naive": 339,
+    "tol": 0,
+    "context": "URSR violations"
+   },
+   "pdf_program_count": {
+    "correct": 4,
+    "naive": 3,
+    "tol": 0,
+    "context": "programs"
+   },
+   "pdf_program_split_sum": {
+    "correct": 1339,
+    "naive": 1017,
+    "tol": 0,
+    "context": "program split"
+   },
+   "structured_duplicate_count": {
+    "correct": 2,
+    "naive": 0,
+    "tol": 0,
+    "context": "duplicate rows"
+   },
+   "source_denominator_delta": {
+    "correct": 322,
+    "naive": 0,
+    "tol": 0,
+    "context": "denominator difference"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Pending records: 25 CA aircraft records with no expiration_date (status not established, e.g. registration pending) are added, cloned from existing CA rows with missing expiration.",
+ "sql": [
+  "INSERT INTO dim_aircraft_registry SELECT * REPLACE ('H3' || unique_id AS unique_id, 'F3' || mode_s_code_hex AS mode_s_code_hex) FROM dim_aircraft_registry WHERE registrant_state = 'CA' AND expiration_date IS NULL ORDER BY unique_id LIMIT 25"
+ ]
+}

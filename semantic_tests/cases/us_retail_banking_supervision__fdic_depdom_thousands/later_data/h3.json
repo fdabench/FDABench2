@@ -1,0 +1,7 @@
+{
+ "description": "A new Pennsylvania charter cloned from an Ohio Q4 2025 filer (CERT 60003, state PA), and a new Ohio filer reporting zero domestic deposits (CERT 60004).",
+ "sql": [
+  "INSERT INTO fact_fdic_financials_quarterly SELECT * REPLACE ('60003' AS CERT, 'PA' AS STALP) FROM fact_fdic_financials_quarterly WHERE REPDTE = '20251231' AND STALP = 'OH' ORDER BY CERT DESC LIMIT 1",
+  "INSERT INTO fact_fdic_financials_quarterly SELECT * REPLACE ('60004' AS CERT, '0' AS DEPDOM) FROM fact_fdic_financials_quarterly WHERE REPDTE = '20251231' AND STALP = 'OH' ORDER BY CERT LIMIT 1 OFFSET 10"
+ ]
+}

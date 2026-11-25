@@ -1,0 +1,33 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "expected_eligible_people",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "field": "incentive_budget_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": false
+  },
+  {
+   "field": "budget_balance_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": false
+  },
+  {
+   "field": "funding_decision",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  }
+ ],
+ "det_gate": "all"
+}

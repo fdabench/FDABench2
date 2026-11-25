@@ -1,0 +1,57 @@
+{
+ "task_id": "us_mortgage.24",
+ "title": "Count unique macro dates",
+ "type": "analyze",
+ "persona_context": "You are the portfolio operations analyst validating the servicing inventory.",
+ "question": "Portfolio operations needs an inventory reconciliation before signing off the mortgage servicing feed. Summarize the volumes of deal summaries, loan-month observations, and transition records. Reconcile the inventory and report the loan count and unpaid principal balance represented by the deal summaries.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "deal_summary_rows": {
+     "type": "number",
+     "desc": "Deal summaries represented in the servicing inventory.",
+     "rounding": "integer"
+    },
+    "loan_month_rows": {
+     "type": "number",
+     "desc": "Loan-month observations represented in the servicing inventory.",
+     "rounding": "integer"
+    },
+    "transition_rows": {
+     "type": "number",
+     "desc": "Transition records represented in the servicing inventory.",
+     "rounding": "integer"
+    },
+    "summary_loan_count": {
+     "type": "number",
+     "desc": "Total loans represented by the deal summaries.",
+     "rounding": "integer"
+    },
+    "summary_balance": {
+     "type": "number",
+     "desc": "Total unpaid principal balance represented by the deal summaries, in dollars.",
+     "rounding": "two decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 17,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 8,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 8
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

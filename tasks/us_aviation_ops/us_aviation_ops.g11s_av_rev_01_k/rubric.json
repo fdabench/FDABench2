@@ -1,0 +1,109 @@
+{
+ "task_id": "us_aviation_ops.g11s_av_rev_01_k",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis identifies the archived meeting context and its opening month.",
+   "fails_when": "The requested time context is missing or a different month is used.",
+   "binary": true
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The scheduled-flight total matches the national flight schedule for the required reporting cohort applicable to the brief.",
+   "fails_when": "The scheduled-flight total uses the other reporting roster or does not reconcile to the requested records.",
+   "binary": true
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The cancellation total agrees with cancelled flights in the same reporting cohort.",
+   "fails_when": "Cancellations use the other reporting roster or a different geographic or time scope.",
+   "binary": true
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The cancellation percentage relates cancelled flights to the complete requested schedule.",
+   "fails_when": "The denominator omits scheduled flights or the percentage is incorrect.",
+   "binary": true
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Accumulated departure delay sums the recorded nonnegative departure-delay minutes for the requested cohort.",
+   "fails_when": "Early departures offset delay, arrival delay is substituted, or flights outside the cohort contribute.",
+   "binary": true
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation uses reporting membership appropriate to the archived meeting.",
+   "fails_when": "The later roster is imposed on the archived context.",
+   "binary": true
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation aggregates the requested flight records once and uses consistent scope for all measures.",
+   "fails_when": "A join duplicates flights, or time, airport, or carrier scope differs between measures.",
+   "binary": true
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation note makes the data and arithmetic traceable and agrees with the structured answer.",
+   "fails_when": "The note cannot support the reported measures or contradicts the structured answer.",
+   "binary": true
+  }
+ ]
+}

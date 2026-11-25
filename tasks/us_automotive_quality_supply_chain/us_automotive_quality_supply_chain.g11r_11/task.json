@@ -1,0 +1,53 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11r_11",
+ "title": "Prioritize make-level recall follow-up capacity",
+ "type": "report",
+ "persona_context": "You support Supplier Development in allocating recall follow-up staff.",
+ "question": "Supplier Development is allocating follow-up capacity for the 2024 recall campaign series. Using the make reference for presentation, rank the five busiest makes by campaign workload, breaking ties alphabetically. Show how broadly the full workload is distributed across makes and how much of it the priority group represents. Include a brief staffing note explaining the scope and ranking.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/review.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "priority_makes": {
+     "type": "list",
+     "desc": "The five busiest makes in descending campaign workload, with alphabetical ordering for ties and make names presented in uppercase.",
+     "critical": true
+    },
+    "represented_makes": {
+     "type": "number",
+     "desc": "Number of distinct makes represented in the full campaign workload.",
+     "unit": "makes",
+     "rounding": "integer",
+     "critical": true
+    },
+    "campaign_assignments": {
+     "type": "number",
+     "desc": "Number of distinct make-specific campaign assignments in the full workload; a campaign involving several makes contributes to each make.",
+     "unit": "assignments",
+     "rounding": "integer",
+     "critical": false
+    },
+    "priority_campaign_assignments": {
+     "type": "number",
+     "desc": "Campaign assignments belonging to the five priority makes.",
+     "unit": "assignments",
+     "rounding": "integer",
+     "critical": false
+    },
+    "priority_workload_share_pct": {
+     "type": "number",
+     "desc": "Percentage of all make-specific campaign assignments belonging to the priority group.",
+     "unit": "percent",
+     "rounding": "3 decimals",
+     "critical": false
+    }
+   }
+  }
+ }
+}

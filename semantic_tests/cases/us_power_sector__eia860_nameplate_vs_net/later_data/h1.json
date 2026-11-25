@@ -1,0 +1,6 @@
+{
+ "description": "Five new Texas solar generators added to existing TX plants in the 2023 filing (cloned from real rows) whose AC nameplate rating (250 MW) exceeds net summer capacity (180 MW).",
+ "sql": [
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('GEN9' AS \"Generator ID\", '250' AS \"Nameplate Capacity (MW)\", '180' AS \"Summer Capacity (MW)\", '185' AS \"Winter Capacity (MW)\") FROM dim_generator_yearly_operable t WHERE t.report_year = 2023 AND t.\"State\" = 'TX' AND t.\"Technology\" = 'Solar Photovoltaic' AND NOT EXISTS (SELECT 1 FROM dim_generator_yearly_operable u WHERE u.report_year = t.report_year AND u.\"Plant Code\" = t.\"Plant Code\" AND u.\"Generator ID\" = 'GEN9') QUALIFY row_number() OVER (PARTITION BY t.\"Plant Code\" ORDER BY t.\"Generator ID\") = 1 ORDER BY t.\"Plant Code\" LIMIT 5"
+ ]
+}

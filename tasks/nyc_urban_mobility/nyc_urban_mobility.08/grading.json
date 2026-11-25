@@ -1,0 +1,134 @@
+{
+ "det": [
+  {
+   "field": "request_rate",
+   "check": "numeric_tolerance",
+   "expected": 2.8303,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "match_rate",
+   "check": "numeric_tolerance",
+   "expected": 1.6227,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "match_without_request",
+   "check": "numeric_tolerance",
+   "expected": 11258,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 243589684,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "request_rows",
+   "check": "numeric_tolerance",
+   "expected": 6894236,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "match_rows",
+   "check": "numeric_tolerance",
+   "expected": 3952838,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "both_rows",
+   "check": "numeric_tolerance",
+   "expected": 3941580,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "request_only_rows",
+   "check": "numeric_tolerance",
+   "expected": 2952656,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "neither_rows",
+   "check": "numeric_tolerance",
+   "expected": 236684190,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.shared_match_as_request",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "match_rate",
+    "value": 2.8303,
+    "atol": 5e-05
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.ignore_match_without_request",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "match_without_request",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "independent_flag_semantics",
+    "weight": 0.6,
+    "desc": "The submitted analysis keeps pooled-ride requests and actual shared matches as independent outcomes rather than using one flag as a proxy for the other.",
+    "anchors": {
+     "1.0": "Clearly distinguishes both rates and treats a match-without-request row as a valid exception.",
+     "0.5": "Reports distinct values but does not explain the independence or exception.",
+     "0.0": "Uses one shared flag as the other metric or says matches without requests cannot occur."
+    }
+   },
+   {
+    "id": "denominator_and_scope",
+    "weight": 0.4,
+    "desc": "The submitted analysis identifies the all-trip denominator and 2025 high-volume scope for both rates.",
+    "anchors": {
+     "1.0": "States that both percentages use all 2025 HVFHS trip rows as denominator.",
+     "0.5": "Gets the denominator or year scope right but leaves the other implicit.",
+     "0.0": "Uses a numerator-only or mixed-year denominator."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "total_rows": 243589684,
+   "request_rows": 6894236,
+   "match_rows": 3952838,
+   "request_rate": 2.8303,
+   "match_rate": 1.6227,
+   "match_without_request": 11258,
+   "both_rows": 3941580,
+   "request_only_rows": 2952656,
+   "neither_rows": 236684190
+  },
+  "cross_check": "agree:global flag totals and four-way flag partition",
+  "program": "reference/gold.py"
+ }
+}

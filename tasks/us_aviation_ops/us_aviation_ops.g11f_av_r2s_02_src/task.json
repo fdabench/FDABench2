@@ -1,0 +1,44 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_02_src",
+ "title": "Alaska dual-operation certificate profile",
+ "type": "query",
+ "question": "The Alaska outreach team wants a profile of aircraft with standard certification approved for both normal and utility operations in the supplied FAA snapshot. How large is that group, how many aircraft models does it span, what is its median manufacture year, and what percentage of Alaska’s standard-certified aircraft does it represent?",
+ "deliverable": {
+  "kind": "answer",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "dual_operation_aircraft": {
+     "type": "number",
+     "desc": "Alaska aircraft approved for both requested operations under standard certification.",
+     "unit": "aircraft",
+     "rounding": "integer",
+     "critical": true
+    },
+    "dual_operation_models": {
+     "type": "number",
+     "desc": "Distinct aircraft model codes represented in the Alaska group.",
+     "unit": "models",
+     "rounding": "integer",
+     "critical": false
+    },
+    "median_build_year": {
+     "type": "number",
+     "desc": "Median known manufacture year within the Alaska group.",
+     "unit": "year",
+     "rounding": "four decimal places",
+     "critical": false
+    },
+    "share_of_standard_pct": {
+     "type": "number",
+     "desc": "Percentage of Alaska standard-certified aircraft represented by the group.",
+     "unit": "percent",
+     "rounding": "four decimal places",
+     "critical": true
+    }
+   }
+  }
+ }
+}

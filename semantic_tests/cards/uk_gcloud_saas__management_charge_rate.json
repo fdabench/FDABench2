@@ -1,0 +1,189 @@
+{
+ "card_id": "uk_gcloud_saas__management_charge_rate",
+ "space": "uk_gcloud_saas",
+ "key_cols": [
+  "award_year"
+ ],
+ "metric": {
+  "name": "gcloud_management_charge",
+  "description": "The management charge invoiced on G-Cloud procurement awards: for one award_year bucket, 0.75% of the total award_value_gbp of awards tagged as G-Cloud (via matched_terms) that have a known value and were awarded in that year. The 'ALL' row is the same figure over every in-scope award regardless of year.",
+  "unit": "GBP (award_value_gbp is already in pounds sterling and the 0.75% rate is dimensionless, so no unit or currency conversion is applied)",
+  "grain": [
+   {
+    "column": "award_year",
+    "meaning": "One row per award year plus one grand-total row. The year is the calendar year of fact_procurement_award.awarded_date, rendered as a text label (e.g. '2021', not the number 2021). Awards with a NULL awarded_date are not dropped: they are grouped under the literal label 'UNKNOWN' as their own row. One additional row with award_year = 'ALL' aggregates every in-scope award across all years, including the 'UNKNOWN' bucket."
+   }
+  ],
+  "tables": [
+   "fact_procurement_award"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "G-Cloud status is decided solely by the matched_terms column of fact_procurement_award. That text is lowercased and the award qualifies if it matches the pattern '%g_cloud%', in which the underscore is a single-character wildcard: matched_terms must contain 'g' followed by exactly one character followed by 'cloud'. So 'g-cloud', 'g_cloud', 'g cloud' and any casing of them qualify; 'gcloud' (no separator), 'g--cloud' (two separators) or 'cloud' alone do not. matched_terms may list several terms; a match anywhere in the string is enough. No other field (framework name, supplier, description) is consulted.",
+   "misreading": "An analyst would identify G-Cloud awards from a framework or catalogue-name field, or search for the literal string 'gcloud' or a case-sensitive 'G-Cloud', both of which miss recorded variants such as 'g_cloud' or 'g cloud' and can pull in non-G-Cloud awards.",
+   "sites": [
+    "s2",
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "An award whose matched_terms is NULL is treated as having an empty term list (the NULL is replaced by '' before matching), so it can never match the G-Cloud pattern and is excluded from the metric entirely. Missing terms are read as 'not G-Cloud', not as 'unknown tag', and such awards appear in no bucket.",
+   "misreading": "An analyst would treat awards with missing matched_terms as unverifiable and include them (for example in an 'UNKNOWN'-tag bucket) or expect special NULL handling, overstating the charge.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only awards with a non-NULL award_value_gbp enter the calculation. Awards with no recorded value are excluded entirely - not counted as zero and not imputed - and are absent from every year bucket and from the 'ALL' row.",
+   "misreading": "An analyst would assume the metric covers every G-Cloud award and zero-fill or impute missing values, or would not realize that unvalued awards are silently dropped from the totals.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Awards are bucketed by the calendar year of awarded_date, written as a text label (e.g. '2021'). An award whose awarded_date is NULL is kept and bucketed under the literal label 'UNKNOWN', which appears as its own output row; it is not dropped and not assigned to a default year. The year comes only from awarded_date, not from any other date such as a notice publication date.",
+   "misreading": "An analyst would exclude awards with a missing awarded_date, place them in a default year, or derive the year from another date field, shifting amounts between buckets; they might also treat award_year as a number rather than a text label.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Within each award_year bucket the metric sums award_value_gbp row by row (each value cast to double and summed as stored: no deduplication by notice_id - notice_id is carried through staging but never used - no caps, no netting). fact_procurement_award is the only table read and there are no joins. The output also contains one extra row with award_year = 'ALL', whose sum covers every in-scope award regardless of year, including the 'UNKNOWN' bucket; if no award is in scope at all, only the 'ALL' row is returned and its value is NULL.",
+   "misreading": "An analyst would deduplicate on notice_id assuming one row per award, or use a count or average of awards instead of the value sum, or overlook the 'ALL' row - or add it on top of the yearly rows when totalling, which double-counts.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The reported value for every row is its summed award value multiplied by 0.0075, the currently documented management charge rate of 0.75%. The same flat rate is applied to every row - all years, 'UNKNOWN' and 'ALL' alike. The 1% contractual ceiling rate is never applied, nor are year-specific historical rates.",
+   "misreading": "An analyst would apply the 1% contractual ceiling (or historical rates to earlier award years) instead of the flat current 0.75%, overstating the charge by a third.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT award_value_gbp IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m09"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "matched_terms_lc LIKE '%g_cloud%'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "COALESCE(CAST(YEAR(awarded_date) AS TEXT), 'UNKNOWN')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "SUM(award_value_gbp)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "COALESCE(matched_terms, '')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "fact_procurement_award.matched_terms",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

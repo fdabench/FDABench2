@@ -1,0 +1,126 @@
+{
+ "det": [
+  {
+   "field": "combined_corn_receipts_usd",
+   "check": "numeric_tolerance",
+   "expected": 29821565000,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "leading_corn_receipts_state",
+   "check": "field_equals",
+   "expected": "Iowa",
+   "critical": false
+  },
+  {
+   "field": "leading_state_corn_receipts_usd",
+   "check": "numeric_tolerance",
+   "expected": 11727909000,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "leading_state_receipts_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 39.33,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "combined_corn_receipts_change_pct",
+   "check": "numeric_tolerance",
+   "expected": -12.06,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_32.trap.combined_corn_receipts_usd",
+   "kind": "naive",
+   "tag": "Stored thousand-dollar amounts reported as dollars",
+   "detect": {
+    "field": "combined_corn_receipts_usd",
+    "value": 29821565
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_32.trap.leading_state_corn_receipts_usd",
+   "kind": "naive",
+   "tag": "Leading state thousand-dollar amount reported as dollars",
+   "detect": {
+    "field": "leading_state_corn_receipts_usd",
+    "value": 11727909
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_32.trap.leading_state_receipts_share_pct",
+   "kind": "naive",
+   "tag": "National receipts substituted for the three-state denominator",
+   "detect": {
+    "field": "leading_state_receipts_share_pct",
+    "value": 17.66
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_32.trap.combined_corn_receipts_change_pct",
+   "kind": "naive",
+   "tag": "Current-year receipts used as the growth denominator",
+   "detect": {
+    "field": "combined_corn_receipts_change_pct",
+    "value": -13.72
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "combined_corn_receipts_change_pct": -12.06,
+   "combined_corn_receipts_usd": 29821565000,
+   "leading_corn_receipts_state": "Iowa",
+   "leading_state_corn_receipts_usd": 11727909000,
+   "leading_state_receipts_share_pct": 39.33
+  },
+  "fingerprints": {
+   "combined_corn_receipts_change_pct": {
+    "context": "percent",
+    "correct": -12.06,
+    "naive": -13.72,
+    "tol": 0.01
+   },
+   "combined_corn_receipts_usd": {
+    "context": "US dollars",
+    "correct": 29821565000,
+    "naive": 29821565,
+    "tol": 0
+   },
+   "leading_corn_receipts_state": {
+    "context": "state name",
+    "correct": "Iowa",
+    "naive": null,
+    "tol": 0
+   },
+   "leading_state_corn_receipts_usd": {
+    "context": "US dollars",
+    "correct": 11727909000,
+    "naive": 11727909,
+    "tol": 0
+   },
+   "leading_state_receipts_share_pct": {
+    "context": "percent",
+    "correct": 39.33,
+    "naive": 17.66,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

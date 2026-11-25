@@ -1,0 +1,74 @@
+{
+ "case": "us_respiratory_surveillance__ili_baseline_31",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "During the 2025-26 influenza season, what was the total number of outpatient ILI visits reported across all weeks of elevated national influenza-like illness?",
+   "gold": "WITH latest_national_ili AS (\n    SELECT \n        f.mmwr_year,\n        f.mmwr_week,\n        CAST(f.wili AS DOUBLE) AS wili,\n        CAST(f.num_ili AS BIGINT) AS num_ili,\n        ROW_NUMBER() OVER (\n            PARTITION BY f.mmwr_year, f.mmwr_week \n            ORDER BY CAST(f.issue AS INT) DESC\n        ) AS rn\n    FROM fact_ili_weekly f\n    JOIN dim_mmwr_week d \n        ON f.mmwr_year = d.mmwr_year AND f.mmwr_week = d.mmwr_week\n    WHERE f.state_code = 'US' \n      AND f.age_group_code = 'total'\n      AND d.season_label = '2025-26'\n)\nSELECT SUM(num_ili) AS total_elevated_ili_visits\nFROM latest_national_ili\nWHERE rn = 1 AND wili > 3.1",
+   "gold_base": 1879778.0,
+   "naive": "WITH initial_national_ili AS (\n    SELECT \n        f.mmwr_year,\n        f.mmwr_week,\n        CAST(f.wili AS DOUBLE) AS wili,\n        CAST(f.num_ili AS BIGINT) AS num_ili,\n        ROW_NUMBER() OVER (\n            PARTITION BY f.mmwr_year, f.mmwr_week \n            ORDER BY CAST(f.issue AS INT) ASC\n        ) AS rn\n    FROM fact_ili_weekly f\n    JOIN dim_mmwr_week d \n        ON f.mmwr_year = d.mmwr_year AND f.mmwr_week = d.mmwr_week\n    WHERE f.state_code = 'US' \n      AND f.age_group_code = 'total'\n      AND d.season_label = '2025-26'\n)\nSELECT SUM(num_ili) AS total_elevated_ili_visits\nFROM initial_national_ili\nWHERE rn = 1 AND wili > 2.0",
+   "naive_reason": "A careful analyst without the rule uses the 2.0% low-activity threshold instead of CDC's 3.1% national ILI baseline, and takes the initial publication issue (`lag = 0` / earliest `issue`) of each week rather than the latest publication issue.",
+   "naive_base": 2336667.0,
+   "heldout": {
+    "description": "Surveillance data for MMWR week 16 of 2026 arrives with national ILI activity at 2.15% (above the 2.0% low-activity threshold but below the 3.1% national baseline).",
+    "sql": [
+     "INSERT INTO fact_ili_weekly SELECT * REPLACE ('16' AS mmwr_week, '42000' AS num_ili, '2.15000' AS wili, '2.12000' AS ili) FROM fact_ili_weekly WHERE state_code = 'US' AND mmwr_year = '2026' AND mmwr_week = '15' AND issue = '202615' LIMIT 6"
+    ]
+   },
+   "gold_held": 1879778.0,
+   "naive_held": 2378667.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "What is the difference in the number of weeks of elevated national influenza-like illness between the 2024-25 influenza season and the 2025-26 influenza season (2024-25 minus 2025-26)?",
+   "gold": "WITH latest_national_ili AS (\n    SELECT \n        d.season_label,\n        f.mmwr_year,\n        f.mmwr_week,\n        CAST(f.wili AS DOUBLE) AS wili,\n        ROW_NUMBER() OVER (\n            PARTITION BY f.mmwr_year, f.mmwr_week \n            ORDER BY CAST(f.issue AS INT) DESC\n        ) AS rn\n    FROM fact_ili_weekly f\n    JOIN dim_mmwr_week d \n        ON f.mmwr_year = d.mmwr_year AND f.mmwr_week = d.mmwr_week\n    WHERE f.state_code = 'US' \n      AND f.age_group_code = 'total'\n      AND d.season_label IN ('2024-25', '2025-26')\n)\nSELECT \n    COUNT(CASE WHEN season_label = '2024-25' AND wili > 3.1 THEN 1 END) -\n    COUNT(CASE WHEN season_label = '2025-26' AND wili > 3.1 THEN 1 END) AS elevated_weeks_diff\nFROM latest_national_ili\nWHERE rn = 1",
+   "gold_base": 2.0,
+   "naive": "WITH initial_national_ili AS (\n    SELECT \n        d.season_label,\n        f.mmwr_year,\n        f.mmwr_week,\n        CAST(f.wili AS DOUBLE) AS wili,\n        ROW_NUMBER() OVER (\n            PARTITION BY f.mmwr_year, f.mmwr_week \n            ORDER BY CAST(f.issue AS INT) ASC\n        ) AS rn\n    FROM fact_ili_weekly f\n    JOIN dim_mmwr_week d \n        ON f.mmwr_year = d.mmwr_year AND f.mmwr_week = d.mmwr_week\n    WHERE f.state_code = 'US' \n      AND f.age_group_code = 'total'\n      AND d.season_label IN ('2024-25', '2025-26')\n)\nSELECT \n    COUNT(CASE WHEN season_label = '2024-25' AND wili > 2.0 THEN 1 END) -\n    COUNT(CASE WHEN season_label = '2025-26' AND wili > 2.0 THEN 1 END) AS elevated_weeks_diff\nFROM initial_national_ili\nWHERE rn = 1",
+   "naive_reason": "An analyst who does not know the rule counts elevated weeks against the 2.0% low-activity threshold instead of the 3.1% CDC national baseline and uses the initial publication issue (`lag = 0`) rather than the latest issue for each week, which also misclassifies weeks revised in later issues (such as 2025 week 13 and 2025 week 18).",
+   "naive_base": 7.0,
+   "heldout": {
+    "description": "Late historical backfill published in issue 202615 revises MMWR week 38 of 2024 upward to 2.25% (above 2.0% but below 3.1%) and MMWR week 39 of 2024 upward to 3.25% (above 3.1%).",
+    "sql": [
+     "INSERT INTO fact_ili_weekly SELECT * REPLACE ('202615' AS issue, '81' AS lag, '2.25000' AS wili, '2.20000' AS ili) FROM fact_ili_weekly WHERE state_code = 'US' AND mmwr_year = '2024' AND mmwr_week = '38' AND issue = '202538' LIMIT 6",
+     "INSERT INTO fact_ili_weekly SELECT * REPLACE ('202615' AS issue, '80' AS lag, '3.25000' AS wili, '3.20000' AS ili) FROM fact_ili_weekly WHERE state_code = 'US' AND mmwr_year = '2024' AND mmwr_week = '39' AND issue = '202538' LIMIT 6"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 7.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the third quarter of MMWR year 2024 (MMWR weeks 27 through 39), what percentage of weeks had elevated national influenza-like illness (on a 0 to 100 scale)?",
+   "gold": "WITH latest_national_ili AS (\n    SELECT \n        f.mmwr_year,\n        f.mmwr_week,\n        CAST(f.wili AS DOUBLE) AS wili,\n        ROW_NUMBER() OVER (\n            PARTITION BY f.mmwr_year, f.mmwr_week \n            ORDER BY CAST(f.issue AS INT) DESC\n        ) AS rn\n    FROM fact_ili_weekly f\n    WHERE f.state_code = 'US' \n      AND f.age_group_code = 'total'\n      AND f.mmwr_year = '2024'\n      AND CAST(f.mmwr_week AS INT) BETWEEN 27 AND 39\n)\nSELECT \n    100.0 * COUNT(CASE WHEN wili > 3.1 THEN 1 END) / COUNT(*) AS pct_elevated_weeks\nFROM latest_national_ili\nWHERE rn = 1",
+   "gold_base": 0.0,
+   "naive": "WITH initial_national_ili AS (\n    SELECT \n        f.mmwr_year,\n        f.mmwr_week,\n        CAST(f.wili AS DOUBLE) AS wili,\n        ROW_NUMBER() OVER (\n            PARTITION BY f.mmwr_year, f.mmwr_week \n            ORDER BY CAST(f.issue AS INT) ASC\n        ) AS rn\n    FROM fact_ili_weekly f\n    WHERE f.state_code = 'US' \n      AND f.age_group_code = 'total'\n      AND f.mmwr_year = '2024'\n      AND CAST(f.mmwr_week AS INT) BETWEEN 27 AND 39\n)\nSELECT \n    100.0 * COUNT(CASE WHEN wili > 2.0 THEN 1 END) / COUNT(*) AS pct_elevated_weeks\nFROM initial_national_ili\nWHERE rn = 1",
+   "naive_reason": "Without the business rule, an analyst evaluates weeks against the 2.0% low-activity threshold and uses the initial publication issue (`lag = 0`). Because national ILI in MMWR weeks 27-39 of 2024 never exceeded 1.96% in any issue on the current data, both gold and naive currently return 0.0.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Late historical provider backfill published in issue 202615 revises national ILI in MMWR weeks 37 and 38 of 2024 upward, with week 37 reaching 2.45% (above 2.0% but below 3.1%) and week 38 reaching 3.25% (above 3.1%).",
+    "sql": [
+     "INSERT INTO fact_ili_weekly SELECT * REPLACE ('202615' AS issue, '82' AS lag, '2.45000' AS wili, '2.38000' AS ili) FROM fact_ili_weekly WHERE state_code = 'US' AND mmwr_year = '2024' AND mmwr_week = '37' AND issue = '202538' LIMIT 6",
+     "INSERT INTO fact_ili_weekly SELECT * REPLACE ('202615' AS issue, '81' AS lag, '3.25000' AS wili, '3.18000' AS ili) FROM fact_ili_weekly WHERE state_code = 'US' AND mmwr_year = '2024' AND mmwr_week = '38' AND issue = '202538' LIMIT 6"
+    ]
+   },
+   "gold_held": 7.6923076923076925,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Using the initial publication issue (lag 0) of each week during the 2025-26 influenza season, what was the average number of reporting healthcare providers per week across all national weeks where unweighted ILI exceeded the 2.0% low-activity threshold?",
+   "gold": "SELECT AVG(CAST(f.num_providers AS DOUBLE)) AS avg_providers\nFROM fact_ili_weekly f\nJOIN dim_mmwr_week d \n    ON f.mmwr_year = d.mmwr_year AND f.mmwr_week = d.mmwr_week\nWHERE f.state_code = 'US'\n  AND f.age_group_code = 'total'\n  AND d.season_label = '2025-26'\n  AND CAST(f.lag AS INT) = 0\n  AND CAST(f.ili AS DOUBLE) > 2.0",
+   "gold_base": 4178.304347826087,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

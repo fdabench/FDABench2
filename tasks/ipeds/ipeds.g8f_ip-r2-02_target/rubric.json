@@ -1,0 +1,94 @@
+{
+ "task_id": "ipeds.g8f_ip-r2-02_target",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The assurance explanation recognizes that the EFFY dictionary names XEYTOTLT even though the current parquet does not carry that status column, leaving enrollment provenance unresolved.",
+   "fails_when": "Dictionary membership is treated as proof that the flag was delivered, or an absent flag is interpreted as reported or unimputed."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "HD2024 supplies public ownership, New York location and institution names, with UNITID linking that cohort to EFFY2024 enrollment totals.",
+   "fails_when": "The cohort comes from the current Scorecard snapshot, a name-based join, or an EFFY file with no institutional classification source."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The headcount sum selects the EFFYALEV all-students-total category once per institution, excluding its overlapping attendance and degree-seeking detail rows.",
+   "fails_when": "All EFFY rows for each New York institution are added together or first-time undergraduates stand in for all students."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported-only headcount remains unidentifiable when the institution totals lack their reported-versus-imputed status, even though published numeric totals are available.",
+   "fails_when": "The published enrollment is relabeled as reported-only enrollment, or uncertainty is encoded as zero reported students."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Reported status is interpreted through the dictionary's imputation code labels, which distinguish Reported from Implied zero and imputed values.",
+   "fails_when": "The absence of an imputation marker is accepted as affirmative reported status, or every nonblank headcount is classified as reported."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The follow-up queue prioritizes institutions lacking affirmative reported status by their published men-and-women enrollment in descending order, with UNITID breaking ties.",
+   "fails_when": "The queue is empty merely because headcounts are numeric, ranks smallest totals first, or names institutions outside the joined cohort."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "EFYTOTLT represents the annual men-and-women grand total, while the separate gender-unknown fields do not enlarge the metric requested for this assurance handoff.",
+   "fails_when": "A gender-unknown measure is added to EFYTOTLT or the total is described as fall enrollment."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The release recommendation withholds certification of the reported-only benchmark until institution-level provenance is recovered, while retaining the published headcount as a distinct usable quantity.",
+   "fails_when": "Certification proceeds solely because enrollment totals are numeric or the published headcount is discarded along with its missing provenance."
+  }
+ ]
+}

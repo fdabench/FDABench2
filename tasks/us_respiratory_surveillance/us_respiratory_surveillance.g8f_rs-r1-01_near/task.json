@@ -1,0 +1,56 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-01_near",
+ "title": "Choose the California week 10 publication cut",
+ "type": "query",
+ "persona_context": "You are a CDC respiratory-surveillance analyst preparing an auditable review.",
+ "question": "The California weekly outpatient report for MMWR week 10 of 2024 is being reissued. Return the report, its publication context, native age coverage, and revision history needed to explain the result.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "latest_issue": {
+     "type": "string",
+     "desc": "Latest publication issue code for the requested California week, returned as a string."
+    },
+    "rows_latest_issue": {
+     "type": "number",
+     "desc": "Rows supporting the report."
+    },
+    "age_labels": {
+     "type": "list",
+     "desc": "Native age labels present at the selected issue, in source order."
+    },
+    "all_issue_rows": {
+     "type": "number",
+     "desc": "Rows across all publication issues before deduplication."
+    },
+    "issue_count": {
+     "type": "number",
+     "desc": "Distinct publication issues represented before deduplication."
+    },
+    "age_label_count": {
+     "type": "number",
+     "desc": "Distinct native age labels represented at the selected issue."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 27,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 19,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 19
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

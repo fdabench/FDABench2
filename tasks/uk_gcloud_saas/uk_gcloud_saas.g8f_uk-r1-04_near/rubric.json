@@ -1,0 +1,73 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r1-04_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "DWP amount strings lose pound signs, commas and whitespace before decimal conversion, while their minus signs remain intact.",
+   "fails_when": "Currency-formatted strings are cast directly, or cleaning discards the sign of a credit."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The transparency population comes from department dwp and return months January through March 2024 in fact_dept_spend_over25k.",
+   "fails_when": "The extraction includes HMRC, the remaining calendar quarters, or another year."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A failed conversion of the original DWP currency string is distinguished from an amount that remains unavailable after normalization.",
+   "fails_when": "Every direct-cast failure is classified as missing spend without attempting currency normalization."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "DWP coverage reconciles the original quarter population to included amounts plus unresolved rows, without removing unresolved rows from the population count.",
+   "fails_when": "The population is counted only after dropping unusable amounts, or review rows count the pre-cleaning conversion failures."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The two importer findings attribute their affected-row magnitudes separately to recoverable currency formatting and source-null amounts in fact_dept_spend_over25k.amount_gbp.",
+   "fails_when": "The findings conflate missing source amounts with recoverable formatting defects or identify an unrelated table as their location."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The DWP close retains the transaction grain of fact_dept_spend_over25k rather than collapsing equal amount strings or aggregating unique supplier names as transactions.",
+   "fails_when": "DISTINCT amount_gbp or a supplier-level deduplication removes source transactions before the coverage and spend calculation."
+  }
+ ]
+}

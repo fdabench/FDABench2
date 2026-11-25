@@ -1,0 +1,117 @@
+{
+ "det": [
+  {
+   "field": "matched_pairs",
+   "check": "numeric_tolerance",
+   "expected": 24,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "mean_change",
+   "check": "numeric_tolerance",
+   "expected": -0.265417,
+   "critical": true,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "rising_pairs",
+   "check": "numeric_tolerance",
+   "expected": 9,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "state_changes",
+   "check": "list_exact",
+   "expected": [
+    {
+     "matched_pairs": 15,
+     "mean_change": -0.196,
+     "rising_pairs": 4,
+     "state": "IDAHO"
+    },
+    {
+     "matched_pairs": 9,
+     "mean_change": -0.381111,
+     "rising_pairs": 5,
+     "state": "MONTANA"
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "unpriced_pairs",
+   "check": "numeric_tolerance",
+   "expected": 16,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_09.trap.matched_pairs",
+   "ku_id": "us_agriculture_commodities.nass_null_not_zero",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "matched_pairs",
+    "value": 40,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_09.trap.mean_change",
+   "ku_id": "us_agriculture_commodities.nass_null_not_zero",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "mean_change",
+    "value": -0.06625,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_09.trap.rising_pairs",
+   "ku_id": "us_agriculture_commodities.nass_null_not_zero",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "rising_pairs",
+    "value": 13,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "matched_pairs": 24,
+   "mean_change": -0.265417,
+   "rising_pairs": 9,
+   "state_changes": [
+    {
+     "matched_pairs": 15,
+     "mean_change": -0.196,
+     "rising_pairs": 4,
+     "state": "IDAHO"
+    },
+    {
+     "matched_pairs": 9,
+     "mean_change": -0.381111,
+     "rising_pairs": 5,
+     "state": "MONTANA"
+    }
+   ],
+   "unpriced_pairs": 16
+  },
+  "program": "reference/gold.py"
+ }
+}

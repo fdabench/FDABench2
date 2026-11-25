@@ -1,0 +1,526 @@
+scenario_id: uk_gcloud_saas
+objective: 'Preserve the UK G-Cloud service-catalogue, framework-transition, service
+  document, spend, and public procurement transaction evidence needed for SaaS marketplace
+  and procurement analysis. Service-level rows are current G-Cloud 14 snapshots; historical
+  rows are framework/event/sales evidence plus Contracts Finder award-summary transaction
+  slices from 2018-07 onward.
+
+  '
+time_scope:
+  start: 2018-07
+  end: 2026-05
+  last_extracted: '2026-05-15T06:11:54.027298+00:00'
+anchor_model:
+  primary_source: gcloud_service_search_g14
+  primary_keys:
+    framework:
+    - framework_id
+    service:
+    - service_id
+    - framework_id
+    supplier:
+    - supplier_name
+    service_document:
+    - service_id
+    - document_type
+    - document_url
+    sales_return:
+    - return_month
+    - supplier_name
+    - customer_name
+    - framework
+    - lot_description
+    framework_event:
+    - event_id
+  supporting_modules:
+  - service_catalogue
+  - service_documents
+  - framework_rules
+  - sales_returns
+  - procurement_awards
+  - policy_documents
+core_entities:
+- name: framework
+  natural_keys:
+  - framework_id
+  alternate_keys:
+  - agreement_number
+  - framework_name
+  surrogate_key: framework_pk
+  scd_type: event_versioned
+  notes:
+  - 'G-Cloud framework versions are the scenario''s time backbone. Start/end dates
+    are explicit event facts; service listings are only complete for the current live
+    G-Cloud 14 catalogue.
+
+    '
+- name: service
+  natural_keys:
+  - service_id
+  - framework_id
+  alternate_keys:
+  - service_name
+  - supplier_name
+  surrogate_key: service_pk
+  scd_type: snapshot
+  notes:
+  - 'Current G-Cloud 14 service pages are snapshot-only. Older service pages are not
+    guaranteed to remain publicly addressable after framework replacement. See notes/task_design_hooks.md
+    Hook 1.
+
+    '
+- name: supplier
+  natural_keys:
+  - supplier_name
+  alternate_keys:
+  - service_contact_email
+  surrogate_key: supplier_pk
+  notes:
+  - 'Supplier identity is name-based. Companies House enrichment is out of scope for
+    v1, so parent/subsidiary rollups are not normalized.
+
+    '
+- name: service_document
+  natural_keys:
+  - service_id
+  - document_type
+  - document_url
+  surrogate_key: service_document_pk
+- name: sales_return
+  natural_keys:
+  - return_month
+  - supplier_name
+  - customer_name
+  - framework
+  - lot_description
+  surrogate_key: sales_return_pk
+  notes:
+  - 'Official GOV.UK row-level sales CSV ends at 2018-12. Post-2018 official data
+    is archived as a dashboard pointer, not parsed into row-level facts.
+
+    '
+- name: procurement_notice
+  natural_keys:
+  - notice_id
+  alternate_keys:
+  - notice_identifier
+  - parent_notice_id
+  surrogate_key: procurement_notice_pk
+  notes:
+  - 'Contracts Finder notice summaries are official public procurement records. They
+    expose buyer, supplier, value, publication, award, and contract-period fields,
+    but not vendor-internal SaaS operating metrics.
+
+    '
+- name: contract_award
+  natural_keys:
+  - source_platform
+  - notice_id
+  - supplier_name
+  surrogate_key: contract_award_pk
+- name: contract_period
+  natural_keys:
+  - notice_id
+  - contract_start_date
+  - contract_end_date
+  surrogate_key: contract_period_pk
+- name: company
+  natural_keys: [company_number]
+  alternate_keys: [company_name]
+  surrogate_key: company_pk
+  scd_type: snapshot
+  notes:
+  - 'Companies House identity for awarded suppliers; name->number match moderate, unmatched fraction preserved.'
+- name: company_event
+  natural_keys: [company_number, event_type, event_date]
+  surrogate_key: company_event_pk
+  notes:
+  - 'Lifecycle events (dissolution, name change) from filing history: an active awardee at T1 may be dissolved/renamed by T2.'
+- name: buyer_role
+  natural_keys: [buyer_role]
+  surrogate_key: buyer_role_pk
+  notes:
+  - 'Buyer eligibility class used by RM1557 right-to-use rules.'
+
+facts:
+- name: gcloud_service_search_g14
+  grain: one row per G-Cloud 14 search result service listing snapshot
+  time_key: snapshot_date
+  fks:
+  - column: service_id
+    ref: dim_service.service_id
+    strength: weak
+    caveat: Only the 160 service detail pages sampled into dim_service are covered; the full search snapshot has 12,788 unique service_id values.
+  - column: supplier_name
+    ref: dim_supplier.supplier_name
+    strength: moderate
+  - column: framework_id
+    ref: dim_framework.framework_id
+    strength: strong
+  measures:
+  - result_position
+  - search_page
+  notes:
+  - 'Search-result text is the live catalogue snapshot and preserves visible result
+    order. Details may differ from service-page body if the live site changes between
+    searches.
+
+    '
+- name: fact_service_attribute
+  grain: one row per service_id x attribute_section x attribute_name snapshot
+  time_key: snapshot_date
+  fks:
+  - column: service_id
+    ref: dim_service.service_id
+    strength: strong
+  measures:
+  - attribute_value
+- name: fact_service_document
+  grain: one row per service_id x document_type x document_url
+  time_key: document_uploaded_date
+  fks:
+  - column: service_id
+    ref: dim_service.service_id
+    strength: strong
+  measures:
+  - document_bytes
+  - fetch_status
+- name: gcloud_sales_pre2019
+  grain: one row per official G-Cloud sales return record
+  time_key: return_month_iso
+  fks:
+  - column: supplier_name
+    ref: dim_supplier.supplier_name
+    strength: moderate
+  - column: framework
+    ref: dim_framework.framework_id
+    strength: moderate
+  measures:
+  - evidenced_spend
+  notes:
+  - 'Source spend fields remain strings; return_month_iso is agent-added metadata
+    for the July 2018 to December 2018 scenario slice.
+
+    '
+- name: fact_procurement_award
+  grain: one row per Contracts Finder SaaS/cloud/G-Cloud awarded notice per quarterly
+    extraction slice
+  time_key: published_date
+  drift_applicable: false
+  fks:
+  - column: supplier_name
+    ref: dim_procurement_party.party_name
+    strength: moderate
+  - column: buyer_name
+    ref: dim_procurement_party.party_name
+    strength: moderate
+  measures:
+  - award_value_gbp
+  - annualized_value_gbp_proxy
+  - duration_months
+  - awarded_to_sme
+  notes:
+  - 'annualized_value_gbp_proxy divides awarded contract value by contract duration
+    and annualizes it. It is a public-contract ACV proxy, not SaaS ARR.
+
+    '
+- name: fact_procurement_award_panel
+  grain: one row per deduplicated Contracts Finder SaaS/cloud/G-Cloud awarded notice
+    across all quarterly slices
+  time_key: published_date
+  drift_applicable: false
+  fks:
+  - column: supplier_name
+    ref: dim_procurement_party.party_name
+    strength: moderate
+  - column: buyer_name
+    ref: dim_procurement_party.party_name
+    strength: moderate
+  measures:
+  - award_value_gbp
+  - annualized_value_gbp_proxy
+  - duration_months
+- name: gcloud_framework_rules
+  grain: one row per framework-version rule snapshot
+  time_key: framework_effective_date
+  fks:
+  - column: framework_id
+    ref: dim_framework.framework_id
+    strength: strong
+  measures:
+  - service_document_rule
+  - pricing_change_rule
+  - gcloud_13_reuse_responses
+  notes:
+  - 'This table intentionally preserves schema drift across framework generations:
+    later slices expose columns that older framework evidence did not. See notes/task_design_hooks.md
+    Hook 2.
+
+    '
+- name: fact_framework_event
+  grain: one row per named framework launch, extension, or transition event
+  time_key: event_date
+  drift_applicable: false
+  fks:
+  - column: framework_id
+    ref: dim_framework.framework_id
+    strength: strong
+  measures:
+  - event_kind
+  - event_description
+- name: fact_policy_doc
+  grain: one row per archived guidance or policy document
+  time_key: retrieved_at
+  drift_applicable: false
+  fks:
+  - column: framework_id
+    ref: dim_framework.framework_id
+    strength: moderate
+  measures:
+  - document_url
+  - document_bytes
+- name: fact_fts_award
+  grain: one row per Find a Tender Service awarded notice per quarterly slice
+  time_key: published_date
+  drift_applicable: false
+  fks:
+  - {column: supplier_name, ref: dim_procurement_party.party_name, strength: moderate}
+  - {column: buyer_name, ref: dim_procurement_party.party_name, strength: moderate}
+  measures: [award_value_gbp, annualized_value_gbp_proxy, duration_months, awarded_to_sme]
+  notes:
+  - 'Same award often also in fact_procurement_award (Contracts Finder) with a different value/date/CPV; matched fuzzily on buyer+supplier+value+date, not reconciled.'
+- name: fact_company_event
+  grain: one row per company_number x event_type x event_date
+  time_key: event_date
+  drift_applicable: false
+  fks:
+  - {column: company_number, ref: dim_company.company_number, strength: strong}
+  measures: [event_type, event_description]
+  notes:
+  - 'Dissolution/name-change/status events that make a remembered current-supplier fact stale.'
+- name: fact_dept_spend_over25k
+  grain: one row per departmental spend-over-25k transaction
+  time_key: return_month_iso
+  drift_applicable: false
+  fks:
+  - {column: supplier_name, ref: dim_procurement_party.party_name, strength: weak}
+  measures: [amount_gbp]
+  notes:
+  - 'Second independent spend source; disagreement with gcloud_sales_pre2019 for the same supplier/period is intended, not reconciled.'
+- name: fact_buyer_eligibility_rule
+  grain: one row per buyer_role x framework_id x rule
+  time_key: rule_effective_date
+  drift_applicable: false
+  fks:
+  - {column: framework_id, ref: dim_framework.framework_id, strength: strong}
+  - {column: buyer_role, ref: dim_buyer_role.buyer_role, strength: strong}
+  measures: [allowed, source_ppn_id, clause_text_ref]
+  notes:
+  - 'Derived from CCS/GCA eligibility + RM1557.14 right-to-use; governing pages preserved for citation on refusal.'
+
+dimensions:
+- name: dim_framework
+  grain: one row per G-Cloud framework version
+  columns:
+  - framework_id
+  - agreement_number
+  - framework_name
+  - start_date
+  - end_date
+  - lots
+  - source_url
+- name: dim_service
+  grain: one row per service_id in current G-Cloud 14 detail snapshot
+  fks:
+  - column: service_id
+    ref: gcloud_service_search_g14.service_id
+    strength: strong
+    discovered: true
+    evidence: stage1_discovered recheck inclusion=1.0, child_distinct=160, parent_distinct=12788, max_fanout=1
+  columns:
+  - service_id
+  - framework_id
+  - lot
+  - service_name
+  - supplier_name
+  - service_url
+  - description
+  - visible_price
+  - snapshot_date
+- name: dim_supplier
+  grain: one row per supplier_name observed in G-Cloud service or sales data
+  columns:
+  - supplier_name
+  - first_seen_source
+  - contact_name
+  - contact_email
+  - contact_phone
+- name: dim_procurement_party
+  grain: one row per party role x public name observed in procurement award summaries
+  columns:
+  - party_role
+  - party_name
+  - source_platforms
+  - first_seen_date
+- name: dim_company
+  grain: one row per Companies House company resolved from an awarded supplier name
+  columns: [company_number, company_name, company_status, incorporation_date, dissolution_date, sic_codes, registered_office_postcode, matched_supplier_names, match_strength]
+- name: dim_buyer_role
+  grain: one row per buyer eligibility class used in framework right-to-use rules
+  columns: [buyer_role, description, example_bodies]
+
+join_map:
+- left: gcloud_service_search_g14.service_id
+  right: dim_service.service_id
+  strength: weak
+  caveat: Coverage is 160/12,788 distinct search service_id values; use dim_service.service_id -> gcloud_service_search_g14.service_id when a strict subset check is needed.
+- left: fact_service_document.service_id
+  right: dim_service.service_id
+  strength: strong
+- left: gcloud_service_search_g14.supplier_name
+  right: dim_supplier.supplier_name
+  strength: moderate
+- left: gcloud_sales_pre2019.supplier_name
+  right: dim_supplier.supplier_name
+  strength: moderate
+  caveat: Name-only bridge; no Companies House or supplier ID normalization in v1.
+- left: fact_procurement_award.supplier_name
+  right: dim_procurement_party.party_name
+  strength: moderate
+  caveat: Contracts Finder award summaries provide names; Companies House rollups
+    remain out of scope.
+- left: fact_procurement_award.supplier_name
+  right: dim_supplier.supplier_name
+  strength: weak
+  caveat: Name-only bridge from public procurement awards to G-Cloud service suppliers.
+- left: fact_framework_event.framework_id
+  right: dim_framework.framework_id
+  strength: strong
+- left: fact_fts_award.[buyer_name+supplier_name+award_value_gbp+award_date]
+  right: fact_procurement_award.[buyer_name+supplier_name+award_value_gbp+awarded_date]
+  strength: weak
+  caveat: CF and FTS mint different ocids; fuzzy match on buyer+supplier+value+date, values/dates frequently disagree, NOT reconciled.
+- left: fact_company_event.company_number
+  right: dim_company.company_number
+  strength: strong
+- left: dim_company.matched_supplier_names
+  right: dim_procurement_party.party_name
+  strength: moderate
+  caveat: Name->Companies House match; unmatched fraction preserved.
+- left: fact_dept_spend_over25k.supplier_name
+  right: dim_procurement_party.party_name
+  strength: weak
+  caveat: Name-only bridge; disagreement with G-Cloud sales intentional.
+- left: fact_buyer_eligibility_rule.framework_id
+  right: dim_framework.framework_id
+  strength: strong
+
+deliberate_imperfections:
+- id: historical_service_pages_retired
+  table: dim_service
+  note: See notes/task_design_hooks.md Hook 1.
+- id: framework_schema_drift
+  table: gcloud_framework_rules
+  note: See notes/task_design_hooks.md Hook 2.
+- id: post_2018_sales_dashboard_pointer
+  table: fact_sales_dashboard_pointer
+  note: See notes/task_design_hooks.md Hook 3.
+- id: public_procurement_proxy_metrics
+  table: fact_procurement_award
+  note: Contracts Finder supports TCV/ACV/run-rate proxies, not vendor internal ARR,
+    NRR, churn, seats, or usage.
+- id: cf_vs_fts_same_award_double_value
+  table: fact_fts_award
+  note: 'Same award in Contracts Finder and FTS with divergent value/date/CPV. Not reconciled. See notes/task_design_hooks.md.'
+- id: supplier_lifecycle_supersession
+  table: fact_company_event
+  note: 'Companies House dissolution/name-change events make a remembered current-supplier fact stale.'
+- id: dept_spend_vs_gcloud_sales_disagreement
+  table: fact_dept_spend_over25k
+  note: 'Departmental spend disagrees with G-Cloud sales for same supplier/period. Not reconciled.'
+- id: buyer_role_access_restriction
+  table: fact_buyer_eligibility_rule
+  note: 'Right-to-use rules restrict which buyer roles may call off the framework; out-of-role requests refused with a cited clause.'
+
+stage1_landing:
+  generated_at: '2026-07-08'
+  crosswalk_reference_tables:
+  - name: xw_gcloud_framework
+    rows: 84
+    source: derived from dim_framework plus scenario framework fields
+  - name: xw_gcloud_service_id
+    rows: 27002
+    source: derived from scenario service ids, service URLs, document URLs, and labels
+  - name: xw_org_name
+    rows: 30020
+    source: derived from scenario organization-name fields with legal-suffix normalization
+  - name: xw_uk_company_number
+    rows: 260
+    source: derived from Companies House numbers and GB-COH supplier ids in scenario data
+  - name: xw_cpv_code
+    rows: 31841
+    source: derived from CPV-bearing FTS and Contracts Finder fields by exploding official CPV code tokens
+  crosswalk_joins:
+  - {left: catalog_gcloud_service_search_g14.framework_id, right: dim_framework.agreement_number, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: catalog_gcloud_service_search_g14.framework_id, right: fact_buyer_eligibility_rule.framework_id, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: dim_service.framework_id, right: fact_buyer_eligibility_rule.framework_id, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_buyer_eligibility_rule.framework_id, right: fact_framework_event.framework_id, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_buyer_eligibility_rule.framework_id, right: fact_framework_event_2.framework_id, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_buyer_eligibility_rule.framework_id, right: fact_policy_doc.framework_id, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_buyer_eligibility_rule.framework_id, right: framework_gcloud_framework_rules.framework_id, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: dim_service.service_id, right: fact_service_document.document_label, via: xw_gcloud_service_id, cardinality: 'M:N', coverage: 0.99375, decision: KEEP}
+  - {left: dim_service.service_id, right: fact_service_document.document_url, via: xw_gcloud_service_id, cardinality: 'M:N', coverage: 0.99375, decision: KEEP}
+  - {left: dim_service.service_url, right: fact_service_attribute.service_id, via: xw_gcloud_service_id, cardinality: 'M:N', coverage: 1.0, decision: KEEP}
+  - {left: dim_service.service_url, right: fact_service_document.document_label, via: xw_gcloud_service_id, cardinality: 'M:N', coverage: 0.99375, decision: KEEP}
+  - {left: dim_service.service_url, right: fact_service_document.document_url, via: xw_gcloud_service_id, cardinality: 'M:N', coverage: 0.99375, decision: KEEP}
+  - {left: dim_service.service_url, right: fact_service_document.service_id, via: xw_gcloud_service_id, cardinality: 'M:N', coverage: 0.99375, decision: KEEP}
+  - {left: fact_service_attribute.service_id, right: fact_service_document.document_label, via: xw_gcloud_service_id, cardinality: 'M:N', coverage: 0.993646, decision: KEEP}
+  - {left: fact_service_attribute.service_id, right: fact_service_document.document_url, via: xw_gcloud_service_id, cardinality: 'M:N', coverage: 0.993646, decision: KEEP}
+  - {left: fact_fts_award.cpv, right: fact_procurement_award.cpv_codes, via: xw_cpv_code, cardinality: 'M:N', coverage: 0.957627, decision: KEEP}
+  - {left: fact_fts_award.cpv, right: fact_procurement_award_panel.cpv_codes, via: xw_cpv_code, cardinality: 'M:N', coverage: 0.957627, decision: KEEP}
+  - {left: fact_procurement_award.cpv_codes_extended, right: fact_procurement_award_panel.cpv_codes, via: xw_cpv_code, cardinality: 'M:N', coverage: 0.999279, decision: KEEP}
+  - {left: catalog_gcloud_service_search_g14.framework_id, right: dim_framework.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: catalog_gcloud_service_search_g14.framework_id, right: dim_service.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: catalog_gcloud_service_search_g14.framework_id, right: framework_gcloud_framework_rules.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: dim_service.framework_id, right: catalog_gcloud_service_search_g14.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: dim_service.framework_id, right: dim_framework.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: dim_service.framework_id, right: framework_gcloud_framework_rules.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_buyer_eligibility_rule.framework_id, right: catalog_gcloud_service_search_g14.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_buyer_eligibility_rule.framework_id, right: dim_framework.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_buyer_eligibility_rule.framework_id, right: dim_service.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_buyer_eligibility_rule.framework_id, right: framework_gcloud_framework_rules.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_framework_event.framework_id, right: dim_framework.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_framework_event_2.framework_id, right: dim_framework.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_policy_doc.framework_id, right: catalog_gcloud_service_search_g14.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_policy_doc.framework_id, right: dim_framework.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_policy_doc.framework_id, right: dim_service.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: fact_policy_doc.framework_id, right: framework_gcloud_framework_rules.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  - {left: framework_gcloud_framework_rules.framework_id, right: dim_framework.framework_name, via: xw_gcloud_framework, cardinality: '1:1', coverage: 1.0, decision: KEEP}
+  dropped_partial_crosswalks:
+    count: 38
+    typical_examples:
+    - {edge: catalog_gcloud_service_search_g14.service_id -> fact_service_document.document_url, coverage: 0.012434, reason: different_population_or_partial_overlap}
+    - {edge: dim_company.company_number -> fact_fts_award.supplier_id, coverage: 0.079646, reason: different_population_or_partial_overlap}
+    - {edge: dim_company.matched_supplier_names -> fact_dept_spend_over25k.supplier_name, coverage: 0.159292, reason: different_population_or_partial_overlap}
+    - {edge: fact_fts_award.cpv -> fact_procurement_award.cpv_codes_extended, coverage: 0.669492, reason: different_population_or_partial_overlap}
+    - {edge: fact_framework_event.framework_id -> framework_gcloud_framework_rules.framework_name, coverage: 0.833333, reason: different_population_or_partial_overlap}
+  schema_match_prune:
+    kept: 6
+    pruned: 40
+    kept_edges:
+    - fact_procurement_award.awarded_to_sme <-> fact_procurement_award_panel.awarded_to_sme
+    - fact_procurement_award.awarded_to_vcse <-> fact_procurement_award_panel.awarded_to_vcse
+    - fact_procurement_award.suitable_for_sme <-> fact_procurement_award_panel.suitable_for_sme
+    - fact_procurement_award.region <-> fact_procurement_award_panel.region
+    - fact_procurement_award.annualized_value_gbp_proxy <-> fact_procurement_award_panel.annualized_value_gbp_proxy
+    - fact_procurement_award.award_value_gbp <-> fact_procurement_award_panel.award_value_gbp
+    prune_rule: generic year/month/date/id/name/title/code/type/status/count/total/url/description matches are not dependencies unless a specific semantic type and similar value distribution remain after review.
+  series_prune:
+    kept_groups: 1
+    groups:
+    - group_key: documents/catalog/gcloud_service_search_g14/search_pages::page
+      member_count: 427
+      pair_count_collapsed: 851
+      basis: true page-number sequence with shared filename stem
+    pruned_pairs: 1691
+    prune_rule: exclude same-source/same-directory and parent-child document collections from SERIES unless there is a true date sequence or shared version/page stem.

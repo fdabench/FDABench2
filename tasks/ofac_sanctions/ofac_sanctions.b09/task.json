@@ -1,0 +1,44 @@
+{
+ "task_id": "ofac_sanctions.b09",
+ "title": "Reconstruct the EU effective cohort",
+ "type": "query",
+ "persona_context": "You are a sanctions-list data engineer reconciling EU and UK release dates for a compliance cohort.",
+ "question": "Legal operations is reconstructing the EU sanctions population effective by 31 December 2023 from the current release. Establish the entity cohort and its supporting release-row volume. A prior dashboard used designation dates; quantify the entities it would wrongly include and omit, and explain the date interpretation and identity rule behind the reconciliation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "effective_entities": {
+     "type": "number",
+     "desc": "Distinct entities represented in the current EU release as legally effective by the inclusive cutoff.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "effective_rows": {
+     "type": "number",
+     "desc": "Release-row volume supporting the legally effective cohort before entities are consolidated.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "wrongly_included_entities": {
+     "type": "number",
+     "desc": "Entities the prior dashboard approach would include that are absent from the legally effective cohort.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "wrongly_omitted_entities": {
+     "type": "number",
+     "desc": "Entities in the legally effective cohort that the prior dashboard approach would leave out.",
+     "unit": "entities",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

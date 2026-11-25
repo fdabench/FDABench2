@@ -1,0 +1,61 @@
+{
+ "det": [
+  {
+   "field": "street_hail_count",
+   "check": "numeric_tolerance",
+   "expected": 7029,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "dispatch_count",
+   "check": "numeric_tolerance",
+   "expected": 28,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "street_hail_count",
+   "check": "numeric_tolerance",
+   "expected": 7029,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "dispatch_count",
+   "check": "numeric_tolerance",
+   "expected": 28,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-02_near.naive_all_zone",
+   "ku_id": "nyc_urban_mobility.doc.green_trip_type_scope",
+   "kind": "naive",
+   "tag": "wrong_classification",
+   "detect": {
+    "field": "street_hail_count",
+    "value": 7179,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "street_hail_count": 7029,
+   "dispatch_count": 28
+  },
+  "cross_check": "agree:parameterized exposure routine rerun",
+  "program": "reference/gold.py"
+ }
+}

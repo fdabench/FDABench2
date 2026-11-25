@@ -1,0 +1,82 @@
+{
+ "task_id": "ofac_sanctions.g8r_ofc-jit-01_r6",
+ "title": "November SDN screening control",
+ "type": "report",
+ "persona_context": "You are a sanctions data control manager preparing the recurring monthly screening pack for Treasury operations.",
+ "question": "Please deliver the November 2026 monthly SDN screening control using the established warehouse report. Report the current entity population, the share covered by sanctions programs, the share with aliases written outside Latin script, and the finite, missing, and infinite identity-document row counts. Add a concise interpretation so legal and operations reviewers can file the result.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "distinct_sdn_entities": {
+     "type": "number",
+     "unit": "entities",
+     "rounding": "integer",
+     "desc": "Distinct current SDN entities in the release population.",
+     "critical": true
+    },
+    "program_coverage": {
+     "type": "number",
+     "unit": "percent",
+     "rounding": "4 decimal places",
+     "desc": "Percentage of release entities with at least one sanctions-program designation.",
+     "critical": true
+    },
+    "alias_script_coverage": {
+     "type": "number",
+     "unit": "percent",
+     "rounding": "4 decimal places",
+     "desc": "Percentage of release entities having at least one alias recorded in a non-Latin script.",
+     "critical": true
+    },
+    "finite_usable_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of reviewed records with a usable identifier value.",
+     "critical": true
+    },
+    "null_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of identity-document records with no stored value.",
+     "critical": true
+    },
+    "infinite_unusable_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of reviewed records with an infinite identifier value.",
+     "critical": true
+    },
+    "interpretation": {
+     "type": "string",
+     "unit": "narrative",
+     "desc": "Concise interpretation for legal and operations reviewers of the screening measures.",
+     "critical": false
+    },
+    "release_month": {
+     "type": "string",
+     "desc": "Calendar month covered by this control, written as a four-digit year followed by a two-digit month.",
+     "critical": true
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 18
+  },
+  "efficiency": {
+   "max_tool_calls": 15
+  },
+  "capped": {
+   "max_tool_calls": 15
+  }
+ }
+}

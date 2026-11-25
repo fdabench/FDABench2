@@ -1,0 +1,68 @@
+{
+  "active_dimension_matches": {
+    "context": "Company dimension reconciliation omitted",
+    "correct": 51,
+    "naive": 0,
+    "tol": 0
+  },
+  "dimension_deadline_columns": {
+    "context": "Dimension assumed to contain filing deadline",
+    "correct": 0,
+    "naive": 1,
+    "tol": 0
+  },
+  "legal_form_breakdown": {
+    "context": "Legal forms and event cohorts collapsed",
+    "correct": [
+      {
+        "companies_with_events": 1,
+        "dated_accounts": 2,
+        "legal_form": "llp",
+        "matched_active": 2,
+        "overdue_accounts": 0,
+        "overdue_share_pct": 0.0
+      },
+      {
+        "companies_with_events": 34,
+        "dated_accounts": 43,
+        "legal_form": "ltd",
+        "matched_active": 43,
+        "overdue_accounts": 1,
+        "overdue_share_pct": 2.3256
+      },
+      {
+        "companies_with_events": 0,
+        "dated_accounts": 0,
+        "legal_form": "oversea-company",
+        "matched_active": 2,
+        "overdue_accounts": 0,
+        "overdue_share_pct": 0.0
+      },
+      {
+        "companies_with_events": 4,
+        "dated_accounts": 4,
+        "legal_form": "plc",
+        "matched_active": 4,
+        "overdue_accounts": 0,
+        "overdue_share_pct": 0.0
+      }
+    ],
+    "naive": [
+      {
+        "companies_with_events": 0,
+        "dated_accounts": 51,
+        "legal_form": "ltd",
+        "matched_active": 51,
+        "overdue_accounts": 0,
+        "overdue_share_pct": 0.0
+      }
+    ],
+    "tol": 0
+  },
+  "overdue_accounts": {
+    "context": "Stored flag replaces cutoff comparison",
+    "correct": 1,
+    "naive": 0,
+    "tol": 0
+  }
+}

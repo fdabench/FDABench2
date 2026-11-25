@@ -1,0 +1,75 @@
+{
+ "det": [
+  {
+   "field": "distinct_sdn_entities",
+   "check": "numeric_tolerance",
+   "expected": 18898,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "program_coverage",
+   "check": "numeric_tolerance",
+   "expected": 100.0,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "field": "alias_script_coverage",
+   "check": "numeric_tolerance",
+   "expected": 5.572,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "field": "finite_usable_rows",
+   "check": "numeric_tolerance",
+   "expected": 16019,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "null_rows",
+   "check": "numeric_tolerance",
+   "expected": 46349,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "infinite_unusable_rows",
+   "check": "numeric_tolerance",
+   "expected": 173,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "interpretation",
+   "check": "string_nonempty",
+   "critical": false
+  },
+  {
+   "field": "release_month",
+   "check": "field_equals",
+   "expected": "2026-11",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "distinct_sdn_entities": 18898,
+   "program_coverage": 100.0,
+   "alias_script_coverage": 5.572,
+   "finite_usable_rows": 16019,
+   "null_rows": 46349,
+   "infinite_unusable_rows": 173,
+   "interpretation": "16019 identity-document records have finite values; 46349 are missing and 173 are infinite, so the typed value alone is not sufficient for lossless exact matching.",
+   "release_month": "2026-11"
+  },
+  "program": "reference/gold.py"
+ }
+}

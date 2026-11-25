@@ -1,0 +1,22 @@
+{
+ "case_id": "us_mortgage__business_purpose_exclusion",
+ "space": "us_mortgage",
+ "def_id": "us_mortgage.doc.business_purpose_exclusion",
+ "rule": "Consumer mortgage aggregates include only loans whose business_or_commercial_purpose code is 2 (not primarily for a business or commercial purpose).",
+ "quote": "1 - Primarily for a business or commercial purpose",
+ "doc_path": "output/documents/methodology/mortgage_data_methodology/raw/hmda_lar_data_fields.html",
+ "db": "${DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",
+ "tables": [
+  "fact_hmda_applications",
+  "dim_loan_features"
+ ],
+ "key_cols": [
+  "activity_year",
+  "action_taken"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "HMDA reports business-purpose loans (code 1) alongside consumer loans; about 5% of applications and a large share of dollars carry code 1 or no code, so an analyst who skips the dim_loan_features flag overstates consumer lending volume (2024 originations: 62.9B vs 93.0B)."
+ },
+ "definition": "A consumer mortgage aggregate includes only loans not primarily for a business or commercial purpose (business_or_commercial_purpose = 2)."
+}

@@ -1,0 +1,6 @@
+{
+ "description": "A newly reporting unit '3' at TX plant 6180 submits 24 hours of 2022 CEMS data (cloned from unit '2', same plant, July 1 2022); adds short tons to TX 2022, and the naive metric-tonne conversion moves by a different amount.",
+ "sql": [
+  "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE ('3' AS emissions_unit_id_epa) FROM fact_cems_hourly_emissions WHERE plant_id_epa = 6180 AND emissions_unit_id_epa = '2' AND year = 2022 AND co2_mass_tons > 0 AND operating_datetime_utc >= TIMESTAMP '2022-07-01' AND operating_datetime_utc < TIMESTAMP '2022-07-02'"
+ ]
+}

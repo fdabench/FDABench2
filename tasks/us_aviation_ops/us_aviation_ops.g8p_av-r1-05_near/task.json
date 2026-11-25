@@ -1,0 +1,67 @@
+{
+ "task_id": "us_aviation_ops.g8p_av-r1-05_near",
+ "title": "Repair qualified visibility parsing for KLAX December 2024",
+ "type": "repair",
+ "persona_context": "You are an aviation operations analyst validating the weather transformation before the KLAX monthly handoff.",
+ "question": "The KLAX December handoff needs the visibility transformation checked before release. Patch the supplied view and return the regression result so the release team can assess observation coverage and the treatment of unavailable inputs.",
+ "inputs": [
+  "inbox/weather_visibility_patch.sql"
+ ],
+ "deliverable": {
+  "kind": "patched_file",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/weather_visibility_patch.sql"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "observation_coverage_check": {
+     "type": "boolean",
+     "desc": "Whether the visibility observations remain represented in the release coverage.",
+     "unit": "boolean",
+     "rounding": "none",
+     "critical": true
+    },
+    "missing_input_check": {
+     "type": "boolean",
+     "desc": "Whether unavailable visibility inputs receive the expected business treatment.",
+     "unit": "boolean",
+     "rounding": "none",
+     "critical": true
+    },
+    "numeric_values_usable": {
+     "type": "boolean",
+     "desc": "Whether ordinary numeric KLAX December visibility readings remain usable.",
+     "unit": "boolean",
+     "rounding": "none",
+     "critical": true
+    },
+    "special_observation_count": {
+     "type": "number",
+     "desc": "Count of special-format KLAX December visibility observations included in the release coverage.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "missing_observation_count": {
+     "type": "number",
+     "desc": "Count of KLAX December visibility observations identified as unavailable in the release coverage.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "regression_status": {
+     "type": "string",
+     "desc": "Overall result of the KLAX December visibility regression suite.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "pass",
+      "fail"
+     ]
+    }
+   }
+  }
+ }
+}

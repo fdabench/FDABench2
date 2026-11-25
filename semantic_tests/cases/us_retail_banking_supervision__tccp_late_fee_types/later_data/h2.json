@@ -1,0 +1,6 @@
+{
+ "description": "The repeat-only late fee product is filed again under a top-25 issuer flag (cloned row, flag set to an existing value).",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('True' AS \"Issued by Top 25 Institution\") FROM fact_cc_terms_survey WHERE \"Late Fee Types\" = '2. What is the amount of late fees charged within six billing cycles of a previous late fee (repeat late fee)?' LIMIT 1"
+ ]
+}

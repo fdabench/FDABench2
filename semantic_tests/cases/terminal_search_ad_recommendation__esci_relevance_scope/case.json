@@ -1,0 +1,22 @@
+{
+ "case_id": "terminal_search_ad_recommendation__esci_relevance_scope",
+ "space": "terminal_search_ad_recommendation",
+ "def_id": "terminal_search_ad_recommendation.doc.esci_relevance_scope",
+ "rule": "A query-product judgement counts as relevant when its ESCI label is Exact, Substitute, or Complement; only Irrelevant judgements are excluded.",
+ "quote": "For each query, the dataset provides a list of up to 40 potentially relevant results, together with ESCI relevance judgements (Exact, Substitute, Complement, Irrelevant) indicating the relevance of the product to the query.",
+ "doc_path": "output/documents/search_query/amazon_query_product/esci_github_readme.md",
+ "db": "${DATA_ROOT}/terminal_search_ad_recommendation/output/duckdb/terminal_search_ad_recommendation.duckdb",
+ "tables": [
+  "search_query_amazon_query_product"
+ ],
+ "key_cols": [
+  "product_locale",
+  "split",
+  "small_version"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Relevance metrics for search ranking depend on which ESCI labels count as relevant; the documentation counts E, S and C, and an analyst using strict exact-match relevance would undercount by about half."
+ },
+ "definition": "In ESCI relevance judgements, Exact, Substitute, and Complement are relevant while Irrelevant is not."
+}

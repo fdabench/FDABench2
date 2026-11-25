@@ -1,0 +1,112 @@
+{
+ "det": [
+  {
+   "field": "forecast_count",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "forecast_errors",
+   "check": "list_exact",
+   "expected": [
+    {
+     "error_dollars": 4631287920.0,
+     "forecast_month": "AUG"
+    },
+    {
+     "error_dollars": 1918718280.0,
+     "forecast_month": "SEP"
+    },
+    {
+     "error_dollars": 1599978300.0,
+     "forecast_month": "OCT"
+    },
+    {
+     "error_dollars": 1827210600.0,
+     "forecast_month": "NOV"
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "latest_error_dollars",
+   "check": "numeric_tolerance",
+   "expected": 1827210600.0,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "mean_absolute_error_dollars",
+   "check": "numeric_tolerance",
+   "expected": 2494298775.0,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "worst_forecast_month",
+   "check": "field_equals",
+   "expected": "AUG",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_03.trap.latest_error_dollars",
+   "ku_id": "us_agriculture_commodities.nass_mixed_frequency",
+   "kind": "naive",
+   "tag": "include_forecasts",
+   "detect": {
+    "field": "latest_error_dollars",
+    "value": -365247875460.0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_03.trap.mean_absolute_error_dollars",
+   "ku_id": "us_agriculture_commodities.nass_mixed_frequency",
+   "kind": "naive",
+   "tag": "include_forecasts",
+   "detect": {
+    "field": "mean_absolute_error_dollars",
+    "value": 364580787285.0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "forecast_count": 4,
+   "forecast_errors": [
+    {
+     "error_dollars": 4631287920.0,
+     "forecast_month": "AUG"
+    },
+    {
+     "error_dollars": 1918718280.0,
+     "forecast_month": "SEP"
+    },
+    {
+     "error_dollars": 1599978300.0,
+     "forecast_month": "OCT"
+    },
+    {
+     "error_dollars": 1827210600.0,
+     "forecast_month": "NOV"
+    }
+   ],
+   "latest_error_dollars": 1827210600.0,
+   "mean_absolute_error_dollars": 2494298775.0,
+   "worst_forecast_month": "AUG"
+  },
+  "program": "reference/gold.py"
+ }
+}

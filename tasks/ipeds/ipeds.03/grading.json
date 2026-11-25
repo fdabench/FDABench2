@@ -1,0 +1,127 @@
+{
+ "det": [
+  {
+   "field": "available_mean",
+   "check": "numeric_tolerance",
+   "expected": 0.5212,
+   "atol": 5e-05,
+   "critical": true
+  },
+  {
+   "field": "unavailable_records",
+   "check": "numeric_tolerance",
+   "expected": 4010,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "findings_match",
+   "field": "findings",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "defect_kind",
+    "location"
+   ],
+   "magnitude_field": "magnitude",
+   "magnitude_rtol": 0.0,
+   "min_recall": 1.0,
+   "min_precision": 1.0,
+   "critical": true
+  },
+  {
+   "field": "available_records",
+   "check": "numeric_tolerance",
+   "expected": 2263,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.scorecard_na_zero_fill_mean",
+   "ku_id": "ipeds.scorecard_na_is_missing",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "available_mean",
+    "value": 0.188,
+    "atol": 5e-05
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.scorecard_available_denominator_inflated",
+   "ku_id": "ipeds.scorecard_na_is_missing",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "available_records",
+    "value": 6273,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "available_mean": 0.5212,
+   "available_records": 2263,
+   "findings": [
+    {
+     "defect_kind": "unavailable_sentinel",
+     "location": "fact_scorecard_institution.completion_c150_4",
+     "magnitude": 4010
+    }
+   ],
+   "unavailable_records": 4010
+  },
+  "cross_check": "agree:sentinel-filtered SQL aggregate and ordered Python recomputation",
+  "fingerprints": {
+   "availability_partition_rows": {
+    "context": "rows",
+    "correct": 6273,
+    "naive": null,
+    "tol": 0
+   },
+   "available_mean_rate": {
+    "context": "mean rate",
+    "correct": 0.5212,
+    "naive": 0.188,
+    "tol": 5e-05
+   },
+   "available_records": {
+    "context": "records",
+    "correct": 2263,
+    "naive": 6273,
+    "tol": 0
+   },
+   "available_sum_rate": {
+    "context": "rate sum",
+    "correct": 1179.5279,
+    "naive": null,
+    "tol": 5e-05
+   },
+   "snapshot_rows": {
+    "context": "rows",
+    "correct": 6273,
+    "naive": null,
+    "tol": 0
+   },
+   "unavailable_na_records": {
+    "context": "records",
+    "correct": 4010,
+    "naive": 0,
+    "tol": 0
+   },
+   "zero_filled_mean_rate": {
+    "context": "completion rate",
+    "correct": 0.5212,
+    "naive": 0.188,
+    "tol": 5e-05
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

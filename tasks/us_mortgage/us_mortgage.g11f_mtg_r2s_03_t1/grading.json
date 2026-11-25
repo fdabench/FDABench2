@@ -1,0 +1,72 @@
+{
+ "det": [
+  {
+   "id": "large_lender_originations",
+   "field": "large_lender_originations",
+   "check": "numeric_tolerance",
+   "expected": 127760,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "large_lender_principal_usd",
+   "field": "large_lender_principal_usd",
+   "check": "numeric_tolerance",
+   "expected": 80807070000.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "large_lender_count_share_pct",
+   "field": "large_lender_count_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 31.8306,
+   "critical": true,
+   "atol": 0.0001,
+   "rtol": 0
+  },
+  {
+   "id": "large_lender_dollar_share_pct",
+   "field": "large_lender_dollar_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 47.6112,
+   "critical": false,
+   "atol": 0.0001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_03_t1.naive.large_lender_count_share_pct",
+   "kind": "naive",
+   "tag": "An inner join silently removes applications without annual lender records.",
+   "detect": {
+    "field": "large_lender_count_share_pct",
+    "value": 31.9189,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_03_t1.naive.large_lender_dollar_share_pct",
+   "kind": "naive",
+   "tag": "An inner join silently removes applications without annual lender records.",
+   "detect": {
+    "field": "large_lender_dollar_share_pct",
+    "value": 47.7071,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "large_lender_originations": 127760,
+   "large_lender_principal_usd": 80807070000.0,
+   "large_lender_count_share_pct": 31.8306,
+   "large_lender_dollar_share_pct": 47.6112
+  },
+  "program": "reference/gold.py"
+ }
+}

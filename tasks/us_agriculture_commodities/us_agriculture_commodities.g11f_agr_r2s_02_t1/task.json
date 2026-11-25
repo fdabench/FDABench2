@@ -1,0 +1,41 @@
+{
+ "task_id": "us_agriculture_commodities.g11f_agr_r2s_02_t1",
+ "title": "Iowa and Illinois market comparison",
+ "type": "query",
+ "question": "The lending desk is comparing Iowa and Illinois as agricultural cash-receipt markets for 2023. Show each state's receipts across all commodities in millions of dollars, identify the larger market, and quantify the dollar gap on the same scale.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "iowa_cash_musd": {
+     "type": "number",
+     "desc": "Iowa cash receipts, in millions of dollars.",
+     "critical": true
+    },
+    "illinois_cash_musd": {
+     "type": "number",
+     "desc": "Illinois cash receipts, in millions of dollars.",
+     "critical": false
+    },
+    "receipts_gap_musd": {
+     "type": "number",
+     "desc": "Absolute difference between the markets, in millions of dollars.",
+     "critical": false
+    },
+    "larger_market": {
+     "type": "enum",
+     "desc": "State with the larger cash-receipt market.",
+     "critical": false,
+     "allowed_values": [
+      "Iowa",
+      "Illinois"
+     ]
+    }
+   }
+  }
+ }
+}

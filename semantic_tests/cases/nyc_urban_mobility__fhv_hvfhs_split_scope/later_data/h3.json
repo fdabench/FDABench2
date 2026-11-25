@@ -1,0 +1,7 @@
+{
+ "description": "Late-arriving HVFHS trips for March 2024 (8 rows) and standard FHV trips for March 2024 (5 rows), cloned from existing records of that month.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (CAST(237 AS BIGINT) AS pulocationid) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2024-03' LIMIT 8",
+  "INSERT INTO \"output/datasets/trip_event/raw/fhv/*.parquet\" SELECT * FROM \"output/datasets/trip_event/raw/fhv/*.parquet\" WHERE report_year_month = '2024-03' LIMIT 5"
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "task_id": "ofac_sanctions.g11r_06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports every required slice count.",
+   "fails_when": "fails when the corresponding requirement is missing or uses the wrong denominator."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Uses distinct entities where entity totals are requested.",
+   "fails_when": "fails when the corresponding requirement is missing or uses the wrong denominator."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Filters the requested slice before aggregation.",
+   "fails_when": "fails when the corresponding requirement is missing or uses the wrong denominator."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Keeps source rows separate from entity counts.",
+   "fails_when": "fails when the corresponding requirement is missing or uses the wrong denominator."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Explains the counting grain used for the deliverable.",
+   "fails_when": "fails when the corresponding requirement is missing or uses the wrong denominator."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Preserves source labels for review.",
+   "fails_when": "fails when the corresponding requirement is missing or uses the wrong denominator."
+  }
+ ]
+}

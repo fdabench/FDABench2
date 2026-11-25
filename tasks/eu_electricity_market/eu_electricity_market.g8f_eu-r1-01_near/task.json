@@ -1,0 +1,88 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r1-01_near",
+ "title": "France monthly pumped-storage ledger",
+ "type": "report",
+ "persona_context": "You are a French electricity-market analyst checking the monthly storage ledger.",
+ "question": "The French storage ledger is being prepared for a 2025 monthly control review. Report the monthly storage measures, reconcile the source records, and include annual consumption and total covered hours for review.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "monthly": {
+     "type": "list",
+     "desc": "Provide one row for each 2025 calendar month in numeric order, reporting generation, pumping, net, and pumping-hour measures. The month value is an integer from 1 through 12, and energy amounts are MWh rounded to three decimals. Each item carries the keys consumption_hours, consumption_mwh, generation_mwh, month, net_mwh.",
+     "item_fields": {
+      "consumption_hours": {
+       "type": "number",
+       "desc": "Consumption hours of the item."
+      },
+      "consumption_mwh": {
+       "type": "number",
+       "desc": "Consumption (mwh) of the item."
+      },
+      "generation_mwh": {
+       "type": "number",
+       "desc": "Generation (mwh) of the item."
+      },
+      "month": {
+       "type": "number",
+       "desc": "Month of the item."
+      },
+      "net_mwh": {
+       "type": "number",
+       "desc": "Net (mwh) of the item."
+      }
+     }
+    },
+    "physical_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of all source rows in France's 2025 generation coverage, reported as a whole number."
+    },
+    "logical_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of generation observations represented for France's 2025 coverage, reported as a whole number."
+    },
+    "consumption_total_mwh": {
+     "type": "number",
+     "unit": "MWh",
+     "rounding": "3 decimals",
+     "desc": "Total France monthly Hydro pumped storage consumption energy."
+    },
+    "coverage_hours_total": {
+     "type": "number",
+     "unit": "hours",
+     "rounding": "integer",
+     "desc": "Total covered pumping hours across France’s twelve 2025 months, reported as a whole number."
+    },
+    "duplicate_factor": {
+     "type": "number",
+     "unit": "ratio",
+     "rounding": "3 decimals",
+     "desc": "Ratio of source-row count to represented observation count for France generation coverage."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 21,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

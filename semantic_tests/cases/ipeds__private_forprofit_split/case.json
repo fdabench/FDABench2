@@ -1,0 +1,20 @@
+{
+ "case_id": "ipeds__private_forprofit_split",
+ "space": "ipeds",
+ "def_id": "ipeds.doc.private_forprofit_split",
+ "rule": "A for-profit result must be computed over institutions with control = '3' (private for-profit) only, not over all private institutions (control 2 and 3 pooled).",
+ "quote": "Institutions under private control are further classified as either nonprofit or for-profit.",
+ "doc_path": "output/documents/survey_methodology/08_institutional_groupings_in_ipeds.md",
+ "db": "${DATA_ROOT}/ipeds/output/duckdb/ipeds.duckdb",
+ "tables": [
+  "fact_scorecard_institution"
+ ],
+ "key_cols": [
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Control has distinct nonprofit and for-profit codes; an analyst asked about for-profit schools can easily filter on the 'private' umbrella (control 2 and 3), which shifts the Texas average from ~32.2k to ~37.0k and nationally from ~33.4k to a much higher pooled value."
+ },
+ "definition": "Because private control is explicitly split into nonprofit and for-profit, a for-profit-specific result must use control='3' rather than all private institutions."
+}

@@ -1,0 +1,42 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "artifact_path",
+   "expected": "submission/genre_review_denominator.parquet",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "title_count",
+   "expected": 1,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "genre_relationship_count",
+   "expected": 4,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "total_review_count",
+   "expected": 800,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "reference": {
+  "answer": {
+   "artifact_path": "submission/genre_review_denominator.parquet",
+   "title_count": 1,
+   "genre_relationship_count": 4,
+   "total_review_count": 800
+  },
+  "program": "reference/gold.py"
+ }
+}

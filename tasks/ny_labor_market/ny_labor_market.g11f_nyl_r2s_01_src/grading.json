@@ -1,0 +1,95 @@
+{
+ "det": [
+  {
+   "id": "trigger_average",
+   "field": "trigger_average",
+   "check": "numeric_tolerance",
+   "expected": 179676,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "covered_jobs",
+   "field": "covered_jobs",
+   "check": "numeric_tolerance",
+   "expected": 9380736,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "reconstructed_rate",
+   "field": "reconstructed_rate",
+   "check": "numeric_tolerance",
+   "expected": 1.91,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "filed_rate",
+   "field": "filed_rate",
+   "check": "numeric_tolerance",
+   "expected": 1.91,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_01_src.trap.trigger_average",
+   "kind": "naive",
+   "tag": "single_week_for_trigger",
+   "detect": {
+    "field": "trigger_average",
+    "value": 314211,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_01_src.trap.reconstructed_rate",
+   "kind": "naive",
+   "tag": "single_week_for_trigger",
+   "detect": {
+    "field": "reconstructed_rate",
+    "value": 3.34,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "covered_jobs": 9380736,
+   "filed_rate": 1.91,
+   "reconstructed_rate": 1.91,
+   "trigger_average": 179676
+  },
+  "naive": {
+   "covered_jobs": 9380736,
+   "filed_rate": 1.91,
+   "reconstructed_rate": 3.34,
+   "trigger_average": 314211
+  },
+  "fingerprints": {
+   "reconstructed_rate": {
+    "context": "ETA 539 report weeks 2020-03-28 through 2020-03-28; current continued claims substituted for the trigger average",
+    "correct": 1.91,
+    "naive": 3.34,
+    "tol": 0.01
+   },
+   "trigger_average": {
+    "context": "ETA 539 report weeks 2020-03-28 through 2020-03-28; current continued claims substituted for the trigger average",
+    "correct": 179676,
+    "naive": 314211,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

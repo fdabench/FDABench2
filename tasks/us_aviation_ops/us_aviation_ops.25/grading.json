@@ -1,0 +1,107 @@
+{
+ "det": [
+  {
+   "field": "audit_weather_observation_rows",
+   "check": "numeric_tolerance",
+   "expected": 325783,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "evidence_path",
+   "check": "field_equals",
+   "expected": "submission/weather_event_evidence.csv",
+   "critical": true
+  },
+  {
+   "field": "precipitation_event_share",
+   "check": "numeric_tolerance",
+   "expected": 0.116866,
+   "atol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "qualified_visibility_count",
+   "check": "numeric_tolerance",
+   "expected": 877,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.25.drop_trace_events",
+   "ku_id": "us_aviation_ops.weather_trace_precipitation",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "precipitation_event_share",
+    "value": 0.0614949215,
+    "atol": 1e-09
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.25.numeric_visibility_cast",
+   "ku_id": "us_aviation_ops.weather_visibility_qualifiers",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "qualified_visibility_count",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "audit_weather_observation_rows": 325783,
+   "evidence_path": "submission/weather_event_evidence.csv",
+   "precipitation_event_share": 0.116866,
+   "qualified_visibility_count": 877
+  },
+  "cross_check": "agree:runtime-derived wrapper and legacy calculation",
+  "fingerprints": {
+   "weather_observation_rows": {
+    "correct": 325783,
+    "naive": null,
+    "tol": 0,
+    "context": "observations"
+   },
+   "numeric_precipitation_events": {
+    "correct": 20034,
+    "naive": null,
+    "tol": 0,
+    "context": "precipitation events"
+   },
+   "trace_precipitation_events": {
+    "correct": 18039,
+    "naive": 0,
+    "tol": 0,
+    "context": "trace events"
+   },
+   "precipitation_event_rows": {
+    "correct": 38073,
+    "naive": 20034,
+    "tol": 0,
+    "context": "event rows"
+   },
+   "precipitation_event_share": {
+    "correct": 0.11686613481980336,
+    "naive": 0.061494921466129296,
+    "tol": 1e-09,
+    "context": "fraction"
+   },
+   "qualified_visibility_rows": {
+    "correct": 877,
+    "naive": 0,
+    "tol": 0,
+    "context": "visibility observations"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

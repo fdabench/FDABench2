@@ -1,0 +1,81 @@
+{
+ "det": [
+  {
+   "field": "average_departure_difference",
+   "check": "numeric_tolerance",
+   "expected": 12.8427,
+   "atol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "eligible_flights",
+   "check": "numeric_tolerance",
+   "expected": 20652489,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "review_scope_rows",
+   "check": "numeric_tolerance",
+   "expected": 20928579,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "missing_departure_rows",
+   "check": "numeric_tolerance",
+   "expected": 276090,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.signed_departure_clamped",
+   "ku_id": "us_aviation_ops.delay_signed_vs_minutes",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "average_departure_difference",
+    "value": 16.1401,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.cancelled_departure_zero_fill",
+   "ku_id": "us_aviation_ops.cancelled_delay_missing",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "average_departure_difference",
+    "value": 12.6733,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.cancelled_departure_in_denominator",
+   "ku_id": "us_aviation_ops.cancelled_delay_missing",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "eligible_flights",
+    "value": 20928579,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "average_departure_difference": 12.8427,
+   "eligible_flights": 20652489,
+   "missing_departure_rows": 276090,
+   "review_scope_rows": 20928579
+  },
+  "cross_check": "agree:runtime-derived wrapper and legacy calculation",
+  "program": "reference/gold.py"
+ }
+}

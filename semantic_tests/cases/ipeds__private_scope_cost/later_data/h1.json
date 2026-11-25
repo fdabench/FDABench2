@@ -1,0 +1,6 @@
+{
+ "description": "Three new California private for-profit institutions enter the snapshot (cloned from existing CA for-profit rows with numeric cost, new unitids, cost set to a value already present in the column). Changes the inclusive private mean for CA; the nonprofit-only naive mean is unaffected.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('99' || unitid AS unitid, '27153' AS cost_attendance) FROM fact_scorecard_institution WHERE state = 'CA' AND control = '3' AND TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL ORDER BY unitid LIMIT 3"
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "det": [
+  {
+   "field": "awaiting_emergence_acres",
+   "check": "numeric_tolerance",
+   "expected": 4061000,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "awaiting_planting_acres",
+   "check": "numeric_tolerance",
+   "expected": 2882000,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "emerged_acres",
+   "check": "numeric_tolerance",
+   "expected": 6157000,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "planning_acres",
+   "check": "numeric_tolerance",
+   "expected": 13100000,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_12.trap.awaiting_emergence_acres",
+   "ku_id": "us_agriculture_commodities.crop_progress_percentage_scale",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "awaiting_emergence_acres",
+    "value": 406100000,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_12.trap.awaiting_planting_acres",
+   "ku_id": "us_agriculture_commodities.crop_progress_percentage_scale",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "awaiting_planting_acres",
+    "value": -1008700000,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_12.trap.emerged_acres",
+   "ku_id": "us_agriculture_commodities.crop_progress_percentage_scale",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "emerged_acres",
+    "value": 615700000,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "awaiting_emergence_acres": 4061000,
+   "awaiting_planting_acres": 2882000,
+   "emerged_acres": 6157000,
+   "planning_acres": 13100000
+  },
+  "program": "reference/gold.py"
+ }
+}

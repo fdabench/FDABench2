@@ -1,0 +1,6 @@
+{
+ "description": "The loader re-delivers one July-2024 hour, adding a sixth physical copy of every series for 2024-07-20T12:00:00Z (identical values). Logical totals must not change.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * FROM (SELECT DISTINCT * FROM energycharts_de WHERE ts_utc = '2024-07-20T12:00:00Z') LIMIT 20"
+ ]
+}

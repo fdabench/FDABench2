@@ -1,0 +1,80 @@
+{
+ "task_id": "us_aviation_ops.21",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The cohort profile interprets zero cruising_speed_mph as unavailable coverage within each registry age band.",
+   "fails_when": "Fails when zero values are treated as usable speed observations."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Age cohorts are formed from registry year_mfr, with null manufacturing years retained in an explicit unknown band.",
+   "fails_when": "Fails when undated registry rows are discarded or assigned to an arbitrary age band."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Each cohort reports its registry population, zero-speed population, and zero-speed share as separate quantities.",
+   "fails_when": "Fails when the profile gives only a single fleet-wide sentinel count or combines zero and usable rows."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Registry records are joined to dim_aircraft_model before speed availability is classified.",
+   "fails_when": "Fails when model attributes are inferred without the registry-model key match."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The snapshot date is taken from the loaded registry data and the scope is labeled current_snapshot_only.",
+   "fails_when": "Fails when a single dated snapshot is presented as a historical series."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The zero-speed share denominator is the full registry-row count within each age band.",
+   "fails_when": "Fails when the denominator excludes zero-speed rows or uses only linked model types."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The appendix distinguishes manufacturing-age coverage from the model table’s speed-availability sentinel.",
+   "fails_when": "Fails when the sentinel is described as an aircraft age or a measured performance value."
+  }
+ ]
+}

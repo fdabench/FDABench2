@@ -1,0 +1,41 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_03_src",
+ "title": "New-orders response audit",
+ "type": "compute",
+ "question": "The manufacturing council is checking its December 2020 new-orders dashboard against the Empire State survey's current historical data. Can you return the published seasonally adjusted new-orders diffusion index alongside the percentages reporting higher, lower and unchanged orders?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "new_orders_balance": {
+     "type": "number",
+     "desc": "Published new-orders diffusion index.",
+     "critical": true,
+     "unit": "index points"
+    },
+    "higher_orders_pct": {
+     "type": "number",
+     "desc": "Respondents reporting higher orders.",
+     "critical": false,
+     "unit": "percent"
+    },
+    "lower_orders_pct": {
+     "type": "number",
+     "desc": "Respondents reporting lower orders.",
+     "critical": false,
+     "unit": "percent"
+    },
+    "unchanged_orders_pct": {
+     "type": "number",
+     "desc": "Respondents reporting unchanged orders.",
+     "critical": false,
+     "unit": "percent"
+    }
+   }
+  }
+ }
+}

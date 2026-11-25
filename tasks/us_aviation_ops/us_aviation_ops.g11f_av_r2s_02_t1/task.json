@@ -1,0 +1,44 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_02_t1",
+ "title": "Texas normal-operation outreach budget",
+ "type": "query",
+ "question": "We are budgeting a Texas outreach campaign for standard-certified aircraft approved for normal operations in the supplied FAA snapshot. Allow $25 per aircraft and one briefing session for every 40 aircraft, rounding sessions up. How many aircraft and distinct models are involved, and what mailing budget and session count should we plan?",
+ "deliverable": {
+  "kind": "answer",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "outreach_aircraft": {
+     "type": "number",
+     "desc": "Texas aircraft eligible for the outreach campaign.",
+     "unit": "aircraft",
+     "rounding": "integer",
+     "critical": true
+    },
+    "outreach_models": {
+     "type": "number",
+     "desc": "Distinct aircraft model codes represented in the outreach group.",
+     "unit": "models",
+     "rounding": "integer",
+     "critical": false
+    },
+    "mailing_budget_usd": {
+     "type": "number",
+     "desc": "Mailing budget for the eligible aircraft.",
+     "unit": "USD",
+     "rounding": "four decimal places",
+     "critical": false
+    },
+    "briefing_sessions": {
+     "type": "number",
+     "desc": "Briefing sessions needed for the outreach group.",
+     "unit": "sessions",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

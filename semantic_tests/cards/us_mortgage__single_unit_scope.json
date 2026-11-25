@@ -1,0 +1,113 @@
+{
+ "card_id": "us_mortgage__single_unit_scope",
+ "space": "us_mortgage",
+ "key_cols": [
+  "activity_year"
+ ],
+ "metric": {
+  "name": "HMDA one-unit applications by activity year",
+  "description": "For one HMDA activity year: the number of distinct mortgage applications recorded in fact_hmda_applications whose property has exactly one dwelling unit, i.e. the matched dim_property row has total_units '1'. Each qualifying application contributes exactly 1, so the value is the size of the one-unit application segment for that year.",
+  "unit": "applications (count of distinct applications, emitted as DOUBLE)",
+  "grain": [
+   {
+    "column": "activity_year",
+    "meaning": "The application's HMDA activity year, taken from fact_hmda_applications.activity_year, converted to text (VARCHAR) and stripped of leading/trailing blanks. One output row per distinct trimmed year value, ordered by activity_year; a NULL activity_year forms its own output row."
+   }
+  ],
+  "tables": [
+   "fact_hmda_applications",
+   "dim_property"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Count applications, not raw rows. Before aggregating, the code keeps one row per distinct pair (application_id, activity_year) — application_id taken as text — and then counts the remaining rows per year. The value is therefore the number of distinct application_ids in that activity year with a one-unit property: duplicate fact rows for the same application, or one application matching several dim_property rows, still count as 1; the same application_id appearing in two different activity years is counted once in each year.",
+   "misreading": "An analyst would plausibly take a plain COUNT(*) over the joined rows, inflating the metric when fact_hmda_applications contains duplicate application rows or when one application matches several property records; or they would deduplicate application_id across all years, wrongly dropping applications that legitimately reappear in a later year.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Applications are linked to properties by exact equality of fact_hmda_applications.property_id and dim_property.property_id (inner join). Applications with a NULL property_id or with no row in dim_property are silently excluded and can never be counted as one-unit. If dim_property holds several rows for the same property_id, the application qualifies as one-unit whenever at least one of those rows has total_units '1'; the deduplication of r1 keeps its contribution to a single count.",
+   "misreading": "An analyst would plausibly LEFT JOIN dim_property and keep unmatched applications in scope (e.g. coalescing missing total_units), or assume property_id is unique in dim_property so that a conflicting multi-unit row for the same property would disqualify the application; they would also assume the metric's base population is every row of fact_hmda_applications rather than only applications with a matching property record.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The one-unit segment is defined strictly as dim_property.total_units equal to the literal '1'. total_units is compared as text: the value is converted to VARCHAR and stripped of leading/trailing blanks before the comparison, so ' 1 ' qualifies while '01', '1.0' or any other representation does not; NULL or blank total_units never qualifies. HMDA codes '2', '3' and '4' (two-, three- and four-unit properties) are separate multi-unit categories and are NOT part of the one-unit scope — 'one-unit' must not be widened to the familiar '1-to-4 units' HMDA grouping.",
+   "misreading": "An analyst would plausibly read 'one-unit' as the '1-to-4 units' segment and include total_units '2', '3', '4', or compare total_units as a number (e.g. total_units <= 4 or = 1), which would wrongly add multi-family applications; they might also skip the text cast and trim and mishandle entries like ' 1 ' or '01'.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "JOIN property AS p ON p.property_id = a.property_id",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "p.total_units = '1'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m02",
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

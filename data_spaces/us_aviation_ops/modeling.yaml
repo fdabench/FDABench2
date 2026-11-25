@@ -1,0 +1,371 @@
+scenario_id: us_aviation_ops
+objective: >
+  Maintain a relation-friendly public US aviation-operations data
+  foundation. BTS On-Time monthly is the primary fact anchor at
+  flight grain. Snapshot dimensions for airport (FAA NASR), aircraft
+  (FAA Registry), carrier (BTS L_UNIQUE_CARRIERS) provide stable
+  joins. NOAA LCD hourly weather joins to flight events at
+  (airport_icao, scheduled_dep_local_hour). T-100 Segment provides
+  carrier-segment-month traffic rollups; NTSB events bind to flights
+  at (n_number, event_date) when an investigation maps a specific
+  aircraft on a specific date. DOT ATCR PDFs are time-bound regulatory
+  context (weak join).
+
+time_scope:
+  start: "2023-01"
+  end: "2026-02"
+  last_extracted: null
+
+anchor_model:
+  primary_source: bts_ontime
+  primary_keys:
+    flight: [op_unique_carrier, op_carrier_fl_num, fl_date, origin, dest]
+    airport: [airport_icao]
+    aircraft: [n_number]
+    carrier: [unique_carrier]
+    weather_station: [station_id]
+    segment: [unique_carrier, origin, dest, year, month, aircraft_type]
+    safety_event: [ntsb_no]
+    document_atcr: [report_year, report_month]
+  supporting_modules:
+    - flight_event             # bts_ontime
+    - segment_traffic          # bts_t100_segment
+    - airport_metric           # faa_nasr_airports
+    - weather_observations     # noaa_lcd_airport
+    - aircraft_dimension       # faa_aircraft_registry
+    - carrier_dimension        # bts_carrier_decode
+    - regulation_documents     # dot_atcr_monthly
+    - safety_events            # ntsb_aviation_events
+
+core_entities:
+
+  - name: flight
+    natural_keys: [op_unique_carrier, op_carrier_fl_num, fl_date, origin, dest]
+    surrogate_key: flight_pk
+    notes:
+      - >
+        One row per scheduled flight per day. A small fraction of flights
+        are cancelled; cancelled rows have null actual_dep / actual_arr
+        but retain the natural key so the row count = scheduled count.
+
+  - name: airport
+    natural_keys: [airport_icao]
+    alternate_keys: [airport_iata, location_identifier]
+    surrogate_key: airport_pk
+    scd_type: snapshot
+    notes:
+      - >
+        Snapshot only — FAA NASR cycle taken once. Airport coordinate /
+        runway changes mid-period (e.g. SLC south concourse opening,
+        DEN gate renumbering) are NOT versioned in this foundation.
+        See notes/task_design_hooks.md Hook 2.
+
+  - name: aircraft
+    natural_keys: [n_number]
+    alternate_keys: [serial_number, mfr_mdl_code]
+    surrogate_key: aircraft_pk
+    scd_type: snapshot
+    notes:
+      - >
+        FAA Registry is a current snapshot; aircraft re-registered or
+        sold during the time_scope window will not appear under their
+        prior tail or operator. flight_event_bts_ontime preserves the raw
+        tail_num so an agent can detect when fact.tail_num joins to
+        zero registry rows. See notes/task_design_hooks.md Hook 1.
+
+  - name: carrier
+    natural_keys: [unique_carrier]
+    alternate_keys: [carrier_name, iata_carrier_code]
+    surrogate_key: carrier_pk
+
+  - name: weather_station
+    natural_keys: [station_id]
+    alternate_keys: [airport_icao]
+    surrogate_key: station_pk
+    notes:
+      - >
+        25-station hub list defined in scripts/noaa_lcd_airport.py.
+        Bridge from station_id → airport_icao is hardcoded in the
+        script (USAF + WBAN ↔ ICAO).
+
+  - name: segment
+    natural_keys: [unique_carrier, origin, dest, year, month, aircraft_type, service_class]
+    surrogate_key: segment_pk
+    notes:
+      - >
+        Many-to-many between carrier ↔ origin ↔ dest within a month;
+        primary key includes aircraft_type because the same carrier
+        may operate the same OD with multiple aircraft types in a month.
+
+  - name: safety_event
+    natural_keys: [ntsb_no]
+    alternate_keys: [event_id]
+    surrogate_key: safety_event_pk
+
+  - name: document_atcr
+    natural_keys: [report_year, report_month]
+    surrogate_key: document_atcr_pk
+
+facts:
+
+  - name: flight_event_bts_ontime
+    grain: one row per scheduled flight (op_unique_carrier, op_carrier_fl_num, fl_date, origin, dest)
+    time_key: fl_date
+    fks:
+      - { column: Reporting_Airline, ref: dim_carrier.unique_carrier, strength: strong }
+      - { column: origin, ref: dim_airport.airport_iata, strength: moderate }
+      - { column: dest, ref: dim_airport.airport_iata, strength: moderate }
+      - { column: Tail_Number, ref: dim_aircraft_registry.n_number, strength: moderate, via: strip_leading_N }
+    measures:
+      - dep_delay_minutes
+      - arr_delay_minutes
+      - taxi_out_minutes
+      - taxi_in_minutes
+      - actual_elapsed_time_minutes
+      - air_time_minutes
+      - distance_miles
+      - cancelled_flag
+      - diverted_flag
+      - carrier_delay_minutes
+      - weather_delay_minutes
+      - nas_delay_minutes
+      - security_delay_minutes
+      - late_aircraft_delay_minutes
+    notes:
+      - >
+        Source columns kept as strings on ingest per modeling-rules.md.
+        Cancelled rows leave actual_dep / actual_arr / taxi_* / delay
+        columns as the source-blank value (preserved as ""). Downstream
+        analysis decides cast policy.
+
+  - name: fact_t100_segment
+    grain: (unique_carrier, origin, dest, aircraft_type, service_class, year, month)
+    time_key: [year, month]
+    materialized: false
+    materialization_status: needs_human
+    source_url: https://www.transtats.bts.gov/Tables.asp?DB_ID=111
+    fks:
+      - { column: unique_carrier, ref: dim_carrier.unique_carrier, strength: moderate }
+      - { column: origin, ref: dim_airport.airport_iata, strength: strong }
+      - { column: dest, ref: dim_airport.airport_iata, strength: strong }
+      - { column: aircraft_type, ref: dim_aircraft_model.aircraft_type_code, strength: weak }
+    measures:
+      - departures_performed
+      - departures_scheduled
+      - payload_pounds
+      - seats
+      - passengers
+      - freight_pounds
+      - mail_pounds
+      - distance_miles
+      - ramp_to_ramp_minutes
+      - air_time_minutes
+
+  - name: fact_weather_hourly
+    grain: (station_id, observation_datetime_utc)
+    time_key: observation_datetime_utc
+    materialized: true
+    materialized_paths:
+      - output/datasets/weather/tables/fact_weather_hourly/year=2023/fact_weather_hourly_2023.parquet
+      - output/datasets/weather/tables/fact_weather_hourly/year=2024/fact_weather_hourly_2024.parquet
+      - output/datasets/weather/tables/fact_weather_hourly/year=2025/fact_weather_hourly_2025.parquet
+    source_url: https://www.ncei.noaa.gov/data/local-climatological-data/
+    fks:
+      - { column: station_id, ref: dim_weather_station.station_id, strength: strong }
+    measures:
+      - hourly_dry_bulb_temperature_f
+      - hourly_wind_speed_mph
+      - hourly_visibility_miles
+      - hourly_precipitation_inches
+      - hourly_sky_conditions
+      - hourly_present_weather_type
+    notes:
+      - >
+        NOAA LCD packages multiple report types per CSV (FM-12, FM-15,
+        SOM, SOD). Ingest preserves all rows with REPORT_TYPE column.
+        Downstream filters to FM-15 (METAR) for routine hourly join.
+
+  - name: fact_safety_event
+    grain: one row per NTSB investigation (ntsb_no)
+    time_key: event_date
+    fks:
+      - { column: n_number, ref: dim_aircraft_registry.n_number, strength: moderate }
+      - { column: airport_id, ref: dim_airport.location_identifier, strength: weak }
+    measures:
+      - injury_total_serious
+      - injury_total_minor
+      - injury_total_fatal
+      - aircraft_damage_level
+      - probable_cause_status
+
+dimensions:
+
+  - name: dim_airport
+    grain: one row per FAA-identified airport (airport_icao)
+    snapshot_only: true
+    columns:
+      - airport_icao
+      - airport_iata
+      - location_identifier
+      - airport_name
+      - city
+      - state
+      - county
+      - latitude
+      - longitude
+      - elevation_ft
+      - runway_count
+      - longest_runway_ft
+      - arff_index
+      - facility_type
+
+  - name: dim_aircraft_registry
+    grain: one row per registered N-number
+    snapshot_only: true
+    columns:
+      - n_number
+      - serial_number
+      - mfr_mdl_code
+      - eng_mfr_mdl_code
+      - year_mfr
+      - type_registration_code
+      - registrant_name
+      - registrant_state
+      - registration_date
+      - airworthiness_date
+      - certification_class
+
+  - name: dim_aircraft_model
+    grain: one row per (mfr_mdl_code) from FAA ACFTREF
+    columns:
+      - mfr_mdl_code
+      - manufacturer_name
+      - model_name
+      - aircraft_type_code      # FAA "type aircraft" code (1..9)
+      - aircraft_category_code  # 0..6
+      - engine_count
+      - seat_count
+
+  - name: dim_carrier
+    grain: one row per unique_carrier
+    columns:
+      - unique_carrier
+      - carrier_name
+      - iata_carrier_code
+      - icao_carrier_code
+      - carrier_first_year_seen
+      - carrier_last_year_seen
+
+  - name: dim_weather_station
+    grain: one row per (station_id) ↔ airport bridge
+    columns:
+      - station_id
+      - airport_icao
+      - station_name
+      - latitude
+      - longitude
+      - elevation_m
+
+  - name: dim_document_atcr
+    grain: one row per ATCR monthly issue (report_year, report_month)
+    columns:
+      - report_year
+      - report_month
+      - report_title
+      - publish_date
+      - source_url
+      - wayback_url
+      - bytes
+      - sha16
+      - retrieved_at
+
+join_map:
+  flight_to_carrier: { fact: flight_event_bts_ontime, key: Reporting_Airline, dim: dim_carrier, dim_key: unique_carrier, strength: strong }
+  flight_to_origin_airport: { fact: flight_event_bts_ontime, key: origin, dim: dim_airport, dim_key: airport_iata, strength: moderate }
+  flight_to_dest_airport: { fact: flight_event_bts_ontime, key: dest, dim: dim_airport, dim_key: airport_iata, strength: moderate }
+  flight_to_aircraft: { fact: flight_event_bts_ontime, key: Tail_Number, transform: strip_leading_N, dim: dim_aircraft_registry, dim_key: n_number, strength: moderate }
+  flight_to_weather_origin: { fact: flight_event_bts_ontime, key: [origin, fl_date, scheduled_dep_local], dim: fact_weather_hourly, dim_key: [airport_icao_via_dim, observation_datetime_utc], strength: moderate }
+  segment_to_carrier: { fact: fact_t100_segment, key: unique_carrier, dim: dim_carrier, dim_key: unique_carrier, strength: moderate }
+  safety_event_to_aircraft: { fact: fact_safety_event, key: n_number, dim: dim_aircraft_registry, dim_key: n_number, strength: moderate }
+  atcr_to_time:
+    dim: dim_document_atcr
+    key: [report_year, report_month]
+    maps_to: flight_event_bts_ontime.FlightDate.covered_month_from_pdf_section
+    strength: weak
+    source_document: output/documents/regulation/dot_atcr_monthly/raw/atcr-2023-01.pdf
+    note: >
+      ATCR report_year/report_month are issue-month fields. The cited January
+      2023 ATCR labels flight-delay coverage as November 2022, so same-month
+      FlightDate joins are invalid; derive the covered month from PDF section
+      labels before joining.
+
+stage1_land_us_aviation_ops:
+  audit_files:
+    summary: output/audit/stage1_land_us_aviation_ops.json
+    review_cards: output/audit/stage1_review_cards_us_aviation_ops.json
+    detail: output/audit/stage1_land_us_aviation_ops.detail.json
+  crosswalk_tables:
+    - name: xw_airport_codes
+      materialized_in: output/duckdb/us_aviation_ops.duckdb
+      exported_csv: output/datasets/crosswalks/xw_airport_codes.csv
+      basis: existing dim_airport + dim_weather_station columns already carry IATA, ICAO, and FAA location identifiers
+      cardinality: M:1 for fact/station code to airport-code dimension lookups
+    - name: xw_airline_codes
+      materialized_in: output/duckdb/us_aviation_ops.duckdb
+      exported_csv: output/datasets/crosswalks/xw_airline_codes.csv
+      basis: existing dim_carrier carries BTS/IATA carrier code and ICAO carrier designator
+      cardinality: M:1 from flight reporting carrier code to carrier ICAO designator
+    - name: xw_us_state_codes
+      materialized_in: output/duckdb/us_aviation_ops.duckdb
+      exported_csv: output/datasets/crosswalks/xw_us_state_codes.csv
+      basis: US Census ANSI/FIPS state and territory code list
+      cardinality: M:N for table-internal state abbreviation/FIPS/name semantic comparisons
+  crosswalk_decisions:
+    kept:
+      - edge: [dim_airport.airport_iata, dim_weather_station.airport_icao]
+        via: xw_airport_codes
+        cardinality: M:1
+        coverage: 1.0
+      - edge: [dim_airport.airport_icao, dim_weather_station.airport_iata]
+        via: xw_airport_codes
+        cardinality: M:1
+        coverage: 1.0
+      - edge: [dim_airport.location_identifier, dim_weather_station.airport_iata]
+        via: xw_airport_codes
+        cardinality: M:1
+        coverage: 1.0
+      - edge: [dim_carrier.icao_carrier_code, flight_event_bts_ontime.IATA_CODE_Reporting_Airline]
+        via: xw_airline_codes
+        cardinality: M:1
+        coverage: 1.0
+      - edge: [dim_carrier.icao_carrier_code, flight_event_bts_ontime.Reporting_Airline]
+        via: xw_airline_codes
+        cardinality: M:1
+        coverage: 1.0
+      - edge_group: flight_event_bts_ontime state abbreviation/FIPS/name crosswalk candidates
+        via: xw_us_state_codes
+        cardinality: M:N
+        coverage_range: [0.998794, 0.999873]
+        count: 12
+    dropped_partial:
+      - edge_group: flight Origin/Dest/Div1Airport IATA codes to 25-airport dim_airport/dim_weather_station ICAO or FAA location identifiers
+        via: xw_airport_codes
+        coverage_range: [0.366427, 0.583755]
+        count: 9
+        reason: child fact/diversion airport universe is broader than the 25-hub snapshot dimensions; not counted as dependency
+  prune:
+    schema_match:
+      kept: 0
+      pruned: 5
+      rule: generic airport_id/state_name/carrier-code table-internal matches were removed despite high overlap because they are not meaningful dependencies
+    series:
+      kept_groups: 48
+      pruned_edges: 133
+      rule: kept only same-source snapshot/version/date-token groups; pruned parent-html linked PDFs and same source_id bundles without a true series stem
+  review_cards:
+    count: 556
+    includes:
+      - low-confidence embedding SAME_SEMANTIC_TYPE rows
+      - fuzzy document relatedness rows
+      - DROPPED_PARTIAL crosswalk rows
+      - schema/series pruning boundary rows

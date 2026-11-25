@@ -1,0 +1,162 @@
+{
+ "det": [
+  {
+   "field": "deficit_plants",
+   "check": "numeric_tolerance",
+   "expected": 27,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "follow_up_plants",
+   "check": "list_exact",
+   "expected": [
+    {
+     "net_excess_mwh": 262941.0,
+     "plant_id_eia": 55470
+    },
+    {
+     "net_excess_mwh": 126021.0,
+     "plant_id_eia": 4937
+    },
+    {
+     "net_excess_mwh": 121724.03,
+     "plant_id_eia": 55154
+    },
+    {
+     "net_excess_mwh": 98483.67,
+     "plant_id_eia": 56806
+    },
+    {
+     "net_excess_mwh": 48539.41,
+     "plant_id_eia": 55172
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "gross_generation_mwh",
+   "check": "numeric_tolerance",
+   "expected": 38377111.46,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "field": "matched_plants",
+   "check": "numeric_tolerance",
+   "expected": 128,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "net_excess_mwh",
+   "check": "numeric_tolerance",
+   "expected": 754770.991,
+   "critical": false,
+   "atol": 0.001
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g8f_pw-r2-04_target.deficit_plants",
+   "ku_id": "us_power_sector.doc.epa_operating_time_fraction",
+   "kind": "naive",
+   "tag": "deficit_plants",
+   "detect": {
+    "field": "deficit_plants",
+    "value": 16,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g8f_pw-r2-04_target.follow_up_plants",
+   "ku_id": "us_power_sector.doc.epa_operating_time_fraction",
+   "kind": "naive",
+   "tag": "follow_up_plants",
+   "detect": {
+    "field": "follow_up_plants",
+    "value": [
+     {
+      "net_excess_mwh": 262941.0,
+      "plant_id_eia": 55470
+     },
+     {
+      "net_excess_mwh": 126021.0,
+      "plant_id_eia": 4937
+     },
+     {
+      "net_excess_mwh": 121688.0,
+      "plant_id_eia": 55154
+     },
+     {
+      "net_excess_mwh": 97747.0,
+      "plant_id_eia": 56806
+     },
+     {
+      "net_excess_mwh": 48409.0,
+      "plant_id_eia": 55172
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g8f_pw-r2-04_target.gross_generation_mwh",
+   "ku_id": "us_power_sector.doc.epa_operating_time_fraction",
+   "kind": "naive",
+   "tag": "gross_generation_mwh",
+   "detect": {
+    "field": "gross_generation_mwh",
+    "value": 38495516.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g8f_pw-r2-04_target.net_excess_mwh",
+   "ku_id": "us_power_sector.doc.epa_operating_time_fraction",
+   "kind": "naive",
+   "tag": "net_excess_mwh",
+   "detect": {
+    "field": "net_excess_mwh",
+    "value": 733061.186,
+    "atol": 0.001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "deficit_plants": 27,
+   "follow_up_plants": [
+    {
+     "net_excess_mwh": 262941.0,
+     "plant_id_eia": 55470
+    },
+    {
+     "net_excess_mwh": 126021.0,
+     "plant_id_eia": 4937
+    },
+    {
+     "net_excess_mwh": 121724.03,
+     "plant_id_eia": 55154
+    },
+    {
+     "net_excess_mwh": 98483.67,
+     "plant_id_eia": 56806
+    },
+    {
+     "net_excess_mwh": 48539.41,
+     "plant_id_eia": 55172
+    }
+   ],
+   "gross_generation_mwh": 38377111.46,
+   "matched_plants": 128,
+   "net_excess_mwh": 754770.991
+  },
+  "cross_check": "Runtime query with separately executed wrong interpretation; independent factory verification recorded in acceptance report.",
+  "program": "reference/gold.py"
+ }
+}

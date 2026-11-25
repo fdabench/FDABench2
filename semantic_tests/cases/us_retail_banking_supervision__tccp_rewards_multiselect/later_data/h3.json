@@ -1,0 +1,7 @@
+{
+ "description": "Adds 5 national top-25 rows with travel/other rewards only (no cashback) and 2 regional rows with cashback combined with travel rewards.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * FROM fact_cc_terms_survey WHERE \"Rewards\" = 'Travel-related rewards; Other rewards' AND \"Issued by Top 25 Institution\" = 'True' AND \"Availability of Credit Card Plan\" = 'National' ORDER BY \"Institution Name\", \"Product Name\" LIMIT 5",
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Cashback rewards; Travel-related rewards' AS \"Rewards\") FROM fact_cc_terms_survey WHERE \"Availability of Credit Card Plan\" = 'Regional' AND \"Rewards\" = 'Cashback rewards' ORDER BY \"Institution Name\", \"Product Name\" LIMIT 2"
+ ]
+}

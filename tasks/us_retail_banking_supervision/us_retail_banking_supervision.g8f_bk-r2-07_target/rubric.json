@@ -1,0 +1,92 @@
+{
+ "task_id": "us_retail_banking_supervision.g8f_bk-r2-07_target",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The CMP population is restricted to completion dates in the requested interval and the answer counts distinct document numbers after the CMP filter.",
+   "fails_when": "Fails when the answer includes non-CMP records or treats every source row as a separate document."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The penalty total is reconciled at document grain using one penalty amount per document before the state and institution summaries are made.",
+   "fails_when": "Fails when the total is summed over repeated subject rows without a document-level reconciliation."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The state schedule reports document counts, penalty totals, and institution counts in a deterministic penalty-descending order.",
+   "fails_when": "Fails when the schedule omits a state, orders by an unrelated measure, or supplies only a count without the penalty total."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The institution schedule contains exactly the five largest document-level penalty concentrations with names, document counts, and totals.",
+   "fails_when": "Fails when the schedule is built from source-row amounts or does not contain the five highest institution totals."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow joins OCC charter numbers to dim_bank_institution charter_number after collapsing the CMP rows by document number.",
+   "fails_when": "Fails when the bank directory join is skipped, uses a different key, or is performed before document-level collapse."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow keeps unmatched charter documents visible and counts them separately from matched institutions.",
+   "fails_when": "Fails when an inner join silently drops unmatched documents or reports every document as directory-matched without checking."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reconciliation share uses excess CMP source rows beyond the first DocumentNumber row divided by all filtered CMP source rows.",
+   "fails_when": "Fails when the duplicate fraction uses distinct documents as its denominator or is set to zero without a grouping check."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation distinguishes a subject-row duplicate from a second enforcement document and states why the directory reconciliation supports the concentration memo.",
+   "fails_when": "Fails when repeated subject rows are interpreted as separate penalties or the join result is presented without its operational implication."
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "content_interaction_movielens_small",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"content_interaction_movielens_small\" VALUES ('98961', NULL, NULL, 'movielens_small', NULL, NULL, '29', '4.5', NULL, NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "content_interaction_movielens_small",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"content_interaction_movielens_small\" VALUES ('2001', NULL, NULL, 'movielens_small', NULL, NULL, '68', '3.0', NULL, NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "content_interaction_movielens_small",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"content_interaction_movielens_small\" VALUES ('98961', NULL, NULL, 'movielens_small', NULL, NULL, '29', NULL, '1362016565', '\"artsy\"')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "invariance",
+  "table": "content_interaction_movielens_small",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"content_interaction_movielens_small\" VALUES ('98961', NULL, NULL, 'movielens_small', NULL, NULL, '29', NULL, '1362016565', '1900s')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "content_interaction_movielens_small",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"content_interaction_movielens_small\" VALUES ('98961', NULL, NULL, 'movielens_small', NULL, NULL, '29', '4.5', '1362016565', NULL)"
+  ],
+  "expected_diff": {
+   "ALL": [
+    3.501556983616962,
+    3.5015668851711177
+   ],
+   "2013": [
+    3.8774038461538463,
+    3.8777777777777778
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "content_interaction_movielens_small",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"content_interaction_movielens_small\" VALUES ('98961', NULL, NULL, 'movielens_small', NULL, NULL, '29', '0.5', '1362016565', NULL)"
+  ],
+  "expected_diff": {
+   "ALL": [
+    3.501556983616962,
+    3.501527217192102
+   ],
+   "2013": [
+    3.8774038461538463,
+    3.8753753753753752
+   ]
+  }
+ },
+ {
+  "tid": "t06",
+  "kind": "invariance",
+  "table": "content_interaction_movielens_small",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"content_interaction_movielens_small\" VALUES ('2001', NULL, NULL, 'movielens_small', NULL, NULL, '68', NULL, '1230497781', '\"artsy\"')"
+  ],
+  "expected_diff": {}
+ }
+]

@@ -1,0 +1,275 @@
+{
+ "card_id": "ofac_sanctions__paypal_half_only",
+ "space": "ofac_sanctions",
+ "key_cols": [
+  "respondent_name",
+  "year"
+ ],
+ "metric": {
+  "name": "OFAC base penalty for PayPal, Inc.'s Cuba (CACR) transaction set",
+  "description": "One value is the OFAC base penalty, in US dollars, for the Cuba (CACR, 31 CFR part 515) transaction set in the PayPal, Inc. enforcement case for that year: because that set was voluntarily self-disclosed and non-egregious, the base penalty is one-half of the set's transaction value (a $19,344.89 transaction value yields a $9,672.45 base penalty). The penalty is carried in the output column 'value'.",
+  "unit": "USD (US dollars, unrounded)",
+  "grain": [
+   {
+    "column": "respondent_name",
+    "meaning": "Taken verbatim from fact_enforcement_settlement.respondent_name; the respondent filter keeps only the literal value 'PayPal, Inc.', so every output row is that respondent."
+   },
+   {
+    "column": "year",
+    "meaning": "The settlement year from fact_enforcement_settlement.year of the matched case, cast to text in the output; all of the respondent's qualifying Cuba-program violation rows for that year collapse into a single row (in this data, one case)."
+   }
+  ],
+  "tables": [
+   "fact_enforcement_settlement",
+   "fact_enforcement_violation"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Scope to one respondent: keep only settlement rows in fact_enforcement_settlement whose respondent_name is exactly 'PayPal, Inc.' (with the comma and the 'Inc.' period) — the case whose release documents the one-half penalty rate. No other respondent or case contributes, even respondents with Cuba violations.",
+   "misreading": "An analyst might run this across all OFAC respondents with Cuba-program violations, or loosely match name variants such as 'PayPal' or 'PayPal Holdings, Inc.', producing base penalties for the wrong cases.",
+   "sites": [
+    "s1",
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Violations attach to the case through case_id: a fact_enforcement_violation row counts only when its case_id equals the case_id of a kept fact_enforcement_settlement row. Violations carrying any other case_id are excluded, and a settlement with no matching violation rows contributes nothing (unmatched rows on either side are dropped).",
+   "misreading": "An analyst might link violations to settlements by respondent name or year instead of case_id, or keep violations from every case, pulling unrelated enforcement activity into the set.",
+   "sites": [
+    "s2",
+    "s6",
+    "s9"
+   ],
+   "tests": [
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only the Cuba program is this transaction set: among the case's violations, keep rows whose program_code equals 'CUBA' — the CACR (31 CFR part 515) set. The same case's violations under other program codes (the WMDPSR set, which was egregious, plus ITSR and GTSR) are separate transaction sets and are excluded here.",
+   "misreading": "An analyst might total every violation in the PayPal case regardless of program_code, folding the WMDPSR/ITSR/GTSR sets into the Cuba base and overstating the penalty.",
+   "sites": [
+    "s3",
+    "s10"
+   ],
+   "tests": [
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Read the money as text, then cast leniently: violation_value_usd is a currency string. Remove the '$' sign and every ',' thousands separator (so '$19,344.89' becomes 19344.89), then cast to a number; if the cleaned string still cannot be read as a number, the value becomes NULL rather than an error.",
+   "misreading": "An analyst might treat violation_value_usd as already numeric, strip only the '$' and fail on the comma, or use a strict cast so a single malformed amount aborts the whole metric.",
+   "sites": [
+    "s5",
+    "s11"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Drop unusable amounts: violation rows whose parsed value is NULL (blank or unparseable violation_value_usd) are removed from the transaction set entirely — they are not treated as $0 and are not imputed.",
+   "misreading": "An analyst might keep those rows and let NULL propagate through the aggregation (for example a sum that returns NULL for the whole set) or quietly replace missing amounts with zero.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Count the transaction value once: the case's Cuba-program violation rows repeat the same amount, so the set's transaction value is the single largest parsed amount (a MAX) within each respondent_name + year group — never the sum, which would multiply the amount by the number of repeated rows.",
+   "misreading": "An analyst might sum the parsed amounts across the violation rows, inflating the transaction value and the penalty by the row count, or average the rows instead of taking one value.",
+   "sites": [
+    "s11"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "Halve the transaction value for this set's violation category: the CACR set was voluntarily self-disclosed and non-egregious, so the base penalty is one-half of the transaction value, computed as 0.5 x the transaction value with no rounding (a $19,344.89 transaction value yields $9,672.445, reported as $9,672.45 in the case release). This one-half rate is documented in this specific PayPal, Inc. case release — the reason the metric is pinned to that respondent.",
+   "misreading": "An analyst might report the full transaction value ($19,344.89) as the base penalty — for example treating the set as non-self-disclosed or egregious, or copying the treatment of the case's other, egregious WMDPSR set — doubling the result.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r8",
+   "statement": "One row per respondent and year: the output is keyed by respondent_name and year, both taken from fact_enforcement_settlement, with year emitted as text; every surviving Cuba-program violation row of the case collapses into that single row, whose 'value' column carries the base penalty.",
+   "misreading": "An analyst might output one row per violation or per case_id rather than one per respondent-year, or return year as a number, changing the shape and keys of the result.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "respondent_name = 'PayPal, Inc.' /* the case whose release documents the half ra",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "JOIN violation_stg AS v ON v.case_id = s.case_id",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "v.program_code = 'CUBA'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m02",
+    "m06"
+   ],
+   "tids": [
+    "t02"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT v.value_usd IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m07"
+   ],
+   "tids": [
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "TRY_CAST(REPLACE(REPLACE(violation_value_usd, '$', ''), ',', '') AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "fact_enforcement_settlement.case_id",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t03"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_enforcement_settlement.respondent_name",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "fact_enforcement_settlement.year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "fact_enforcement_violation.case_id",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s03"
+   ],
+   "tids": [
+    "t03"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "fact_enforcement_violation.program_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "fact_enforcement_violation.violation_value_usd",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s05"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

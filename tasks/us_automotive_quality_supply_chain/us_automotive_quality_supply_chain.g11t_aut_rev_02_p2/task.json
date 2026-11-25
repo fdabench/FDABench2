@@ -1,0 +1,38 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11t_aut_rev_02_p2",
+ "title": "Budget the body-class menu review",
+ "type": "analyze",
+ "persona_context": "You support copy editing and quality assurance for a supplier onboarding portal.",
+ "question": "QA is scheduling the supplier portal's body-class copy review for November 28, 2025. Budget one test case for each choice containing round parentheses and two for each choice containing square brackets, at three minutes per case. How many choices fall into each group, and what do those counts mean for the total cases and review time?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "parenthetical_choices": {
+     "type": "number",
+     "desc": "How many menu choices contain a note in round parentheses?",
+     "critical": true
+    },
+    "bracketed_choices": {
+     "type": "number",
+     "desc": "How many menu choices contain a note in square brackets?",
+     "critical": false
+    },
+    "test_cases": {
+     "type": "number",
+     "desc": "How many test cases should QA schedule for the requested review?",
+     "critical": false
+    },
+    "review_minutes": {
+     "type": "number",
+     "desc": "How many minutes should QA reserve for those test cases?",
+     "critical": false
+    }
+   }
+  }
+ }
+}

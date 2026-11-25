@@ -1,0 +1,44 @@
+{
+ "task_id": "us_retail_banking_supervision.g11f_bk_r2s_02_src",
+ "title": "Reconcile Capital One transfer pricing",
+ "type": "analysis",
+ "question": "Card Operations is reviewing Capital One, National Association in the December 2025 survey. How many of its products charge balance-transfer fees, how many offer promotional balance-transfer pricing, and how many do both? What percentage of its fee-charging products offer that promotional pricing?",
+ "deliverable": {
+  "kind": "json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "fee_charging_plans": {
+     "type": "number",
+     "desc": "Capital One products charging a balance-transfer fee.",
+     "critical": true,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "promotional_plans": {
+     "type": "number",
+     "desc": "Capital One products offering promotional balance-transfer pricing.",
+     "critical": true,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "overlapping_plans": {
+     "type": "number",
+     "desc": "Capital One products with both transfer fees and promotional pricing.",
+     "critical": false,
+     "rounding": "integer",
+     "unit": "count"
+    },
+    "promotion_coverage_pct": {
+     "type": "number",
+     "desc": "Percentage of Capital One fee-charging products offering promotional pricing.",
+     "critical": false,
+     "rounding": "6 decimal places",
+     "unit": "percent"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "task_id": "us_retail_banking_supervision.22",
+ "title": "Prioritize regional card-issuer outreach",
+ "type": "query",
+ "persona_context": "You are allocating a supervisory outreach team using complaint workload and regional issuer coverage.",
+ "question": "We can start our regional card-issuer outreach in only one state. Using 2025 credit-card fee complaints and the latest card survey, identify where complaints per regional issuer are highest among states served by at least two such issuers. Size that workload and name the issuers to contact. The planning note should explain the geographic coverage and denominator behind the recommendation.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/outreach_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "priority_state": {
+     "type": "string",
+     "desc": "Two-letter code of the qualifying state with the largest fee-complaint count divided by distinct regional survey issuers; break an exact ratio tie alphabetically by state code. States must be represented in dim_geography_state."
+    },
+    "fee_complaints": {
+     "type": "integer",
+     "desc": "Complaint rows received in calendar 2025 in the selected state with Product equal to Credit card and Issue equal to Fees or interest; count all companies, independent of the issuer roster.",
+     "unit": "complaints",
+     "rounding": "integer"
+    },
+    "regional_issuers": {
+     "type": "integer",
+     "desc": "Distinct Institution Name values offering a Regional plan in the selected state in the latest Report Date snapshot; an issuer counts once regardless of its number of plans. National and One State/Territory plans are outside this outreach program.",
+     "unit": "issuers",
+     "rounding": "integer"
+    },
+    "covered_states": {
+     "type": "integer",
+     "desc": "Distinct states represented by Regional plans in the latest card survey snapshot, counting each state named in a product's coverage.",
+     "unit": "states",
+     "rounding": "integer"
+    },
+    "complaints_per_issuer": {
+     "type": "number",
+     "desc": "Selected-state fee complaints divided by its distinct regional issuers; rank using the unrounded ratio. This is an outreach workload indicator, not a company complaint rate.",
+     "unit": "complaints per issuer",
+     "rounding": "6 decimal places"
+    },
+    "outreach_issuers": {
+     "type": "list",
+     "desc": "Distinct institution names comprising the selected-state denominator, preserving survey spelling, trimming surrounding spaces and sorting alphabetically."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 26,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 17,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 17
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

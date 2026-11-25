@@ -1,0 +1,59 @@
+{
+ "task_id": "ofac_sanctions.g11r_04",
+ "title": "Reconcile UN candidate matches",
+ "type": "analyze",
+ "persona_context": "You are an international-list quality analyst preparing a UN screening review.",
+ "question": "Risk needs a review-ready baseline for the United Nations candidate feed. Summarize the candidate rows, confirmed rows, exact-strength rows, and unconfirmed denominator, then show the confirmation mix by evidence strength.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "candidate_rows": {
+     "type": "number",
+     "desc": "Total rows in the UN candidate feed.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "ofac_flagged_rows": {
+     "type": "number",
+     "desc": "UN candidate rows confirmed against the OFAC population.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "exact_rows": {
+     "type": "number",
+     "desc": "UN candidate rows labeled exact strength.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "unmatched_rows": {
+     "type": "number",
+     "desc": "UN candidate rows not confirmed against the OFAC population.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "by_authority": {
+     "type": "list",
+     "desc": "List one row for each evidence-strength and confirmation-status combination in the UN candidate feed, showing the source authority, evidence strength, confirmation status, row count, and share of all UN candidate rows; order rows by evidence strength and then confirmation status.",
+     "unit": "rows",
+     "rounding": "0.01",
+     "critical": true,
+     "item_fields": {
+      "authority": "string",
+      "match_strength": "string",
+      "confirmation_flag": "boolean",
+      "rows": "integer",
+      "pct_of_authority": "number"
+     }
+    }
+   }
+  }
+ }
+}

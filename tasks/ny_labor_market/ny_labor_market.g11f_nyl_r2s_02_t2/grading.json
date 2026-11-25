@@ -1,0 +1,109 @@
+{
+ "det": [
+  {
+   "id": "total_desk_months",
+   "field": "total_desk_months",
+   "check": "numeric_tolerance",
+   "expected": 572,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "average_desks",
+   "field": "average_desks",
+   "check": "numeric_tolerance",
+   "expected": 95.3333,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "peak_desks",
+   "field": "peak_desks",
+   "check": "numeric_tolerance",
+   "expected": 103,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "peak_month",
+   "field": "peak_month",
+   "check": "field_equals",
+   "expected": "2024-03",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_02_t2.trap.total_desk_months",
+   "kind": "naive",
+   "tag": "overlapping_source_copies",
+   "detect": {
+    "field": "total_desk_months",
+    "value": 1141,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_02_t2.trap.peak_desks",
+   "kind": "naive",
+   "tag": "overlapping_source_copies",
+   "detect": {
+    "field": "peak_desks",
+    "value": 205,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_02_t2.trap.average_desks",
+   "kind": "naive",
+   "tag": "overlapping_source_copies",
+   "detect": {
+    "field": "average_desks",
+    "value": 190.1667,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "average_desks": 95.3333,
+   "peak_desks": 103,
+   "peak_month": "2024-03",
+   "total_desk_months": 572
+  },
+  "naive": {
+   "average_desks": 190.1667,
+   "peak_desks": 205,
+   "peak_month": "2024-03",
+   "total_desk_months": 1141
+  },
+  "fingerprints": {
+   "average_desks": {
+    "context": "2024 January through month 06; source-file copies counted as additional observations",
+    "correct": 95.3333,
+    "naive": 190.1667,
+    "tol": 0.01
+   },
+   "peak_desks": {
+    "context": "2024 January through month 06; source-file copies counted as additional observations",
+    "correct": 103,
+    "naive": 205,
+    "tol": 0
+   },
+   "total_desk_months": {
+    "context": "2024 January through month 06; source-file copies counted as additional observations",
+    "correct": 572,
+    "naive": 1141,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

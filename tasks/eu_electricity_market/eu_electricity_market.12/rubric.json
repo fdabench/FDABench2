@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.12",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer gives the Statistical difference residual, its sign classification, the TJ component-row count, and both balance totals needed to trace it.",
+   "fails_when": "Fails when the component total is reported as the residual or a negative residual is called an excess."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The query selects GIC, FC_E, TI_E, NRG_E, and DL for the German lignite series before calculating the residual.",
+   "fails_when": "Fails when another balance item is substituted or one observed-gross component is omitted."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "All five selected component rows are restricted to unit TJ before values are aggregated.",
+   "fails_when": "Fails when GWH or KTOE rows are included with the TJ rows."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The explanation defines observed gross consumption as FC_E plus TI_E plus NRG_E plus DL and subtracts that sum from GIC.",
+   "fails_when": "Fails when observed gross consumption itself is used as the Statistical difference."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The result uses Eurostat balance semantics in which GIC is inland consumption and the subtraction is a reconciliation residual.",
+   "fails_when": "Fails when the residual is described as generation, supply, or a standalone production measure."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported totals retain TJ units and the direction field uses the permitted sign vocabulary for this residual.",
+   "fails_when": "Fails when totals are mixed across units or the direction is an unsupported label."
+  }
+ ]
+}

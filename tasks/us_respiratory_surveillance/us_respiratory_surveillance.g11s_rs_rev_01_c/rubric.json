@@ -1,0 +1,94 @@
+{
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "text": "How many strain components each formulation contains.",
+   "critical": true,
+   "evidence": [
+    "answer.components_per_formulation"
+   ],
+   "fails_when": "The reported result is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "text": "How many influenza B components each formulation contains.",
+   "critical": true,
+   "evidence": [
+    "answer.b_components_per_formulation"
+   ],
+   "fails_when": "The reported result is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "text": "The egg-based strain roster, in the order presented by ACIP.",
+   "critical": false,
+   "evidence": [
+    "answer.egg_components"
+   ],
+   "fails_when": "The reported result is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "text": "The cell or recombinant strain roster, in the order presented by ACIP.",
+   "critical": false,
+   "evidence": [
+    "answer.cell_recombinant_components"
+   ],
+   "fails_when": "The reported result is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "text": "The relative path of the ACIP document supporting the briefing.",
+   "critical": false,
+   "evidence": [
+    "answer.source_document"
+   ],
+   "fails_when": "The reported result is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "text": "Uses the ACIP recommendation applicable to the requested briefing or archived exhibit.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The analysis applies the other context’s recommendation or combines their strain rosters."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "text": "Derives the requested inventory from the relevant formulation rosters.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "Strains are omitted, invented, or counted at a different grain from the requested panels or glossary."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "text": "Provides a traceable source citation for the composition used.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The explanation gives no verifiable source for its strain inventory."
+  },
+  {
+   "id": "r9",
+   "type": "foundation",
+   "text": "Explains the inventory in terms the communications team can use.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The explanation leaves the unit of counting unclear or contradicts the submitted results."
+  }
+ ]
+}

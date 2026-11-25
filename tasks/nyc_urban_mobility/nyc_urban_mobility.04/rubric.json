@@ -1,0 +1,81 @@
+{
+ "task_id": "nyc_urban_mobility.04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The CSV construction begins with dim_taxi_zone and uses a left join to bridge_zone_station on the zone location key, preserving zones with no station link.",
+   "fails_when": "Fails when the bridge table is the driving relation or an inner join removes unlinked zones."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A zone is labelled unmatched only when bridge_zone_station has no locationid link, while its station_id and distance_mi remain null.",
+   "fails_when": "Fails when an unlinked zone receives a fallback station, distance, or matched label."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The join casts dim_taxi_zone.locationid and bridge_zone_station.locationid to compatible integer keys and never joins on station_id.",
+   "fails_when": "Fails when station_id is used as the join key or rows are paired positionally."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "distance_mi is copied from bridge_zone_station in miles without recalculation or conversion.",
+   "fails_when": "Fails when distances are recalculated, converted to kilometres, or filled for unmatched rows."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The export retains one row for every taxi-zone key, including zones without a bridge match, even when multiple zones share a station.",
+   "fails_when": "Fails when rows are deduplicated by station_id or an unmatched taxi zone disappears."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The export declares zone_id BIGINT, station_id BIGINT, distance_mi DOUBLE, and match_status VARCHAR in that order.",
+   "fails_when": "Fails when columns are reordered, represented as free-form strings, or swapped."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The reconciliation compares CSV rows with dim_taxi_zone rows and independently counts missing bridge links with an anti-join.",
+   "fails_when": "Fails when only matched bridge rows are reported without a conservation or anti-join check."
+  }
+ ]
+}

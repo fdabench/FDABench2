@@ -1,0 +1,6 @@
+{
+ "description": "Late-2024 Minneapolis weeks where large traders run balanced long/short books: rows cloned from MIAX 2024 weeks with the net 4-trader long ratio replaced by a lower value already reported for that listing (gross unchanged), widening the net/gross gap.",
+ "sql": [
+  "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ((SELECT ANY_VALUE(Market_and_Exchange_Names) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%MINNEAPOLIS%') AS Market_and_Exchange_Names, (SELECT ANY_VALUE(CFTC_Market_Code) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%MINNEAPOLIS%') AS CFTC_Market_Code, (SELECT MIN(TRY_CAST(TRIM(Conc_Net_LE_4_TDR_Long_All) AS DOUBLE)) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%MINNEAPOLIS%')::VARCHAR AS Conc_Net_LE_4_TDR_Long_All) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%HRSpring%MIAX%' AND year = 2024 AND \"Report_Date_as_YYYY-MM-DD\" >= '2024-12-10'"
+ ]
+}

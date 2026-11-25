@@ -1,0 +1,62 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.13",
+ "title": "Extract the bulletin identity from a notice",
+ "type": "multimodal",
+ "question": "Warranty is reconciling a Kia Forte owner-renotification notice with the archive before it is cited in a case file. Identify the notice, its covered model years and two relevant dates, and report its matching manufacturer-communication records in the model-year applicability results.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "communication_id": {
+     "type": "string",
+     "desc": "Notice identifier shared by the bulletin and its archived records.",
+     "unit": "",
+     "rounding": ""
+    },
+    "covered_model_years": {
+     "type": "list",
+     "desc": "All model years covered by the notice, returned as four-digit strings in ascending order.",
+     "unit": "years",
+     "rounding": "ascending"
+    },
+    "issue_date": {
+     "type": "string",
+     "desc": "Original campaign issue date stated in the notice, ISO format.",
+     "unit": "",
+     "rounding": "YYYY-MM-DD"
+    },
+    "renotification_date": {
+     "type": "string",
+     "desc": "Later owner-renotification date stated in the notice, ISO format.",
+     "unit": "",
+     "rounding": "YYYY-MM-DD"
+    },
+    "representative_row_count": {
+     "type": "number",
+     "desc": "Matching manufacturer-communication records in the model-year applicability results for the notice.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  },
+  "budget": null
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 29,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 20,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 20
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

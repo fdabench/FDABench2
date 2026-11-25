@@ -1,0 +1,47 @@
+{
+ "task_id": "eu_electricity_market.g11f_eu_r2s_01_t1",
+ "title": "German replenishment budget",
+ "type": "analyze",
+ "question": "Procurement needs a gas replenishment budget after Germany’s 2024 stock movement. Using Eurostat’s annual natural-gas balance, how much gas would restore the opening inventory if it fell? Give the volume in GWh and MWh, price the order at €40/MWh, and say whether a purchase is needed.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "restoration_gwh": {
+     "type": "number",
+     "desc": "Gas needed to restore the opening inventory, in GWh.",
+     "critical": true,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "order_mwh": {
+     "type": "number",
+     "desc": "The purchase volume in MWh.",
+     "critical": false,
+     "unit": "MWh",
+     "rounding": "3 decimals"
+    },
+    "purchase_budget_eur": {
+     "type": "number",
+     "desc": "The cost of the proposed gas purchase.",
+     "critical": false,
+     "unit": "EUR",
+     "rounding": "2 decimals"
+    },
+    "procurement_action": {
+     "type": "enum",
+     "desc": "Whether procurement needs to buy gas.",
+     "critical": false,
+     "allowed_values": [
+      "Buy gas",
+      "No purchase"
+     ]
+    }
+   }
+  }
+ }
+}

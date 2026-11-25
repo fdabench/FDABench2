@@ -1,0 +1,43 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t2",
+ "title": "Review Valve score coverage",
+ "type": "analyze",
+ "persona_context": "You are a Steam portfolio analyst preparing a publisher catalog quality snapshot for Valve.",
+ "question": "The portfolio team is reviewing Valve’s published catalog for a quality snapshot. Please report the total titles, how many have a critic score, the average available score, and the percentage of the catalog covered by scores.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "publisher_scored_title_count": {
+     "type": "number",
+     "desc": "Valve catalog titles with an available critic score.",
+     "unit": "titles",
+     "rounding": "integer",
+     "critical": true
+    },
+    "publisher_average_available_score": {
+     "type": "number",
+     "desc": "Average critic score among scored Valve titles.",
+     "unit": "points",
+     "rounding": "2 decimals"
+    },
+    "publisher_score_coverage_pct": {
+     "type": "number",
+     "desc": "Percent of Valve catalog titles with an available critic score.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    },
+    "publisher_title_count": {
+     "type": "number",
+     "desc": "Titles in the Valve publisher catalog.",
+     "unit": "titles",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "det": [
+  {
+   "id": "risk_events",
+   "field": "risk_events",
+   "check": "numeric_tolerance",
+   "expected": 35,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "dated_events",
+   "field": "dated_events",
+   "check": "numeric_tolerance",
+   "expected": 35,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "event_categories",
+   "field": "event_categories",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "first_event_year",
+   "field": "first_event_year",
+   "check": "numeric_tolerance",
+   "expected": 2008,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "last_event_year",
+   "field": "last_event_year",
+   "check": "numeric_tolerance",
+   "expected": 2025,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_30.trap.naive_1",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "risk_events",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "risk_events": 35,
+   "dated_events": 35,
+   "event_categories": 6,
+   "first_event_year": 2008,
+   "last_event_year": 2025
+  },
+  "fingerprints": {
+   "risk_events": {
+    "context": "events",
+    "correct": 10,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

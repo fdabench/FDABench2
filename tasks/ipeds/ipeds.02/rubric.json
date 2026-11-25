@@ -1,0 +1,71 @@
+{
+ "task_id": "ipeds.02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer keeps every physical row in output/datasets/raw/EFFY/year=2022/part-0.parquet while reporting distinct UNITID coverage separately.",
+   "fails_when": "fails when only distinct UNITID rows are counted."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The maximum contribution is the largest UNITID group in the EFFY partition, and the excess-row measure is based on one row per UNITID.",
+   "fails_when": "fails when the maximum is fixed at one or excess rows are discarded."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The source path is the 2022 EFFY parquet partition and the grouping retains all EFFY rows before counting UNITID frequencies.",
+   "fails_when": "fails when another EFFY vintage is used or rows are deduplicated first."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow cross-checks the parquet metadata row count against a Python UNITID frequency count.",
+   "fails_when": "fails when the reported totals come from only a schema estimate or a distinct-ID query."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The narrative distinguishes EFFY reporting-row grain from institution grain and treats repeated UNITID values as expected dimensions.",
+   "fails_when": "fails when repeated UNITID rows are labeled erroneous duplicates."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer explains that EFFY has multiple records per institution because study and enrollment-level dimensions remain in the source.",
+   "fails_when": "fails when the source is characterized as one row per institution."
+  }
+ ]
+}

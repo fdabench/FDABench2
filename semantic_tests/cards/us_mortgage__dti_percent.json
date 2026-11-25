@@ -1,0 +1,175 @@
+{
+ "card_id": "us_mortgage__dti_percent",
+ "space": "us_mortgage",
+ "key_cols": [
+  "activity_year"
+ ],
+ "metric": {
+  "name": "Average applicant debt-to-income ratio (HMDA applications)",
+  "description": "The mean debt-to-income ratio, in percentage points, over the rows of fact_hmda_applications whose debt_to_income_ratio is an exact number. One value is produced per activity_year, plus one extra value pooling all years. Every qualifying application counts once and equally; no filter on loan outcome, amount, purpose or any other attribute is applied, and there are no joins.",
+  "unit": "percentage points (a value of 43 means 43%)",
+  "grain": [
+   {
+    "column": "activity_year",
+    "meaning": "Copied directly from fact_hmda_applications.activity_year: one output row per year that has at least one qualifying application, plus one added row in which activity_year is the literal string 'ALL' and the value averages qualifying applications from every year together (so the column holds year values alongside the text 'ALL')."
+   }
+  ],
+  "tables": [
+   "fact_hmda_applications"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The ratio is taken from the single reported column fact_hmda_applications.debt_to_income_ratio, used exactly as the lender filed it; it is a free-text field, and the metric never recomputes DTI from income or debt amounts.",
+   "misreading": "An analyst might recompute DTI from other columns (debts divided by income) or substitute a pre-cleaned DTI field, producing values that differ from the as-reported text.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only exact numeric DTI entries are averaged: debt_to_income_ratio is cast to DOUBLE, and anything that is not a pure number — range buckets such as '20%-<30%' or '>60%', 'Exempt', 'NA', empty text, and NULL — becomes NULL and that application is dropped. Dropped rows contribute to neither the sum nor the count; no midpoints, zeros or imputed values are substituted for them.",
+   "misreading": "An analyst might include range buckets by taking midpoints ('20%-<30%' as 25), map 'Exempt' or 'NA' to 0 or to an imputed average, or parse the text leniently — changing both the mean and the population it covers.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The surviving numbers are already percentages: a reported 43 means 43%. The value is never divided by 100 and never rescaled, so the result is expressed in percentage points.",
+   "misreading": "An analyst might assume the field stores a fraction and divide by 100 (reporting 0.43), or assume it must be converted into a percent and multiply by 100 (reporting 4300).",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "For each activity_year, value is the unweighted arithmetic mean (AVG) of the qualifying DTI percentages over that year's qualifying application rows; each row counts exactly once regardless of loan size. A year in which no application qualifies produces no output row at all (not 0, not NULL).",
+   "misreading": "An analyst might report the median or a loan-amount-weighted average, or emit 0/NULL rows for years where every debt_to_income_ratio is non-numeric.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "One extra row with activity_year equal to the literal 'ALL' carries the arithmetic mean of all qualifying applications from every year pooled together — not the mean of the per-year means. If no application anywhere qualifies, the per-year rows disappear and the 'ALL' row is still emitted with value NULL.",
+   "misreading": "An analyst might compute 'ALL' as the average of the yearly averages (over-weighting small years), or expect the 'ALL' row to be absent or never NULL when nothing qualifies.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT dti_raw IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m02"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "TRY_CAST(debt_to_income_ratio AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "AVG(dti_pct)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "fact_hmda_applications.debt_to_income_ratio",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 8,
+  "tests_run": 8
+ }
+}

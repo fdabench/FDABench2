@@ -1,0 +1,6 @@
+{
+ "description": "Additional 2024 consumer-purpose originations: 15 existing 2024 originated rows on consumer-purpose (code 2) loan features re-filed with new application ids. Both naive and gold grow by the same amount.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT f.* REPLACE (CAST(CAST(f.application_id AS BIGINT) + 3100000 AS VARCHAR) AS application_id) FROM fact_hmda_applications f JOIN dim_loan_features lf USING (loan_feature_id) WHERE f.activity_year = '2024' AND f.action_taken = '1' AND lf.business_or_commercial_purpose = '2' ORDER BY CAST(f.application_id AS BIGINT) LIMIT 15"
+ ]
+}

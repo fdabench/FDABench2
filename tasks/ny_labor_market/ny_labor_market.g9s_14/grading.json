@@ -1,0 +1,144 @@
+{
+ "det": [
+  {
+   "id": "blank_disclosure_rows",
+   "field": "blank_disclosure_rows",
+   "check": "numeric_tolerance",
+   "expected": 44100,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "nonblank_only_mean_establishments",
+   "field": "nonblank_only_mean_establishments",
+   "check": "numeric_tolerance",
+   "expected": 4.8935,
+   "atol": 0.0001,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "published_mean_establishments",
+   "field": "published_mean_establishments",
+   "check": "numeric_tolerance",
+   "expected": 1496.7773,
+   "atol": 0.0001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "id": "published_rows",
+   "field": "published_rows",
+   "check": "numeric_tolerance",
+   "expected": 88175,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "id": "suppressed_rows",
+   "field": "suppressed_rows",
+   "check": "numeric_tolerance",
+   "expected": 758,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "complete_extract_mean_establishments",
+   "field": "complete_extract_mean_establishments",
+   "check": "numeric_tolerance",
+   "expected": 1484.0198,
+   "atol": 0.0001,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g9s_14.trap.suppression_as_zero",
+   "kind": "naive",
+   "tag": "suppression_as_zero",
+   "detect": {
+    "field": "published_mean_establishments",
+    "value": 1484.0198,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g9s_14.trap.null_disclosure_excluded",
+   "kind": "naive",
+   "tag": "null_disclosure_excluded",
+   "detect": {
+    "field": "published_mean_establishments",
+    "value": 4.8935,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g9s_14.trap.blank_status_lost_from_population",
+   "kind": "naive",
+   "tag": "blank_status_lost_from_population",
+   "detect": {
+    "field": "published_rows",
+    "value": 44075,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "blank_disclosure_rows": 44100,
+   "nonblank_only_mean_establishments": 4.8935,
+   "published_mean_establishments": 1496.7773,
+   "published_rows": 88175,
+   "suppressed_rows": 758,
+   "complete_extract_mean_establishments": 1484.0198
+  },
+  "fingerprints": {
+   "blank_disclosure_rows": {
+    "context": "rows",
+    "correct": 44100,
+    "naive": 758,
+    "tol": 0
+   },
+   "nonblank_only_mean_establishments": {
+    "context": "establishments per source row",
+    "correct": 4.8935,
+    "naive": 1496.7773,
+    "tol": 0.0001
+   },
+   "published_mean_establishments": {
+    "context": "establishments per source row",
+    "correct": 1496.7773,
+    "naive": 1484.0198,
+    "tol": 0.0001
+   },
+   "published_rows": {
+    "context": "rows",
+    "correct": 88175,
+    "naive": 44075,
+    "tol": 0
+   },
+   "suppressed_rows": {
+    "context": "rows",
+    "correct": 758,
+    "naive": 88933,
+    "tol": 0
+   },
+   "complete_extract_mean_establishments": {
+    "context": "establishments per source row",
+    "correct": 1484.0198,
+    "naive": 1496.7773,
+    "tol": 0.0001
+   }
+  },
+  "cross_check": "Python disclosure partitions equal independent NULL-safe SQL counts and means",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "case": "us_agriculture_commodities__cot_percent_denominator",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the 2025 futures-only disaggregated COT reports for Corn on the Chicago Board of Trade, on how many weekly report dates was the Money Manager long percent of open interest at least 20 percent?",
+   "gold": "SELECT\n  COUNT(*)\nFROM cftc_cot_weekly_disagg\nWHERE cftc_contract_market_code = '002602'\n  AND FutOnly_or_Combined = 'FutOnly'\n  AND year = 2025\n  AND 100.0 * CAST(TRIM(M_Money_Positions_Long_All) AS DOUBLE) / CAST(TRIM(Open_Interest_All) AS DOUBLE) >= 20.0",
+   "gold_base": 8.0,
+   "naive": "SELECT\n  COUNT(*)\nFROM cftc_cot_weekly_disagg\nWHERE cftc_contract_market_code = '002602'\n  AND FutOnly_or_Combined = 'FutOnly'\n  AND year = 2025\n  AND 100.0 * CAST(TRIM(M_Money_Positions_Long_All) AS DOUBLE) / (\n    CAST(TRIM(Tot_Rept_Positions_Long_All) AS DOUBLE) + CAST(TRIM(Tot_Rept_Positions_Short_All) AS DOUBLE)\n  ) >= 20.0",
+   "naive_reason": "Without the rule, an analyst computing a trader category's share from position counts divides Money Manager long positions by the sum of total reportable long and short positions instead of total open interest.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "An amended supplemental filing for the 2025-12-30 report date for Corn on the Chicago Board of Trade arrives with Money Manager long positions exceeding 20% of total open interest.",
+    "sql": [
+     "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('  330000' AS M_Money_Positions_Long_All, '   21.4' AS Pct_of_OI_M_Money_Long_All) FROM cftc_cot_weekly_disagg WHERE cftc_contract_market_code = '002602' AND \"Report_Date_as_YYYY-MM-DD\" = '2025-12-30' LIMIT 1"
+    ]
+   },
+   "gold_held": 9.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Across all wheat markets in the futures-only disaggregated COT report on 2025-12-30, what was the combined Producer/Merchant/Processor/User long percent of open interest (in percentage points, on a 0 to 100 scale)?",
+   "gold": "SELECT\n  100.0 * SUM(CAST(TRIM(Prod_Merc_Positions_Long_All) AS DOUBLE)) / SUM(CAST(TRIM(Open_Interest_All) AS DOUBLE))\nFROM cftc_cot_weekly_disagg\nWHERE TRIM(CFTC_Commodity_Code) = '001'\n  AND FutOnly_or_Combined = 'FutOnly'\n  AND \"Report_Date_as_YYYY-MM-DD\" = '2025-12-30'",
+   "gold_base": 20.72015751200023,
+   "naive": "SELECT\n  100.0 * SUM(CAST(TRIM(Prod_Merc_Positions_Long_All) AS DOUBLE)) / SUM(\n    CAST(TRIM(Tot_Rept_Positions_Long_All) AS DOUBLE) + CAST(TRIM(Tot_Rept_Positions_Short_All) AS DOUBLE)\n  )\nFROM cftc_cot_weekly_disagg\nWHERE TRIM(CFTC_Commodity_Code) = '001'\n  AND FutOnly_or_Combined = 'FutOnly'\n  AND \"Report_Date_as_YYYY-MM-DD\" = '2025-12-30'",
+   "naive_reason": "When aggregating across multiple wheat exchanges where pre-computed contract-level percentages cannot simply be summed, an analyst who does not know the denominator rule divides combined Producer/Merchant long positions by combined reportable long plus short positions rather than combined total open interest.",
+   "naive_base": 11.110072946577445,
+   "heldout": {
+    "description": "An additional wheat futures contract filing under the legacy Minneapolis Grain Exchange name for the 2025-12-30 report date is loaded into the disaggregated COT table.",
+    "sql": [
+     "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('WHEAT-HRSpring - MINNEAPOLIS GRAIN EXCHANGE' AS Market_and_Exchange_Names, '  200000' AS Open_Interest_All, '   50000' AS Prod_Merc_Positions_Long_All, '  180000' AS Tot_Rept_Positions_Long_All, '  180000' AS Tot_Rept_Positions_Short_All) FROM cftc_cot_weekly_disagg WHERE cftc_contract_market_code = '001626' AND \"Report_Date_as_YYYY-MM-DD\" = '2025-12-30' LIMIT 1"
+    ]
+   },
+   "gold_held": 21.851409359074665,
+   "naive_held": 11.825567514950038
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the 2026 futures-only disaggregated COT reports for Class III Milk on the Chicago Mercantile Exchange, on how many weekly report dates was the Money Manager long percent of open interest at least 5 percent?",
+   "gold": "SELECT\n  COUNT(*)\nFROM cftc_cot_weekly_disagg\nWHERE cftc_contract_market_code = '052641'\n  AND FutOnly_or_Combined = 'FutOnly'\n  AND year = 2026\n  AND 100.0 * CAST(TRIM(M_Money_Positions_Long_All) AS DOUBLE) / CAST(TRIM(Open_Interest_All) AS DOUBLE) >= 5.0",
+   "gold_base": 0.0,
+   "naive": "SELECT\n  COUNT(*)\nFROM cftc_cot_weekly_disagg\nWHERE cftc_contract_market_code = '052641'\n  AND FutOnly_or_Combined = 'FutOnly'\n  AND year = 2026\n  AND 100.0 * CAST(TRIM(M_Money_Positions_Long_All) AS DOUBLE) / (\n    CAST(TRIM(Tot_Rept_Positions_Long_All) AS DOUBLE) + CAST(TRIM(Tot_Rept_Positions_Short_All) AS DOUBLE)\n  ) >= 5.0",
+   "naive_reason": "An analyst divides Money Manager long positions by reportable long plus short positions instead of total open interest; in the current 2026 Class III Milk data, Money Manager long positions are well below 5% under both denominators (peaking at 4.40% of open interest), so both queries return 0 today.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Two amended supplemental 2026 disaggregated COT filings for Class III Milk arrive with elevated Money Manager long positions that represent between 5% and 8% of total open interest (which is still under 5% of reportable long plus short positions).",
+    "sql": [
+     "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('    1600' AS M_Money_Positions_Long_All, '    5.8' AS Pct_of_OI_M_Money_Long_All) FROM cftc_cot_weekly_disagg WHERE cftc_contract_market_code = '052641' AND \"Report_Date_as_YYYY-MM-DD\" = '2026-04-14' LIMIT 1",
+     "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('    1950' AS M_Money_Positions_Long_All, '    7.0' AS Pct_of_OI_M_Money_Long_All) FROM cftc_cot_weekly_disagg WHERE cftc_contract_market_code = '052641' AND \"Report_Date_as_YYYY-MM-DD\" = '2026-04-21' LIMIT 1"
+    ]
+   },
+   "gold_held": 2.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across all wheat markets in the futures-only disaggregated COT report on 2025-12-30, what percentage (on a 0 to 100 scale) of combined total reportable long plus reportable short positions was accounted for by Money Manager long positions?",
+   "gold": "SELECT\n  100.0 * SUM(CAST(TRIM(M_Money_Positions_Long_All) AS DOUBLE)) / SUM(\n    CAST(TRIM(Tot_Rept_Positions_Long_All) AS DOUBLE) + CAST(TRIM(Tot_Rept_Positions_Short_All) AS DOUBLE)\n  )\nFROM cftc_cot_weekly_disagg\nWHERE TRIM(CFTC_Commodity_Code) = '001'\n  AND FutOnly_or_Combined = 'FutOnly'\n  AND \"Report_Date_as_YYYY-MM-DD\" = '2025-12-30'",
+   "gold_base": 10.12293901596772,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

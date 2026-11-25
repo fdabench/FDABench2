@@ -1,0 +1,82 @@
+{
+ "task_id": "us_retail_banking_supervision.g11s_bk_r2_13_n1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary",
+   "text": "The institution count matches the asset-size exemption population for the requested context.",
+   "fails_when": "The count is absent, outside tolerance, or matches the other rule's population."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary",
+   "text": "Combined deposits match the qualifying institutions.",
+   "fails_when": "Deposits are absent, outside tolerance, or include institutions outside the applicable population."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary",
+   "text": "The remaining requested figures and any notice details match the evidence.",
+   "fails_when": "An asset total, largest-institution balance, deposit share, or requested notice detail is missing or incorrect."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trace"
+   ],
+   "scoring": "binary",
+   "text": "The calculation uses the governing year-end filing and requested geographic population.",
+   "fails_when": "The calculation uses another filing date, an incorrect geography, or duplicate institution records."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trace"
+   ],
+   "scoring": "binary",
+   "text": "The aggregation applies the applicable asset-size cutoff consistently and expresses balances in dollars.",
+   "fails_when": "The calculation uses the other rule, omits qualifying boundary records, or mis-scales the balances."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trace"
+   ],
+   "scoring": "binary",
+   "text": "The selected exemption has support in the governing notice or previously verified regulatory evidence.",
+   "fails_when": "The exemption is unsupported or belongs to another reporting context."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trace"
+   ],
+   "scoring": "binary",
+   "text": "The financial calculations are grounded in the FDIC institution filings.",
+   "fails_when": "The result relies on unsupported balances or a different institution universe."
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "case": "us_power_sector__eia860_operating_status",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In report year 2024, how many plants in California (state code 'CA') had an operating-fleet nameplate capacity of at least 100 MW?",
+   "gold": "WITH plant_capacity AS (\n    SELECT \"Plant Code\",\n           SUM(TRY_CAST(\"Nameplate Capacity (MW)\" AS DOUBLE)) AS cap_mw\n    FROM dim_generator_yearly_operable\n    WHERE report_year = 2024\n      AND \"State\" = 'CA'\n      AND \"Status\" = 'OP'\n    GROUP BY \"Plant Code\"\n)\nSELECT COUNT(*)\nFROM plant_capacity\nWHERE cap_mw >= 100",
+   "gold_base": 261.0,
+   "naive": "WITH plant_capacity AS (\n    SELECT \"Plant Code\",\n           SUM(TRY_CAST(\"Nameplate Capacity (MW)\" AS DOUBLE)) AS cap_mw\n    FROM dim_generator_yearly_operable\n    WHERE report_year = 2024\n      AND \"State\" = 'CA'\n    GROUP BY \"Plant Code\"\n)\nSELECT COUNT(*)\nFROM plant_capacity\nWHERE cap_mw >= 100",
+   "naive_reason": "The analyst assumes that every record in `dim_generator_yearly_operable` represents an operating generator and sums nameplate capacity across all rows in the table without filtering to `Status = 'OP'`, thereby including standby (`SB`) and out-of-service (`OS`, `OA`) units.",
+   "naive_base": 267.0,
+   "heldout": {
+    "description": "Late-filed 2024 EIA-860 updates add a standby generator at an existing California plant whose operating capacity is below 100 MW, pushing its total operable-table capacity over 100 MW.",
+    "sql": [
+     "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('3' AS \"Generator ID\", 'SB' AS \"Status\", '40' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_operable WHERE report_year = 2024 AND \"Plant Code\" = '231' AND \"Generator ID\" = '1' LIMIT 1"
+    ]
+   },
+   "gold_held": 261.0,
+   "naive_held": 268.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For report year 2024, what was the ratio of operating-fleet summer capacity in the ISO New England Inc. balancing authority (code 'ISNE') to that in the Bonneville Power Administration balancing authority (code 'BPAT')?",
+   "gold": "SELECT\n    SUM(CASE WHEN p.\"Balancing Authority Code\" = 'ISNE' THEN TRY_CAST(g.\"Summer Capacity (MW)\" AS DOUBLE) ELSE 0 END)\n    / SUM(CASE WHEN p.\"Balancing Authority Code\" = 'BPAT' THEN TRY_CAST(g.\"Summer Capacity (MW)\" AS DOUBLE) ELSE 0 END) AS cap_ratio\nFROM dim_generator_yearly_operable g\nJOIN dim_plant_yearly p\n  ON g.\"Plant Code\" = p.\"Plant Code\"\n AND g.report_year = p.report_year\nWHERE g.report_year = 2024\n  AND g.\"Status\" = 'OP'\n  AND p.\"Balancing Authority Code\" IN ('ISNE', 'BPAT')",
+   "gold_base": 1.2492781999800902,
+   "naive": "SELECT\n    SUM(CASE WHEN p.\"Balancing Authority Code\" = 'ISNE' THEN TRY_CAST(g.\"Summer Capacity (MW)\" AS DOUBLE) ELSE 0 END)\n    / SUM(CASE WHEN p.\"Balancing Authority Code\" = 'BPAT' THEN TRY_CAST(g.\"Summer Capacity (MW)\" AS DOUBLE) ELSE 0 END) AS cap_ratio\nFROM dim_generator_yearly_operable g\nJOIN dim_plant_yearly p\n  ON g.\"Plant Code\" = p.\"Plant Code\"\n AND g.report_year = p.report_year\nWHERE g.report_year = 2024\n  AND p.\"Balancing Authority Code\" IN ('ISNE', 'BPAT')",
+   "naive_reason": "The analyst joins `dim_generator_yearly_operable` to `dim_plant_yearly` and sums `Summer Capacity (MW)` for all generators in the operable table without filtering for `Status = 'OP'`, inadvertently including standby and out-of-service units in both balancing authorities.",
+   "naive_base": 1.164159179379981,
+   "heldout": {
+    "description": "Supplemental 2024 EIA-860 filings report an out-of-service unit at an existing Bonneville Power Administration plant.",
+    "sql": [
+     "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('1' AS \"Generator ID\", 'OS' AS \"Status\", '500' AS \"Summer Capacity (MW)\", '550' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_operable WHERE report_year = 2024 AND \"Plant Code\" = '3845' AND \"Generator ID\" = '2' LIMIT 1"
+    ]
+   },
+   "gold_held": 1.2492781999800902,
+   "naive_held": 1.1449806593609373
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In report year 2024, what was the average operating-fleet nameplate capacity (in MW) per generator for Natural Gas Fired Combined Cycle generators in Pennsylvania (state code 'PA')?",
+   "gold": "SELECT AVG(TRY_CAST(\"Nameplate Capacity (MW)\" AS DOUBLE))\nFROM dim_generator_yearly_operable\nWHERE report_year = 2024\n  AND \"State\" = 'PA'\n  AND \"Technology\" = 'Natural Gas Fired Combined Cycle'\n  AND \"Status\" = 'OP'",
+   "gold_base": 232.35505617977526,
+   "naive": "SELECT AVG(TRY_CAST(\"Nameplate Capacity (MW)\" AS DOUBLE))\nFROM dim_generator_yearly_operable\nWHERE report_year = 2024\n  AND \"State\" = 'PA'\n  AND \"Technology\" = 'Natural Gas Fired Combined Cycle'",
+   "naive_reason": "The analyst computes the average nameplate capacity across all rows in `dim_generator_yearly_operable` matching the state and technology without filtering to `Status = 'OP'`. In the current 2024 data all 89 Pennsylvania Natural Gas Fired Combined Cycle generators happen to have status `OP`, so the omission is hidden until non-OP units appear.",
+   "naive_base": 232.35505617977526,
+   "heldout": {
+    "description": "Late 2024 EIA-860 filings add two standby combined-cycle generators and one out-of-service combined-cycle generator at existing Pennsylvania plants.",
+    "sql": [
+     "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('1' AS \"Generator ID\", 'SB' AS \"Status\", '50' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_operable WHERE report_year = 2024 AND \"Plant Code\" = '55231' AND \"Generator ID\" = 'GTG1' LIMIT 1",
+     "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('2' AS \"Generator ID\", 'SB' AS \"Status\", '60' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_operable WHERE report_year = 2024 AND \"Plant Code\" = '55231' AND \"Generator ID\" = 'GTG1' LIMIT 1",
+     "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('3' AS \"Generator ID\", 'OS' AS \"Status\", '45' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_operable WHERE report_year = 2024 AND \"Plant Code\" = '55231' AND \"Generator ID\" = 'GTG1' LIMIT 1"
+    ]
+   },
+   "gold_held": 232.35505617977526,
+   "naive_held": 226.46304347826086
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In report year 2024, what was the total nameplate capacity (in MW) of standby generators (status 'SB') listed in the operable generators table for New York (state code 'NY')?",
+   "gold": "SELECT SUM(TRY_CAST(\"Nameplate Capacity (MW)\" AS DOUBLE))\nFROM dim_generator_yearly_operable\nWHERE report_year = 2024\n  AND \"State\" = 'NY'\n  AND \"Status\" = 'SB'",
+   "gold_base": 370.1000000000001,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

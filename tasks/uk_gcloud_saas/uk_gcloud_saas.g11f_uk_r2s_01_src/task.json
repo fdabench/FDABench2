@@ -1,0 +1,48 @@
+{
+ "task_id": "uk_gcloud_saas.g11f_uk_r2s_01_src",
+ "title": "Historical tax reserve",
+ "type": "query",
+ "question": "The finance director is checking whether a GBP 150 million tax reserve would have covered our 2016 G-Cloud sales scenario. Assume every sale attracts 20% VAT. What tax provision would the year require, what would equal quarterly and monthly provisions look like, and should the reserve increase?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "tax_reserve_gbp": {
+     "type": "number",
+     "description": "VAT provision for the full year.",
+     "unit": "GBP",
+     "rounding": "2 decimals",
+     "critical": true,
+     "desc": "Tax reserve gbp for the scope stated in the request."
+    },
+    "quarterly_provision_gbp": {
+     "type": "number",
+     "description": "Equal provision for each of the four quarters.",
+     "unit": "GBP",
+     "rounding": "2 decimals",
+     "desc": "Quarterly provision gbp for the scope stated in the request."
+    },
+    "monthly_provision_gbp": {
+     "type": "number",
+     "description": "Equal provision for each month of the year.",
+     "unit": "GBP",
+     "rounding": "2 decimals",
+     "desc": "Monthly provision gbp for the scope stated in the request."
+    },
+    "reserve_decision": {
+     "type": "string",
+     "description": "Does the proposed reserve cover the tax provision?",
+     "allowed_values": [
+      "Increase reserve",
+      "Reserve sufficient"
+     ],
+     "desc": "Reserve decision for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

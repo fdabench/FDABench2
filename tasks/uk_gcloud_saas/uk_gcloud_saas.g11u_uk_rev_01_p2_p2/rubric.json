@@ -1,0 +1,96 @@
+{
+ "task_id": "uk_gcloud_saas.g11u_uk_rev_01_p2_p2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "text": "The duration decision matches the agreement in force for the proposed award.",
+   "fails_when": "The decision is absent or uses duration conditions from another agreement.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "text": "The cleared commitment includes every proposed option when the complete package is permissible.",
+   "fails_when": "The total is missing, omits an option, or approves an impermissible package.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "text": "The initial commitment headroom and extension option balance are calculated from the applicable terms.",
+   "fails_when": "Either balance is absent or uses the other agreement’s allowances.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "text": "The reported overall horizon matches the applicable agreement.",
+   "fails_when": "The horizon is missing or differs from the agreement in force.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "text": "The assessment checks initial duration, option count, individual option lengths and total duration separately.",
+   "fails_when": "Any duration check is omitted or replaced by a total-only comparison.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "text": "The award date is matched to the governing framework using the framework register.",
+   "fails_when": "The framework is selected from the review date or assumed without checking the register.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "text": "The answer is grounded in the official framework agreement duration clause.",
+   "fails_when": "The supporting duration clause cannot be identified or another agreement determines the answer.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  }
+ ]
+}

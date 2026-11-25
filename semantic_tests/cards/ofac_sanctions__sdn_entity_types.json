@@ -1,0 +1,240 @@
+{
+ "card_id": "ofac_sanctions__sdn_entity_types",
+ "space": "ofac_sanctions",
+ "key_cols": [
+  "program_code"
+ ],
+ "metric": {
+  "name": "SDN population by sanctions program (latest release)",
+  "description": "For each sanctions program, the number of distinct listed subjects (entity_uid) that carry a designation to that program, counted as of the single latest SDN release (the maximum snapshot_date in fact_sdn_entity, computed after dropping rows with a NULL entity_uid). An extra row labeled 'ALL' is the total number of distinct subjects listed in that release, regardless of any program designation. All subject types count: individuals, entities/groups, vessels and aircraft.",
+  "unit": "distinct listed subjects (count of entity_uid, emitted as a DOUBLE)",
+  "grain": [
+   {
+    "column": "program_code",
+    "meaning": "Sanctions program code taken from fact_sdn_program_designation and trimmed of leading/trailing whitespace; one output row per distinct code among the designations of the latest-release population, plus one added row whose program_code is the literal string 'ALL' holding the overall total."
+   }
+  ],
+  "tables": [
+   "fact_sdn_entity",
+   "fact_sdn_program_designation"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Subject identity comes from fact_sdn_entity.entity_uid: rows where entity_uid is NULL are dropped first, before anything else (including before the latest release date is computed), and entity_uid is trimmed of leading/trailing whitespace in both fact_sdn_entity and fact_sdn_program_designation before matching or counting, so identifiers that differ only by padding are treated as the same subject. Only NULL is excluded: a blank or whitespace-only entity_uid is kept and, after trimming, counts as a subject with an empty identifier.",
+   "misreading": "An analyst would plausibly keep rows with a missing entity_uid (or lump them into one 'unknown' subject) and match the two tables on raw, untrimmed entity_uid, losing subjects whose identifier is padded in one table and shifting both the program rows and the 'ALL' total.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The population includes every subject type on the list: individuals, entities/groups, vessels and aircraft. There is no filter on entity_type; the lowercased, trimmed entity_type value is computed but never used to restrict who counts.",
+   "misreading": "An analyst would plausibly read 'SDN population' as corporate entities only and filter entity_type to entity values, or turn the metric into a per-type breakdown, reporting far fewer subjects than the certified number.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The metric is a point-in-time snapshot of one release. The release date is the maximum snapshot_date found in fact_sdn_entity after the NULL entity_uid rows are dropped. Only fact_sdn_entity rows carrying that snapshot_date form the population, and a program designation is used only if its fact_sdn_program_designation row carries the same snapshot_date as the subject's listing; designations recorded in any other release are ignored, so no designation history is accumulated.",
+   "misreading": "An analyst would plausibly count every program a subject was ever designated under across all releases, or take the latest snapshot_date of the designation table, inflating per-program counts with historical designations.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "fact_sdn_program_designation rows whose program_code is NULL are discarded before matching. A subject whose designations all have a NULL program_code appears in no per-program row (but still counts in 'ALL'). program_code is trimmed of leading/trailing whitespace before it becomes a row label.",
+   "misreading": "An analyst would plausibly keep NULL program codes and output an unnamed program row, or map them to a stand-in code like 'UNK', creating a program bucket that does not exist in the certified metric.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Attribution to programs is an inner match: a latest-release subject contributes to a program row only when fact_sdn_program_designation holds a row with the same trimmed entity_uid and the same snapshot_date. Subjects in the population with no such designation row are absent from every program row — no zero-fill and no 'unassigned' bucket — but they are still counted in the 'ALL' row.",
+   "misreading": "An analyst would plausibly left-join and add an 'unassigned'/'no program' row so the programs partition the population, or assume every listed subject must have a program record.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Subjects are counted, not records. The population keeps one row per entity_uid per release, and both the per-program and the total values count distinct entity_uid: duplicate entity rows in fact_sdn_entity, and duplicate designation rows with the same entity_uid, program_code and snapshot_date, collapse to one. A subject designated under several programs is counted once in each of those programs' rows.",
+   "misreading": "An analyst would plausibly count raw designation rows (or entity rows), inflating programs with repeated records, or assume each subject is attributed to exactly one program.",
+   "sites": [
+    "s2",
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The row labeled 'ALL' is the whole latest-release population: distinct entity_uid over every listed subject, computed with no join to designations, so subjects with no program designation (or only NULL program codes) are included. Per-program rows therefore do not sum to 'ALL': multi-program subjects are counted in several rows, and undesignated subjects appear only in 'ALL'.",
+   "misreading": "An analyst would plausibly derive the total by summing the per-program rows, double-counting multi-program subjects and missing undesignated ones.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r8",
+   "statement": "The output grain is one row per distinct trimmed program_code value exactly as stored in fact_sdn_program_designation (codes like 'SDGT' or 'NPWMD' stay separate; there is no grouping into program families and no extra dimensions such as country or listing agency), plus one extra row whose program_code is the literal string 'ALL'. The 'ALL' row is appended unconditionally, so in the freak case a real program code equals 'ALL' the output would hold two 'ALL' rows.",
+   "misreading": "An analyst would plausibly roll codes up into broader program families, add slicing dimensions to the grain, or assume 'ALL' is a code that comes from the source table rather than a label the metric adds.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT entity_uid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m07"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m01",
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT program_code IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "d.snapshot_date = p.snapshot_date",
+   "ops": [
+    "drop_join_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "JOIN stg_designation AS d ON d.entity_uid = p.entity_uid AND d.snapshot_date = p",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "COUNT(DISTINCT p.entity_uid)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "COUNT(DISTINCT entity_uid)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "fact_sdn_program_designation.program_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

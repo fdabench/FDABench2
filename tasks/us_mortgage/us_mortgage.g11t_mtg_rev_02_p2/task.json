@@ -1,0 +1,42 @@
+{
+ "task_id": "us_mortgage.g11t_mtg_rev_02_p2",
+ "title": "Pipeline liquidity reserve",
+ "type": "analyze",
+ "persona_context": "You support mortgage warehouse funding and treasury reporting.",
+ "question": "The mortgage pipeline team needs a funding reserve on September 16, 2024. A $24,000,000 warehouse draw runs for 45 days at the federal funds target-range midpoint plus 150 basis points, with simple interest on a 360-day basis and a $220,000 interest budget. Please work out the interest and remaining budget, showing the benchmark and all-in annual rate behind the quote.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "benchmark_pct": {
+     "type": "number",
+     "desc": "Annual benchmark supporting the warehouse quote, expressed as a percentage.",
+     "unit": "percent",
+     "critical": true
+    },
+    "all_in_pct": {
+     "type": "number",
+     "desc": "Annual funding rate payable on the draw, expressed as a percentage.",
+     "unit": "percent",
+     "critical": false
+    },
+    "interest_usd": {
+     "type": "number",
+     "desc": "Interest to allow for the draw, rounded to the nearest cent.",
+     "unit": "USD",
+     "critical": true
+    },
+    "budget_remaining_usd": {
+     "type": "number",
+     "desc": "Interest budget left after funding the draw, rounded to the nearest cent.",
+     "unit": "USD",
+     "critical": false
+    }
+   }
+  }
+ }
+}

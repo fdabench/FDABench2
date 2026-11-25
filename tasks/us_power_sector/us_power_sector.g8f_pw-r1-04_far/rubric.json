@@ -1,0 +1,71 @@
+{
+ "task_id": "us_power_sector.g8f_pw-r1-04_far",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The fuel total is calculated for the matching utility-year and kept separate from capacity.",
+   "fails_when": "Fails when another utility-year or capacity total is reported as fuel heat."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The utility directory identity is joined before the cross-source plant match.",
+   "fails_when": "Fails when the utility label or directory identity is guessed."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Fuel plants are partitioned into matched and unmatched retained-capacity identities.",
+   "fails_when": "Fails when unmatched fuel plants disappear or matched count is inferred from rows."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Repeated plant records are reduced to one maximum capacity before intensity is calculated.",
+   "fails_when": "Fails when repeated capacity rows inflate the denominator."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The overall fuel-to-capacity intensity and highest-intensity plant are both reported with their supporting fuel heat.",
+   "fails_when": "Fails when only a ranking label or an unscaled ratio is supplied."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The year and units are stated for the heat, capacity, and intensity outputs.",
+   "fails_when": "Fails when MMBtu and MW are mixed or the year scope is absent."
+  }
+ ]
+}

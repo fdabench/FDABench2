@@ -1,0 +1,72 @@
+{
+ "task_id": "us_power_sector.g8f_pw-r1-03_generalized",
+ "title": "Reconcile the 2024 generation grain",
+ "type": "reconcile",
+ "persona_context": "You are the generation-data lead signing an annual aggregation control for regulatory reporting.",
+ "question": "The generation-data lead is rerunning the 2024 national close for regulatory reporting. Reconcile the annual generation population, report grouped coverage, quantify single-source and multi-source groups, summarize the source-row burden and additional records, and state the business basis used for the release memo.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "plant_month_count": {
+     "type": "number",
+     "unit": "plant-month groups",
+     "rounding": "integer",
+     "desc": "Distinct reporting groups in the year in scope."
+    },
+    "single_row_plant_months": {
+     "type": "number",
+     "unit": "groups",
+     "rounding": "integer",
+     "desc": "Distinct reporting-year plant-month groups represented by exactly one generation source row."
+    },
+    "multirow_plant_months": {
+     "type": "number",
+     "unit": "groups",
+     "rounding": "integer",
+     "desc": "Distinct reporting-year plant-month groups represented by more than one source row."
+    },
+    "average_source_rows": {
+     "type": "number",
+     "unit": "rows per group",
+     "rounding": "4 decimals",
+     "desc": "Mean number of generation source rows per distinct plant-month group."
+    },
+    "aggregation_key": {
+     "type": "string",
+     "unit": "label",
+     "rounding": "none",
+     "desc": "Business basis for the reported generation totals.",
+     "allowed_values": [
+      "grouped reporting basis",
+      "unaggregated source-row basis"
+     ]
+    },
+    "additional_source_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Additional source rows in the reporting-year summary."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "rebuild budget"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

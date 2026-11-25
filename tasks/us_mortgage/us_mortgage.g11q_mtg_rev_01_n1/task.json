@@ -1,0 +1,50 @@
+{
+ "task_id": "us_mortgage.g11q_mtg_rev_01_n1",
+ "title": "Plan statewide LMI outreach coverage",
+ "type": "analyze",
+ "persona_context": "You are a mortgage portfolio analyst preparing a fair-lending outreach brief.",
+ "question": "For the statewide 2025 outreach brief, summarize the current release’s resident population and tract universe, then show how many tracts and residents fall below the team’s $50,000 income planning threshold and what share of residents that represents.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "tract_count": {
+     "type": "number",
+     "desc": "Distinct tracts in the current statewide release.",
+     "unit": "tracts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "resident_population": {
+     "type": "number",
+     "desc": "Residents in the current statewide release.",
+     "unit": "residents",
+     "rounding": "integer",
+     "critical": true
+    },
+    "low_income_tracts": {
+     "type": "number",
+     "desc": "Distinct tracts below the $50,000 income planning threshold.",
+     "unit": "tracts",
+     "rounding": "integer"
+    },
+    "low_income_population": {
+     "type": "number",
+     "desc": "Residents in tracts below the $50,000 income planning threshold.",
+     "unit": "residents",
+     "rounding": "integer"
+    },
+    "low_income_share_pct": {
+     "type": "number",
+     "desc": "Low-income residents as a share of the statewide resident population.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "task_id": "us_power_sector.g8p_pw-jit-01_h8",
+ "title": "Washington 2025 generation summary for portfolio review",
+ "type": "report",
+ "persona_context": "You are a portfolio analyst preparing an operating review for the committee.",
+ "question": "I am preparing Washington's 2025 operating review for the portfolio committee. Could you recalculate the state-year generation summary and return the overall net MWh plus an ordered top-three source mix with each source's contribution and share?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "total_net_generation_mwh": {
+     "type": "number",
+     "unit": "MWh",
+     "rounding": "integer (nearest MWh)",
+     "desc": "State-year net generation, reported in MWh rounded to the nearest whole MWh."
+    },
+    "top_fuels": {
+     "type": "array",
+     "unit": "source contribution summary",
+     "rounding": "mixed",
+     "desc": "Exactly three source entries in descending order of total generation; each entry reports its source label, MWh contribution rounded to the nearest whole MWh, and share of the complete state-year total rounded to six decimal places; break equal contributions by source label in alphabetical order.",
+     "item_fields": {
+      "energy_source_code": {
+       "type": "string",
+       "desc": "Source label as recorded for the generation entry."
+      },
+      "net_generation_mwh": {
+       "type": "number",
+       "unit": "MWh",
+       "rounding": "integer (nearest MWh)",
+       "desc": "Generation contributed by this source, in MWh rounded to the nearest whole MWh."
+      },
+      "share": {
+       "type": "number",
+       "unit": "proportion",
+       "rounding": "6 decimals",
+       "desc": "This source’s share of the complete state-year generation, expressed as a proportion rounded to six decimal places."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 17,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 17
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

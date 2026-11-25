@@ -1,0 +1,56 @@
+{
+ "task_id": "ny_labor_market.c06",
+ "title": "Interpret shock-quarter monthly employment",
+ "type": "analyze",
+ "question": "The workforce continuity note needs a clear view of New York State QCEW employment for 2020 Q2. Report the April, May, and June observations, give the quarter’s comparison average and the change from April to June, and describe the reporting convention used for the monthly figures.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "april_employment": {
+     "type": "number",
+     "desc": "April monthly employment observation under the QCEW timing definition.",
+     "unit": "workers",
+     "rounding": "nearest worker"
+    },
+    "quarter_average_comparator": {
+     "type": "number",
+     "desc": "Arithmetic mean of the three monthly cells, retained only as a comparator.",
+     "unit": "workers",
+     "rounding": "nearest worker"
+    },
+    "april_to_june_change": {
+     "type": "number",
+     "desc": "June employment minus April employment.",
+     "unit": "workers",
+     "rounding": "nearest worker"
+    },
+    "timing_basis": {
+     "type": "string",
+     "desc": "Reporting reference convention established for the monthly employment figures.",
+     "allowed_values": [
+      "Pay period including the 12th of the month",
+      "Quarterly average assigned to each month",
+      "Calendar month-end headcount"
+     ]
+    },
+    "may_employment": {
+     "type": "number",
+     "desc": "Second monthly employment observation in the selected QCEW row.",
+     "unit": "workers",
+     "rounding": "nearest worker"
+    },
+    "june_employment": {
+     "type": "number",
+     "desc": "Third monthly employment observation in the selected QCEW row.",
+     "unit": "workers",
+     "rounding": "nearest worker"
+    }
+   }
+  }
+ }
+}

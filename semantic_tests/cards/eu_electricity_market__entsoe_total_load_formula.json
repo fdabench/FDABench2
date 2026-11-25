@@ -1,0 +1,354 @@
+{
+ "card_id": "eu_electricity_market__entsoe_total_load_formula",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "year",
+  "month"
+ ],
+ "metric": {
+  "name": "ENTSO-E actual total load (including losses, without stored energy) - Germany, monthly",
+  "description": "Electricity actually consumed in Germany during one calendar month, expressed as energy: for each hour of the month the code computes net generation + net imports (imports minus exports) - energy absorbed by storage (e.g., pumped-storage pumping), and the monthly output column 'value' is the sum of those hourly figures. Grid losses are included; energy used to charge storage is excluded. Everything is built from the single table energycharts_de; there are no joins.",
+  "unit": "MWh per calendar month (hourly MW values summed over the month; 1 MW sustained over one hour = 1 MWh)",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "Calendar year (integer) extracted from the UTC timestamp ts_utc (cast to a plain timestamp, no time-zone shift); one output row per (year, month)."
+   },
+   {
+    "column": "month",
+    "meaning": "Calendar month number 1-12 (integer) extracted from the same UTC timestamp; month boundaries are UTC, not German local time."
+   }
+  ],
+  "tables": [
+   "energycharts_de"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The metric is assembled hour by hour. For each timestamp, the hour's MW figures are summed within each of three categories (concurrent production types are added together, never averaged across types), and the hourly total load = net generation + net imports - energy absorbed by storage, with exactly these signs: net imports enter with a plus, absorbed storage energy with a minus. If an hour contains no rows for one of the three categories, that component is NULL rather than 0, which makes the whole hour NULL; such hours silently contribute nothing to the monthly sum.",
+   "misreading": "An analyst would average across production types within an hour (as if they were repeated readings of one quantity) instead of adding them, combine the components with different signs (subtracting net imports, or adding storage charging as if it were load), or zero-fill a missing component so the hour still counts.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Net generation for an hour is the sum of the deduplicated MW values over every row whose production_type_code is not exactly 'Cross border electricity trading' and does not contain the substring 'consumption' (case-insensitive). This is a residual definition: every other production type counts as generation (conventional, renewables, hydro, storage discharging, etc.); there is no whitelist of generation types.",
+   "misreading": "An analyst would hand-pick familiar generation categories (e.g., only fossil and renewables) and miss residual types, or would include the cross-border row or the storage-consumption rows inside generation, double-counting them.",
+   "sites": [
+    "s4",
+    "s7",
+    "s8"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Net imports come from the row(s) whose production_type_code equals 'Cross border electricity trading' (exact, case-sensitive match after trimming). Its generation_mw is already the signed net position imports minus exports (positive when Germany is a net importer, negative when it exports) and is added to net generation unchanged: no separate import or export series are used and no sign is flipped.",
+   "misreading": "An analyst would look up separate import and export tables or columns and recombine them, read the cross-border value as exports and subtract it, or leave trade out of load entirely because 'Cross border electricity trading' is not a production type.",
+   "sites": [
+    "s5",
+    "s10"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Rows whose production_type_code contains the substring 'consumption' (case-insensitive, e.g., pumped-storage consumption) are energy absorbed by storage. Their generation_mw is negative in the source (generation sign convention), so the metric negates their sum into a positive absorbed-energy figure and subtracts it from the hourly balance; energy put into storage is therefore excluded from total load ('without stored energy').",
+   "misreading": "An analyst would treat storage charging as consumer load and add its magnitude (overstating load by twice the charging power), drop those rows as 'not generation' (overstating by the charging power), or forget the sign flip so charging gets added instead of removed.",
+   "sites": [
+    "s9"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "energycharts_de physically repeats each (hour, production type) observation. Rows are collapsed per (timestamp, trimmed production_type_code) by averaging generation_mw (read as a double), so a duplicated observation keeps its single value instead of being counted several times. The timestamp used everywhere is ts_utc cast to a timestamp (UTC, no time-zone conversion).",
+   "misreading": "An analyst would sum all physical rows and inflate every hour and the monthly total by the duplication factor, or deduplicate by keeping only one arbitrary copy (e.g., the first), which breaks when copies disagree, or deduplicate on timestamp alone and merge different production types.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Rows with generation_mw NULL are removed before deduplication and aggregation: a missing measurement counts as absent, not as zero, and it does not invalidate the rest of its hour.",
+   "misreading": "An analyst would zero-fill NULL measurements (silently understating the month) or discard an entire hour whenever any production type is missing, changing the monthly total.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The monthly value is the plain sum of the hourly total-load figures for every timestamp whose UTC time falls in that calendar month. The source is hourly, so summing MW over the month's hours yields MWh directly: there is no multiplication by hours, no resampling and no interpolation, and hours absent from the source simply contribute nothing. Year and month are the calendar year and month number of the UTC timestamp.",
+   "misreading": "An analyst would average the hourly values and report MW (or multiply a monthly average by a fixed number of hours), or bucket the months in German local time (CET/CEST), shifting boundary hours into the wrong month.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r8",
+   "statement": "All categorisation is based on production_type_code after trimming leading and trailing whitespace (the trimmed code is also the deduplication key together with the timestamp). 'Cross border electricity trading' must match exactly and case-sensitively; the storage category is any code containing the substring 'consumption', matched case-insensitively; every other code counts as generation. A row whose production_type_code is NULL matches no category and is excluded from all three components.",
+   "misreading": "An analyst would match the raw untrimmed code and miss padded values, use case-insensitive equality or different wording (e.g., 'net imports') for the cross-border row, or search for 'storage'/'pumping' instead of 'consumption', mis-sorting rows between the components.",
+   "sites": [
+    "s11"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(total_load_mw)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT generation_mw IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "AVG(mw)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "SUM(mw) FILTER(WHERE production_type_code <> 'Cross border electricity trading' ",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m12"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "SUM(mw) FILTER(WHERE production_type_code = 'Cross border electricity trading')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "SUM(mw)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m14",
+    "m15",
+    "m16",
+    "m17",
+    "m18",
+    "m21",
+    "m22",
+    "m23",
+    "m24",
+    "m25",
+    "m29",
+    "m30",
+    "m31",
+    "m32",
+    "m33"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "production_type_code <> 'Cross border electricity trading'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m19"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "production_type_code NOT ILIKE '%consumption%'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m20"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "SUM(mw) FILTER(WHERE production_type_code ILIKE '%consumption%')",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m27"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "production_type_code = 'Cross border electricity trading'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m28"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s11",
+   "fragment": "energycharts_de.production_type_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

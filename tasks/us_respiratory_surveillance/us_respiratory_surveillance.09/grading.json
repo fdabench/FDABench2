@@ -1,0 +1,207 @@
+{
+ "det": [
+  {
+   "id": "national_ili_percent",
+   "field": "national_ili_percent",
+   "check": "numeric_tolerance",
+   "expected": 6.774861,
+   "critical": true,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "previous_national_percent",
+   "field": "previous_national_percent",
+   "check": "numeric_tolerance",
+   "expected": 4.971755,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "population_denominator",
+   "field": "population_denominator",
+   "check": "numeric_tolerance",
+   "expected": 334922499,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "contributing_states",
+   "field": "contributing_states",
+   "check": "numeric_tolerance",
+   "expected": 51,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "national_change_class",
+   "field": "national_change_class",
+   "check": "field_equals",
+   "expected": "increasing",
+   "critical": false
+  },
+  {
+   "id": "state_change_counts",
+   "field": "state_change_counts",
+   "check": "list_exact",
+   "expected": [
+    {
+     "classification": "decreasing",
+     "states": 0
+    },
+    {
+     "classification": "increasing",
+     "states": 50
+    },
+    {
+     "classification": "stable",
+     "states": 1
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.09.all_revisions",
+   "ku_id": "us_respiratory_surveillance.ili_revision_snapshots",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "national_ili_percent",
+    "value": 6.784977,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.09.any_nonzero_change",
+   "ku_id": "us_respiratory_surveillance.c.ilinet_change_threshold",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "state_change_counts",
+    "value": [
+     {
+      "classification": "decreasing",
+      "states": 0
+     },
+     {
+      "classification": "increasing",
+      "states": 51
+     },
+     {
+      "classification": "stable",
+      "states": 0
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.09.equal_state_weights",
+   "ku_id": "us_respiratory_surveillance.doc.ili_population_weighted",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "national_ili_percent",
+    "value": 6.085041,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.09.unmatched_population",
+   "ku_id": "us_respiratory_surveillance.doc.ili_population_weighted",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "population_denominator",
+    "value": 338156808,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "contributing_states": 51,
+   "national_change_class": "increasing",
+   "national_ili_percent": 6.774861,
+   "population_denominator": 334922499,
+   "previous_national_percent": 4.971755,
+   "state_change_counts": [
+    {
+     "classification": "decreasing",
+     "states": 0
+    },
+    {
+     "classification": "increasing",
+     "states": 50
+    },
+    {
+     "classification": "stable",
+     "states": 1
+    }
+   ]
+  },
+  "cross_check": "Decimal accumulation on unique state-week records; change counts reconcile to matched states",
+  "fingerprints": {
+   "all_revisions": {
+    "correct": 6.774861,
+    "field": "national_ili_percent",
+    "naive": 6.784977,
+    "tol": 1e-06
+   },
+   "any_nonzero_change": {
+    "correct": [
+     {
+      "classification": "decreasing",
+      "states": 0
+     },
+     {
+      "classification": "increasing",
+      "states": 50
+     },
+     {
+      "classification": "stable",
+      "states": 1
+     }
+    ],
+    "field": "state_change_counts",
+    "naive": [
+     {
+      "classification": "decreasing",
+      "states": 0
+     },
+     {
+      "classification": "increasing",
+      "states": 51
+     },
+     {
+      "classification": "stable",
+      "states": 0
+     }
+    ],
+    "tol": 0
+   },
+   "equal_state_weights": {
+    "correct": 6.774861,
+    "field": "national_ili_percent",
+    "naive": 6.085041,
+    "tol": 1e-06
+   },
+   "unmatched_population": {
+    "correct": 334922499,
+    "field": "population_denominator",
+    "naive": 338156808,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "det": [
+  {
+   "field": "patched",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "rows_with_event_date",
+   "check": "numeric_tolerance",
+   "expected": 221023,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "year_scope_intact",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "check": "exec_suite",
+   "entry": "submission/recall_parser_repaired.py",
+   "kind": "python_metric",
+   "suite": "reference/suite.json",
+   "cases": 10,
+   "min_pass": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.recall_date_projection",
+   "ku_id": "us_automotive_quality_supply_chain.recall_campaign_is_campaign_model_grain",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "rows_with_event_date",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.recall_unknown_year_cohort",
+   "ku_id": "us_automotive_quality_supply_chain.doc_recall_unknown_year",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "year_scope_intact",
+    "value": false,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "patched": true,
+   "rows_with_event_date": 221023,
+   "year_scope_intact": true
+  },
+  "cross_check": "agree:campaign-prefix date recovery and independent Python prefix count",
+  "program": "reference/gold.py"
+ }
+}

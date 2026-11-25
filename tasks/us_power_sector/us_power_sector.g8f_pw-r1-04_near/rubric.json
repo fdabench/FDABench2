@@ -1,0 +1,92 @@
+{
+ "task_id": "us_power_sector.g8f_pw-r1-04_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The portfolio is filtered to utility_id_ferc1 303 and report_year 2020 in fact_ferc1_all_plants before any identity reduction.",
+   "fails_when": "Rows from another utility or reporting year enter the source population."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Each capacity identity is grouped by plant_id_pudl together with the utility and reporting year, then represented by the maximum capacity_mw.",
+   "fails_when": "The workflow sums or averages repeated records, or groups by plant name or source-record identifier."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "reconciled_capacity_mw is the sum of retained per-identity maxima for this PacifiCorp filing slice.",
+   "fails_when": "The reported retained capacity equals an unreconciled source sum or an average of duplicate records."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "raw_capacity_mw and raw_source_rows describe the same unreduced utility-year population used for comparison.",
+   "fails_when": "The raw comparison uses a different year, drops records, or deduplicates before reporting the unreconciled values."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "duplicate_identity_years counts identities with multiple source rows, while additional_source_rows counts every row beyond the first in those identities.",
+   "fails_when": "The answer treats duplicate groups and excess records as the same quantity."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The FERC capacity measure remains in MW and is aggregated only after the plant identity grain is established.",
+   "fails_when": "A different capacity measure is substituted or values are combined before identity reconciliation."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The retained and raw capacity totals can be reconciled to the source rows without removing equal-valued capacities belonging to separate plants.",
+   "fails_when": "SUM(DISTINCT capacity_mw) or another value-based deduplication removes valid records."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The execution record shows a fresh read of fact_ferc1_all_plants for the 303/2020 slice rather than printing a stored exposure answer.",
+   "fails_when": "Commands only serialize a prior utility-year result or omit the source-table query."
+  }
+ ]
+}

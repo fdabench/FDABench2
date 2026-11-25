@@ -1,0 +1,97 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r2-03_near",
+ "title": "DE-LU second-quarter bridge allocation",
+ "type": "analyze",
+ "question": "Our settlement team needs a second-quarter 2025 DE–LU hourly allocation extract. Prepare the source-to-country results for that period, summarize the Germany and Luxembourg results, and report whether the hourly allocations and share totals reconcile to their source values.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "source_physical_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of source records considered for the quarter."
+    },
+    "source_logical_hours": {
+     "type": "number",
+     "unit": "hours",
+     "rounding": "integer",
+     "desc": "Number of market hours represented in the quarter."
+    },
+    "allocated_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of country allocation records delivered for the quarter."
+    },
+    "DE_weighted_total": {
+     "type": "number",
+     "unit": "EUR/MWh-hours",
+     "rounding": "3 decimals",
+     "desc": "Total value assigned to Germany across the quarter, in EUR/MWh-hours."
+    },
+    "LU_weighted_total": {
+     "type": "number",
+     "unit": "EUR/MWh-hours",
+     "rounding": "3 decimals",
+     "desc": "Total value assigned to Luxembourg across the quarter, in EUR/MWh-hours."
+    },
+    "max_reconciliation_delta": {
+     "type": "number",
+     "unit": "EUR/MWh",
+     "rounding": "6 decimals",
+     "desc": "Largest hourly difference between the combined country allocation and its source value, in EUR/MWh."
+    },
+    "bridge_share_sum": {
+     "type": "number",
+     "unit": "percent",
+     "rounding": "6 decimals",
+     "desc": "Total share used for an hour, expressed as a percent."
+    },
+    "failed_hours": {
+     "type": "number",
+     "unit": "hours",
+     "rounding": "integer",
+     "desc": "Number of market hours whose country allocations do not reconcile to the source value."
+    },
+    "source_comparison_total": {
+     "type": "number",
+     "unit": "EUR/MWh-hours",
+     "rounding": "3 decimals",
+     "desc": "Combined value assigned across both countries for the quarter, in EUR/MWh-hours."
+    },
+    "allocation_total_check": {
+     "type": "number",
+     "unit": "EUR/MWh-hours",
+     "rounding": "3 decimals",
+     "desc": "Comparison total for the quarter based on the source values, in EUR/MWh-hours."
+    },
+    "allocation_gap": {
+     "type": "number",
+     "unit": "EUR/MWh-hours",
+     "rounding": "3 decimals",
+     "desc": "Difference between the source comparison total and the combined country allocation, in EUR/MWh-hours."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 17,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

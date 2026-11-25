@@ -1,0 +1,129 @@
+{
+ "det": [
+  {
+   "id": "baseline_percent",
+   "check": "numeric_tolerance",
+   "field": "baseline_percent",
+   "expected": 3.1,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "interpretation_enum",
+   "check": "field_equals",
+   "field": "interpretation",
+   "expected": "Reference option",
+   "critical": true
+  },
+  {
+   "field": "audit_latest_national_week_rows",
+   "check": "numeric_tolerance",
+   "expected": 172,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_parquet_crosscheck_weeks",
+   "check": "numeric_tolerance",
+   "expected": 53,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_season_baseline_percent",
+   "check": "numeric_tolerance",
+   "expected": 3.1,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "audit_weeks_above_season_baseline",
+   "check": "numeric_tolerance",
+   "expected": 53,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.ili_baseline_low_activity_cutoff",
+   "ku_id": "us_respiratory_surveillance.doc.ili_baseline_31",
+   "kind": "naive",
+   "detect": {
+    "field": "baseline_percent",
+    "value": 2.0,
+    "atol": 0
+   },
+   "tag": "wrong_metric_definition"
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.trap.ili_interpretation_low_activity",
+   "ku_id": "us_respiratory_surveillance.doc.ili_baseline_31",
+   "kind": "naive",
+   "detect": {
+    "field": "interpretation",
+    "value": "Screening option",
+    "atol": 0
+   },
+   "tag": "wrong_metric_definition"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "season_scope",
+    "weight": 1.0,
+    "desc": "The submitted interpretation identifies the 3.1% value as the 2025–26 national seasonal reference threshold used to compare weekly outpatient ILI activity, rather than the separate 2.0% low-activity definition.",
+    "anchors": {
+     "1.0": "SEASONAL_REFERENCE_THRESHOLD is paired with 3.1%.",
+     "0.5": "The value is 3.1% but the intended comparison role is only partially identified.",
+     "0.0": "The response uses 2.0% or treats the low-activity cutoff as the season baseline."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "audit_latest_national_week_rows": 172,
+   "audit_parquet_crosscheck_weeks": 53,
+   "audit_season_baseline_percent": 3.1,
+   "audit_weeks_above_season_baseline": 53,
+   "baseline_percent": 3.1,
+   "interpretation": "Reference option"
+  },
+  "cross_check": "agree:HTML extraction and parquet latest-week threshold counts",
+  "fingerprints": {
+   "latest_national_week_rows": {
+    "context": "weekly rows",
+    "correct": 172,
+    "naive": 9833,
+    "tol": 0
+   },
+   "parquet_crosscheck_weeks": {
+    "context": "weeks",
+    "correct": 53,
+    "naive": null,
+    "tol": 0
+   },
+   "season_baseline_percent": {
+    "context": "baseline",
+    "correct": 3.1,
+    "naive": 2.0,
+    "tol": 0
+   },
+   "weeks_above_season_baseline": {
+    "context": "weeks",
+    "correct": 53,
+    "naive": 103,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

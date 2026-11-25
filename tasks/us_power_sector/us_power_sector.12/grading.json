@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "nameplate_mw",
+   "expected": 1256688.8,
+   "atol": 0.05,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "net_summer_mw",
+   "expected": 1166138.9,
+   "atol": 0.05,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "difference_mw",
+   "expected": 90549.9,
+   "atol": 0.05,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "summer_missing_generators",
+   "expected": 74,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.trap.operable_status_inflation",
+   "ku_id": "us_power_sector.doc.eia860_operating_status",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "nameplate_mw",
+    "value": 1280543.3,
+    "atol": 0.05
+   }
+  },
+  {
+   "trap_id": "us_power_sector.trap.summer_as_nameplate",
+   "ku_id": "us_power_sector.doc.eia860_nameplate_vs_net",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "nameplate_mw",
+    "value": 1166138.9,
+    "atol": 0.05
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "difference_mw": 90549.9,
+   "nameplate_mw": 1256688.8,
+   "net_summer_mw": 1166138.9,
+   "summer_missing_generators": 74
+  },
+  "cross_check": "generator-grain reduction and direct aggregation",
+  "fingerprints": {
+   "difference_mw": {
+    "context": "MW",
+    "correct": 90549.9,
+    "naive": 0.0,
+    "tol": 0.05
+   },
+   "nameplate_mw": {
+    "context": "MW",
+    "correct": 1256688.8,
+    "naive": 1280543.3,
+    "tol": 0.05
+   },
+   "net_summer_mw": {
+    "context": "MW",
+    "correct": 1166138.9,
+    "naive": 1187545.4,
+    "tol": 0.05
+   },
+   "summer_missing_generators": {
+    "context": "generators",
+    "correct": 74,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "task_id": "uk_gcloud_saas.g11s_uk_rev_01_c",
+ "title": "Document a cloud migration duration approval",
+ "type": "audit",
+ "persona_context": "You support a local authority's procurement team with call-off duration decisions.",
+ "question": "Our council's procurement assurance lead needs the basis for a cloud migration support award planned for 1 February 2025 through a G-Cloud further competition. The proposal commits us for 30 months with a 12-month extension option specified at award. Show the room left in the initial commitment and extension options, alongside the total months we can clear.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "term_clearance": {
+     "type": "enum",
+     "allowed_values": [
+      "Cleared",
+      "Requires revision"
+     ],
+     "critical": true,
+     "desc": "The duration decision for the approval record."
+    },
+    "initial_term_headroom_months": {
+     "type": "number",
+     "critical": true,
+     "unit": "months",
+     "tolerance": 0.01,
+     "desc": "How much room remains in the initial commitment, in months; a shortfall is negative."
+    },
+    "extension_option_balance": {
+     "type": "number",
+     "unit": "options",
+     "tolerance": 0.01,
+     "desc": "How many further extension options the package can accommodate; a shortfall is negative."
+    },
+    "cleared_commitment_months": {
+     "type": "number",
+     "critical": true,
+     "unit": "months",
+     "tolerance": 0.01,
+     "desc": "The total commitment cleared for the package, in months, recorded as zero if approval is withheld."
+    }
+   }
+  }
+ }
+}

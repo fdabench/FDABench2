@@ -1,0 +1,68 @@
+{
+ "task_id": "us_respiratory_surveillance.02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The overlap count is based on age_group_code values scoped jointly by source_id, and the comparison basis is SOURCE_SCOPED_NATIVE_BINS.",
+   "fails_when": "fails when age codes are matched globally without source_id."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The age dimension is joined to fact_ili_weekly on both source_id and age_group_code.",
+   "fails_when": "fails when the join uses age_group_code alone."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The note identifies shared labels while retaining each program’s published native bins for interpretation.",
+   "fails_when": "fails when one program’s bins are rewritten into the other program’s scheme."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The analysis flags that one age code can map to multiple source programs in dim_age_group.",
+   "fails_when": "fails when repeated codes are assumed to have one universal meaning."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The crosswalk is used to separate equivalent_label mappings from unmapped rows.",
+   "fails_when": "fails when every crosswalk row is treated as an equivalent match."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The recommendation acknowledges unmapped age labels as comparison gaps.",
+   "fails_when": "fails when the overlap is presented as complete coverage."
+  }
+ ]
+}

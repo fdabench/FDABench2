@@ -1,0 +1,64 @@
+{
+ "task_id": "uk_gcloud_saas.01",
+ "title": "Establish document retrieval coverage",
+ "type": "quality",
+ "persona_context": "You are a commercial analytics lead preparing a defensible catalogue evidence pack for procurement assurance.",
+ "question": "Procurement assurance needs a retrieval-coverage reconciliation for the complete service-document inventory. Establish how much of the service population can actually be reviewed and supply the service identifiers requiring retrieval follow-up. Explain how the inventory status affects the coverage headline.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "inventory_rows": {
+     "type": "number",
+     "desc": "All document records in the service inventory."
+    },
+    "retrieved_ok_rows": {
+     "type": "number",
+     "desc": "Document rows that are available for review."
+    },
+    "planned_rows": {
+     "type": "number",
+     "desc": "Inventory rows still awaiting usable document evidence."
+    },
+    "inventory_services": {
+     "type": "number",
+     "desc": "Distinct services represented in the complete inventory."
+    },
+    "readable_services": {
+     "type": "number",
+     "desc": "Distinct services with at least one document available for review."
+    },
+    "readable_share": {
+     "type": "number",
+     "desc": "Share of inventory services with usable document evidence, rounded to four decimals."
+    },
+    "unretrieved_service_ids": {
+     "type": "list",
+     "desc": "Sorted service identifiers with no document currently available for review."
+    },
+    "unretrieved_services": {
+     "type": "number",
+     "desc": "Inventory services without usable document evidence."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 34,
+   "basis": "P75 of 6 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 23,
+   "basis": "0.75 x median(6 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 23
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

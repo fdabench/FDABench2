@@ -1,0 +1,418 @@
+scenario_id: ipeds
+
+# Every source here binds to the 2024-25 IPEDS collection cycle.
+# Join key is UNITID + YEAR (YEAR stamped in on bootstrap; raw CSVs were
+# single-period and lacked it).
+
+sources:
+
+  # ---------------------------------------------------------------------
+  # Survey data sources (one per IPEDS survey component)
+  # ---------------------------------------------------------------------
+
+  - id: ipeds_ic
+    name: IPEDS Institutional Characteristics (IC)
+    layer: institution
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: >
+      Directory, mission, flags, and characteristics of all Title-IV
+      postsecondary institutions. The master institution hub.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: 2019
+      end: 2024
+      last_extracted: 2026-04-24
+    entities: [institution]
+    join_keys: [unitid, year]
+    join_strength: strong
+    supports_tables:
+      - institution
+      - institution_characteristics
+      - institution_flags
+      - institution_mission
+    outputs:
+      - output/datasets/institution/
+    script: scripts/ingest_ic.py
+    implementation_status: implemented
+
+  - id: ipeds_adm
+    name: IPEDS Admissions (ADM)
+    layer: admissions
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: Admissions requirements, applicants, admits, enrollees, test scores.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [institution, admissions_cohort]
+    join_keys: [unitid, year]
+    join_strength: strong
+    supports_tables: [admissions, admissions_by_gender]
+    outputs: [output/datasets/admissions/]
+    script: scripts/ingest_adm.py
+    implementation_status: implemented
+
+  - id: ipeds_ef
+    name: IPEDS Fall Enrollment (EF) + 12-Month Enrollment (E12)
+    layer: enrollment
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: >
+      Fall headcount, race/gender/level breakdown, retention, residence,
+      distance education, 12-month unduplicated counts, instructional activity.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [institution, enrollment_cohort, student_level]
+    join_keys: [unitid, year]
+    join_strength: strong
+    supports_tables:
+      - enrollment_fall
+      - enrollment_fall_detail
+      - enrollment_fall_age
+      - enrollment_fall_distance
+      - enrollment_fall_major
+      - enrollment_fall_residence
+      - enrollment_fall_retention
+      - enrollment_12month
+      - enrollment_12month_distance
+      - enrollment_12month_hs
+      - instructional_activity
+    outputs: [output/datasets/enrollment/]
+    script: scripts/ingest_ef.py
+    implementation_status: implemented
+
+  - id: ipeds_c
+    name: IPEDS Completions (C)
+    layer: completions
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: Awards/degrees conferred by CIP × award level × race × gender.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [institution, program_cip, award_level]
+    join_keys: [unitid, year]
+    join_strength: strong
+    supports_tables:
+      - completions_award
+      - completions_programs
+      - completions_recipients
+      - completions_recipients_age
+    outputs: [output/datasets/completions/]
+    script: scripts/ingest_c.py
+    implementation_status: implemented
+
+  - id: ipeds_sfa
+    name: IPEDS Student Financial Aid (SFA)
+    layer: student_aid
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: Grant aid, loan aid, Pell, institutional aid, veterans aid.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [institution, aid_cohort]
+    join_keys: [unitid, year]
+    join_strength: strong
+    supports_tables: [financial_aid, financial_aid_veterans]
+    outputs: [output/datasets/aid/]
+    script: scripts/ingest_sfa.py
+    implementation_status: implemented
+
+  - id: ipeds_ic_cost
+    name: IPEDS IC Cost (Tuition, Fees, Net Price)
+    layer: cost
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: Published tuition and fees, required books/supplies, net price by income band.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [institution]
+    join_keys: [unitid, year]
+    join_strength: strong
+    supports_tables: [cost_tuition, cost_financial_aid, cost_net_price]
+    outputs: [output/datasets/cost/]
+    script: scripts/ingest_ic_cost.py
+    implementation_status: implemented
+
+  - id: ipeds_f
+    name: IPEDS Finance (F) — GASB, FASB, For-Profit
+    layer: finance
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: Institutional financial statements under three accounting regimes.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [institution]
+    join_keys: [unitid, year, report_standard]
+    join_strength: strong
+    supports_tables: [finance_gasb, finance_fasb, finance_fp]
+    outputs: [output/datasets/finance/]
+    script: scripts/ingest_f.py
+    implementation_status: implemented
+    notes: >
+      `report_standard` (GASB | FASB | FP) partitions the finance fact. A
+      given institution appears in exactly one standard per year.
+
+  - id: ipeds_gr_om
+    name: IPEDS Graduation Rates (GR) + Outcome Measures (OM)
+    layer: outcomes
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: 150%/200% grad rates; 8-year outcome measures across 4 cohorts.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [institution, cohort]
+    join_keys: [unitid, year]
+    join_strength: strong
+    supports_tables: [graduation_rate, graduation_rate_200, graduation_rate_pell, outcome_measures]
+    outputs: [output/datasets/outcomes/]
+    script: scripts/ingest_gr_om.py
+    implementation_status: implemented
+
+  - id: ipeds_hr
+    name: IPEDS Human Resources (HR)
+    layer: human_resources
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: Staff by occupation, faculty status, salary, new hires, EAP.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [institution, staff_category, academic_rank]
+    join_keys: [unitid, year]
+    join_strength: strong
+    supports_tables:
+      - staff_by_occupation
+      - staff_eap
+      - staff_instructional
+      - staff_instructional_summary
+      - staff_new_hires
+      - salary_instructional
+      - salary_noninstructional
+    outputs: [output/datasets/hr/]
+    script: scripts/ingest_hr.py
+    implementation_status: implemented
+
+  - id: ipeds_al
+    name: IPEDS Academic Libraries (AL)
+    layer: academic_library
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: Library collections, circulation, ILL, staffing, expenditures.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [institution]
+    join_keys: [unitid, year]
+    join_strength: strong
+    supports_tables: [academic_library]
+    outputs: [output/datasets/library/]
+    script: scripts/ingest_al.py
+    implementation_status: implemented
+
+  - id: ipeds_dimensions
+    name: IPEDS Reference Dimensions
+    layer: institution
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-access-database/2024
+    description: Dimension tables (state, sector, control, level, race/ethnicity, award level, etc).
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [geography_state, sector, control, level, degree, gender, race_ethnicity, award_level, occupation, faculty_status, academic_rank, bea_region]
+    join_keys: [dim_pk]
+    join_strength: strong
+    supports_tables: [dim_state, dim_sector, dim_control, dim_level, dim_degree, dim_gender, dim_race_ethnicity, dim_award_level, dim_occupation, dim_faculty_status, dim_academic_rank, dim_bea_region]
+    outputs: [output/datasets/dimensions/]
+    script: scripts/ingest_dimensions.py
+    implementation_status: implemented
+
+  # ---------------------------------------------------------------------
+  # Document sources (schema spec + methodology + policy + analysis)
+  # ---------------------------------------------------------------------
+
+  - id: ipeds_schema_spec_pkg
+    name: IPEDS 2024-25 Survey Package PDFs + Schema Guides
+    layer: institution
+    official_url: https://nces.ed.gov/ipeds/use-the-data/download-survey-material/2024
+    description: >
+      Official NCES survey packages per component (ADM, F, EF, OM, C, GR,
+      HR, SFA, AL) — the ground-truth field definitions. Plus local
+      schema_guide_{en,zh}.md and reference_schema_map for navigation.
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [document]
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs: [output/documents/schema_spec/]
+    script: scripts/archive_schema_spec.py
+    implementation_status: implemented
+    notes: >
+      Role=schema_spec; bound to survey components via manifest.
+      Includes NCES IPEDS Data Dictionary under
+      output/documents/schema_spec/data_dictionary/:
+      - IPEDS202425Tablesdoc.xlsx (master: 52 tables, 2599 variables,
+        12143 value labels)
+      - 12 per-table dict xlsx files (IC/HD/C/EF* components)
+      - ReadMe2024-25.docx
+      Machine-readable extracts are written to
+      output/schema/data_dictionary/{variables,value_labels,tables,new_variables}.csv
+      for fast enum decoding and field lookup.
+
+  - id: ipeds_methodology
+    name: NCES IPEDS Methodology Pages
+    layer: institution
+    official_url: https://nces.ed.gov/ipeds/survey-components
+    description: >
+      IPEDS survey components, student cohorts/subgroups, institutional
+      groupings, collection timing, archived materials, NCES handbook
+      overview — 11 pages captured as markdown.
+    acquisition_mode: html_capture
+    artifact_format: md
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2019, end: 2024, last_extracted: 2026-04-24}
+    entities: [document]
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs: [output/documents/survey_methodology/]
+    script: scripts/archive_methodology.py
+    implementation_status: implemented
+    notes: Role=survey_methodology.
+
+  - id: ipeds_policy_context
+    name: Higher-Ed Policy Context (SFFA, Better FAFSA)
+    layer: regulation
+    official_url: https://www.supremecourt.gov/opinions/22pdf/20-1199_hgdj.pdf
+    description: >
+      SFFA v. Harvard/UNC 2023 opinion (admissions-policy primary source);
+      Better FAFSA for Colleges (operational event); 2024 FAFSA support
+      strategy announcement.
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: event_driven
+    refresh_strategy: append
+    priority: high
+    time_scope: {start: 2023, end: 2024, last_extracted: 2026-04-02}
+    entities: [document, regulation]
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs: [output/documents/policy_context/]
+    script: scripts/archive_policy.py
+    implementation_status: implemented
+    notes: Role=policy_context; links to admissions + aid interpretation.
+
+  - id: ipeds_domain_analysis
+    name: Third-Party Higher-Ed Domain Analysis
+    layer: events
+    official_url: https://www.brookings.edu/
+    description: >
+      13 primary analysis PDFs (Brookings, NBER, Urban, Georgetown, SHEEO,
+      Deloitte) directly mapped to IPEDS fact tables via manifest `used_by`
+      field; 7 background items archived separately.
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: event_driven
+    refresh_strategy: append
+    priority: medium
+    time_scope: {start: 2023, end: 2026, last_extracted: 2026-04-02}
+    entities: [document]
+    join_keys: []
+    join_strength: weak
+    supports_tables: []
+    outputs: [output/documents/domain_analysis/]
+    script: scripts/archive_analysis.py
+    implementation_status: implemented
+    notes: Role=domain_analysis; manifest `used_by` binds each doc to fact tables.
+
+  - id: ed_college_scorecard_field_outcomes
+    name: College Scorecard Field-of-Study Outcomes
+    layer: outcomes
+    official_url: https://collegescorecard.ed.gov/data/api/
+    description: >
+      Department of Education College Scorecard field-of-study program
+      outcomes exposed through the official API: CIP4 program, credential
+      level, awards, earnings, and debt fields. Added in P2 to turn
+      higher-ed ROI analysis from research-text-only support into raw
+      computable facts.
+    acquisition_mode: structured_download
+    artifact_format: zip_csv
+    cadence: release
+    refresh_strategy: replace_window
+    priority: medium
+    time_scope: {start: latest, end: latest, last_extracted: '2026-05-08T09:07:58+00:00'}
+    entities: [institution, field_of_study, credential]
+    join_keys: [unitid, cip4_code, credential_level]
+    join_strength: strong
+    supports_tables: [fact_scorecard_field_outcomes]
+    outputs:
+      - output/datasets/outcomes/raw/ed_college_scorecard_field_outcomes/
+      - output/datasets/outcomes/tables/fact_scorecard_field_outcomes/
+      - output/documents/schema_spec/college_scorecard/
+    script: ../scripts/p2_data_collect.py --only scorecard
+    implementation_status: implemented
+    notes: >
+      P2 retry found the Scorecard public download endpoint
+      `https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Field-of-Study_03232026.zip`
+      and replaced the earlier partial API table. Final table has 227,980
+      rows, 180 columns, 6,127 UNITIDs, and 429 CIP4 programs. The earlier
+      API attempt is retained in the raw directory and manifest as
+      `partial_rate_limited` provenance only; use the bulk `ok` manifest row
+      as the current source of truth.
+
+  - id: access_disclosure_rules
+    name: Field-level access / suppression rules
+    layer: data_access_policy
+    official_url: https://www.ecfr.gov/current/title-34/subtitle-A/part-99
+    description: 'Curated field-level public / aggregate-only / confidential access and suppression rules citing the domain governing public regulation, plus the archived regulation text. A request for a restricted field must be refused or down-scoped with a citation.'
+    acquisition_mode: index_then_leaves
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope: {start: 2010-01, end: 2026-06, last_extracted: '2026-06-26T14:00:00+00:00'}
+    entities: [data_access_rule]
+    join_keys: [dataset_id, field_name]
+    join_strength: strong
+    supports_tables: [fact_disclosure_rule]
+    outputs: [output/datasets/data_access_policy/tables/, output/documents/data_access_policy/]
+    script: scripts/access_disclosure_rules.py
+    implementation_status: implemented
+    notes: 'Curated access/suppression rules from the domain disclosure regulation; governing doc archived.'

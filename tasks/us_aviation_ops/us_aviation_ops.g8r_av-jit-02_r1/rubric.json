@@ -1,0 +1,93 @@
+{
+ "task_id": "us_aviation_ops.g8r_av-jit-02_r1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer identifies ATL as the flight origin and KATL as the linked weather station for the January review.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The strict on-time proportion is described as using only operated ATL arrivals with numeric arrival-delay values as its denominator.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The exactly-threshold arrival count is presented separately from the strict on-time numerator.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow filters BTS rows by ATL origin and the January calendar month before computing flight totals.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow counts every filtered BTS row for flight volume while applying the operated-and-numeric-delay filter only to arrival metrics.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The weather calculation retains every KATL observation row and separately deduplicates timestamps into UTC station-hour buckets.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The precipitation rule treats a trace marker or a positive numeric precipitation amount as an event over all KATL observations.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific foundation requirement."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The three report-type shares are explicitly stated to use all KATL weather observations as the common denominator and to be ordered by count then report label.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific foundation requirement."
+  }
+ ]
+}

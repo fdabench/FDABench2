@@ -1,0 +1,71 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r1-10_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The June table contains both FHV and HVFHS class labels and keeps an explicit unknown pickup-borough row where the zone lookup has no borough.",
+   "fails_when": "Fails when the HVFHS class is absent or unmatched pickup locations cannot be identified in the grouped output."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Every class-borough share is calculated against the union of the June FHV and HVFHS trip rows, and the share reconciliation reflects that common denominator.",
+   "fails_when": "Fails when FHV supplies the denominator alone or each class is normalized against its own rows."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Class count and residual_location_rows are reported as independent coverage diagnostics alongside the class-borough table.",
+   "fails_when": "Fails when class count is inferred from a single source or unknown-borough rows are filtered before the diagnostic is produced."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The June workflow reads the FHV and HVFHS parquet partitions separately, assigns their class labels, and only then combines the rows for borough aggregation.",
+   "fails_when": "Fails when the workflow reads only the FHV partition or loses the source class label before aggregation."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Pickup locations are looked up in dim_taxi_zone with a left join, so a location without a borough remains in its original service class.",
+   "fails_when": "Fails when an inner join removes an unmatched location before all-class totals are computed."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Unknown pickup borough is treated as a coverage state inside the all-class June denominator, rather than as zero activity or an excluded row.",
+   "fails_when": "Fails when unknown borough rows are dropped or their trips are omitted from class shares."
+  }
+ ]
+}

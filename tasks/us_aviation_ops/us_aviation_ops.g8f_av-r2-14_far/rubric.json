@@ -1,0 +1,86 @@
+{
+ "task_id": "us_aviation_ops.g8f_av-r2-14_far",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The reconciliation keeps every distinct 2024 origin group, including groups whose code is absent from the airport reference.",
+   "fails_when": "Fails when unmatched origins are discarded or labeled invalid solely because the reference has no row."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Passenger activity is summed within each origin group before the airport-reference match is evaluated.",
+   "fails_when": "Fails when the join is performed on raw segments or the coverage is an unweighted group fraction."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Matched and unmatched passenger totals reconcile to the all-origin passenger denominator.",
+   "fails_when": "Fails when unresolved passenger volume is omitted or the two components do not conserve the total."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The memo reports matched and unmatched origin-group counts alongside their passenger totals.",
+   "fails_when": "Fails when only matched groups are shown."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The supplemental source is counted as context and excluded from the segment passenger aggregation.",
+   "fails_when": "Fails when the blocked-source marker row contributes traffic or passenger volume."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The airport reference is described as supporting a coverage assessment rather than a national lookup.",
+   "fails_when": "Fails when the limited crosswalk is presented as a complete airport directory."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The passenger-weighted share uses all retained origin passengers as its denominator.",
+   "fails_when": "Fails when matched passengers, groups, or segment-row counts are used as the denominator."
+  }
+ ]
+}

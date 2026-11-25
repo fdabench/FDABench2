@@ -1,0 +1,6 @@
+{
+ "description": "Five new high-sticker-price private nonprofit campuses cloned from the most expensive existing private nonprofits (new unitids). Shifts the mean strongly but the median only slightly.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 900000 AS VARCHAR) AS unitid) FROM fact_scorecard_institution WHERE control = '2' AND TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL ORDER BY TRY_CAST(cost_attendance AS DOUBLE) DESC, unitid LIMIT 5"
+ ]
+}

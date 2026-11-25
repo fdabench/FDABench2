@@ -1,0 +1,90 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-07_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "For the second-quarter pediatric panel, the NCHS statement about empty death cells supplies a nonzero lower contribution and a separate upper contribution for each suppressed COVID observation.",
+   "fails_when": "A missing COVID observation contributes nothing to the interval, or every blank is replaced by a single midpoint estimate."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The April–June extraction uses national COVID records whose demographic_type is Age Group and demographic_value is the pediatric age bin.",
+   "fails_when": "Rows for adult ages, COMBINED mortality, sex categories or racial groups are included in the pediatric numerator."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Suppressed pediatric COVID rows still contribute their recorded total_deaths to the second-quarter denominator.",
+   "fails_when": "A filter requiring non-null deaths drops the all-cause deaths for suppressed weeks and changes the population of the ratio."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The calendar join matches both MMWR components before assigning an entire national observation to its week-ending month in the April–June chart.",
+   "fails_when": "Year is omitted from the calendar join, the week-start month controls assignment, or weekly counts are divided among months."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The second-quarter handoff explains why the available national continuation supports countrywide pediatric percentages but no state breakdown for this edition.",
+   "fails_when": "The frozen state release is rolled forward into the new quarter or countrywide values are labeled as reconstructed state estimates."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The second-quarter endpoints are ratios of quarter-wide death-count bounds to quarter-wide all-cause deaths, so weeks with different death totals receive different influence.",
+   "fails_when": "An arithmetic mean of weekly percent_deaths or of the three monthly interval endpoints is substituted for the quarterly share."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Stored zero COVID counts in the national extract remain exact zeroes during the April–June interval calculation.",
+   "fails_when": "A falsey-value test treats a recorded zero as a suppressed count or replaces it by the confidentiality floor."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The second-quarter explanation confines the chart band to hidden values in the received records, leaving unreceived certificates outside its claimed coverage.",
+   "fails_when": "The chart band is offered as a confidence interval for all deaths that eventually occurred during the quarter."
+  }
+ ]
+}

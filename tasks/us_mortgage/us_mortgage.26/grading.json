@@ -1,0 +1,182 @@
+{
+ "det": [
+  {
+   "field": "annual_counts",
+   "check": "list_exact",
+   "expected": [
+    {
+     "activity_year": "2020",
+     "application_count": 722255
+    },
+    {
+     "activity_year": "2021",
+     "application_count": 788605
+    },
+    {
+     "activity_year": "2022",
+     "application_count": 549015
+    },
+    {
+     "activity_year": "2023",
+     "application_count": 391574
+    },
+    {
+     "activity_year": "2024",
+     "application_count": 383577
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "first_to_last_change",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": -338678,
+   "atol": 0
+  },
+  {
+   "field": "peak_applications",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 788605,
+   "atol": 0
+  },
+  {
+   "field": "peak_year",
+   "check": "field_equals",
+   "critical": false,
+   "expected": "2021"
+  },
+  {
+   "field": "total_applications",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 2835026,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.replicated_annual_counts",
+   "ku_id": "us_mortgage.replicated_application_tables",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "annual_counts",
+    "value": [
+     {
+      "activity_year": "2020",
+      "application_count": 2166765
+     },
+     {
+      "activity_year": "2021",
+      "application_count": 2365815
+     },
+     {
+      "activity_year": "2022",
+      "application_count": 1647045
+     },
+     {
+      "activity_year": "2023",
+      "application_count": 1174722
+     },
+     {
+      "activity_year": "2024",
+      "application_count": 1150731
+     }
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.8
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "chronological_population",
+    "weight": 1.0,
+    "desc": "The answer presents exactly one count for each labeled activity year 2020 through 2024 in ascending order, using the canonical application population.",
+    "anchors": {
+     "1.0": "All five year labels appear once in ascending order and the counts match the canonical population.",
+     "0.5": "The five years are present but ordering or population choice is not fully clear.",
+     "0.0": "A year is missing, duplicated, or the values describe a different population."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "annual_counts": [
+    {
+     "activity_year": "2020",
+     "application_count": 722255
+    },
+    {
+     "activity_year": "2021",
+     "application_count": 788605
+    },
+    {
+     "activity_year": "2022",
+     "application_count": 549015
+    },
+    {
+     "activity_year": "2023",
+     "application_count": 391574
+    },
+    {
+     "activity_year": "2024",
+     "application_count": 383577
+    }
+   ],
+   "first_to_last_change": -338678,
+   "peak_applications": 788605,
+   "peak_year": "2021",
+   "total_applications": 2835026
+  },
+  "fingerprints": {
+   "annual_2020_applications": {
+    "context": "2020 applications",
+    "correct": 722255,
+    "naive": 2166765,
+    "tol": 0
+   },
+   "annual_2021_applications": {
+    "context": "2021 applications",
+    "correct": 788605,
+    "naive": 2365815,
+    "tol": 0
+   },
+   "annual_2022_applications": {
+    "context": "2022 applications",
+    "correct": 549015,
+    "naive": 1647045,
+    "tol": 0
+   },
+   "annual_2023_applications": {
+    "context": "2023 applications",
+    "correct": 391574,
+    "naive": 1174722,
+    "tol": 0
+   },
+   "annual_2024_applications": {
+    "context": "2024 applications",
+    "correct": 383577,
+    "naive": 1150731,
+    "tol": 0
+   },
+   "annual_population_rows": {
+    "context": "annual application rows",
+    "correct": 2835026,
+    "naive": 8505078,
+    "tol": 0
+   }
+  },
+  "cross_check": "agree:fact_applications grouped counts",
+  "program": "reference/gold.py"
+ }
+}

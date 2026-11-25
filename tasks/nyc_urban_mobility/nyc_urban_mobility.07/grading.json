@@ -1,0 +1,177 @@
+{
+ "det": [
+  {
+   "field": "source_rows",
+   "check": "numeric_tolerance",
+   "expected": 69572,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "source_rows",
+   "check": "numeric_tolerance",
+   "expected": 69572,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "station_hour_keys",
+   "check": "numeric_tolerance",
+   "expected": 69515,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "raw_rows",
+   "check": "numeric_tolerance",
+   "expected": 102060,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "raw_station_hour_keys",
+   "check": "numeric_tolerance",
+   "expected": 69592,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "special_report_rows",
+   "check": "numeric_tolerance",
+   "expected": 14531,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "additional_retained_rows",
+   "check": "numeric_tolerance",
+   "expected": 57,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.weather_unfiltered_reports",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "source_rows",
+    "value": 102060,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.weather_fm16_as_hourly",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "source_rows",
+    "value": 14531,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "c1",
+    "weight": 0.4,
+    "desc": "The analysis identifies FM-15 as the hourly METAR report population and distinguishes it from FM-16 SPECI and daily/monthly records.",
+    "anchors": {
+     "1.0": "Names FM-15/METAR and explicitly excludes FM-16 or non-hourly report types.",
+     "0.5": "Selects FM-15 but gives only a partial distinction from other report types.",
+     "0.0": "Treats all report types as hourly or selects a different report type without justification."
+    }
+   },
+   {
+    "id": "c2",
+    "weight": 0.35,
+    "desc": "The analysis defines station-hour as station identifier plus local date-hour and warns that retained FM-15 events are not automatically unique.",
+    "anchors": {
+     "1.0": "States both key components and notes the residual repeated FM-15 events.",
+     "0.5": "Mentions station-hour grain but omits either the key components or repeat warning.",
+     "0.0": "Uses raw row count as if it were a unique station-hour table."
+    }
+   },
+   {
+    "id": "c3",
+    "weight": 0.25,
+    "desc": "The analysis acknowledges the delivered weather time boundary when comparing years.",
+    "anchors": {
+     "1.0": "Notes coverage through 2025-08 (and no later 2025 weather files) while applying the policy across 2023–2025.",
+     "0.5": "Recognizes a year difference but does not state the 2025 boundary.",
+     "0.0": "Claims complete 2025 annual weather coverage."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "raw_rows": 102060,
+   "raw_station_hour_keys": 69592,
+   "additional_retained_rows": 57,
+   "source_rows": 69572,
+   "special_report_rows": 14531,
+   "station_hour_keys": 69515
+  },
+  "cross_check": "agree:FM-15 yearly reconciliation and independent grouped-key count",
+  "fingerprints": {
+   "weather_raw_rows": {
+    "correct": 102060,
+    "naive": 69572,
+    "tol": 0,
+    "context": "weather rows"
+   },
+   "weather_raw_station_hour_keys": {
+    "correct": 69592,
+    "naive": 69515,
+    "tol": 0,
+    "context": "station-hour keys"
+   },
+   "fm15_metar_rows": {
+    "correct": 69572,
+    "naive": 14531,
+    "tol": 0,
+    "context": "FM-15 rows"
+   },
+   "fm15_metar_station_hour_keys": {
+    "correct": 69515,
+    "naive": 69592,
+    "tol": 0,
+    "context": "FM-15 station-hour keys"
+   },
+   "raw_duplicate_rows": {
+    "correct": 32468,
+    "naive": 0,
+    "tol": 0,
+    "context": "duplicate rows"
+   },
+   "fm15_duplicate_rows": {
+    "correct": 57,
+    "naive": 0,
+    "tol": 0,
+    "context": "FM-15 duplicate rows"
+   },
+   "fm15_rows_2023": {
+    "correct": 26259,
+    "naive": 38887,
+    "tol": 0,
+    "context": "2023 FM-15 rows"
+   },
+   "fm15_rows_2025": {
+    "correct": 17024,
+    "naive": 25112,
+    "tol": 0,
+    "context": "2025 FM-15 rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "task_id": "ofac_sanctions.g11f_ofc_r2s_02_t1",
+ "title": "Quote an archive review of licensing announcements",
+ "type": "query",
+ "persona_context": "You support sanctions research and operational planning.",
+ "question": "Our archive editor has $350 to review the 2015 general-license news coverage. At $40 per announcement, how many items are in the queue, what will the review cost, and what budget balance will remain? Tell the editor whether additional funding is needed.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "bulletins": {
+     "type": "number",
+     "desc": "Announcements in the archive review queue.",
+     "unit": "announcements",
+     "tolerance": 0,
+     "rounding": "integer"
+    },
+    "review_cost_usd": {
+     "type": "number",
+     "desc": "Total price of reviewing the queue.",
+     "unit": "USD",
+     "tolerance": 0.01,
+     "rounding": "two decimal places",
+     "critical": true
+    },
+    "budget_balance_usd": {
+     "type": "number",
+     "desc": "Budget remaining after the review expense.",
+     "unit": "USD",
+     "tolerance": 0.01,
+     "rounding": "two decimal places"
+    },
+    "funding_decision": {
+     "type": "string",
+     "desc": "Whether the editor can fund the review from the available budget.",
+     "allowed_values": [
+      "Within budget",
+      "Additional funding needed"
+     ],
+     "critical": true
+    }
+   }
+  }
+ }
+}

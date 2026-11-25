@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "id": "review_originations",
+   "field": "review_originations",
+   "check": "numeric_tolerance",
+   "expected": 4831,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "review_principal_usd",
+   "field": "review_principal_usd",
+   "check": "numeric_tolerance",
+   "expected": 3082795000.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "review_share_pct",
+   "field": "review_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 2.518,
+   "critical": false,
+   "atol": 0.0001,
+   "rtol": 0
+  },
+  {
+   "id": "review_budget_usd",
+   "field": "review_budget_usd",
+   "check": "numeric_tolerance",
+   "expected": 289860,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_t2.naive.review_originations",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "review_originations",
+    "value": 191852,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_t2.naive.review_principal_usd",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "review_principal_usd",
+    "value": 64667130000.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_t2.naive.review_share_pct",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "review_share_pct",
+    "value": 99.9984,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_t2.naive.review_budget_usd",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "review_budget_usd",
+    "value": 11511120,
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "review_originations": 4831,
+   "review_principal_usd": 3082795000.0,
+   "review_share_pct": 2.518,
+   "review_budget_usd": 289860
+  },
+  "program": "reference/gold.py"
+ }
+}

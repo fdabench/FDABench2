@@ -1,0 +1,72 @@
+{
+ "case": "uk_gcloud_saas__cloud_software_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "How many G-Cloud 14 cloud software services indicate in their service contact text that both education pricing and a free trial are available?",
+   "gold": "SELECT COUNT(*)\nFROM dim_service\nWHERE framework_id = 'g-cloud-14'\n  AND lot = 'Lot 2: Cloud software'\n  AND contact_text ILIKE '%Education pricing available%'\n  AND contact_text ILIKE '%Free trial available%'",
+   "gold_base": 58.0,
+   "naive": "SELECT COUNT(*)\nFROM dim_service\nWHERE framework_id = 'g-cloud-14'\n  AND (service_name ILIKE '%software%' OR description ILIKE '%software%')\n  AND contact_text ILIKE '%Education pricing available%'\n  AND contact_text ILIKE '%Free trial available%'",
+   "naive_reason": "An analyst who does not know that cloud software is strictly defined by being listed under 'Lot 2: Cloud software' will filter services by searching for the word 'software' in the service name or description.",
+   "naive_base": 8.0,
+   "heldout": {
+    "description": "A subsequent catalogue snapshot adds another G-Cloud 14 Lot 2 service offering both education pricing and a free trial whose name and description do not contain the word 'software'.",
+    "sql": [
+     "INSERT INTO dim_service SELECT * REPLACE ('933777165536834' AS service_id, 'AireGlu - Cloud Integration Engine' AS service_name, REPLACE(service_url, '133777165536834', '933777165536834') AS service_url, REPLACE(contact_text, '1337', '9337') AS contact_text) FROM dim_service WHERE service_id = '133777165536834' LIMIT 1"
+    ]
+   },
+   "gold_held": 59.0,
+   "naive_held": 8.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many distinct suppliers offer more than one G-Cloud 14 cloud software service?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT supplier_name\n    FROM dim_service\n    WHERE framework_id = 'g-cloud-14'\n      AND lot = 'Lot 2: Cloud software'\n    GROUP BY supplier_name\n    HAVING COUNT(DISTINCT service_id) > 1\n) t",
+   "gold_base": 19.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT supplier_name\n    FROM dim_service\n    WHERE framework_id = 'g-cloud-14'\n      AND (service_name ILIKE '%software%' OR description ILIKE '%software%')\n    GROUP BY supplier_name\n    HAVING COUNT(DISTINCT service_id) > 1\n) t",
+   "naive_reason": "Without knowing the business rule that all services under 'Lot 2: Cloud software' count as cloud software regardless of text, a naive analyst filters for services containing 'software' in their name or description before counting how many services each supplier offers.",
+   "naive_base": 1.0,
+   "heldout": {
+    "description": "A later catalogue load adds a second G-Cloud 14 Lot 2 service for AnyData Solutions that does not mention the word 'software' in its name or description.",
+    "sql": [
+     "INSERT INTO dim_service SELECT * REPLACE ('904572861110682' AS service_id, 'Spend Analytics & Classification Suite' AS service_name, REPLACE(service_url, '104572861110682', '904572861110682') AS service_url, REPLACE(contact_text, '1045', '9045') AS contact_text) FROM dim_service WHERE service_id = '104572861110682' LIMIT 1"
+    ]
+   },
+   "gold_held": 20.0,
+   "naive_held": 1.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "How many G-Cloud 14 cloud software services provided by IN-TEND LIMITED indicate in their contact text that education pricing is available?",
+   "gold": "SELECT COUNT(*)\nFROM dim_service\nWHERE framework_id = 'g-cloud-14'\n  AND supplier_name = 'IN-TEND LIMITED'\n  AND lot = 'Lot 2: Cloud software'\n  AND contact_text ILIKE '%Education pricing available%'",
+   "gold_base": 3.0,
+   "naive": "SELECT COUNT(*)\nFROM dim_service\nWHERE framework_id = 'g-cloud-14'\n  AND supplier_name = 'IN-TEND LIMITED'\n  AND (service_name ILIKE '%software%' OR description ILIKE '%software%')\n  AND contact_text ILIKE '%Education pricing available%'",
+   "naive_reason": "The analyst filters for cloud software by checking whether the service name or description contains the word 'software' instead of checking `lot = 'Lot 2: Cloud software'`. In the current data, all three Lot 2 services for IN-TEND LIMITED happen to include the word 'software' in their description, so both queries return 3 today.",
+   "naive_base": 3.0,
+   "heldout": {
+    "description": "A subsequent catalogue update adds a fourth G-Cloud 14 Lot 2 service with education pricing for IN-TEND LIMITED whose name and description do not mention the word 'software'.",
+    "sql": [
+     "INSERT INTO dim_service SELECT * REPLACE ('904572861110683' AS service_id, 'In-tend e-Tendering Portal' AS service_name, 'IN-TEND LIMITED' AS supplier_name, REPLACE(service_url, '104572861110682', '904572861110683') AS service_url, REPLACE(contact_text, '1045', '9045') AS contact_text) FROM dim_service WHERE service_id = '104572861110682' LIMIT 1"
+    ]
+   },
+   "gold_held": 4.0,
+   "naive_held": 3.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across all G-Cloud 14 services in `dim_service` that explicitly mention the word 'software' (case-insensitive) in their service name, what is the total size in bytes of their uploaded SFIA rate card documents?",
+   "gold": "SELECT SUM(CAST(NULLIF(d.document_bytes, '') AS BIGINT))\nFROM dim_service s\nJOIN fact_service_document d ON s.service_id = d.service_id\nWHERE s.framework_id = 'g-cloud-14'\n  AND s.service_name ILIKE '%software%'\n  AND d.document_type = 'sfia_rate_card'",
+   "gold_base": 318265.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

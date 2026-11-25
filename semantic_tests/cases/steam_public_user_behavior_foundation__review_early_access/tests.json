@@ -1,0 +1,32 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_steam_review",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('100671374073', '892970', '76561198183220497', 'english', 'I come back to this game time and time again to build, fight the bosses, and explore the world.  Its even better with friends.  \r\nTl;dr: P E A K', '1779323106', '1779323106', '2026-05', 'True', '0', '0', '0.5', '0', 'True', 'False', 'True', NULL, NULL, 'False', NULL, NULL, '1', 'https://store.steampowered.com/appreviews/892970?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=%2A', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {
+   "892970|2026-05": [
+    740.0,
+    741.0
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_steam_review",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_steam_review\" VALUES ('1', '892970', '76561198183220497', 'english', 'I come back to this game time and time again to build, fight the bosses, and explore the world.  Its even better with friends.  \r\nTl;dr: P E A K', '1779323106', '1779323106', '2026-05', 'True', '0', '0', '0.5', '0', 'True', 'False', 'True', NULL, NULL, 'False', NULL, NULL, '1', 'https://store.steampowered.com/appreviews/892970?json=1&filter=recent&language=english&review_type=all&purchase_type=all&num_per_page=100&cursor=%2A', '2026-05-21T03:59:43.299987+00:00')"
+  ],
+  "expected_diff": {
+   "892970|2026-05": [
+    740.0,
+    741.0
+   ]
+  }
+ }
+]

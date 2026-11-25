@@ -1,0 +1,6 @@
+{
+ "description": "Loader re-run re-delivers one extra physical copy of the 48 Wind onshore hours of the 25-26 Oct 2025 storm (identical values). The per-MTU average is unchanged, but a raw-row average now over-weights the storm hours and a raw sum grows.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * FROM (SELECT DISTINCT ON (ts_utc) * FROM energycharts_de WHERE production_type_code = 'Wind onshore' AND year = 2025 AND ts_utc >= '2025-10-25T00:00:00Z' AND ts_utc < '2025-10-27T00:00:00Z' ORDER BY ts_utc) LIMIT 48"
+ ]
+}

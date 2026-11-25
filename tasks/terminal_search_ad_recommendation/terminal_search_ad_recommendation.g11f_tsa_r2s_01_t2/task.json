@@ -1,0 +1,41 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_t2",
+ "title": "Measure query-level relevance quality",
+ "type": "analyze",
+ "question": "The relevance lead wants a query-level scorecard for the Amazon test split across all storefronts. Giving every query equal weight, what are the mean fractions of Exact and Irrelevant judgments? Also, how many queries have entirely Exact results, and how many mix Exact results with other labels? Please give the mean fractions to eight decimal places.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "mean_exact_share": {
+     "type": "number",
+     "desc": "Mean Exact fraction when every test query has equal weight.",
+     "critical": true,
+     "rounding": "eight decimal places"
+    },
+    "entirely_exact_queries": {
+     "type": "number",
+     "desc": "Test queries with entirely Exact judgments.",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "partly_exact_queries": {
+     "type": "number",
+     "desc": "Test queries with both Exact and other judgments.",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "mean_irrelevant_share": {
+     "type": "number",
+     "desc": "Mean Irrelevant fraction when every test query has equal weight.",
+     "critical": false,
+     "rounding": "eight decimal places"
+    }
+   }
+  }
+ }
+}

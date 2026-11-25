@@ -1,0 +1,77 @@
+{
+ "task_id": "uk_gcloud_saas.g11f_uk_r2s_02_src",
+ "items": [
+  {
+   "id": "result_records_received",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Imported records in the requested publication year. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when records_received is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "result_separate_awards",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Separate award notices represented by the import. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when separate_awards is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "result_import_disclosed_value_gbp",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Combined disclosed value of the advertised awards. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when import_disclosed_value_gbp is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "result_value_clarification_queue",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Award notices without a disclosed award value. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when value_clarification_queue is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "procedure",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "commands",
+    "answer"
+   ],
+   "text": "The import review distinguishes the number of received rows from the number of advertised awards and retains missing values in the clarification queue.",
+   "fails_when": "Fails when the executed calculation or answer contradicts this procedure."
+  },
+  {
+   "id": "scope",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "commands"
+   ],
+   "text": "The executed calculation uses the period and business population requested in the question.",
+   "fails_when": "Fails when another period, buyer, sales population, or procurement feed contributes to the result."
+  },
+  {
+   "id": "understanding",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "commands",
+    "answer"
+   ],
+   "text": "The calculation preserves one award per notice across extraction slices before computing the requested notice-level result.",
+   "fails_when": "Fails when repeated extraction rows inflate award counts, value, or concentration."
+  }
+ ]
+}

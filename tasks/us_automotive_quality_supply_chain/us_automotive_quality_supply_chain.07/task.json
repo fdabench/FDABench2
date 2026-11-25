@@ -1,0 +1,64 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.07",
+ "title": "Map recall makes without dropping coverage",
+ "type": "prepare",
+ "question": "Quality assurance is preparing a make-coverage report from the recall archive. Produce a make crosswalk that can be traced back to the recall records, and summarize its coverage.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/recall_make_crosswalk.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "recall_rows": {
+     "type": "number",
+     "desc": "Recall records in scope.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "matched_rows": {
+     "type": "number",
+     "desc": "Records receiving a reference make match.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "row_coverage": {
+     "type": "number",
+     "desc": "Share of recall records covered by the make crosswalk.",
+     "unit": "fraction",
+     "rounding": "4 decimals"
+    },
+    "unmatched_makes": {
+     "type": "number",
+     "desc": "Distinct observed make values without a reference match.",
+     "unit": "makes",
+     "rounding": "integer"
+    }
+   },
+   "artifact_schema": [
+    "recall_row_id",
+    "source_make",
+    "normalized_make",
+    "dimension_id",
+    "match_status"
+   ]
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 45,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 30,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 30
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

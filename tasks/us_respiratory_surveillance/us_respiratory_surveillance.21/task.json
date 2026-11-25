@@ -1,0 +1,70 @@
+{
+ "task_id": "us_respiratory_surveillance.21",
+ "title": "Repair the pediatric mortality dashboard for the first quarter",
+ "type": "audit",
+ "persona_context": "You maintain a pediatric public-health dashboard whose old mortality pipeline aggregates state releases.",
+ "question": "Our pediatric dashboard still builds its countrywide chart from a state-release pipeline. Rebuild the January–March 2024 COVID death-share panel from the weekly archive, showing monthly uncertainty intervals and a quarter summary for children under eighteen. Explain which geographic detail the available releases support and what the intervals leave unresolved. The chart editor's note defines the time buckets and presentation.",
+ "inputs": [
+  "inbox/mortality_audit_note.md"
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "monthly_intervals": {
+     "type": "list",
+     "desc": "One object per calendar month in chronological order, with month (YYYY-MM), lower_pct and upper_pct. Each interval bounds the percentage of recorded all-cause deaths involving COVID among ages 0–17; assign whole weekly records by their ending dates and round percentages to six decimals. Each item carries the keys lower_pct, month, upper_pct.",
+     "item_fields": {
+      "lower_pct": {
+       "type": "number",
+       "desc": "Lower percent of the item."
+      },
+      "month": {
+       "type": "string",
+       "desc": "Month of the item."
+      },
+      "upper_pct": {
+       "type": "number",
+       "desc": "Upper percent of the item."
+      }
+     }
+    },
+    "quarter_lower_pct": {
+     "type": "number",
+     "unit": "percent",
+     "desc": "Lower endpoint of the COVID share of all recorded deaths among ages 0–17 over the entire quarter; retain all eligible weeks and round to six decimals."
+    },
+    "quarter_upper_pct": {
+     "type": "number",
+     "unit": "percent",
+     "desc": "Upper endpoint for that same quarterly death share, rounded to six decimals."
+    },
+    "all_cause_deaths": {
+     "type": "number",
+     "unit": "deaths",
+     "desc": "Recorded all-cause deaths among ages 0–17 contributing to the quarterly share; count the population once per weekly observation."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 30,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 20,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 20
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

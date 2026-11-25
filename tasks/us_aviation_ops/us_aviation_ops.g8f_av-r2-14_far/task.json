@@ -1,0 +1,77 @@
+{
+ "task_id": "us_aviation_ops.g8f_av-r2-14_far",
+ "title": "Passenger-weighted origin reconciliation",
+ "type": "report",
+ "persona_context": "You are an aviation data steward preparing a passenger-volume release brief.",
+ "question": "Before publishing this month's passenger release, reconcile the 2024 segment extract with the airport crosswalk. Summarize crosswalk coverage and passenger exposure, and report a supplemental source-row count as audit context.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "origin_groups": {
+     "type": "number",
+     "unit": "groups",
+     "rounding": "integer",
+     "desc": "Distinct origin groups in the 2024 segment extract."
+    },
+    "passenger_total": {
+     "type": "number",
+     "unit": "passengers",
+     "rounding": "integer",
+     "desc": "Passenger total across the 2024 origin groups."
+    },
+    "matched_origin_groups": {
+     "type": "number",
+     "unit": "groups",
+     "rounding": "integer",
+     "desc": "Origin groups present in the supplied airport reference."
+    },
+    "unmatched_origin_groups": {
+     "type": "number",
+     "unit": "groups",
+     "rounding": "integer",
+     "desc": "Origin groups absent from the supplied airport reference."
+    },
+    "matched_passenger_total": {
+     "type": "number",
+     "unit": "passengers",
+     "rounding": "integer",
+     "desc": "Passengers attached to origin groups that match the supplied airport reference."
+    },
+    "unmatched_passenger_total": {
+     "type": "number",
+     "unit": "passengers",
+     "rounding": "integer",
+     "desc": "Passengers attached to origin groups without a reference match."
+    },
+    "matched_passenger_share": {
+     "type": "number",
+     "unit": "fraction",
+     "rounding": "6 decimals",
+     "desc": "Matched passenger total divided by all passengers."
+    },
+    "supplemental_source_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of records in the supplemental source provided for audit context."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20
+  },
+  "efficiency": {
+   "max_tool_calls": 14
+  },
+  "capped": {
+   "max_tool_calls": 14
+  }
+ }
+}

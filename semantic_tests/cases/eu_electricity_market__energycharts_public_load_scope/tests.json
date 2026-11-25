@@ -1,0 +1,32 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "energycharts_de_2",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de_2\" VALUES ('DE', '2023-10-06T12:00:00Z', 58177.4, 2025)"
+  ],
+  "expected_diff": {
+   "2025": [
+    465816386.82499975,
+    465874564.22500074
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "energycharts_de_2",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"energycharts_de_2\" SET \"load_mw\" = 63995.1 WHERE CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"ts_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2023-10-06T12:00:00Z' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "2023": [
+    337165358.1749998,
+    337171175.87500036
+   ]
+  }
+ }
+]

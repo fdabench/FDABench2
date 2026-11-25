@@ -1,0 +1,155 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "domain_count",
+   "expected": 2,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "source_row_count",
+   "expected": 12,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "unit",
+   "expected": "PCT BY SIZE GROUP",
+   "critical": true
+  },
+  {
+   "check": "list_exact",
+   "field": "highest_percentage_by_domain",
+   "expected": [
+    {
+     "domain": "PLANT POPULATION",
+     "percentage": 71.6
+    },
+    {
+     "domain": "ROW WIDTH",
+     "percentage": 82.3
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "domain_collapse",
+   "kind": "naive",
+   "tag": "grain",
+   "detect": {
+    "field": "strata_sum_check",
+    "value": 82.3,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "domain_category_highlights": [
+    {
+     "category": "PLANT POPULATION: (20,000 TO 22,500 PLANTS / ACRE)",
+     "domain": "PLANT POPULATION",
+     "percentage": 2.9
+    },
+    {
+     "category": "PLANT POPULATION: (22,501 TO 25,000 PLANTS / ACRE)",
+     "domain": "PLANT POPULATION",
+     "percentage": 2.9
+    },
+    {
+     "category": "PLANT POPULATION: (25,001 TO 27,500 PLANTS / ACRE)",
+     "domain": "PLANT POPULATION",
+     "percentage": 10.8
+    },
+    {
+     "category": "PLANT POPULATION: (27,501 TO 30,000 PLANTS / ACRE)",
+     "domain": "PLANT POPULATION",
+     "percentage": 9.8
+    },
+    {
+     "category": "PLANT POPULATION: (30,001 OR MORE PLANTS / ACRE)",
+     "domain": "PLANT POPULATION",
+     "percentage": 71.6
+    },
+    {
+     "category": "PLANT POPULATION: (LESS THAN 20,000 PLANTS / ACRE)",
+     "domain": "PLANT POPULATION",
+     "percentage": 2.0
+    },
+    {
+     "category": "ROW WIDTH: (20.6 TO 30.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 82.3
+    },
+    {
+     "category": "ROW WIDTH: (30.6 TO 34.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 10.8
+    },
+    {
+     "category": "ROW WIDTH: (34.6 TO 36.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 1.0
+    },
+    {
+     "category": "ROW WIDTH: (36.6 TO 38.5 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 0.0
+    },
+    {
+     "category": "ROW WIDTH: (38.6 OR MORE INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 1.0
+    },
+    {
+     "category": "ROW WIDTH: (LESS THAN 20.6 INCHES)",
+     "domain": "ROW WIDTH",
+     "percentage": 4.9
+    }
+   ],
+   "domain_count": 2,
+   "highest_percentage_by_domain": [
+    {
+     "domain": "PLANT POPULATION",
+     "percentage": 71.6
+    },
+    {
+     "domain": "ROW WIDTH",
+     "percentage": 82.3
+    }
+   ],
+   "source_row_count": 12,
+   "unit": "PCT BY SIZE GROUP"
+  },
+  "fingerprints": {
+   "domain_count": {
+    "context": "domains",
+    "correct": 2,
+    "naive": 1,
+    "tol": 0
+   },
+   "source_row_count": {
+    "context": "rows",
+    "correct": 12,
+    "naive": 12,
+    "tol": 0
+   },
+   "strata_sum_check": {
+    "context": "domain strata sum",
+    "correct": 200.0,
+    "naive": 82.3,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

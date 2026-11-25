@@ -1,0 +1,77 @@
+{
+ "det": [
+  {
+   "field": "annual_max_reading",
+   "check": "numeric_tolerance",
+   "expected": 99.0,
+   "atol": 0.0,
+   "critical": false
+  },
+  {
+   "field": "annual_min_reading",
+   "check": "numeric_tolerance",
+   "expected": 2.0,
+   "atol": 0.0,
+   "critical": false
+  },
+  {
+   "field": "annual_observation_count",
+   "check": "exact",
+   "expected": 11,
+   "critical": false
+  },
+  {
+   "field": "normalized_reading",
+   "check": "numeric_tolerance",
+   "expected": 0.02,
+   "atol": 0.0005,
+   "critical": true
+  },
+  {
+   "field": "reported_reading",
+   "check": "numeric_tolerance",
+   "expected": 2.0,
+   "atol": 0.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.trap.crop_scale_10_normalized_reading",
+   "ku_id": "us_agriculture_commodities.crop_progress_percentage_scale",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "normalized_reading",
+    "value": 2.0,
+    "atol": 0.0005
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.trap.crop_scale_10_reported_reading",
+   "ku_id": "us_agriculture_commodities.crop_progress_percentage_scale",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "reported_reading",
+    "value": 200.0,
+    "atol": 0.0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "annual_max_reading": 99.0,
+   "annual_min_reading": 2.0,
+   "annual_observation_count": 11,
+   "normalized_reading": 0.02,
+   "reported_reading": 2.0
+  },
+  "cross_check": "DuckDB runtime query",
+  "program": "reference/gold.py"
+ }
+}

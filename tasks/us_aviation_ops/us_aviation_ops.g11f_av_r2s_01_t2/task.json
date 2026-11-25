@@ -1,0 +1,44 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_01_t2",
+ "title": "Chicago coldest UTC staffing hour",
+ "type": "query",
+ "question": "Our Chicago weather desk is reviewing January 2024 staffing. Across the UTC calendar month, consider every ORD weather report with a recorded temperature. Which UTC hour had the lowest mean temperature? Give that hour, its mean temperature, and the number of readings and distinct UTC dates supporting it. If hours tie, choose the earlier hour.",
+ "deliverable": {
+  "kind": "answer",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "coldest_utc_hour": {
+     "type": "number",
+     "desc": "Starting hour of the coldest hourly bucket on the UTC clock.",
+     "unit": "hour of day",
+     "rounding": "integer",
+     "critical": true
+    },
+    "coldest_hour_mean_f": {
+     "type": "number",
+     "desc": "Mean temperature in the selected hourly bucket.",
+     "unit": "degrees Fahrenheit",
+     "rounding": "four decimal places",
+     "critical": false
+    },
+    "coldest_hour_readings": {
+     "type": "number",
+     "desc": "Number of ORD weather reports with a recorded temperature in the selected hourly bucket.",
+     "unit": "readings",
+     "rounding": "integer",
+     "critical": false
+    },
+    "coldest_hour_days": {
+     "type": "number",
+     "desc": "Distinct UTC dates represented in the selected bucket.",
+     "unit": "days",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

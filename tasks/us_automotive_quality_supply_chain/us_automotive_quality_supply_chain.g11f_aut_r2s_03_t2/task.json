@@ -1,0 +1,55 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_03_t2",
+ "title": "Assess Toyota mileage affordability",
+ "type": "query",
+ "question": "The fleet scheduler can spend $2,400 on fuel per vehicle annually and is considering the 2012 Toyota configurations in our extract. With EPA's published prices and driving mix, how many miles would that allowance buy on average across the options, and at the least and most favorable extremes? What percentage of the options could cover 20,000 miles within the allowance?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "mean_affordable_miles": {
+     "type": "number",
+     "desc": "Average affordable annual distance across the Toyota configurations.",
+     "critical": true,
+     "unit": "miles",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "minimum_affordable_miles": {
+     "type": "number",
+     "desc": "Affordable annual distance for the least favorable configuration.",
+     "critical": false,
+     "unit": "miles",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "maximum_affordable_miles": {
+     "type": "number",
+     "desc": "Affordable annual distance for the most favorable configuration.",
+     "critical": false,
+     "unit": "miles",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "qualifying_share_pct": {
+     "type": "number",
+     "desc": "Percentage of configurations able to cover the requested distance within the allowance.",
+     "critical": true,
+     "unit": "percent",
+     "rounding": "Up to six decimal places; counts are integers."
+    }
+   },
+   "critical_fields": [
+    "mean_affordable_miles",
+    "qualifying_share_pct"
+   ]
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "Design target; no empirical timing claim."
+  }
+ }
+}

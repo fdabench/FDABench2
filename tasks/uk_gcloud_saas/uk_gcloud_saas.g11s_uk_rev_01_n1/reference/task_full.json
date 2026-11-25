@@ -1,0 +1,61 @@
+{
+ "task_id": "uk_gcloud_saas.g11s_uk_rev_01_n1",
+ "title": "Clear a migration support timetable",
+ "type": "analyze",
+ "persona_context": "You support a local authority's procurement team with call-off duration decisions.",
+ "question": "The council's migration programme manager needs duration approval for a G-Cloud further-competition award on 17 March 2025. The proposed timetable starts with 32 months and includes a six-month extension option in the award terms. Can this package go into the approval pack? Give the total months cleared and the remaining room for the initial commitment and extension options.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "term_clearance": {
+     "type": "enum",
+     "allowed_values": [
+      "Cleared",
+      "Requires revision"
+     ],
+     "critical": true,
+     "desc": "The duration decision for the approval record."
+    },
+    "initial_term_headroom_months": {
+     "type": "number",
+     "critical": true,
+     "unit": "months",
+     "tolerance": 0.01,
+     "desc": "How much room remains in the initial commitment, in months; a shortfall is negative."
+    },
+    "extension_option_balance": {
+     "type": "number",
+     "unit": "options",
+     "tolerance": 0.01,
+     "desc": "How many further extension options the package can accommodate; a shortfall is negative."
+    },
+    "cleared_commitment_months": {
+     "type": "number",
+     "critical": true,
+     "unit": "months",
+     "tolerance": 0.01,
+     "desc": "The total commitment cleared for the package, in months, recorded as zero if approval is withheld."
+    }
+   }
+  }
+ },
+ "split": "work",
+ "line": "g11s",
+ "control": false,
+ "inputs": [],
+ "revision_event": "UK-REV-01",
+ "revision_role": "N",
+ "period": "new",
+ "term_request": {
+  "award_date": "2025-03-17",
+  "initial_months": 32,
+  "extension_months": [
+   6
+  ]
+ }
+}

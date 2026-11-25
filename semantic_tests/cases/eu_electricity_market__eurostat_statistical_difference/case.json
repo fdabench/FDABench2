@@ -1,0 +1,22 @@
+{
+ "case_id": "eu_electricity_market__eurostat_statistical_difference",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.eurostat_statistical_difference",
+ "rule": "For primary coal products (anthracite, coking, other bituminous, sub-bituminous coal, lignite), the statistical difference of a country-year balance equals calculated inland consumption (GIC) minus observed gross consumption, i.e. GIC minus the sum of final energy consumption (FC_E, energy use only), transformation input (TI_E), energy-sector use (NRG_E) and distribution losses (DL), all in TJ.",
+ "quote": "This is equal to the difference between the Inland consumption (calculated) (as defined above) and the observed gross consumption which corresponds to the sum of the Final energy consumption, the Transformation sector, the Energy sector and Distribution losses.",
+ "doc_path": "output/documents/regulation/eurostat/a5c3228fddc0.pdf",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "regulation_eurostat"
+ ],
+ "key_cols": [
+  "country_iso2",
+  "year",
+  "siec"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The coal questionnaire defines the statistical difference as a specific residual over named flows; the table stores ~150 nrg_bal codes in three units under a column misleadingly called value_terajoule, so an analyst can report the component sum as inland consumption, mix units, add non-energy use or transformation output, or pick the wrong flows."
+ },
+ "definition": "Eurostat statistical difference is calculated inland consumption minus observed gross consumption, where observed gross consumption is final plus transformation plus energy-sector use plus distribution losses."
+}

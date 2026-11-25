@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "flight_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 25567,
+   "atol": 0
+  },
+  {
+   "field": "eligible_arrivals",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 25055,
+   "atol": 0
+  },
+  {
+   "field": "strict_on_time_rate",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 0.715586,
+   "atol": 1e-06
+  },
+  {
+   "field": "exactly_15_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 169,
+   "atol": 0
+  },
+  {
+   "field": "weather_observation_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 1140,
+   "atol": 0
+  },
+  {
+   "field": "weather_unique_hours",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 744,
+   "atol": 0
+  },
+  {
+   "field": "precipitation_event_rate",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 0.127193,
+   "atol": 1e-06
+  },
+  {
+   "field": "top_weather_report_types",
+   "critical": false,
+   "check": "list_exact",
+   "expected": [
+    {
+     "observation_rows": 741,
+     "report_type": "FM-15",
+     "share": 0.65
+    },
+    {
+     "observation_rows": 199,
+     "report_type": "FM-12",
+     "share": 0.174561
+    },
+    {
+     "observation_rows": 165,
+     "report_type": "FM-16",
+     "share": 0.144737
+    }
+   ]
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "eligible_arrivals": 25055,
+   "exactly_15_count": 169,
+   "flight_rows": 25567,
+   "precipitation_event_rate": 0.127193,
+   "strict_on_time_rate": 0.715586,
+   "top_weather_report_types": [
+    {
+     "observation_rows": 741,
+     "report_type": "FM-15",
+     "share": 0.65
+    },
+    {
+     "observation_rows": 199,
+     "report_type": "FM-12",
+     "share": 0.174561
+    },
+    {
+     "observation_rows": 165,
+     "report_type": "FM-16",
+     "share": 0.144737
+    }
+   ],
+   "weather_observation_rows": 1140,
+   "weather_unique_hours": 744
+  },
+  "cross_check": "agree:runtime legacy calculation delegated twice",
+  "program": "reference/gold.py"
+ }
+}

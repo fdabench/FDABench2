@@ -1,0 +1,40 @@
+{
+ "task_id": "us_retail_banking_supervision.g11s_bk_r2_13_c",
+ "title": "HMDA implementation review",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst supporting regulatory reporting and audit review.",
+ "question": "Counsel needs the national HMDA asset-size exemption review for the March 2025 implementation meeting. Please check the governing notice and report its effective date, then summarize how many FDIC institutions qualify and their combined assets and deposits in dollars.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "exempt_institutions": {
+     "type": "number",
+     "desc": "Institutions covered by the asset-size exemption.",
+     "unit": "institutions",
+     "critical": true
+    },
+    "exempt_assets_usd": {
+     "type": "number",
+     "desc": "Combined assets of the qualifying institutions.",
+     "unit": "USD"
+    },
+    "exempt_deposits_usd": {
+     "type": "number",
+     "desc": "Combined deposits of the qualifying institutions.",
+     "unit": "USD",
+     "critical": true
+    },
+    "rule_effective_on": {
+     "type": "date",
+     "desc": "Effective date of the governing notice.",
+     "unit": "ISO date"
+    }
+   }
+  }
+ }
+}

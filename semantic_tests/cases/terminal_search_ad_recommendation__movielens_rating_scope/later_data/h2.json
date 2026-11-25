@@ -1,0 +1,6 @@
+{
+ "description": "New 2015 ratings: user 610 rates 20 movies (rated by others in 2015, not yet by 610) with 5.0 stars at the same timestamps.",
+ "sql": [
+  "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('610' AS userId, '5.0' AS rating) FROM content_interaction_movielens_small WHERE rating IS NOT NULL AND year(make_timestamp(CAST(\"timestamp\" AS BIGINT) * 1000000)) = 2015 AND movieId NOT IN (SELECT movieId FROM content_interaction_movielens_small WHERE userId = '610' AND rating IS NOT NULL) ORDER BY userId, movieId, \"timestamp\" LIMIT 20"
+ ]
+}

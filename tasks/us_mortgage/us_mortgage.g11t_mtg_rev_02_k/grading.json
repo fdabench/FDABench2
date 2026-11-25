@@ -1,0 +1,45 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "id": "all_in_pct",
+   "field": "all_in_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "id": "benchmark_pct",
+   "field": "benchmark_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "id": "budget_remaining_usd",
+   "field": "budget_remaining_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "interest_usd",
+   "field": "interest_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1
+ }
+}

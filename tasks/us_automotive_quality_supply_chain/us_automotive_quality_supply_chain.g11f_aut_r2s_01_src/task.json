@@ -1,0 +1,55 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11f_aut_r2s_01_src",
+ "title": "Scope Camry complaint review",
+ "type": "query",
+ "question": "Toyota's safety desk is sizing a manual review of the 2024 Camry complaints in our extract. How many reports describe no crash, how many describe no injuries, and how many describe neither? What percentage could enter the routine queue if that queue takes reports with neither a crash nor an injury?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "no_crash_reports": {
+     "type": "number",
+     "desc": "Reports describing no crash.",
+     "critical": true,
+     "unit": "reports",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "no_injury_reports": {
+     "type": "number",
+     "desc": "Reports describing no injuries.",
+     "critical": true,
+     "unit": "reports",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "neither_reported": {
+     "type": "number",
+     "desc": "Reports describing neither a crash nor an injury.",
+     "critical": false,
+     "unit": "reports",
+     "rounding": "Up to six decimal places; counts are integers."
+    },
+    "routine_review_pct": {
+     "type": "number",
+     "desc": "Percentage of Camry reports eligible for the routine queue.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "Up to six decimal places; counts are integers."
+    }
+   },
+   "critical_fields": [
+    "no_crash_reports",
+    "no_injury_reports"
+   ]
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "Design target; no empirical timing claim."
+  }
+ }
+}

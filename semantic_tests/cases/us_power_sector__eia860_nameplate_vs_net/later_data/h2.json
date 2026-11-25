@@ -1,0 +1,6 @@
+{
+ "description": "Three new Texas wind generators added to existing TX plants in the 2023 filing with nameplate 120 MW each but net summer/winter capacity left blank (not reported).",
+ "sql": [
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('GEN8' AS \"Generator ID\", '120' AS \"Nameplate Capacity (MW)\", '' AS \"Summer Capacity (MW)\", '' AS \"Winter Capacity (MW)\") FROM dim_generator_yearly_operable t WHERE t.report_year = 2023 AND t.\"State\" = 'TX' AND t.\"Technology\" = 'Onshore Wind Turbine' AND NOT EXISTS (SELECT 1 FROM dim_generator_yearly_operable u WHERE u.report_year = t.report_year AND u.\"Plant Code\" = t.\"Plant Code\" AND u.\"Generator ID\" = 'GEN8') QUALIFY row_number() OVER (PARTITION BY t.\"Plant Code\" ORDER BY t.\"Generator ID\") = 1 ORDER BY t.\"Plant Code\" LIMIT 3"
+ ]
+}

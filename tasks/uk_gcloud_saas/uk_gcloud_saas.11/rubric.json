@@ -1,0 +1,69 @@
+{
+ "task_id": "uk_gcloud_saas.11",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The quarterly SME sales amount uses the supplier status recorded at award, while the refreshed current-status amount is a sensitivity comparison.",
+   "fails_when": "Fails when current_sme_status replaces the award-time classification."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The value share divides award-time SME evidenced spend by all G-Cloud 8 sales in the quarter.",
+   "fails_when": "Fails when the denominator is limited to SME rows or to a line count."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The SME predicate includes Micro, Small, Medium and SME (Unclassified) values from the sales fact.",
+   "fails_when": "Fails when SME (Unclassified) rows are omitted."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The quarterly slice is filtered by framework g-cloud-8 and return_month_iso before reductions.",
+   "fails_when": "Fails when an all-framework or all-history slice is used."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The activity percentage counts every spend line, including repeated supplier/customer/month/framework groups.",
+   "fails_when": "Fails when one row per business key is retained."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The status shift is reported as current classification minus award-time classification for this review window.",
+   "fails_when": "Fails when the comparison is presented as a change in the all-sales population."
+  }
+ ]
+}

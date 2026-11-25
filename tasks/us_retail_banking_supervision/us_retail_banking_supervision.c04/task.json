@@ -1,0 +1,93 @@
+{
+ "task_id": "us_retail_banking_supervision.c04",
+ "title": "Build the effective HMDA rule timeline",
+ "type": "investigate",
+ "persona_context": "You are a bank-supervision analyst reconciling historical HMDA applicability rules to regulatory filings.",
+ "question": "Bank-supervision staff are reconciling HMDA applicability across historical FDIC filings. Prepare a dated timeline for the 2019–2021 quarterly snapshots, including the governing thresholds, each quarter’s population, and roll-up totals by rule regime so counsel can review the transition.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "asset_rule_effective_on": {
+     "type": "string",
+     "desc": "Effective date stated by the asset-size Federal Register rule.",
+     "unit": "ISO date"
+    },
+    "closed_end_rule_effective_on": {
+     "type": "string",
+     "desc": "Effective date stated by the closed-end-loan Federal Register rule.",
+     "unit": "ISO date"
+    },
+    "regime_rows": {
+     "type": "list",
+     "desc": "Chronological quarterly FDIC rows with the applicable rule regime, both thresholds, and snapshot population. Each item carries the keys asset_threshold_usd, closed_end_threshold_loans, fdic_snapshot_rows, quarter, regime.",
+     "unit": "quarter rows",
+     "item_fields": {
+      "asset_threshold_usd": {
+       "type": "number",
+       "desc": "Asset threshold (usd) of the item."
+      },
+      "closed_end_threshold_loans": {
+       "type": "number",
+       "desc": "Closed end threshold loans of the item."
+      },
+      "fdic_snapshot_rows": {
+       "type": "number",
+       "desc": "Fdic snapshot rows of the item."
+      },
+      "quarter": {
+       "type": "string",
+       "desc": "Quarter of the item."
+      },
+      "regime": {
+       "type": "string",
+       "desc": "Regime of the item."
+      }
+     }
+    },
+    "quarter_snapshot_rows_total": {
+     "type": "number",
+     "desc": "Total FDIC snapshot rows across the twelve requested quarters.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "pre_2020_snapshot_rows": {
+     "type": "number",
+     "desc": "FDIC snapshot rows assigned to the pre-change regime.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "intermediate_regime_snapshot_rows": {
+     "type": "number",
+     "desc": "FDIC snapshot rows assigned to the intermediate regime.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "final_regime_snapshot_rows": {
+     "type": "number",
+     "desc": "FDIC snapshot rows assigned to the final regime.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 19,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

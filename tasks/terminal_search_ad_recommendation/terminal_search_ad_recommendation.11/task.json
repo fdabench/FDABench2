@@ -1,0 +1,80 @@
+{
+ "task_id": "terminal_search_ad_recommendation.11",
+ "title": "Explain impression history",
+ "type": "report",
+ "persona_context": "You are documenting the event semantics for a recommendation-data methods review.",
+ "question": "I’m writing the methods note for a recommendation-data review. Explain what the click outcome says about the current impression and what the user’s history represents, and include the basic row, click, and history-entry checks from the extract.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/mind_methods_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "current_event_definition": {
+     "type": "string",
+     "desc": "Business meaning of the event category being evaluated.",
+     "unit": "code",
+     "rounding": "none",
+     "allowed_values": [
+      "Event outcome",
+      "Engagement measure",
+      "Content reference"
+     ]
+    },
+    "history_definition": {
+     "type": "string",
+     "desc": "Business meaning of the associated user-context category.",
+     "unit": "code",
+     "rounding": "none",
+     "allowed_values": [
+      "User context",
+      "Session activity",
+      "Content reference"
+     ]
+    },
+    "impression_rows": {
+     "type": "number",
+     "desc": "Number of impression events with a recorded click outcome.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "current_clicks": {
+     "type": "number",
+     "desc": "Number of impression events that received a click.",
+     "unit": "click events",
+     "rounding": "integer"
+    },
+    "history_tokens": {
+     "type": "number",
+     "desc": "Count of prior-news entries retained as user-history context.",
+     "unit": "history tokens",
+     "rounding": "integer"
+    },
+    "history_context_relation": {
+     "type": "boolean",
+     "desc": "Boolean result for the relationship between the history and the event.",
+     "unit": "boolean",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 16,
+   "basis": "P75 of 6 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(6 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

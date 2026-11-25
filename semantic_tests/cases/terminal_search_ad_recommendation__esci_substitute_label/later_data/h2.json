@@ -1,0 +1,7 @@
+{
+ "description": "Annotators relabel-append 25 US train judgments as Substitute and 15 as Complement (cloned rows with new example_ids).",
+ "sql": [
+  "INSERT INTO search_query_amazon_query_product SELECT * REPLACE (CAST(CAST(example_id AS BIGINT) + 3100000 AS VARCHAR) AS example_id, 'S' AS esci_label) FROM search_query_amazon_query_product WHERE esci_label = 'I' AND product_locale = 'us' AND split = 'train' ORDER BY CAST(example_id AS BIGINT) LIMIT 25",
+  "INSERT INTO search_query_amazon_query_product SELECT * REPLACE (CAST(CAST(example_id AS BIGINT) + 3200000 AS VARCHAR) AS example_id, 'C' AS esci_label) FROM search_query_amazon_query_product WHERE esci_label = 'E' AND product_locale = 'us' AND split = 'train' ORDER BY CAST(example_id AS BIGINT) LIMIT 15"
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "task_id": "us_aviation_ops.b10",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The submitted answer reports the required task results accurately and in the requested formats.",
+   "fails_when": "fails when any required result is missing or incorrect."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "All numeric and categorical outputs use the units, precision, and allowed classifications requested.",
+   "fails_when": "fails when units, precision, or allowed classifications are absent or wrong."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow filters and aggregates the source records at the task-defined scope before calculating outputs.",
+   "fails_when": "fails when the source scope or aggregation grain is incorrect."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analyst checks source coverage and handles missing or partial periods explicitly.",
+   "fails_when": "fails when coverage assumptions are made without checking the source periods."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation states the operational implication of the measured coverage or count.",
+   "fails_when": "fails when the answer gives numbers without the requested business interpretation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The final deliverable is internally consistent across its fields and narrative.",
+   "fails_when": "fails when fields contradict one another."
+  }
+ ]
+}

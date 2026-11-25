@@ -1,0 +1,82 @@
+{
+ "det": [
+  {
+   "id": "release_coverage",
+   "check": "field_equals",
+   "field": "release_coverage",
+   "expected": "Q1-Q3 YTD",
+   "critical": true
+  },
+  {
+   "id": "latest_available_quarter",
+   "check": "field_equals",
+   "field": "latest_available_quarter",
+   "expected": "Q3",
+   "critical": true
+  },
+  {
+   "id": "latest_quarter_wages",
+   "check": "numeric_tolerance",
+   "field": "latest_quarter_wages",
+   "expected": 222043917664,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "ytd_wages",
+   "check": "numeric_tolerance",
+   "field": "ytd_wages",
+   "expected": 724393531663,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g9s.trap.assume_full_year",
+   "kind": "naive",
+   "tag": "wrong_vintage",
+   "detect": {
+    "field": "release_coverage",
+    "value": "Q1-Q4 full year"
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g9s.trap.annualize_partial_wages",
+   "kind": "naive",
+   "tag": "wrong_vintage",
+   "detect": {
+    "field": "ytd_wages",
+    "value": 965858042217,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "release_coverage": "Q1-Q3 YTD",
+   "latest_available_quarter": "Q3",
+   "latest_quarter_wages": 222043917664,
+   "ytd_wages": 724393531663
+  },
+  "fingerprints": {
+   "release_coverage": {
+    "correct": "Q1-Q3 YTD",
+    "naive": "Q1-Q4 full year",
+    "tol": 0,
+    "context": "release label"
+   },
+   "ytd_wages": {
+    "correct": 724393531663,
+    "naive": 965858042217,
+    "tol": 0,
+    "context": "US dollars"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

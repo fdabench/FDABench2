@@ -1,0 +1,10 @@
+{
+ "description": "EPA publishes 2013 Toyota records before their GHG score is assigned: 5 cloned 2013 Toyota rows with new ids and ghgScore -1 (Not available).",
+ "sql": [
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33000' AS fuel_vehicle_id, '-1' AS greenhouse_gas_score, replace(replace(raw_record_json, '\"id\": \"32227\"', '\"id\": \"33000\"'), '\"ghgScore\": \"3\"', '\"ghgScore\": \"-1\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '32227'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33001' AS fuel_vehicle_id, '-1' AS greenhouse_gas_score, replace(replace(raw_record_json, '\"id\": \"32551\"', '\"id\": \"33001\"'), '\"ghgScore\": \"6\"', '\"ghgScore\": \"-1\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '32551'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33002' AS fuel_vehicle_id, '-1' AS greenhouse_gas_score, replace(replace(raw_record_json, '\"id\": \"32552\"', '\"id\": \"33002\"'), '\"ghgScore\": \"5\"', '\"ghgScore\": \"-1\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '32552'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33003' AS fuel_vehicle_id, '-1' AS greenhouse_gas_score, replace(replace(raw_record_json, '\"id\": \"32553\"', '\"id\": \"33003\"'), '\"ghgScore\": \"5\"', '\"ghgScore\": \"-1\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '32553'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33004' AS fuel_vehicle_id, '-1' AS greenhouse_gas_score, replace(replace(raw_record_json, '\"id\": \"32554\"', '\"id\": \"33004\"'), '\"ghgScore\": \"5\"', '\"ghgScore\": \"-1\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '32554'"
+ ]
+}

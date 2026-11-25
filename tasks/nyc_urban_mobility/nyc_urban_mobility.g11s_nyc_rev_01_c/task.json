@@ -1,0 +1,46 @@
+{
+ "task_id": "nyc_urban_mobility.g11s_nyc_rev_01_c",
+ "title": "Payroll planning sign-off",
+ "type": "report",
+ "persona_context": "You support payroll planning for New York City mobility services.",
+ "question": "For our March 2024 planning review, payroll needs TLC's notices checked to confirm the pay schedule we should budget under. Use Uber's previous-month solo rides in standard vehicles that began and ended in NYC as the workload. How large was that workload in rides and passenger time, and what should we allow for the time-based part of minimum driver pay, overall and per ride?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "trip_count": {
+     "type": "number",
+     "unit": "rides",
+     "rounding": "integer",
+     "desc": "Number of rides in the planning workload.",
+     "critical": false
+    },
+    "passenger_minutes": {
+     "type": "number",
+     "unit": "minutes",
+     "rounding": "2 decimals",
+     "desc": "Passenger time represented by the planning workload.",
+     "critical": false
+    },
+    "time_allowance_usd": {
+     "type": "number",
+     "unit": "USD",
+     "rounding": "2 decimals",
+     "desc": "Total allowance for the passenger-time part of minimum driver pay in the planning exhibit.",
+     "critical": true
+    },
+    "mean_time_allowance_usd": {
+     "type": "number",
+     "unit": "USD per ride",
+     "rounding": "2 decimals",
+     "desc": "Average passenger-time pay allowance per ride in the planning exhibit.",
+     "critical": true
+    }
+   }
+  }
+ }
+}

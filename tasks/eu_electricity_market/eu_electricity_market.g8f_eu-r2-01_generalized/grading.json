@@ -1,0 +1,139 @@
+{
+ "det": [
+  {
+   "field": "unit_profile",
+   "check": "list_exact",
+   "expected": [
+    {
+     "logical_products": 72,
+     "native_total": 3282733.619,
+     "physical_rows": 72,
+     "unit": "GWH"
+    },
+    {
+     "logical_products": 72,
+     "native_total": 282264.284,
+     "physical_rows": 72,
+     "unit": "KTOE"
+    },
+    {
+     "logical_products": 72,
+     "native_total": 11817841.034,
+     "physical_rows": 72,
+     "unit": "TJ"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "product_count",
+   "check": "numeric_tolerance",
+   "expected": 72,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "gwh_total",
+   "check": "numeric_tolerance",
+   "expected": 3282733.619,
+   "atol": 0.0005,
+   "rtol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "representation_total",
+   "check": "numeric_tolerance",
+   "expected": 15382838.937,
+   "atol": 0.0005,
+   "rtol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "representation_factor",
+   "check": "numeric_tolerance",
+   "expected": 3.0,
+   "atol": 0.0005,
+   "rtol": 1e-06,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-01_generalized.mixed_unit_profile",
+   "ku_id": "eu_electricity_market.eurostat_value_depends_on_unit",
+   "kind": "naive",
+   "tag": "unit_grain",
+   "detect": {
+    "field": "gwh_total",
+    "value": "mixed-unit sum reported as the GWh release total"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "gwh_total": 3282733.619,
+   "representation_total": 15382838.937,
+   "product_count": 72,
+   "representation_factor": 3.0,
+   "unit_profile": [
+    {
+     "logical_products": 72,
+     "native_total": 3282733.619,
+     "physical_rows": 72,
+     "unit": "GWH"
+    },
+    {
+     "logical_products": 72,
+     "native_total": 282264.284,
+     "physical_rows": 72,
+     "unit": "KTOE"
+    },
+    {
+     "logical_products": 72,
+     "native_total": 11817841.034,
+     "physical_rows": 72,
+     "unit": "TJ"
+    }
+   ]
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "fingerprints": {
+   "gwh_total": {
+    "context": "GWh",
+    "correct": 3282733.619,
+    "naive": 15382838.937,
+    "tol": 0.001
+   },
+   "representation_total": {
+    "context": "mixed native units",
+    "correct": 15382838.937,
+    "naive": 3282733.619,
+    "tol": 0.001
+   },
+   "physical_rows": {
+    "context": "rows",
+    "correct": 216,
+    "naive": 72,
+    "tol": 0
+   },
+   "product_count": {
+    "context": "SIEC products",
+    "correct": 72,
+    "naive": 0,
+    "tol": 0
+   },
+   "representation_factor": {
+    "context": "unit rows per product",
+    "correct": 3.0,
+    "naive": 1.0,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

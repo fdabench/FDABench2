@@ -1,0 +1,80 @@
+{
+ "task_id": "us_power_sector.g8p_pw-jit-01_r6",
+ "title": "Georgia 2023 generation close",
+ "type": "report",
+ "persona_context": "You are a generation portfolio analyst preparing a state-year close for a planning meeting.",
+ "question": "Georgia's annual portfolio close is awaiting a reproducible tie-out for the planning meeting. Reconcile the 2023 generation population, report how many readings are nonnumeric and how many net outputs are negative, then rank the leading fuel sources against the complete state total.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "filtered_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer (exact count)",
+     "desc": "Number of generation readings for the state and year under review, reported as an exact count."
+    },
+    "sentinel_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer (exact count)",
+     "desc": "Number of readings with no numeric net-output value, reported as an exact count."
+    },
+    "negative_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer (exact count)",
+     "desc": "Number of readings with a negative numeric net output, reported as an exact count."
+    },
+    "total_net_generation_mwh": {
+     "type": "number",
+     "unit": "MWh",
+     "rounding": "integer (nearest MWh)",
+     "desc": "State-year net generation, reported in MWh rounded to the nearest whole MWh."
+    },
+    "top_fuels": {
+     "type": "array",
+     "unit": "source contribution summary",
+     "rounding": "mixed",
+     "desc": "Exactly three source entries in descending order of total generation; each entry reports its source label, MWh contribution rounded to the nearest whole MWh, and share of the complete state-year total rounded to six decimal places; break equal contributions by source label in alphabetical order.",
+     "item_fields": {
+      "energy_source_code": {
+       "type": "string",
+       "desc": "Source label as recorded for the generation entry."
+      },
+      "net_generation_mwh": {
+       "type": "number",
+       "unit": "MWh",
+       "rounding": "integer (nearest MWh)",
+       "desc": "Generation contributed by this source, in MWh rounded to the nearest whole MWh."
+      },
+      "share": {
+       "type": "number",
+       "unit": "proportion",
+       "rounding": "6 decimals",
+       "desc": "This source’s share of the complete state-year generation, expressed as a proportion rounded to six decimal places."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 17,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

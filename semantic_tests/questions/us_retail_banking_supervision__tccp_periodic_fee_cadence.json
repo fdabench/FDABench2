@@ -1,0 +1,75 @@
+{
+ "case": "us_retail_banking_supervision__tccp_periodic_fee_cadence",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "How many credit card products in the 2025-12-31 terms survey have a total yearly periodic card fee of at least $100?",
+   "gold": "SELECT COUNT(*)\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND (COALESCE(TRY_CAST(\"Annual Fee\" AS DOUBLE), 0)\n     + 12 * COALESCE(TRY_CAST(\"Monthly Fee\" AS DOUBLE), 0)\n     + 52 * COALESCE(TRY_CAST(\"Weekly Fee\" AS DOUBLE), 0)) >= 100",
+   "gold_base": 45.0,
+   "naive": "SELECT COUNT(*)\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND (COALESCE(TRY_CAST(\"Annual Fee\" AS DOUBLE), 0)\n     + COALESCE(TRY_CAST(\"Monthly Fee\" AS DOUBLE), 0)\n     + COALESCE(TRY_CAST(\"Weekly Fee\" AS DOUBLE), 0)) >= 100",
+   "naive_reason": "Adds the periodic fee columns directly without annualizing the monthly fee by multiplying by 12 and the weekly fee by multiplying by 52.",
+   "naive_base": 41.0,
+   "heldout": {
+    "description": "Two additional credit card products with monthly periodic fees are filed in a late update to the 2025-12-31 survey.",
+    "sql": [
+     "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Platinum' AS \"Product Name\", '15' AS \"Monthly Fee\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Td Bank, National Association' AND \"Product Name\" = 'TD Clear 1000' LIMIT 1",
+     "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Classic' AS \"Product Name\", '12' AS \"Monthly Fee\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Credit One Bank, National Association' AND \"Product Name\" = 'Platinum Visa for Rebuilding Credit' LIMIT 1"
+    ]
+   },
+   "gold_held": 47.0,
+   "naive_held": 41.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the 2025-12-31 terms survey, what is the difference in dollars between the sum of total yearly periodic card fees across all products offered by Credit One Bank, National Association and the sum across all products offered by Td Bank, National Association (Credit One minus TD Bank)?",
+   "gold": "SELECT\n  SUM(CASE WHEN \"Institution Name\" = 'Credit One Bank, National Association'\n           THEN COALESCE(TRY_CAST(\"Annual Fee\" AS DOUBLE), 0)\n              + 12 * COALESCE(TRY_CAST(\"Monthly Fee\" AS DOUBLE), 0)\n              + 52 * COALESCE(TRY_CAST(\"Weekly Fee\" AS DOUBLE), 0)\n           ELSE 0 END)\n  - SUM(CASE WHEN \"Institution Name\" = 'Td Bank, National Association'\n             THEN COALESCE(TRY_CAST(\"Annual Fee\" AS DOUBLE), 0)\n                + 12 * COALESCE(TRY_CAST(\"Monthly Fee\" AS DOUBLE), 0)\n                + 52 * COALESCE(TRY_CAST(\"Weekly Fee\" AS DOUBLE), 0)\n             ELSE 0 END)\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'",
+   "gold_base": 177.0,
+   "naive": "SELECT\n  SUM(CASE WHEN \"Institution Name\" = 'Credit One Bank, National Association'\n           THEN COALESCE(TRY_CAST(\"Annual Fee\" AS DOUBLE), 0)\n           ELSE 0 END)\n  - SUM(CASE WHEN \"Institution Name\" = 'Td Bank, National Association'\n             THEN COALESCE(TRY_CAST(\"Annual Fee\" AS DOUBLE), 0)\n             ELSE 0 END)\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'",
+   "naive_reason": "Sums only the Annual Fee column and ignores the annualized contributions of Monthly Fee (12x) and Weekly Fee (52x).",
+   "naive_base": 339.0,
+   "heldout": {
+    "description": "Credit One Bank and TD Bank each report one additional card product with monthly periodic fees for the 2025-12-31 survey.",
+    "sql": [
+     "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Classic' AS \"Product Name\", '39' AS \"Annual Fee\", '10' AS \"Monthly Fee\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Credit One Bank, National Association' AND \"Product Name\" = 'Platinum Visa for Rebuilding Credit' LIMIT 1",
+     "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Platinum' AS \"Product Name\", '15' AS \"Monthly Fee\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Td Bank, National Association' AND \"Product Name\" = 'TD Clear 1000' LIMIT 1"
+    ]
+   },
+   "gold_held": 156.0,
+   "naive_held": 378.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What is the sum of total yearly periodic card fees in dollars across all secured credit card products issued by Top 25 institutions in the 2025-12-31 terms survey?",
+   "gold": "SELECT\n  SUM(COALESCE(TRY_CAST(\"Annual Fee\" AS DOUBLE), 0)\n    + 12 * COALESCE(TRY_CAST(\"Monthly Fee\" AS DOUBLE), 0)\n    + 52 * COALESCE(TRY_CAST(\"Weekly Fee\" AS DOUBLE), 0))\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND \"Secured Card\" = 'Yes'\n  AND \"Issued by Top 25 Institution\" = 'True'",
+   "gold_base": 154.0,
+   "naive": "SELECT\n  SUM(COALESCE(TRY_CAST(\"Annual Fee\" AS DOUBLE), 0))\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND \"Secured Card\" = 'Yes'\n  AND \"Issued by Top 25 Institution\" = 'True'",
+   "naive_reason": "Sums only the Annual Fee column without adding 12 times the Monthly Fee and 52 times the Weekly Fee; in the current data, no secured card issued by a Top 25 institution has a monthly or weekly fee.",
+   "naive_base": 154.0,
+   "heldout": {
+    "description": "Late survey submissions add two secured credit card products from Top 25 institutions that charge monthly periodic fees.",
+    "sql": [
+     "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Secured' AS \"Product Name\", 'Annual; Monthly' AS \"Periodic Fee Type\", '29' AS \"Annual Fee\", '10' AS \"Monthly Fee\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Td Bank, National Association' AND \"Product Name\" = 'TD Cash Secured' LIMIT 1",
+     "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Classic' AS \"Product Name\", 'Monthly' AS \"Periodic Fee Type\", NULL AS \"Annual Fee\", '12' AS \"Monthly Fee\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Merrick Bank' AND \"Product Name\" = 'Secured Card' LIMIT 1"
+    ]
+   },
+   "gold_held": 447.0,
+   "naive_held": 183.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What is the average fixed dollar late fee across all secured credit card products that report a dollar late fee amount in the 2025-12-31 terms survey?",
+   "gold": "SELECT AVG(TRY_CAST(\"Late Fee ($)\" AS DOUBLE))\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND \"Secured Card\" = 'Yes'\n  AND TRY_CAST(\"Late Fee ($)\" AS DOUBLE) IS NOT NULL",
+   "gold_base": 25.825,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

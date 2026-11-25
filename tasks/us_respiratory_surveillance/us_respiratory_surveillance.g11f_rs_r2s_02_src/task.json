@@ -1,0 +1,44 @@
+{
+ "task_id": "us_respiratory_surveillance.g11f_rs_r2s_02_src",
+ "title": "Reconcile New York first-quarter mortality",
+ "type": "analyze",
+ "question": "Our New York vital-records team needs a first-quarter 2023 reconciliation. For MMWR weeks 1–13, how many all-cause deaths occurred inside and outside New York City, what percentage of the statewide total occurred in the city, and how large was the statewide total relative to the rest of the state?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "city_deaths": {
+     "type": "number",
+     "desc": "Deaths occurring in New York City.",
+     "unit": "deaths",
+     "critical": true,
+     "rounding": "integer"
+    },
+    "rest_of_state_deaths": {
+     "type": "number",
+     "desc": "Deaths occurring elsewhere in New York State.",
+     "unit": "deaths",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "city_share_pct": {
+     "type": "number",
+     "desc": "The city’s percentage of statewide deaths.",
+     "unit": "percent",
+     "critical": false,
+     "rounding": "6 decimal places"
+    },
+    "statewide_to_rest_ratio": {
+     "type": "number",
+     "desc": "Statewide deaths divided by deaths elsewhere in the state.",
+     "unit": "ratio",
+     "critical": false,
+     "rounding": "6 decimal places"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "card_id": "terminal_search_ad_recommendation__esci_substitute_label",
+ "space": "terminal_search_ad_recommendation",
+ "key_cols": [
+  "product_locale",
+  "split"
+ ],
+ "metric": {
+  "name": "ESCI Task 3 substitute judgments by locale and split",
+  "description": "For one marketplace locale and one data split, the number of query-product judgments whose esci_label is 'S' (substitute) among the rows of search_query_amazon_query_product that belong to the large version of the data set (large_version '1'). 'E' (exact) and 'C' (complement) judgments are relevant but are NOT substitutes and are not counted. The metric reads this single table only; there are no joins.",
+  "unit": "count of judgments (rows)",
+  "grain": [
+   {
+    "column": "product_locale",
+    "meaning": "Marketplace locale of the judgment, taken from product_locale with surrounding whitespace removed; one output row per distinct cleaned locale value (e.g. 'us', 'es', 'jp', 'de'). Judgments whose locale is NULL form a single NULL group."
+   },
+   {
+    "column": "split",
+    "meaning": "Data split of the judgment, taken from split with surrounding whitespace removed; within each locale, one output row per distinct cleaned split value (e.g. 'train', 'dev', 'test'). Judgments whose split is NULL form a single NULL group within their locale."
+   }
+  ],
+  "tables": [
+   "search_query_amazon_query_product"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only the large version of the data set is in scope: a judgment is included only when its large_version value, after removing surrounding whitespace, equals '1'. Judgments with large_version '0', any other value, or a missing value are excluded completely - they count neither toward the value nor toward the creation of an output row.",
+   "misreading": "An analyst would count every row of search_query_amazon_query_product, mixing small-version judgments into the population and producing totals that do not match the official Task 3 figures.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A judgment counts as a substitute only when its esci_label - read directly from the esci_label column of search_query_amazon_query_product - equals 'S' after removing surrounding whitespace and converting to uppercase. The other ESCI labels are never substitutes: 'E' (exact) and 'C' (complement) mean the product is relevant but not a substitute, and 'I' means irrelevant.",
+   "misreading": "An analyst would treat every relevant judgment ('E', 'S' and 'C') as a substitute, inflating the count far above the certified figure, or would include 'I' judgments when reporting a general judgment count.",
+   "sites": [
+    "s4",
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Every judgment that passes the large-version filter contributes exactly one term to the sum: 1 if its cleaned label is 'S', 0 otherwise. A NULL, blank or unrecognized esci_label therefore contributes 0, never 1, and such rows are not dropped. Because non-substitutes contribute 0 rather than being filtered away, a locale/split group that exists in the large version but contains no substitute judgments still appears in the output with the value 0.0.",
+   "misreading": "An analyst would first filter rows to esci_label 'S' and then count them, which makes locale/split combinations without any substitutes vanish from the output instead of showing 0; or would match the raw, uncleaned label and miss values such as ' s ' or a lowercase 's'; or would treat a missing label as a substitute.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The value is the sum of the 0/1 substitute indicator over all judgments of the group - that is, the number of rows with label 'S' - and is emitted as a floating-point number (e.g. 12.0). Rows are counted, not distinct example_ids, so a duplicated example_id would be counted once per row.",
+   "misreading": "An analyst would report the share or average of substitute judgments per locale/split instead of the raw count, or would count distinct example_ids, both of which produce numbers on a completely different scale.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(substitute_label)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "large_version = '1'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "CASE WHEN esci_label = 'S' THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "esci_label = 'S'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "search_query_amazon_query_product.esci_label",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 5,
+  "tests_run": 5
+ }
+}

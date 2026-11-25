@@ -1,0 +1,71 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.17",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the count of reviews that are both paid and Early Access.",
+   "fails_when": "Fails when the response omits this requirement: Reports the count of reviews that are both paid and Early Access, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "States the review capture population and denominator.",
+   "fails_when": "Fails when the response omits this requirement: States the review capture population and denominator, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Applies the paid-review definition and Early Access indicator as separate predicates.",
+   "fails_when": "Fails when the response omits this requirement: Applies the paid-review definition and Early Access indicator as separate predicates, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Explains why Early Access writing is distinct from release timing.",
+   "fails_when": "Fails when the response omits this requirement: Explains why Early Access writing is distinct from release timing, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provides a numeric result consistent with the two-predicate intersection.",
+   "fails_when": "Fails when the response omits this requirement: Provides a numeric result consistent with the two-predicate intersection, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Cites source evidence sufficient for independent recomputation.",
+   "fails_when": "Fails when the response omits this requirement: Cites source evidence sufficient for independent recomputation, or reports a value or method inconsistent with the requested slice."
+  }
+ ]
+}

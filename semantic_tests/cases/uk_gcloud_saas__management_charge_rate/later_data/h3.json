@@ -1,0 +1,7 @@
+{
+ "description": "Late-loaded 2023 G-Cloud awards (cloud_software|g_cloud tagged) cloned from 2023 rows, plus two 2024 rows reusing an existing large G-Cloud award value.",
+ "sql": [
+  "INSERT INTO fact_procurement_award SELECT * REPLACE ('h3a-' || notice_id AS notice_id) FROM fact_procurement_award WHERE year(awarded_date) = 2023 AND award_value_gbp IS NOT NULL AND matched_terms = 'cloud_software|g_cloud' ORDER BY notice_id LIMIT 8",
+  "INSERT INTO fact_procurement_award SELECT * REPLACE ('h3b-' || notice_id AS notice_id, (SELECT max(award_value_gbp) FROM fact_procurement_award WHERE year(awarded_date) = 2024 AND matched_terms = 'g_cloud') AS award_value_gbp) FROM fact_procurement_award WHERE year(awarded_date) = 2024 AND matched_terms = 'g_cloud|saas' ORDER BY notice_id LIMIT 2"
+ ]
+}

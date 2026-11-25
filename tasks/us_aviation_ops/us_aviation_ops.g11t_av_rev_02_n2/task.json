@@ -1,0 +1,56 @@
+{
+ "task_id": "us_aviation_ops.g11t_av_rev_02_n2",
+ "title": "Allocate foreign-airline and travel-agent review capacity",
+ "type": "analyze",
+ "persona_context": "An aviation consumer-affairs analyst preparing workload budgets.",
+ "question": "The capacity planner needs a workload estimate for the April 15, 2025 review of our foreign-airline and travel-agent desks. Replay the standing intake sample under the ATCR headline measure in force for our plan. How many contacts and analyst hours should each desk receive? Budget 18 analyst minutes per contact.",
+ "inputs": [
+  {
+   "path": "output/documents/regulation/dot_atcr_monthly/raw/atcr-2023-01.pdf",
+   "description": "Standing intake sample: the consumer summary's current-month column."
+  },
+  {
+   "path": "output/documents/regulation/dot_atcr_monthly/raw",
+   "description": "Retained DOT publications."
+  }
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "foreign_contacts": {
+     "type": "number",
+     "desc": "Contact volume represented by the planning measure for foreign airlines.",
+     "unit": "contacts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "foreign_hours": {
+     "type": "number",
+     "desc": "Analyst time budgeted for foreign airlines in the requested plan.",
+     "unit": "hours",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "agents_contacts": {
+     "type": "number",
+     "desc": "Contact volume represented by the planning measure for travel agents.",
+     "unit": "contacts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "agents_hours": {
+     "type": "number",
+     "desc": "Analyst time budgeted for travel agents in the requested plan.",
+     "unit": "hours",
+     "rounding": "6 decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

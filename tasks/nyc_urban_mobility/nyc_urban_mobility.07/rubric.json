@@ -1,0 +1,79 @@
+{
+ "task_id": "nyc_urban_mobility.07",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "NOAA LCD guidance is used to distinguish routine FM-15 METAR observations from FM-16 SPECI special reports for an hourly layer.",
+   "fails_when": "Fails when SPECI rows are treated as equivalent routine hourly observations."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The weather query filters report_type to FM-15 before computing retained rows and station-hour keys.",
+   "fails_when": "Fails when raw LCD rows are counted without report-family filtering."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "source_rows counts retained report records, while station_hour_keys counts distinct station plus local date-hour combinations.",
+   "fails_when": "Fails when source_rows is described as unique hours or keys are counted from the unfiltered stream."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The station-hour key uses the station identifier and the local date-hour text from observed_at, respecting NOAA LCD local-standard-time semantics.",
+   "fails_when": "Fails when UTC conversion, date-only grouping, or station-only grouping merges observations."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer exposes raw rows, raw station-hour keys, special-report rows, and retained duplicate rows so filtering and grain effects can be reconciled.",
+   "fails_when": "Fails when those raw-versus-retained differences are hidden or claimed to be zero without checking."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The year comparison checks which weather files are actually delivered and avoids calling a partial 2025 delivery a complete calendar year.",
+   "fails_when": "Fails when missing later files are silently assumed present."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Both retained source_rows and station_hour_keys are integer coverage measures, and their difference is interpreted as repeated reports rather than discarded data.",
+   "fails_when": "Fails when one measure is omitted or duplicates are removed before reporting retained rows."
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "task_id": "terminal_search_ad_recommendation.10",
+ "title": "Count selectable taxonomy categories",
+ "type": "audit",
+ "persona_context": "You are an audience-data analyst auditing category coverage in the delivered IAB taxonomies.",
+ "question": "The audience team is preparing a coverage audit of the delivered taxonomies. Summarize audience and content category coverage, including the organizing levels, and give the business conclusion for the review.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "audit_verdict": {
+     "type": "string",
+     "desc": "Audit conclusion for the delivered category coverage.",
+     "unit": "enum",
+     "rounding": "none",
+     "allowed_values": [
+      "Category review complete",
+      "Category review needs follow-up"
+     ]
+    },
+    "audience_category_count": {
+     "type": "number",
+     "desc": "Number of audience categories in the delivered taxonomy.",
+     "unit": "nodes",
+     "rounding": "integer"
+    },
+    "content_category_count": {
+     "type": "number",
+     "desc": "Number of content categories in the delivered taxonomy.",
+     "unit": "nodes",
+     "rounding": "integer"
+    },
+    "audience_parent_count": {
+     "type": "number",
+     "desc": "Number of audience categories that organize other categories.",
+     "unit": "nodes",
+     "rounding": "integer"
+    },
+    "content_parent_count": {
+     "type": "number",
+     "desc": "Number of content categories that organize other categories.",
+     "unit": "nodes",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 6,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 6
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

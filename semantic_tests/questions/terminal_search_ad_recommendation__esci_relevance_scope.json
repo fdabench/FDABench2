@@ -1,0 +1,74 @@
+{
+ "case": "terminal_search_ad_recommendation__esci_relevance_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the small-version test split of the Spanish locale, how many distinct queries have at least 30 relevant query-product judgements?",
+   "gold": "SELECT COUNT(*)\nFROM (\n  SELECT query_id\n  FROM search_query_amazon_query_product\n  WHERE product_locale = 'es'\n    AND split = 'test'\n    AND small_version = '1'\n    AND esci_label IN ('E', 'S', 'C')\n  GROUP BY query_id\n  HAVING COUNT(*) >= 30\n)",
+   "gold_base": 831.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n  SELECT query_id\n  FROM search_query_amazon_query_product\n  WHERE product_locale = 'es'\n    AND split = 'test'\n    AND small_version = '1'\n    AND esci_label = 'E'\n  GROUP BY query_id\n  HAVING COUNT(*) >= 30\n)",
+   "naive_reason": "An analyst unfamiliar with the ESCI relevance rule may assume only Exact ('E') judgements count as relevant, excluding Substitute ('S') and Complement ('C') judgements.",
+   "naive_base": 91.0,
+   "heldout": {
+    "description": "Additional Spanish test-set relevance judgements arrive for query 59851 with Substitute labels.",
+    "sql": [
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9900001' AS example_id, 'S' AS esci_label) FROM search_query_amazon_query_product WHERE example_id = '1181520' LIMIT 1",
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9900002' AS example_id, 'S' AS esci_label) FROM search_query_amazon_query_product WHERE example_id = '1181521' LIMIT 1"
+    ]
+   },
+   "gold_held": 832.0,
+   "naive_held": 91.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the small-version test split, what is the difference in percentage points between the share of query-product judgements that are relevant in the US locale and the share of query-product judgements that are relevant in the Japan locale (US minus Japan)?",
+   "gold": "SELECT\n  AVG(CASE WHEN product_locale = 'us' THEN 100.0 * (CASE WHEN esci_label IN ('E', 'S', 'C') THEN 1 ELSE 0 END) END)\n  - AVG(CASE WHEN product_locale = 'jp' THEN 100.0 * (CASE WHEN esci_label IN ('E', 'S', 'C') THEN 1 ELSE 0 END) END)\nFROM search_query_amazon_query_product\nWHERE split = 'test'\n  AND small_version = '1'",
+   "gold_base": -1.3710907347323058,
+   "naive": "SELECT\n  AVG(CASE WHEN product_locale = 'us' THEN 100.0 * (CASE WHEN esci_label = 'E' THEN 1 ELSE 0 END) END)\n  - AVG(CASE WHEN product_locale = 'jp' THEN 100.0 * (CASE WHEN esci_label = 'E' THEN 1 ELSE 0 END) END)\nFROM search_query_amazon_query_product\nWHERE split = 'test'\n  AND small_version = '1'",
+   "naive_reason": "Without knowing that Substitute and Complement labels also count as relevant, an analyst treats only Exact ('E') judgements as relevant when computing the relevance rate for each locale.",
+   "naive_base": -2.9815991541982285,
+   "heldout": {
+    "description": "Late batch of US small-version test judgements arrives with Substitute and Complement relevance labels.",
+    "sql": [
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE (CAST(CAST(example_id AS INTEGER) + 8000000 AS VARCHAR) AS example_id, 'S' AS esci_label) FROM search_query_amazon_query_product WHERE product_locale = 'us' AND split = 'test' AND small_version = '1' LIMIT 50"
+    ]
+   },
+   "gold_held": -1.3664985155656666,
+   "naive_held": -2.9936672233464208
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For queries containing the word \"audible\" (case-insensitive) in the US small-version test split, what percentage of query-product judgements are relevant?",
+   "gold": "SELECT AVG(CASE WHEN esci_label IN ('E', 'S', 'C') THEN 100.0 ELSE 0.0 END)\nFROM search_query_amazon_query_product\nWHERE product_locale = 'us'\n  AND split = 'test'\n  AND small_version = '1'\n  AND LOWER(query) LIKE '%audible%'",
+   "gold_base": 50.0,
+   "naive": "SELECT AVG(CASE WHEN esci_label = 'E' THEN 100.0 ELSE 0.0 END)\nFROM search_query_amazon_query_product\nWHERE product_locale = 'us'\n  AND split = 'test'\n  AND small_version = '1'\n  AND LOWER(query) LIKE '%audible%'",
+   "naive_reason": "An analyst who does not know the ESCI relevance definition only counts Exact ('E') judgements as relevant; in the current data for this slice all judgements happen to be either 'E' or 'I', so both queries return 50.0 until Substitute or Complement judgements arrive.",
+   "naive_base": 50.0,
+   "heldout": {
+    "description": "New human evaluation judgements arrive for the \"audible books\" query in the US small-version test split with Substitute and Complement labels.",
+    "sql": [
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9910001' AS example_id, 'S' AS esci_label) FROM search_query_amazon_query_product WHERE example_id = '240360' LIMIT 1",
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9910002' AS example_id, 'C' AS esci_label) FROM search_query_amazon_query_product WHERE example_id = '240361' LIMIT 1"
+    ]
+   },
+   "gold_held": 51.666666666666664,
+   "naive_held": 48.333333333333336
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the small-version test split of the Spanish locale, how many distinct queries have at least 10 Irrelevant query-product judgements?",
+   "gold": "SELECT COUNT(*)\nFROM (\n  SELECT query_id\n  FROM search_query_amazon_query_product\n  WHERE product_locale = 'es'\n    AND split = 'test'\n    AND small_version = '1'\n    AND esci_label = 'I'\n  GROUP BY query_id\n  HAVING COUNT(*) >= 10\n)",
+   "gold_base": 412.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

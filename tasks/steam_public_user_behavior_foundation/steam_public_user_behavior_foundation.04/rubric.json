@@ -1,0 +1,71 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the exact number of titles with at least one live offer.",
+   "fails_when": "Fails when the response does not reports the exact number of titles with at least one live offer."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the maximum simultaneous offers on one title.",
+   "fails_when": "Fails when the response does not reports the maximum simultaneous offers on one title."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Counts offers by title across the sampled catalog.",
+   "fails_when": "Fails when the response does not counts offers by title across the sampled catalog."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Keeps title and offer aggregation distinct.",
+   "fails_when": "Fails when the response does not keeps title and offer aggregation distinct."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Includes both numeric metrics in answer.json.",
+   "fails_when": "Fails when the response does not includes both numeric metrics in answer.json."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Explains the merchandising coverage snapshot clearly.",
+   "fails_when": "Fails when the response does not explains the merchandising coverage snapshot clearly."
+  }
+ ]
+}

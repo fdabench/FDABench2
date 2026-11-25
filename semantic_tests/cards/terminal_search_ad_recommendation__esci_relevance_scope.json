@@ -1,0 +1,225 @@
+{
+ "card_id": "terminal_search_ad_recommendation__esci_relevance_scope",
+ "space": "terminal_search_ad_recommendation",
+ "key_cols": [
+  "product_locale",
+  "split",
+  "small_version"
+ ],
+ "metric": {
+  "name": "Number of relevant ESCI judgements (query-product pairs)",
+  "description": "How many query-product judgements in the ESCI dataset were rated relevant, i.e. rows of search_query_amazon_query_product whose esci_label is Exact ('E'), Substitute ('S') or Complement ('C'), counted per product locale, dataset split and small dataset version. One value = the number of relevant judgement rows in that locale/split/version group. The whole table is read once: there is no filter (no WHERE on split, locale, version or label), no join and no deduplication; rows rated Irrelevant or with unknown labels add 0 to the sum but still keep their group in the output. The value is returned as a double and rows are ordered by product_locale, split, small_version.",
+  "unit": "judgements (count of query-product rows)",
+  "grain": [
+   {
+    "column": "product_locale",
+    "meaning": "Language/market of the judged product, taken from the column product_locale of search_query_amazon_query_product after removing leading/trailing spaces and lowercasing; a NULL locale, if present, forms its own group."
+   },
+   {
+    "column": "split",
+    "meaning": "Dataset split, taken from the column split after removing leading/trailing spaces and lowercasing; a NULL split, if present, forms its own group."
+   },
+   {
+    "column": "small_version",
+    "meaning": "Small dataset version, taken from the column small_version after re-typing: the raw text is converted to an integer (values that cannot be converted, or are NULL, become NULL instead of raising an error) and then converted back to text; this canonical text (e.g. '2') is the group key, so variants like '2', '02' and ' 2' all fall into the group '2', and all unconvertible versions share one NULL group."
+   }
+  ],
+  "tables": [
+   "search_query_amazon_query_product"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "A judgement (row) counts as relevant, and adds exactly 1 to the metric, only when its esci_label — after removing leading/trailing spaces and uppercasing — is 'E' (Exact), 'S' (Substitute) or 'C' (Complement).",
+   "misreading": "An analyst might count only Exact ('E') judgements as relevant, treat Complement ('C') as not relevant because it is not a substitute product, or look for a separate relevance-score column instead of esci_label.",
+   "sites": [
+    "s2",
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "esci_label 'I' (Irrelevant) means not relevant: the row scores 0 and is not removed from the data. It still belongs to its product_locale/split/small_version group, so a group whose judgements are all Irrelevant appears in the output with value 0.0 rather than being dropped.",
+   "misreading": "An analyst might filter Irrelevant rows out with a WHERE clause before aggregating; the per-group sums stay the same but all-Irrelevant groups would disappear from the output instead of showing 0.0, changing the set of returned rows.",
+   "sites": [
+    "s3",
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Relevance is decided solely on the column esci_label after normalization: leading/trailing spaces are removed and the value is uppercased, so 'e', 'S ' or ' c ' classify exactly like 'E', 'S', 'C'. Any label that is not 'E', 'S', 'C' or 'I' after this normalization — including NULL and unexpected values — falls to the default branch and scores 0 (not relevant); it is never excluded and never produces a NULL score.",
+   "misreading": "An analyst might compare the raw label case-sensitively and without trimming, silently scoring lowercase or space-padded labels as not relevant; or assume only the four letters E/S/C/I occur and map unknown labels to NULL, which could make a group's sum NULL when no E/S/C/I row exists.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The reported value is the sum of the per-row relevance scores (each 0 or 1) over all rows of the group, cast to a double — i.e. the number of relevant judgement rows in that product_locale/split/small_version group. Because the score is never NULL, any group that has at least one row in the table yields a number (0.0 when none are relevant), never NULL. Every row of search_query_amazon_query_product is aggregated exactly once: no row filter, no join, no deduplication (example_id identifies a row but is not used to collapse duplicates).",
+   "misreading": "An analyst might compute COUNT(*) of all rows (counting Irrelevant judgements too), count DISTINCT example_id, average the scores, drop groups with zero relevant judgements, or return an integer instead of a double.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "small_version is normalized before grouping: the raw text is converted to an integer — a value that cannot be converted (including empty strings) or is NULL becomes NULL instead of raising an error — and then written back as text; that canonical text is the group key, so variants such as '2', '02' and ' 2' collapse into the single group '2', and all unconvertible versions collapse into one NULL group that stays in the output.",
+   "misreading": "An analyst might group by the raw small_version string, splitting '1', '01' and ' 1' into separate groups; or use a strict conversion that errors on bad values, or discard rows with unparseable or NULL versions instead of keeping them in a shared NULL group.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(is_relevant)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "CASE WHEN esci_label IN ('E', 'S', 'C') THEN 1 /* Exact, Substitute, Complement ",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "CASE WHEN esci_label = 'I' THEN 0 /* Irrelevant = not relevant */ END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "TRY_CAST(small_version AS INT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "esci_label IN ('E', 'S', 'C')",
+   "ops": [
+    "drop_in_item"
+   ],
+   "mids": [
+    "m08",
+    "m09",
+    "m10"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "esci_label = 'I'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m11"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "search_query_amazon_query_product.esci_label",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 8,
+  "tests_run": 8
+ }
+}

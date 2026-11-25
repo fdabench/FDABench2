@@ -1,0 +1,74 @@
+{
+ "task_id": "us_mortgage.23",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The leading company has the largest distinct identified case count across the complaint feed, with alphabetical tie breaking.",
+   "fails_when": "Another company has a larger case count or wins an alphabetical tie."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The leading-company share equals its identifiable case count divided by the feed-wide identifiable case count, as a percentage.",
+   "fails_when": "The share uses intake rows as its denominator or does not reconcile with the two case counts."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "Total identifiable cases, unidentified intake rows, and additional repeated rows reconcile to the feed row count.",
+   "fails_when": "The reconciliation omits null identifiers or repeated records, or fails to sum to the feed volume."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The company ranking is calculated after deduplicating case identifiers within each company.",
+   "fails_when": "The ranking uses company row counts without case deduplication."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The command evidence profiles null identifiers separately from repeated non-null identifiers.",
+   "fails_when": "The profile treats null identifiers as a single case or counts every repeated occurrence as an additional case."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The computation treats the complaint identifier as an imperfect key requiring both completeness and uniqueness checks.",
+   "fails_when": "The submitted calculation assumes every feed record has a unique complaint identifier."
+  }
+ ]
+}

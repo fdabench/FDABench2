@@ -1,0 +1,109 @@
+{
+ "det": [
+  {
+   "id": "recomputed_insured_rate",
+   "check": "numeric_tolerance",
+   "field": "recomputed_insured_rate",
+   "expected": 7.5958,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "id": "initial_claims_incidence",
+   "check": "numeric_tolerance",
+   "field": "initial_claims_incidence",
+   "expected": 3.6719,
+   "atol": 0.0001,
+   "critical": false
+  },
+  {
+   "id": "insured_rate_numerator",
+   "check": "numeric_tolerance",
+   "field": "insured_rate_numerator",
+   "expected": 712544,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "formula_basis",
+   "check": "field_equals",
+   "field": "formula_basis",
+   "expected": "Continued claims divided by covered employment",
+   "critical": true
+  },
+  {
+   "id": "rate_denominator",
+   "check": "numeric_tolerance",
+   "field": "rate_denominator",
+   "expected": 9380736,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.b07.initial_claims_rate",
+   "kind": "naive",
+   "tag": "wrong_numerator",
+   "detect": {
+    "field": "recomputed_insured_rate",
+    "value": 3.6719,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.b07.initial_claims_count",
+   "kind": "naive",
+   "tag": "wrong_numerator",
+   "detect": {
+    "field": "insured_rate_numerator",
+    "value": 344451,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.b07.rate_denominator_naive",
+   "kind": "naive",
+   "tag": "wrong_reconciliation",
+   "detect": {
+    "field": "rate_denominator",
+    "value": 712544,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "insured_rate_numerator": 712544,
+   "rate_denominator": 9380736,
+   "formula_basis": "Continued claims divided by covered employment",
+   "initial_claims_incidence": 3.6719,
+   "recomputed_insured_rate": 7.5958
+  },
+  "fingerprints": {
+   "insured_rate_pct": {
+    "context": "percent",
+    "correct": 7.5958,
+    "naive": 3.6719,
+    "tol": 0.0001
+   },
+   "rate_denominator": {
+    "context": "covered workers",
+    "correct": 9380736,
+    "naive": 712544,
+    "tol": 0
+   },
+   "rate_numerator": {
+    "context": "claims",
+    "correct": 712544,
+    "naive": 344451,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

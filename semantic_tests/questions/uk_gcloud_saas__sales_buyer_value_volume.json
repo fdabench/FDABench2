@@ -1,0 +1,73 @@
+{
+ "case": "uk_gcloud_saas__sales_buyer_value_volume",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the pre-2019 G-Cloud sales data, how many distinct suppliers on the G-Cloud 8 framework had a central-government buyer share of G-Cloud sales strictly greater than 70%?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT supplier_name\n    FROM fact_gcloud_sales_pre2019\n    WHERE framework = 'g-cloud-8'\n    GROUP BY supplier_name\n    HAVING SUM(CASE WHEN sector = 'Central Government' THEN evidenced_spend ELSE 0.0 END) / SUM(evidenced_spend) > 0.70\n) t",
+   "gold_base": 298.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT supplier_name\n    FROM fact_gcloud_sales_pre2019\n    WHERE framework = 'g-cloud-8'\n    GROUP BY supplier_name\n    HAVING SUM(CASE WHEN sector = 'Central Government' THEN 1.0 ELSE 0.0 END) / COUNT(*) > 0.70\n) t",
+   "naive_reason": "A naive analyst calculates each supplier's central-government buyer share as the fraction of spend lines (row count) in Central Government rather than the share of total evidenced sales value.",
+   "naive_base": 279.0,
+   "heldout": {
+    "description": "Late-arriving G-Cloud 8 sales returns add a high-value Central Government transaction for OD Consultancy Ltd, pushing its value share above 70% while its line share becomes 50%.",
+    "sql": [
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('OD Consultancy Ltd' AS supplier_name, 'Central Government' AS sector, 100000.0 AS evidenced_spend, '£100,000.00' AS evidenced_spend_raw) FROM fact_gcloud_sales_pre2019 WHERE framework = 'g-cloud-8' AND sector = 'Central Government' LIMIT 1"
+    ]
+   },
+   "gold_held": 299.0,
+   "naive_held": 279.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the pre-2019 G-Cloud sales records, by how many percentage points did the central-government buyer share of G-Cloud sales for G-Cloud 7 exceed that of G-Cloud 8?",
+   "gold": "SELECT\n    (SUM(CASE WHEN framework = 'g-cloud-7' AND sector = 'Central Government' THEN evidenced_spend ELSE 0.0 END)\n     / SUM(CASE WHEN framework = 'g-cloud-7' THEN evidenced_spend ELSE 0.0 END) * 100.0)\n  - (SUM(CASE WHEN framework = 'g-cloud-8' AND sector = 'Central Government' THEN evidenced_spend ELSE 0.0 END)\n     / SUM(CASE WHEN framework = 'g-cloud-8' THEN evidenced_spend ELSE 0.0 END) * 100.0) AS pp_diff\nFROM fact_gcloud_sales_pre2019\nWHERE framework IN ('g-cloud-7', 'g-cloud-8')",
+   "gold_base": 2.582150827559502,
+   "naive": "SELECT\n    (SUM(CASE WHEN framework = 'g-cloud-7' AND sector = 'Central Government' THEN 1.0 ELSE 0.0 END)\n     / SUM(CASE WHEN framework = 'g-cloud-7' THEN 1.0 ELSE 0.0 END) * 100.0)\n  - (SUM(CASE WHEN framework = 'g-cloud-8' AND sector = 'Central Government' THEN 1.0 ELSE 0.0 END)\n     / SUM(CASE WHEN framework = 'g-cloud-8' THEN 1.0 ELSE 0.0 END) * 100.0) AS pp_diff\nFROM fact_gcloud_sales_pre2019\nWHERE framework IN ('g-cloud-7', 'g-cloud-8')",
+   "naive_reason": "A naive analyst computes the central-government buyer share for each framework as the percentage of spend lines rather than the percentage of evidenced sales value.",
+   "naive_base": -5.1174835293869165,
+   "heldout": {
+    "description": "Additional pre-2019 G-Cloud 7 sales records are loaded from an amended supplier return for a Central Government buyer.",
+    "sql": [
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('Central Government' AS sector, 500000.0 AS evidenced_spend, '£500,000.00' AS evidenced_spend_raw) FROM fact_gcloud_sales_pre2019 WHERE framework = 'g-cloud-7' LIMIT 1"
+    ]
+   },
+   "gold_held": 2.5935845532608965,
+   "naive_held": -5.11427686696198
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Across all pre-2019 G-Cloud sales records for supplier IDDQD Limited, what is the difference in percentage points between its central-government buyer share of G-Cloud sales and 50%?",
+   "gold": "SELECT\n    (SUM(CASE WHEN sector = 'Central Government' THEN evidenced_spend ELSE 0.0 END) / SUM(evidenced_spend) * 100.0) - 50.0 AS diff_from_50_pp\nFROM fact_gcloud_sales_pre2019\nWHERE supplier_name = 'IDDQD Limited'",
+   "gold_base": 0.0,
+   "naive": "SELECT\n    (SUM(CASE WHEN sector = 'Central Government' THEN 1.0 ELSE 0.0 END) / COUNT(*) * 100.0) - 50.0 AS diff_from_50_pp\nFROM fact_gcloud_sales_pre2019\nWHERE supplier_name = 'IDDQD Limited'",
+   "naive_reason": "A naive analyst measures the central-government buyer share using the count of spend lines rather than evidenced spend value; because all existing spend lines for IDDQD Limited have the exact same value (£1,620.00) and are split 2 in Central Government and 2 in Devolved Administrations, both methods currently return 0.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Two late-filed 2018 sales returns for IDDQD Limited arrive—one high-value Central Government line and one lower-value Devolved Administrations line—so line share remains 50% while value share increases.",
+    "sql": [
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('2018-11' AS return_month_iso, DATE '2018-11-01' AS return_month_start, 'Central Government' AS sector, 9720.0 AS evidenced_spend, '£9,720.00' AS evidenced_spend_raw, 'Nov-18' AS return_month) FROM fact_gcloud_sales_pre2019 WHERE supplier_name = 'IDDQD Limited' AND sector = 'Central Government' LIMIT 1",
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('2018-12' AS return_month_iso, DATE '2018-12-01' AS return_month_start, 'Devolved Administrations' AS sector, 1620.0 AS evidenced_spend, '£1,620.00' AS evidenced_spend_raw, 'Dec-18' AS return_month) FROM fact_gcloud_sales_pre2019 WHERE supplier_name = 'IDDQD Limited' AND sector = 'Devolved Administrations' LIMIT 1"
+    ]
+   },
+   "gold_held": 22.727272727272734,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the pre-2019 G-Cloud sales data for return month 2018-12, what percentage of total spend lines (by row count, not sales value) were for buyers in the Central Government sector?",
+   "gold": "SELECT\n    SUM(CASE WHEN sector = 'Central Government' THEN 1.0 ELSE 0.0 END) / COUNT(*) * 100.0 AS cg_line_pct\nFROM fact_gcloud_sales_pre2019\nWHERE return_month_iso = '2018-12'",
+   "gold_base": 55.57632398753894,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

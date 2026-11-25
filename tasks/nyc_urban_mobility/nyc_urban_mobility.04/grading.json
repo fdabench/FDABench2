@@ -1,0 +1,166 @@
+{
+ "det": [
+  {
+   "field": "schema",
+   "check": "list_exact",
+   "expected": [
+    "zone_id: BIGINT",
+    "station_id: BIGINT",
+    "distance_mi: DOUBLE",
+    "match_status: VARCHAR"
+   ],
+   "critical": true
+  },
+  {
+   "field": "row_count",
+   "check": "numeric_tolerance",
+   "expected": 265,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "coverage_exception_count",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/zone_weather_bridge.csv",
+   "format": "csv",
+   "schema": {
+    "zone_id": "number",
+    "station_id": "number",
+    "distance_mi": "number",
+    "match_status": "string"
+   },
+   "row_count": 265,
+   "key_cols": [
+    "zone_id"
+   ],
+   "float_round": 3,
+   "canonical_sha256": "078e4df78bdd61011e0b928874cd7b4f04ca05047fc71fa263a9a8549a39452a",
+   "cell_probes": [
+    {
+     "key": {
+      "zone_id": 1
+     },
+     "column": "station_id",
+     "expected": "72505394728"
+    },
+    {
+     "key": {
+      "zone_id": 2
+     },
+     "column": "distance_mi",
+     "expected": 3.434,
+     "atol": 0.0005
+    },
+    {
+     "key": {
+      "zone_id": 50
+     },
+     "column": "distance_mi",
+     "expected": 1.681,
+     "atol": 0.0005
+    },
+    {
+     "key": {
+      "zone_id": 200
+     },
+     "column": "station_id",
+     "expected": "72503014732"
+    },
+    {
+     "key": {
+      "zone_id": 264
+     },
+     "column": "match_status",
+     "expected": "unmatched"
+    },
+    {
+     "key": {
+      "zone_id": 265
+     },
+     "column": "distance_mi",
+     "expected": null
+    },
+    {
+     "key": {
+      "zone_id": 263
+     },
+     "column": "match_status",
+     "expected": "matched"
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE match_status='matched'",
+     "expected": 263
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE match_status='unmatched'",
+     "expected": 2
+    },
+    {
+     "sql": "SELECT count(distinct station_id) FROM artifact WHERE station_id IS NOT NULL",
+     "expected": 3
+    },
+    {
+     "sql": "SELECT round(avg(distance_mi),3) FROM artifact",
+     "expected": 5.858,
+     "atol": 0.0005
+    },
+    {
+     "sql": "SELECT round(max(distance_mi),3) FROM artifact",
+     "expected": 22.241,
+     "atol": 0.0005
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.zone_bridge_inner_join",
+   "ku_id": "nyc_urban_mobility.taxi_zone_bridge_coverage",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "row_count",
+    "value": 263,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.zone_bridge_all_matched",
+   "ku_id": "nyc_urban_mobility.taxi_zone_bridge_coverage",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "coverage_exception_count",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "row_count": 265,
+   "schema": [
+    "zone_id: BIGINT",
+    "station_id: BIGINT",
+    "distance_mi: DOUBLE",
+    "match_status: VARCHAR"
+   ],
+   "coverage_exception_count": 2
+  },
+  "cross_check": "agree:left-join partition and independent anti-join",
+  "program": "reference/gold.py"
+ }
+}

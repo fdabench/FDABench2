@@ -1,0 +1,83 @@
+{
+ "task_id": "us_respiratory_surveillance.08",
+ "title": "Reconcile vaccination product counts and conflicting observations",
+ "type": "analyze",
+ "persona_context": "You are a surveillance analyst preparing a source-aware vaccination coverage trend for communications staff.",
+ "question": "The vaccination release desk is deciding whether the combined feed can replace the standalone COVID extract. Inventory the product streams, reconcile the COVID coverage observations, and explain any differences relevant to release approval. In a short note, explain what the coverage observations represent and whether the products can support a single combined total.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "covid_distinct_keys": {
+     "type": "number",
+     "desc": "Count of jurisdiction observation groups represented in the matched COVID records.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "standalone_unmatched_rows": {
+     "type": "number",
+     "desc": "Number of standalone extract records without a corresponding record in the combined extract.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "product_rows": {
+     "type": "list",
+     "desc": "Inventory of vaccination products by source and pathogen, with the stored row total for each product. Each item carries the keys pathogen_label, row_count, source_label.",
+     "unit": "rows",
+     "rounding": "none",
+     "item_fields": {
+      "pathogen_label": {
+       "type": "string",
+       "desc": "Pathogen label of the item."
+      },
+      "row_count": {
+       "type": "number",
+       "desc": "Row count of the item."
+      },
+      "source_label": {
+       "type": "string",
+       "desc": "Source label of the item."
+      }
+     }
+    },
+    "covid_review_groups": {
+     "type": "number",
+     "desc": "COVID observation groups requiring measurement reconciliation.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "union_caveat": {
+     "type": "string",
+     "desc": "Recommended use of the products after the coverage review.",
+     "unit": "",
+     "rounding": "none",
+     "allowed_values": [
+      "Separate products pending reconciliation",
+      "Combine after validation",
+      "Use the combined product unchanged"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 31,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

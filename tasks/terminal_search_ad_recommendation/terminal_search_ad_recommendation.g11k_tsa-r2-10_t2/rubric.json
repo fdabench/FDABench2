@@ -1,0 +1,75 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11k_tsa-r2-10_t2",
+ "items": [
+  {
+   "id": "result_sunday_reviews",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Ratings recorded on Sundays during 2014 UTC. The reported value agrees with the data within the declared tolerance.",
+   "fails_when": "The requested sunday reviews is missing or outside the declared tolerance."
+  },
+  {
+   "id": "result_sunday_films",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct films rated on Sundays during 2014 UTC. The reported value agrees with the data within the declared tolerance.",
+   "fails_when": "The requested sunday films is missing or outside the declared tolerance."
+  },
+  {
+   "id": "result_sunday_reviewers",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct reviewers contributing on Sundays during 2014 UTC. The reported value agrees with the data within the declared tolerance.",
+   "fails_when": "The requested sunday reviewers is missing or outside the declared tolerance."
+  },
+  {
+   "id": "result_sunday_endorsements",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Ratings of at least four stars recorded on Sundays during 2014 UTC. The reported value agrees with the data within the declared tolerance.",
+   "fails_when": "The requested sunday endorsements is missing or outside the declared tolerance."
+  },
+  {
+   "id": "process_time",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Decode MovieLens epochs as seconds and apply the requested UTC calendar selection.",
+   "fails_when": "The analysis uses milliseconds or applies the calendar selection before correctly decoding the epochs."
+  },
+  {
+   "id": "process_scope",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Use rating observations from Sundays within the requested UTC calendar year.",
+   "fails_when": "The replay includes another weekday, another year, or tagging activity."
+  },
+  {
+   "id": "foundation_data",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Ground the requested totals in the delivered observations and relevant source definitions.",
+   "fails_when": "The results are asserted without querying or reading the delivered data."
+  }
+ ]
+}

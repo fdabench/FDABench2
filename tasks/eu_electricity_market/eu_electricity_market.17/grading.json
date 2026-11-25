@@ -1,0 +1,200 @@
+{
+ "det": [
+  {
+   "field": "throughput",
+   "check": "numeric_tolerance",
+   "expected": 441066.114,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "interconnector_hours",
+   "check": "numeric_tolerance",
+   "expected": 394560,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "scoped_interconnectors",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "directed_rows",
+   "check": "numeric_tolerance",
+   "expected": 789120,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "complete_year_interconnector_hours",
+   "check": "numeric_tolerance",
+   "expected": 263160,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "direction_pair_max_residual_mw",
+   "check": "numeric_tolerance",
+   "expected": 0.155,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.17.sum_both_signed_directions",
+   "ku_id": "eu_electricity_market.cross_border_has_two_opposite_directions",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "throughput",
+    "value": 882132.416,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.17.include_out_of_scope_edges",
+   "ku_id": "eu_electricity_market.de_lu_requires_weighted_country_bridge",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "throughput",
+    "value": 1644175.357,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.17.drop_partial_endpoint_years",
+   "ku_id": "eu_electricity_market.hourly_window_is_partial_first_last_year",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "throughput",
+    "value": 299117.986,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.17.halve_absolute_directions",
+   "ku_id": "eu_electricity_market.cross_border_has_two_opposite_directions",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "throughput",
+    "value": 441066.208,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "scope",
+    "weight": 0.5,
+    "desc": "The baseline uses only interconnectors marked in_scope=1 across the stated archived UTC window.",
+    "anchors": {
+     "1.0": "Reports 394560 supporting interconnector-hours and the 441066.114 MWh in-scope total.",
+     "0.5": "Retains the correct total but leaves the scope or archive bounds implicit.",
+     "0.0": "Includes partner or aggregate links and reports the expanded 1644175.357 MWh total."
+    }
+   },
+   {
+    "id": "direction",
+    "weight": 0.5,
+    "desc": "The two opposite signed flow rows are treated as one undirected transfer at each interconnector-hour.",
+    "anchors": {
+     "1.0": "Reports 441066.114 MWh rather than the doubled 882132.416 MWh absolute-flow sum.",
+     "0.5": "Recognizes paired directions but has a minor rounding discrepancy.",
+     "0.0": "Sums both absolute directions and reports 882132.416 MWh."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "throughput": 441066.114,
+   "interconnector_hours": 394560,
+   "scoped_interconnectors": 15,
+   "directed_rows": 789120,
+   "complete_year_interconnector_hours": 263160,
+   "direction_pair_max_residual_mw": 0.155
+  },
+  "cross_check": "agree:SQL canonical orientation and independent Python fsum",
+  "fingerprints": {
+   "scoped_interconnector_count": {
+    "correct": 15,
+    "naive": 55,
+    "tol": 0,
+    "context": "in-scope interconnectors"
+   },
+   "directed_in_scope_rows": {
+    "correct": 789120,
+    "naive": 1841280,
+    "tol": 0,
+    "context": "directed flow rows"
+   },
+   "undirected_interconnector_hours": {
+    "correct": 394560,
+    "naive": 789120,
+    "tol": 0,
+    "context": "interconnector-hours"
+   },
+   "canonical_throughput_mwh": {
+    "correct": 441066.1142,
+    "naive": 882132.4155,
+    "tol": 0.0001,
+    "context": "MWh throughput"
+   },
+   "halved_direction_throughput_mwh": {
+    "correct": 441066.1142,
+    "naive": 441066.2078,
+    "tol": 0.0001,
+    "context": "canonical versus halved bilateral magnitude MWh"
+   },
+   "all_edge_throughput_mwh": {
+    "correct": 441066.1142,
+    "naive": 1644175.3572,
+    "tol": 0.0001,
+    "context": "MWh throughput"
+   },
+   "complete_years_throughput_mwh": {
+    "correct": 441066.1142,
+    "naive": 299117.9865,
+    "tol": 0.0001,
+    "context": "MWh throughput"
+   },
+   "paired_direction_groups": {
+    "correct": 394560,
+    "naive": null,
+    "tol": 0,
+    "context": "paired flow groups"
+   },
+   "direction_pair_max_residual_mw": {
+    "correct": 0.155,
+    "naive": null,
+    "tol": 0.001,
+    "context": "MW direction residual"
+   },
+   "complete_years_interconnector_hours": {
+    "correct": 394560,
+    "naive": 263160,
+    "tol": 0,
+    "context": "interconnector-hours"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

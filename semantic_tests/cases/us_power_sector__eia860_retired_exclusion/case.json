@@ -1,0 +1,22 @@
+{
+ "case_id": "us_power_sector__eia860_retired_exclusion",
+ "space": "us_power_sector",
+ "def_id": "us_power_sector.doc.eia860_retired_exclusion",
+ "rule": "Generators with EIA-860 status RE (retired) are no longer in service and must be excluded from in-service nameplate capacity totals.",
+ "quote": "Retired – no longer in service and not expected to be returned to",
+ "doc_path": "output/documents/regulation/eia_form_instructions/raw/eia860_instructions_2023.pdf",
+ "db": "${DATA_ROOT}/us_power_sector/output/duckdb/us_power_sector.duckdb",
+ "tables": [
+  "dim_generator_yearly_operable",
+  "dim_generator_yearly_retired_and_canceled"
+ ],
+ "key_cols": [
+  "report_year",
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "EIA-860 status codes determine which generators count toward in-service capacity; the database holds retired (RE) generator snapshots with valid nameplate values alongside the operable fleet, so an analyst who treats the generator history as the fleet overstates in-service capacity (e.g. Texas 2023 by ~23.5 GW)."
+ },
+ "definition": "Generators marked RE (retired) are no longer in service and must be excluded from an in-service capacity total."
+}

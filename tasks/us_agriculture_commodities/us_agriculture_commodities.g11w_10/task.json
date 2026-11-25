@@ -1,0 +1,47 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_10",
+ "title": "Crop progress scale review",
+ "type": "query",
+ "persona_context": "US agriculture commodities analytics desk analyst preparing a weekly market brief.",
+ "question": "You are an agricultural market analyst validating the Iowa soybean planting report for 14 April 2024. Review the weekly NASS progress record and report the Iowa soybean progress reading, a normalized version of that observation, and the lowest and highest readings across the 2024 planting series.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reported_reading": {
+     "type": "number",
+     "desc": "Iowa soybean planting reading for 14 April 2024.",
+     "unit": "source reading",
+     "rounding": "1 decimal"
+    },
+    "normalized_reading": {
+     "type": "number",
+     "desc": "Normalized form of the requested observation.",
+     "unit": "normalized reading",
+     "rounding": "3 decimals"
+    },
+    "annual_observation_count": {
+     "type": "integer",
+     "desc": "Number of 2024 weekly Iowa soybean planting observations",
+     "unit": "observations"
+    },
+    "annual_min_reading": {
+     "type": "number",
+     "desc": "Lowest 2024 Iowa soybean planting reading.",
+     "unit": "source reading",
+     "rounding": "1 decimal"
+    },
+    "annual_max_reading": {
+     "type": "number",
+     "desc": "Highest 2024 Iowa soybean planting reading.",
+     "unit": "source reading",
+     "rounding": "1 decimal"
+    }
+   }
+  }
+ }
+}

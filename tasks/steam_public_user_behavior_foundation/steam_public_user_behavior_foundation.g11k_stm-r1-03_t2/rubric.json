@@ -1,0 +1,75 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11k_stm-r1-03_t2",
+ "items": [
+  {
+   "id": "result_distinct_review_count",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the requested distinct review count computed from the source records.",
+   "fails_when": "The requested value is missing or outside tolerance."
+  },
+  {
+   "id": "result_distinct_reviewer_count",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the requested distinct reviewer count computed from the source records.",
+   "fails_when": "The requested value is missing or outside tolerance."
+  },
+  {
+   "id": "result_genre_relationship_count",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the requested genre relationship count computed from the source records.",
+   "fails_when": "The requested value is missing or outside tolerance."
+  },
+  {
+   "id": "result_average_reviews_per_relationship",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the requested average reviews per relationship computed from the source records.",
+   "fails_when": "The requested value is missing or outside tolerance."
+  },
+  {
+   "id": "process_source",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Uses the relevant source records and applies the requested business population.",
+   "fails_when": "The workflow uses a different population or unsupported records."
+  },
+  {
+   "id": "process_k",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Interprets source row meaning consistently when aggregating the business measure.",
+   "fails_when": "The workflow ignores the source row meaning."
+  },
+  {
+   "id": "foundation_units",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Labels the reported measures with clear business units.",
+   "fails_when": "Units or measure meanings are unclear."
+  }
+ ]
+}

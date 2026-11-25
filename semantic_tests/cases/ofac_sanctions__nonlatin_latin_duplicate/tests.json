@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_sdn_alias",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_alias\" VALUES ('8276', 'a949f62df7cc', 'a.k.a.', 'strong', 'PEJICIC, Mile', 'Greek', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    1053.0,
+    1054.0
+   ],
+   "Greek": [
+    4.0,
+    5.0
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_sdn_alias",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_alias\" VALUES ('8276', 'a949f62df7cc', 'a.k.a.', 'strong', 'PEJICIC, Mile', 'other', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    1053.0,
+    1054.0
+   ],
+   "other": [
+    1.0,
+    2.0
+   ]
+  }
+ }
+]

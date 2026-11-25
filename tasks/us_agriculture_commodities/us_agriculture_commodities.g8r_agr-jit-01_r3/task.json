@@ -1,0 +1,36 @@
+{
+ "task_id": "us_agriculture_commodities.g8r_agr-jit-01_r3",
+ "title": "Louisiana Rice weekly conditions",
+ "type": "report",
+ "persona_context": "You are on the weekly market desk preparing a concise crop conditions monitor for trading and supply planning.",
+ "question": "The Louisiana crop desk needs the Rice planting reading for the week ending March 10, 2024. Return the monitor entry with source labels so it can be filed in the weekly report.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "state": {
+     "type": "string",
+     "desc": "State name for the requested weekly observation."
+    },
+    "week": {
+     "type": "string",
+     "desc": "Week-ending date for the requested observation."
+    },
+    "commodity": {
+     "type": "string",
+     "desc": "Commodity covered by the market monitor."
+    },
+    "measure": {
+     "type": "number",
+     "desc": "Observed pct planted percentage points for the requested commodity, state and week.",
+     "unit": "percentage points",
+     "rounding": "one decimal place"
+    }
+   }
+  }
+ }
+}

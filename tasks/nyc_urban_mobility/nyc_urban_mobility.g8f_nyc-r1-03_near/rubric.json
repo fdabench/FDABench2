@@ -1,0 +1,70 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r1-03_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The June HVFHS compensation card reports the WAV request/match contingency rows together with total activity and the selected driver-pay average.",
+   "fails_when": "Fails when the contingency rows or total activity are omitted, or when the pay average is reported for a different population."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The accessibility percentage uses completed accessible trips as its numerator and all selected HVFHS trips as its denominator.",
+   "fails_when": "Fails when requested trips replace completed matches as the numerator or when the denominator is restricted to request-indicated rows."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow selects the June 2024 HVFHS partition and license HV0005 before grouping the two WAV flags.",
+   "fails_when": "Fails when the month or license filter is applied after aggregation, or when all licenses are pooled."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The calculation keeps request and match flags as independent dimensions and counts accessible trips without a request as their own intersection.",
+   "fails_when": "Fails when the request flag is used as a proxy for the match flag or match-only rows disappear."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report defines driver_pay as net driver compensation and distinguishes it from passenger fare and from tolls, tips, commissions, surcharges, and taxes.",
+   "fails_when": "Fails when passenger fare or an all-in charge is labeled driver compensation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Airport-fee status is reported from its observed nullable values and is not folded into the driver-pay measure.",
+   "fails_when": "Fails when airport fee is added to pay or null fee status is silently converted into invented categories."
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "field": "early_rating_count",
+   "check": "numeric_tolerance",
+   "expected": 10902,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "early_rating_share",
+   "check": "numeric_tolerance",
+   "expected": 0.108116,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "modern_rating_count",
+   "check": "numeric_tolerance",
+   "expected": 27935,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "modern_rating_share",
+   "check": "numeric_tolerance",
+   "expected": 0.277034,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "total_rating_count",
+   "check": "numeric_tolerance",
+   "expected": 100836,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11r_10.trap.early_rating_count",
+   "kind": "naive",
+   "tag": "wrong_method",
+   "detect": {
+    "field": "early_rating_count",
+    "value": 100836,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11r_10.trap.modern_rating_count",
+   "kind": "naive",
+   "tag": "wrong_method",
+   "detect": {
+    "field": "modern_rating_count",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "early_rating_count": 10902,
+   "early_rating_share": 0.108116,
+   "modern_rating_count": 27935,
+   "modern_rating_share": 0.277034,
+   "total_rating_count": 100836
+  },
+  "cross_check": "agree:UTC epoch-second aggregation",
+  "fingerprints": {
+   "early_rating_count": {
+    "context": "ratings",
+    "correct": 10902,
+    "naive": 100836,
+    "tol": 0
+   },
+   "modern_rating_count": {
+    "context": "ratings",
+    "correct": 27935,
+    "naive": 0,
+    "tol": 0
+   },
+   "total_rating_count": {
+    "context": "ratings",
+    "correct": 100836,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

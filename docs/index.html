@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDABench2 Leaderboard</title>
+<meta name="description" content="FDABench2 benchmarks the learning capabilities of data agents over enterprise data spaces.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="./styles.css?v=7">
+<script>
+try { const t = localStorage.getItem("fdab2-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="./app.js?v=7" defer></script>
+</head>
+<body>
+<header class="page-header">
+  <button class="btn btn-outline theme-toggle" id="theme-toggle" type="button" aria-label="Switch light and dark theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+  <div class="container hero">
+    <h1>FDABench<span>2</span></h1>
+    <p class="subtitle">Benchmarking the learning capabilities of data agents over enterprise data spaces</p>
+    <div class="actions">
+      <a class="btn btn-gold" href="https://github.com/fdabench/FDABench2">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Code</a>
+      <a class="btn btn-outline" href="https://huggingface.co/datasets/DataInternSubmission/DataIntern-DataSpaces">Data</a>
+      <a class="btn btn-outline" id="link-paper" href="#" hidden>Paper</a>
+      <a class="btn btn-outline" href="https://github.com/fdabench/FDABench2/blob/main/leaderboard/README.md">Submit</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="layout">
+    <aside class="side">
+      <section class="card">
+        <h2>FDABench2</h2>
+        <p>FDABench2 tests whether data agents learn from experience. A data agent answers a sequence of queries over one enterprise data space, with databases, data files and documents, and carries what it learned from one query to the next.</p>
+        <p>It measures three capabilities: <b>procedural reuse</b>, repeating a procedure at lower cost; <b>data space understanding</b>, using knowledge an earlier query revealed; and <b>data space changes</b>, applying a new rule while keeping the old one where it still holds.</p>
+        <div class="stats">
+          <div class="stat"><b>15</b><span>spaces</span></div>
+          <div class="stat"><b>742</b><span>queries</span></div>
+          <div class="stat"><b>193</b><span>Lite</span></div>
+          <div class="stat"><b>142</b><span>hidden</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Submission</h2>
+        <ol class="steps">
+          <li>Run the Lite tier with <code>scripts/quickstart.sh lite</code>; your own agent plugs in with <code>HARNESS=custom</code>.</li>
+          <li>Pack the runs with <code>scripts/quickstart.sh submit</code>.</li>
+          <li>Open a pull request that adds <code>leaderboard/submissions/&lt;date&gt;_&lt;team&gt;_&lt;model&gt;__&lt;harness&gt;/</code> with <code>submission.json</code> and <code>runs.zip</code>.</li>
+        </ol>
+        <pre class="code" id="submission-example"></pre>
+        <p class="muted" style="font-size:.86rem">The maintainers grade every run, including the 142 hidden test queries, and publish the scores. <a href="https://github.com/fdabench/FDABench2/blob/main/leaderboard/README.md">Guide and rules →</a></p>
+      </section>
+    </aside>
+
+    <div class="main">
+      <section class="card">
+        <div class="card-head">
+          <h2>Leaderboard · FDABench2-Lite</h2>
+          <span class="note">Ranked by accuracy with experience, the mean of Acc@3, Use and New. Click a column to sort.</span>
+        </div>
+        <div class="toolbar">
+          <select id="harness-filter" aria-label="Harness"><option value="">All harnesses</option></select>
+          <select id="memory-filter" aria-label="Memory"><option value="">All memory</option></select>
+          <input type="search" id="lb-search" placeholder="Search model or team" aria-label="Search model or team">
+          <span class="grow"></span>
+          <label class="check"><input type="checkbox" id="show-pending" checked> Show pending</label>
+        </div>
+        <div class="table-wrap">
+          <table id="lb-table"><thead></thead><tbody></tbody></table>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--top1)"></i>Top-1</span>
+          <span><i style="background:var(--top2)"></i>Top-2</span>
+          <span><i style="background:var(--top3)"></i>Top-3</span>
+          <span>↑ higher is better · ↓ lower is better</span>
+          <span id="lb-count"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Metrics</h2></div>
+        <dl class="glossary" id="glossary"></dl>
+      </section>
+
+      <section class="card" id="queries">
+        <div class="card-head">
+          <h2>Queries</h2>
+          <span class="note">Every released question; hidden test queries show the question only.</span>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="q-search" placeholder="Search questions" aria-label="Search questions">
+          <div class="chips" id="scenario-chips"></div>
+          <span class="grow"></span>
+          <label class="check"><input type="checkbox" id="q-lite"> Lite</label>
+          <label class="check"><input type="checkbox" id="q-hidden"> Hidden test</label>
+        </div>
+        <div class="split">
+          <div class="space-list" id="space-list"></div>
+          <div>
+            <div class="muted" id="q-count"></div>
+            <div id="q-list"></div>
+            <div class="toolbar"><button class="chip" id="q-more" hidden>Show more</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span id="updated-at"></span>
+    <span><a href="https://github.com/fdabench/FDABench2">github.com/fdabench/FDABench2</a></span>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+ "description": "Five SDNs that so far had only Latin aliases get a Cyrillic representation (cloned from an existing Cyrillic alias row, reassigned to the entity).",
+ "sql": [
+  "INSERT INTO fact_sdn_alias SELECT a.* REPLACE (t.new_entity AS entity_uid) FROM fact_sdn_alias a JOIN (SELECT entity_uid AS new_entity FROM fact_sdn_alias GROUP BY entity_uid HAVING bool_and(alias_script = 'Latin') ORDER BY entity_uid LIMIT 5) t ON TRUE WHERE a.alias_uid = (SELECT min(alias_uid) FROM fact_sdn_alias WHERE alias_script = 'Cyrillic')"
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "task_id": "us_retail_banking_supervision.22",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Regional issuer availability includes every semicolon-delimited jurisdiction in State (Multiple), as described by the TCCP data dictionary, rather than treating the leading jurisdiction as the issuer's only market.",
+   "fails_when": "Coverage retains only the first state in a regional plan's offering list or attempts a state-code join against the whole unsplit cell."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "An Institution Name appearing on several regional plans contributes a single issuer to each covered state's denominator.",
+   "fails_when": "Additional product rows from the same named issuer increase that state's issuer denominator."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The regional issuer bridge is restricted to the maximum Report Date in fact_cc_terms_survey and the Regional availability classification, leaving National and One State/Territory plans outside the outreach roster.",
+   "fails_when": "The bridge pools snapshots or recruits a plan solely because its National or One State/Territory coverage includes the selected state."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "State-level complaint totals are calculated independently of the regional-plan rows before the workload ratio is formed, so an issuer with several cards cannot multiply a complaint.",
+   "fails_when": "A complaint-to-plan join duplicates complaint rows and the resulting row count is used as the workload numerator."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The recommended state's numerator covers all companies' Credit card complaints classified as Fees or interest and received during the requested year.",
+   "fails_when": "The numerator includes other complaint issues, uses the forwarding date, or limits complaints to companies matching the proposed issuer roster."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "State selection compares unrounded complaint-to-issuer quotients only after applying the minimum-issuer eligibility condition, using the state code to settle an exact tie.",
+   "fails_when": "The recommendation follows complaint volume alone, allows an ineligible issuer denominator, or ranks rounded quotients that conceal an ordering difference."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The contact roster consists of the same distinct survey Institution Name values used in the winning state's denominator, without consolidating them into parent-company names.",
+   "fails_when": "A denominator issuer is missing from the roster, a product name replaces an institution, or a parent-company consolidation changes its membership."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The outreach note describes complaints per regional issuer as a planning workload indicator because the complaint numerator covers all companies rather than complaints attributable to those regional issuers.",
+   "fails_when": "The note calls the ratio a regional issuer's complaint incidence, a market-share measure, or evidence that the rostered issuers caused those complaints."
+  }
+ ]
+}

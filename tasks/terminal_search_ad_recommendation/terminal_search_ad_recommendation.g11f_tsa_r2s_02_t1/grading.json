@@ -1,0 +1,37 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "portfolio_mean",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "portfolio_spread",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "field": "scored_apps",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "field": "below_four_apps",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.1
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1.0
+ }
+}

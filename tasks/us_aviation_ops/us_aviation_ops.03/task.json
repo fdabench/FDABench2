@@ -1,0 +1,62 @@
+{
+ "task_id": "us_aviation_ops.03",
+ "title": "Reconcile the final arrival measure for diversions",
+ "type": "query",
+ "persona_context": "You are an aviation operations analyst preparing a reproducible release decision.",
+ "question": "The irregular-operations desk is preparing the diverted-flight release for the 2023–2025 BTS review window. Reconcile the diverted population, determine which final-arrival delay field is usable, compare it with the ordinary arrival measure, and include a signed departure-delay check so the release can be audited.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "diverted_flights": {
+     "type": "number",
+     "desc": "Flights marked diverted in the inclusive review period.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "final_arrival_delay_available": {
+     "type": "number",
+     "desc": "Diverted flights with an observed final-arrival delay.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "ordinary_arrival_delay_available": {
+     "type": "number",
+     "desc": "Diverted flights with an observed ordinary arrival delay.",
+     "unit": "flights",
+     "rounding": "integer"
+    },
+    "mean_final_arrival_delay": {
+     "type": "number",
+     "desc": "Mean observed final-arrival delay for diverted flights.",
+     "unit": "minutes",
+     "rounding": "2 decimals",
+     "critical": true
+    },
+    "mean_signed_departure_delay": {
+     "type": "number",
+     "desc": "Mean signed departure delay for diverted flights with an observation.",
+     "unit": "minutes",
+     "rounding": "2 decimals"
+    },
+    "arrival_concept": {
+     "type": "string",
+     "desc": "Arrival measure used for the diverted-flight release.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "Final arrival delay",
+      "Ordinary arrival delay"
+     ]
+    }
+   }
+  }
+ }
+}

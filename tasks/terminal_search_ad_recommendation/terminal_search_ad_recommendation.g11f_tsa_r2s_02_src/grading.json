@@ -1,0 +1,117 @@
+{
+ "det": [
+  {
+   "field": "triage_app",
+   "check": "field_equals",
+   "expected": "Translate",
+   "critical": true
+  },
+  {
+   "field": "observed_score",
+   "check": "numeric_tolerance",
+   "expected": 2.33252,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "field": "supporting_reviews",
+   "check": "numeric_tolerance",
+   "expected": 9452,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "field": "debut_year",
+   "check": "numeric_tolerance",
+   "expected": 2020,
+   "critical": false,
+   "atol": 0.1
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_02_src.naive.triage_app",
+   "kind": "naive",
+   "tag": "no_feedback_as_zero_score",
+   "detect": {
+    "field": "triage_app",
+    "value": "AI Presentation Generator"
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_02_src.naive.observed_score",
+   "kind": "naive",
+   "tag": "no_feedback_as_zero_score",
+   "detect": {
+    "field": "observed_score",
+    "value": 0.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_02_src.naive.supporting_reviews",
+   "kind": "naive",
+   "tag": "no_feedback_as_zero_score",
+   "detect": {
+    "field": "supporting_reviews",
+    "value": 0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_02_src.naive.debut_year",
+   "kind": "naive",
+   "tag": "no_feedback_as_zero_score",
+   "detect": {
+    "field": "debut_year",
+    "value": 2024,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "triage_app": "Translate",
+   "observed_score": 2.33252,
+   "supporting_reviews": 9452,
+   "debut_year": 2020
+  },
+  "naive": {
+   "triage_app": "AI Presentation Generator",
+   "observed_score": 0.0,
+   "supporting_reviews": 0,
+   "debut_year": 2024
+  },
+  "fingerprints": {
+   "triage_app": {
+    "correct": "Translate",
+    "naive": "AI Presentation Generator",
+    "tol": 0,
+    "context": "Lowest customer-scored Utilities app"
+   },
+   "observed_score": {
+    "correct": 2.33252,
+    "naive": 0.0,
+    "tol": 1e-06,
+    "context": "Its observed customer score"
+   },
+   "supporting_reviews": {
+    "correct": 9452,
+    "naive": 0,
+    "tol": 0.1,
+    "context": "Reviews supporting that score"
+   },
+   "debut_year": {
+    "correct": 2020,
+    "naive": 2024,
+    "tol": 0.1,
+    "context": "First release year of the selected app"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

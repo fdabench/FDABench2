@@ -1,0 +1,6 @@
+{
+ "description": "Exchange-transfer overlap: the Minneapolis Grain Exchange HRS wheat contract keeps reporting for the first five weeks after the MIAX listing (2024-11-26 to 2024-12-24); rows cloned from the MIAX rows of those weeks under the Minneapolis market name.",
+ "sql": [
+  "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('WHEAT-HRSpring - MINNEAPOLIS GRAIN EXCHANGE' AS Market_and_Exchange_Names) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names = 'WHEAT-HRSpring - MIAX FUTURES EXCHANGE' AND \"Report_Date_as_YYYY-MM-DD\" BETWEEN '2024-11-26' AND '2024-12-24'"
+ ]
+}

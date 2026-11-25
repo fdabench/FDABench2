@@ -1,0 +1,72 @@
+{
+ "task_id": "us_retail_banking_supervision.g11r_03",
+ "title": "Summarize synchronized macro coverage",
+ "type": "analyze",
+ "persona_context": "You are the macro-data analyst preparing a coverage note for a retail-banking briefing.",
+ "question": "The macro-data analysis team is preparing a retail-banking briefing. Provide a concise coverage note for January 1998 through December 2009, showing each series' contribution and the resulting comparison-panel history. Include a recommendation that explains the comparison basis in business terms.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/macro_coverage_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "series_periods": {
+     "type": "list",
+     "desc": "Coverage of each macro series during the analysis window, ordered by series label.",
+     "unit": "observations",
+     "rounding": "integer",
+     "critical": true,
+     "items": {
+      "type": "object",
+      "properties": {
+       "series_name": {
+        "type": "string",
+        "description": "The source series label."
+       },
+       "first_month": {
+        "type": "string",
+        "description": "The earliest observed month in ISO date format."
+       },
+       "last_month": {
+        "type": "string",
+        "description": "The latest observed month in ISO date format."
+       },
+       "observation_count": {
+        "type": "integer",
+        "description": "The number of available observations."
+       }
+      }
+     }
+    },
+    "common_dates": {
+     "type": "number",
+     "desc": "Count of dates represented in the requested comparison.",
+     "unit": "dates",
+     "rounding": "integer"
+    },
+    "long_format_observations": {
+     "type": "number",
+     "desc": "Total observations available across the individual series in the analysis window.",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "common_panel_observations": {
+     "type": "number",
+     "desc": "Total observations represented in the requested comparison.",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "common_panel_retention_pct": {
+     "type": "number",
+     "desc": "Percentage of the available observations retained in the synchronized comparison.",
+     "unit": "percent",
+     "rounding": "two decimals"
+    }
+   }
+  }
+ }
+}

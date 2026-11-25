@@ -1,0 +1,75 @@
+{
+ "case": "ofac_sanctions__sdn_vessel_exception",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "How many OFAC sanctions programs in the current SDN snapshot have at least 500 SDN entities counted as ordinary blocked assets?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT p.program_code\n    FROM fact_sdn_program_designation p\n    JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n    WHERE e.entity_type <> 'vessel'\n    GROUP BY p.program_code\n    HAVING COUNT(DISTINCT e.entity_uid) >= 500\n)",
+   "gold_base": 7.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT p.program_code\n    FROM fact_sdn_program_designation p\n    JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n    GROUP BY p.program_code\n    HAVING COUNT(DISTINCT e.entity_uid) >= 500\n)",
+   "naive_reason": "Counts all SDN entities per program without excluding blocked vessels, which are handled as rejected funds transfers rather than ordinary blocked assets.",
+   "naive_base": 10.0,
+   "heldout": {
+    "description": "Additional blocked vessel designations arrive in the SDN snapshot under the IRAN-EO13846 program.",
+    "sql": [
+     "INSERT INTO fact_sdn_entity SELECT * REPLACE (CAST(1320 + ROW_NUMBER() OVER (ORDER BY entity_uid) AS VARCHAR) AS entity_uid) FROM fact_sdn_entity WHERE entity_type = 'vessel' LIMIT 60",
+     "INSERT INTO fact_sdn_program_designation SELECT CAST(1320 + ROW_NUMBER() OVER (ORDER BY entity_uid) AS VARCHAR) AS entity_uid, 'IRAN-EO13846' AS program_code, snapshot_date, source_id FROM fact_sdn_entity WHERE entity_type = 'vessel' LIMIT 60"
+    ]
+   },
+   "gold_held": 7.0,
+   "naive_held": 11.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For the IRAN sanctions program in the current SDN snapshot, what is the ratio of SDN entities counted as ordinary blocked assets to active General Licenses?",
+   "gold": "SELECT\n    (SELECT COUNT(DISTINCT e.entity_uid)\n     FROM fact_sdn_program_designation p\n     JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n     WHERE p.program_code = 'IRAN'\n       AND e.entity_type <> 'vessel') * 1.0\n    /\n    (SELECT COUNT(DISTINCT gl_id)\n     FROM dim_general_license\n     WHERE program_code = 'IRAN'\n       AND current_status = 'active')",
+   "gold_base": 53.44444444444444,
+   "naive": "SELECT\n    (SELECT COUNT(DISTINCT e.entity_uid)\n     FROM fact_sdn_program_designation p\n     JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n     WHERE p.program_code = 'IRAN') * 1.0\n    /\n    (SELECT COUNT(DISTINCT gl_id)\n     FROM dim_general_license\n     WHERE program_code = 'IRAN'\n       AND current_status = 'active')",
+   "naive_reason": "Includes blocked vessels in the numerator when counting SDN entities as ordinary blocked assets for the IRAN program.",
+   "naive_base": 74.33333333333333,
+   "heldout": {
+    "description": "Newly designated blocked vessels under the IRAN sanctions program are added to the SDN snapshot.",
+    "sql": [
+     "INSERT INTO fact_sdn_entity SELECT * REPLACE (CAST(1400 + ROW_NUMBER() OVER (ORDER BY entity_uid) AS VARCHAR) AS entity_uid) FROM fact_sdn_entity WHERE entity_type = 'vessel' LIMIT 9",
+     "INSERT INTO fact_sdn_program_designation SELECT CAST(1400 + ROW_NUMBER() OVER (ORDER BY entity_uid) AS VARCHAR) AS entity_uid, 'IRAN' AS program_code, snapshot_date, source_id FROM fact_sdn_entity WHERE entity_type = 'vessel' LIMIT 9"
+    ]
+   },
+   "gold_held": 53.44444444444444,
+   "naive_held": 75.33333333333333
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the current SDN snapshot, how many more SDN entities counted as ordinary blocked assets are designated under the SDNTK program than under the VENEZUELA program?",
+   "gold": "SELECT\n    COUNT(DISTINCT CASE WHEN p.program_code = 'SDNTK' THEN e.entity_uid END)\n    - COUNT(DISTINCT CASE WHEN p.program_code = 'VENEZUELA' THEN e.entity_uid END)\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nWHERE p.program_code IN ('SDNTK', 'VENEZUELA')\n  AND e.entity_type <> 'vessel'",
+   "gold_base": 1246.0,
+   "naive": "SELECT\n    COUNT(DISTINCT CASE WHEN p.program_code = 'SDNTK' THEN e.entity_uid END)\n    - COUNT(DISTINCT CASE WHEN p.program_code = 'VENEZUELA' THEN e.entity_uid END)\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nWHERE p.program_code IN ('SDNTK', 'VENEZUELA')",
+   "naive_reason": "Counts all SDN entities under SDNTK and VENEZUELA without filtering out blocked vessels; both programs currently have zero blocked vessels in the snapshot.",
+   "naive_base": 1246.0,
+   "heldout": {
+    "description": "Subsequent sanctions updates add blocked oil tankers under the VENEZUELA program to the SDN list.",
+    "sql": [
+     "INSERT INTO fact_sdn_entity SELECT * REPLACE (CAST(1420 + ROW_NUMBER() OVER (ORDER BY entity_uid) AS VARCHAR) AS entity_uid) FROM fact_sdn_entity WHERE entity_type = 'vessel' LIMIT 15",
+     "INSERT INTO fact_sdn_program_designation SELECT CAST(1420 + ROW_NUMBER() OVER (ORDER BY entity_uid) AS VARCHAR) AS entity_uid, 'VENEZUELA' AS program_code, snapshot_date, source_id FROM fact_sdn_entity WHERE entity_type = 'vessel' LIMIT 15"
+    ]
+   },
+   "gold_held": 1246.0,
+   "naive_held": 1231.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the current SDN snapshot, how many blocked vessels are designated under the RUSSIA-EO14024 sanctions program?",
+   "gold": "SELECT COUNT(DISTINCT e.entity_uid)\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nWHERE p.program_code = 'RUSSIA-EO14024'\n  AND e.entity_type = 'vessel'",
+   "gold_base": 448.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

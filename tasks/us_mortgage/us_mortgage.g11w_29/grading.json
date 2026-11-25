@@ -1,0 +1,111 @@
+{
+ "det": [
+  {
+   "id": "latest_reporting_period",
+   "field": "latest_reporting_period",
+   "check": "field_equals",
+   "expected": "2025-12-01",
+   "critical": true
+  },
+  {
+   "id": "portfolio_rows",
+   "field": "portfolio_rows",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "loan_count_total",
+   "field": "loan_count_total",
+   "check": "numeric_tolerance",
+   "expected": 466663,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "deal_count",
+   "field": "deal_count",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "period_count",
+   "field": "period_count",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_29.trap.naive_1",
+   "kind": "naive",
+   "tag": "portfolio_rows",
+   "detect": {
+    "field": "portfolio_rows",
+    "value": 80,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_29.trap.naive_2",
+   "kind": "naive",
+   "tag": "loan_count_total",
+   "detect": {
+    "field": "loan_count_total",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "latest_reporting_period": "2025-12-01",
+   "portfolio_rows": 11,
+   "loan_count_total": 466663,
+   "deal_count": 11,
+   "period_count": 1
+  },
+  "fingerprints": {
+   "latest_reporting_period": {
+    "correct": "2025-12-01",
+    "naive": null,
+    "tol": 0,
+    "context": "latest_reporting_period"
+   },
+   "portfolio_rows": {
+    "correct": 11,
+    "naive": 80,
+    "tol": 0,
+    "context": "portfolio_rows"
+   },
+   "loan_count_total": {
+    "correct": 466663,
+    "naive": 0,
+    "tol": 0,
+    "context": "loan_count_total"
+   },
+   "deal_count": {
+    "correct": 11,
+    "naive": null,
+    "tol": 0,
+    "context": "deal_count"
+   },
+   "period_count": {
+    "correct": 1,
+    "naive": null,
+    "tol": 0,
+    "context": "period_count"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

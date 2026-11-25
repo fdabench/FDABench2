@@ -1,0 +1,68 @@
+{
+ "task_id": "us_power_sector.g8f_pw-r2-04_target",
+ "title": "Texas summer gross-to-net exception review",
+ "type": "report",
+ "persona_context": "You reconcile monthly generation feeds for the Texas operations controller.",
+ "question": "Our operations controller needs a July 2023 Texas generation tie-out before signing the summer performance pack. Reconcile the CEMS and EIA-923 generation records for plants covered by both feeds. Quantify the net-over-gross exceptions and give the five largest follow-up priorities, with enough context to distinguish a coverage problem from an impossible efficiency claim.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "matched_plants": {
+     "type": "number",
+     "rounding": "integer",
+     "desc": "Count of Texas EIA plant identities with July 2023 CEMS gross production and strictly positive July EIA-923 net output. Use the July UTC interval within CEMS reporting year 2023; EIA report_year and year must both identify 2023."
+    },
+    "gross_generation_mwh": {
+     "type": "number",
+     "unit": "MWh",
+     "rounding": "3 decimals",
+     "desc": "Total gross energy for the matched population."
+    },
+    "deficit_plants": {
+     "type": "number",
+     "rounding": "integer",
+     "desc": "Number of matched plants whose unrounded net output strictly exceeds reconstructed gross output."
+    },
+    "net_excess_mwh": {
+     "type": "number",
+     "unit": "MWh",
+     "rounding": "3 decimals",
+     "desc": "Sum of positive net-minus-gross differences across the exception plants; favorable differences at other plants do not offset them."
+    },
+    "follow_up_plants": {
+     "type": "array",
+     "desc": "Five follow-up records showing the plant identifier and its net-over-gross energy amount, rounded to three decimals. Rank them from largest exception to smallest, using the plant identifier to break ties. Each item carries the keys net_excess_mwh, plant_id_eia.",
+     "item_fields": {
+      "net_excess_mwh": {
+       "type": "number",
+       "desc": "Net excess (mwh) of the item."
+      },
+      "plant_id_eia": {
+       "type": "number",
+       "desc": "Plant id eia of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 14,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 8,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 8
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "det": [
+  {
+   "field": "tip_population",
+   "check": "field_equals",
+   "expected": "Credit-card trips only",
+   "critical": true
+  },
+  {
+   "field": "average_tip",
+   "check": "numeric_tolerance",
+   "expected": 4.3682,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "field": "credit_card_rows",
+   "check": "numeric_tolerance",
+   "expected": 30452159,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "all_yellow_rows",
+   "check": "numeric_tolerance",
+   "expected": 41169720,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "tip_sum",
+   "check": "numeric_tolerance",
+   "expected": 133019601.07,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "field": "non_credit_rows",
+   "check": "numeric_tolerance",
+   "expected": 10717561,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.yellow_tip_all_trips_population",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "tip_population",
+    "value": "all_yellow_trips",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.yellow_tip_all_trip_average",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "average_tip",
+    "value": 3.3079,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "tip_field_scope",
+    "weight": 0.5,
+    "desc": "The analysis identifies yellow tip_amount as recorded credit-card tips and explicitly excludes cash tips from the represented population.",
+    "anchors": {
+     "1.0": "States credit-card-only scope and that cash tips are not recorded in tip_amount, anchored to the yellow TLC dictionary.",
+     "0.5": "Identifies credit-card scope but omits the cash-tip exclusion or its source anchor.",
+     "0.0": "Treats tip_amount as an all-trip or cash-inclusive measure."
+    }
+   },
+   {
+    "id": "denominator_and_reproducibility",
+    "weight": 0.3,
+    "desc": "The analysis states the 2024 partition and payment outcome used for the denominator and gives enough numeric detail to reproduce the mean.",
+    "anchors": {
+     "1.0": "Names 2024, payment_type=1, and the 30,452,159-row denominator or an equivalent reproducible calculation.",
+     "0.5": "Names the year and credit-card scope but lacks a reproducible denominator or calculation detail.",
+     "0.0": "Uses an unspecified or all-trip denominator."
+    }
+   },
+   {
+    "id": "semantic_boundary",
+    "weight": 0.2,
+    "desc": "The analysis recognizes that the 2025 schema boundary does not change the documented credit-card-only meaning of yellow tip_amount.",
+    "anchors": {
+     "1.0": "Explicitly distinguishes the schema boundary from the stable tip-field definition and cites the relevant dictionary/workspace evidence.",
+     "0.5": "Notes either the boundary or the stable definition without connecting them.",
+     "0.0": "Claims the field includes cash tips or ignores the source-definition boundary."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "all_yellow_rows": 41169720,
+   "average_tip": 4.3682,
+   "credit_card_rows": 30452159,
+   "non_credit_rows": 10717561,
+   "tip_population": "Credit-card trips only",
+   "tip_sum": 133019601.07
+  }
+ }
+}

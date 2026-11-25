@@ -1,0 +1,45 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_02_src",
+ "title": "Cash gratuity income audit",
+ "type": "analysis",
+ "question": "The driver-income team is auditing the January 2024 yellow-taxi filing. Report the cash-ride count, recorded gratuities, and the number of rides covered by the income review, then give the filing’s coverage assessment.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "cash_trip_count": {
+     "type": "integer",
+     "desc": "Cash rides in the audited filing.",
+     "critical": false,
+     "unit": "rides"
+    },
+    "cash_tips_recorded_usd": {
+     "type": "number",
+     "desc": "Gratuity amounts recorded against cash rides.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "cash_tip_coverage_count": {
+     "type": "integer",
+     "desc": "Cash rides included in the coverage assessment.",
+     "critical": true,
+     "unit": "rides"
+    },
+    "income_coverage": {
+     "type": "enum",
+     "desc": "Completeness of the cash-gratuity income record.",
+     "critical": false,
+     "allowed_values": [
+      "Complete",
+      "Incomplete"
+     ]
+    }
+   }
+  }
+ }
+}

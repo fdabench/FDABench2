@@ -1,0 +1,6 @@
+{
+ "description": "Five new PAYDAY 2 reviews from May 2026 bought outside Steam (key resellers) and not marked as received for free; cloned from existing such reviews with new recommendation ids.",
+ "sql": [
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(recommendationid AS BIGINT) + 1 AS VARCHAR) AS recommendationid) FROM fact_steam_review t WHERE NOT EXISTS (SELECT 1 FROM fact_steam_review x WHERE x.recommendationid = CAST(CAST(t.recommendationid AS BIGINT) + 1 AS VARCHAR)) AND steam_appid = '218620' AND review_created_month = '2026-05' AND received_for_free = 'False' AND steam_purchase = 'False' ORDER BY recommendationid LIMIT 5"
+ ]
+}

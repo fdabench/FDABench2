@@ -1,0 +1,76 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "first_context_group_rows",
+   "expected": 27026,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "second_context_group_rows",
+   "expected": 719197,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "rows_without_context",
+   "expected": 21485,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "staging_rows",
+   "expected": 767708,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "check": "exact",
+   "field": "rows_without_context",
+   "expected": 21485,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.mixed_grain_all_rows_as_enterprise",
+   "ku_id": "us_mortgage.origination_hmda_mixed_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "second_context_group_rows",
+    "value": 767708,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.ignore_marker_defined_residual",
+   "ku_id": "us_mortgage.origination_hmda_mixed_grain",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "rows_without_context",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "second_context_group_rows": 719197,
+   "first_context_group_rows": 27026,
+   "rows_without_context": 21485,
+   "staging_rows": 767708
+  },
+  "cross_check": "agree:marker partition and independent ACS/PUDB source counts",
+  "program": "reference/gold.py"
+ }
+}

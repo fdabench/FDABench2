@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_sdn_entity",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('100571835844', '2026-04-30', 'MAESAI K.D.P. COMPANY LTD.', 'aircraft', '', '', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    18898.0,
+    18899.0
+   ],
+   "aircraft": [
+    344.0,
+    345.0
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_sdn_entity",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('100757172936', '2026-04-30', 'SAMSAENG, Suthep', 'aircraft', '', '', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    18898.0,
+    18899.0
+   ],
+   "aircraft": [
+    344.0,
+    345.0
+   ]
+  }
+ }
+]

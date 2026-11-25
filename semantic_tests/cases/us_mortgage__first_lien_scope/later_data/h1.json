@@ -1,0 +1,6 @@
+{
+ "description": "Late-filed 2024 Suffolk County subordinate-lien (piggyback second) loans: 20 rows cloned from existing 2024 Suffolk subordinate-lien applications with new application ids.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(3000000 + row_number() OVER () AS VARCHAR) AS application_id) FROM (SELECT f.* FROM fact_hmda_applications f JOIN dim_loan_features lf ON lf.loan_feature_id = f.loan_feature_id JOIN dim_geography g ON g.geography_id = f.geography_id WHERE f.activity_year = '2024' AND g.county_code = '36103' AND lf.lien_status = '2' ORDER BY CAST(f.application_id AS BIGINT) LIMIT 20) s"
+ ]
+}

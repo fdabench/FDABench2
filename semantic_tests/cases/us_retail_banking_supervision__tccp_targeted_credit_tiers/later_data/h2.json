@@ -1,0 +1,6 @@
+{
+ "description": "Two non-top-25 institutions launch a new 'Visa Classic' product targeted only at the 620-719 tier; rows cloned from each institution's existing 620-719-only product.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Classic' AS \"Product Name\") FROM fact_cc_terms_survey s WHERE \"Issued by Top 25 Institution\" = 'False' AND \"Targeted Credit Tiers\" = 'Credit scores from 620 to 719' AND NOT EXISTS (SELECT 1 FROM fact_cc_terms_survey s2 WHERE s2.\"Institution Name\" = s.\"Institution Name\" AND s2.\"Product Name\" = 'Visa Classic') ORDER BY \"Institution Name\", \"Product Name\" LIMIT 2"
+ ]
+}

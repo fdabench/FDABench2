@@ -1,0 +1,75 @@
+{
+ "task_id": "nyc_urban_mobility.g11k_nyc-r1-03_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Driver compensation supplies the earnings basis; passenger fare does not measure driver compensation.",
+   "fails_when": "Passenger fare is substituted for driver compensation."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The compensation and gratuity components follow the requested support or bonus policy.",
+   "fails_when": "Tolls, taxes, commissions, or gratuities are incorrectly treated as trip compensation."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The computation uses the requested filing and entity before applying the business calculation.",
+   "fails_when": "The computation pools other months or substitutes another entity."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports total driver earnings including passenger gratuities.",
+   "fails_when": "The submitted earnings_usd is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports average driver earnings including gratuities per ride.",
+   "fails_when": "The submitted earnings_per_ride_usd is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports passenger gratuities as a percentage of driver earnings.",
+   "fails_when": "The submitted gratuity_share_pct is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports funding for the proposed bonus on compensation before gratuities.",
+   "fails_when": "The submitted bonus_budget_usd is missing or differs from the runtime reference beyond its declared tolerance."
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "task_id": "us_agriculture_commodities.g11r_12",
+ "title": "Analytical review",
+ "type": "analyze",
+ "persona_context": "US agriculture commodities analyst preparing a business briefing.",
+ "question": "As the commodities data steward, prepare a concise coverage note on the selected 2025 US corn balance-sheet history. Report its release count, source-row count, and combination review count so the team can distinguish revisions from new coverage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "release_count": {
+     "type": "integer",
+     "desc": "Distinct release dates."
+    },
+    "row_count": {
+     "type": "integer",
+     "desc": "Source rows in the selected history."
+    },
+    "combination_review_count": {
+     "type": "integer",
+     "desc": "Combination review count for the selected history."
+    }
+   }
+  }
+ }
+}

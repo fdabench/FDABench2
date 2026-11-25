@@ -1,0 +1,20 @@
+{
+ "case_id": "uk_gcloud_saas__management_charge_rate",
+ "space": "uk_gcloud_saas",
+ "def_id": "uk_gcloud_saas.doc.management_charge_rate",
+ "rule": "The G-Cloud framework management charge is computed at the current rate of 0.75% of invoiced charges (G-Cloud-tagged award values), not at the 1% contractual ceiling.",
+ "quote": "It is currently set at 0.75% of all Charges invoiced to Buyers but may be increased at CCS’s discretion.",
+ "doc_path": "output/documents/events/gcloud_event_pages/schema/gcloud_10_framework_agreement_page.html",
+ "db": "${DATA_ROOT}/uk_gcloud_saas/output/duckdb/uk_gcloud_saas.duckdb",
+ "tables": [
+  "fact_procurement_award"
+ ],
+ "key_cols": [
+  "award_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The charge rate is a documented parameter that directly scales any computed management-charge figure; an analyst reading 'up to 1%' or the ceiling clause would overstate charges by a third."
+ },
+ "definition": "The framework management charge is currently 0.75% of invoiced service charges, although the contractual ceiling is 1%."
+}

@@ -1,0 +1,34 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_01",
+ "title": "Corn annual production snapshots",
+ "type": "query",
+ "persona_context": "You are an agricultural market analyst preparing a production benchmark for the commodities desk.",
+ "question": "Establish the annual production convention for our January 2024 market benchmark covering the prior completed reporting year. Review the national corn records and provide the completed annual production result with context on the appropriate reporting snapshot.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "commodity": {
+     "type": "string",
+     "desc": "Commodity covered by the production report."
+    },
+    "report_year": {
+     "type": "integer",
+     "desc": "Calendar year represented by the report."
+    },
+    "completed_production_bushels": {
+     "type": "number",
+     "desc": "Completed national production in bushels."
+    },
+    "snapshot_count": {
+     "type": "integer",
+     "desc": "Number of reporting snapshots available."
+    }
+   }
+  }
+ }
+}

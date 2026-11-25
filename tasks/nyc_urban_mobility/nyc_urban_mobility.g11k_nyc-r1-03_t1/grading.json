@@ -1,0 +1,111 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "qualifying_rides",
+   "expected": 7319798,
+   "atol": 0.1,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "qualifying_share_pct",
+   "expected": 50.799105,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "current_compensation_usd",
+   "expected": 67265151.39,
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "support_budget_usd",
+   "expected": 42531818.61,
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-03_t1.naive_qualifying_rides",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "qualifying_rides",
+    "value": 5432225,
+    "atol": 0.1
+   },
+   "fingerprint_ref": "qualifying_rides",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-03_t1.naive_qualifying_share_pct",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "qualifying_share_pct",
+    "value": 37.699424,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "qualifying_share_pct",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-03_t1.naive_current_compensation_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "current_compensation_usd",
+    "value": 58381451.64,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "current_compensation_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-03_t1.naive_support_budget_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "support_budget_usd",
+    "value": 23101923.36,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "support_budget_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "qualifying_rides": 7319798,
+   "qualifying_share_pct": 50.799105,
+   "current_compensation_usd": 67265151.39,
+   "support_budget_usd": 42531818.61
+  },
+  "program": "reference/gold.py"
+ }
+}

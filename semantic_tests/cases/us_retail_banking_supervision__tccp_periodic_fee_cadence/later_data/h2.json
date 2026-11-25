@@ -1,0 +1,6 @@
+{
+ "description": "TD Bank adds an annual-fee card cloned from one of its annual-fee products with a 95 USD annual fee (cadence-neutral change).",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('95' AS \"Annual Fee\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Td Bank, National Association' AND \"Annual Fee\" IS NOT NULL LIMIT 1"
+ ]
+}

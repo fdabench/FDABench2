@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "field": "deal_summary_rows",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 11,
+   "atol": 0
+  },
+  {
+   "field": "loan_month_rows",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 1400,
+   "atol": 0
+  },
+  {
+   "field": "summary_balance",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 132792437.0,
+   "atol": 1e-06
+  },
+  {
+   "field": "summary_loan_count",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 466663,
+   "atol": 0
+  },
+  {
+   "field": "transition_rows",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 88,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.24.deal_summary_rows",
+   "ku_id": "us_mortgage.portfolio_mixed_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "deal_summary_rows",
+    "value": 91,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.24.loan_month_rows",
+   "ku_id": "us_mortgage.portfolio_mixed_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "loan_month_rows",
+    "value": 1499,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "deal_summary_rows": 11,
+   "loan_month_rows": 1400,
+   "summary_balance": 132792437.0,
+   "summary_loan_count": 466663,
+   "transition_rows": 88
+  },
+  "fingerprints": {
+   "deal_summary_rows": {
+    "context": "Deal-name classification before transition classification",
+    "correct": 11,
+    "naive": 91,
+    "tol": 0
+   },
+   "loan_month_rows": {
+    "context": "All portfolio records treated as loan months",
+    "correct": 1400,
+    "naive": 1499,
+    "tol": 0
+   }
+  },
+  "cross_check": "agree: independent aggregate reconciliation",
+  "program": "reference/gold.py"
+ }
+}

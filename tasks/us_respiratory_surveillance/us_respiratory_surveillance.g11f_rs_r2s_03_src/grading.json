@@ -1,0 +1,190 @@
+{
+ "det": [
+  {
+   "field": "weeks_with_deaths",
+   "check": "list_exact",
+   "expected": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    13
+   ],
+   "critical": true
+  },
+  {
+   "field": "weeks_without_deaths",
+   "check": "list_exact",
+   "expected": [
+    6,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "critical": false
+  },
+  {
+   "field": "longest_active_run",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "longest_zero_run",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_03_src.weeks_with_deaths",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Replacing confidential blank death counts with zero",
+   "detect": {
+    "field": "weeks_with_deaths",
+    "value": [],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_03_src.weeks_without_deaths",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Replacing confidential blank death counts with zero",
+   "detect": {
+    "field": "weeks_without_deaths",
+    "value": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_03_src.longest_active_run",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Replacing confidential blank death counts with zero",
+   "detect": {
+    "field": "longest_active_run",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_03_src.longest_zero_run",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Replacing confidential blank death counts with zero",
+   "detect": {
+    "field": "longest_zero_run",
+    "value": 13,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "weeks_with_deaths": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    13
+   ],
+   "weeks_without_deaths": [
+    6,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "longest_active_run": 5,
+   "longest_zero_run": 5
+  },
+  "fingerprints": {
+   "weeks_with_deaths": {
+    "correct": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7,
+     13
+    ],
+    "naive": [],
+    "tol": 0,
+    "context": "Replacing confidential blank death counts with zero"
+   },
+   "weeks_without_deaths": {
+    "correct": [
+     6,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "naive": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "tol": 0,
+    "context": "Replacing confidential blank death counts with zero"
+   },
+   "longest_active_run": {
+    "correct": 5,
+    "naive": 0,
+    "tol": 0,
+    "context": "Replacing confidential blank death counts with zero"
+   },
+   "longest_zero_run": {
+    "correct": 5,
+    "naive": 13,
+    "tol": 0,
+    "context": "Replacing confidential blank death counts with zero"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

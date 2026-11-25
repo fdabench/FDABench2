@@ -1,0 +1,96 @@
+{
+ "task_id": "us_mortgage.g11t_mtg_rev_02_p1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "scoring": "binary",
+   "text": "Reports the benchmark appropriate to the treasury quote's business date.",
+   "fails_when": "The benchmark is absent or inconsistent with the applicable directive.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "scoring": "binary",
+   "text": "Reports the draw's interest cost to the nearest cent.",
+   "fails_when": "The interest cost is absent or outside the stated tolerance.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "scoring": "binary",
+   "text": "Reports an all-in annual funding rate consistent with the requested spread.",
+   "fails_when": "The funding rate is missing or the spread is applied incorrectly.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "scoring": "binary",
+   "text": "Reconciles the interest allowance with the remaining budget.",
+   "fails_when": "The remaining budget is missing or does not reconcile.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "scoring": "binary",
+   "text": "Uses the target-range midpoint and converts the quoted spread from basis points.",
+   "fails_when": "The work substitutes an endpoint or observed market rate, or mishandles the spread.",
+   "evidence": [
+    "tool_calls",
+    "analysis"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "scoring": "binary",
+   "text": "Calculates simple interest with the requested balance, term, and day-count basis.",
+   "fails_when": "The work compounds interest or uses an unsupported balance, term, or day count.",
+   "evidence": [
+    "tool_calls",
+    "analysis"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "scoring": "binary",
+   "text": "Supports the selected benchmark with the directive applicable to the request date.",
+   "fails_when": "The selected directive is not applicable to the request date.",
+   "evidence": [
+    "tool_calls",
+    "analysis"
+   ]
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "scoring": "binary",
+   "text": "Presents annual rates as percentages and funding costs in dollars.",
+   "fails_when": "The response confuses percentages with decimal rates or misstates currency units.",
+   "evidence": [
+    "answer"
+   ]
+  }
+ ]
+}

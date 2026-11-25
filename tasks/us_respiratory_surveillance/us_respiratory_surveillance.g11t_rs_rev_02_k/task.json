@@ -1,0 +1,48 @@
+{
+ "task_id": "us_respiratory_surveillance.g11t_rs_rev_02_k",
+ "title": "Archived outreach estimate",
+ "type": "audit",
+ "persona_context": "You support a U.S. community clinic planning outreach to adult patients.",
+ "question": "For the September 12, 2024 audit, reconstruct the RSV outreach estimate used at our September 14, 2023 meeting. The roster has 12 people at each whole-year age from 55 through 84, all community-dwelling, never vaccinated against RSV, and without increased-risk conditions. How many could we invite to discuss vaccination, how many were outside that pool, and what was its youngest age? We budgeted 8 minutes per invitation; include the total staff time.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "youngest_age": {
+     "type": "number",
+     "desc": "Age of the youngest person in the outreach pool.",
+     "unit": "years",
+     "rounding": "integer",
+     "critical": false
+    },
+    "invitees": {
+     "type": "number",
+     "desc": "People to invite for a discussion about RSV vaccination.",
+     "unit": "people",
+     "rounding": "integer",
+     "critical": true
+    },
+    "outside_pool": {
+     "type": "number",
+     "desc": "People on the roster outside the outreach pool.",
+     "unit": "people",
+     "rounding": "integer",
+     "critical": false
+    },
+    "staff_minutes": {
+     "type": "number",
+     "desc": "Total staff time to handle the invitations.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

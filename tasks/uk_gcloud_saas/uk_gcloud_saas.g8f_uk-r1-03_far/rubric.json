@@ -1,0 +1,82 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r1-03_far",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The buyer profile uses one retained observation per notice and keeps each buyer’s award value at notice grain.",
+   "fails_when": "Fails when repeated snapshot rows are summed as separate awards or buyer totals are absent."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The companion-feed verdict is supported by a full-row source-to-panel match count for the same Q3–Q4 window.",
+   "fails_when": "Fails when the panel is declared a copy without row matching or when only notice IDs are compared."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The profile reports both notice counts and retained GBP values, so high-value buyers can be distinguished from high-volume buyers.",
+   "fails_when": "Fails when the report supplies only one buyer ranking measure or mixes raw snapshots with retained values."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow joins buyer names to the buyer-role rows in dim_procurement_party and reports the matched-group count.",
+   "fails_when": "Fails when directory coverage is assumed or supplier-role rows are used as buyer evidence."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow reads fact_framework_event and groups its dated records by event_kind as a separate diagnostic.",
+   "fails_when": "Fails when framework context is copied from procurement rows or reduced to an unsupported narrative."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report treats the panel as a reconciliation source and does not add its values to the retained procurement total.",
+   "fails_when": "Fails when panel dollars are added to procurement spend."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The disposition distinguishes an exact duplicate panel from a feed requiring review and ties that wording to the matching count.",
+   "fails_when": "Fails when the disposition is unconditional or uses an unrelated event count."
+  }
+ ]
+}

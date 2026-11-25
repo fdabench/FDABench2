@@ -1,0 +1,22 @@
+{
+ "case_id": "steam_public_user_behavior_foundation__esrb_interactive_elements",
+ "space": "steam_public_user_behavior_foundation",
+ "def_id": "steam_public_user_behavior_foundation.doc.esrb_interactive_elements",
+ "rule": "A title counts as carrying rating-relevant content only through Steam content descriptors in the documented set (IDs 1, 2, 5); interactive elements such as the In-App Purchases category are feature disclosures and must not be counted.",
+ "quote": "Interactive Elements highlight interactive or online features that may be of interest or concern but do not influence the rating assignment of a product.",
+ "doc_path": "output/documents/game_rating_safety_html_assets/esrb_ratings_guide.html",
+ "doc_url": "https://www.esrb.org/ratings-guide/",
+ "db": "${DATA_ROOT}/steam_public_user_behavior_foundation/output/duckdb/steam_public_user_behavior_foundation.duckdb",
+ "tables": [
+  "dim_game",
+  "bridge_game_content_descriptor"
+ ],
+ "key_cols": [
+  "is_free"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Content-rating coverage is a safety metric; the store page shows In-App Purchases next to content information, so an analyst can easily merge the bridge_game_category IAP flag into the descriptor set, inflating rated-content counts (12 -> 16 overall). The ESRB guide says interactive elements do not influence the rating."
+ },
+ "definition": "Interactive elements such as in-app purchases are feature disclosures and must not be counted as rating-relevant content descriptors."
+}

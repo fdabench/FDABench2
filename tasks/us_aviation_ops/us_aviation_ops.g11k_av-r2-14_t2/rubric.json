@@ -1,0 +1,85 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r2-14_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Airport endpoints requiring reference remediation in the selected records. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Analyst time needed to complete the remediation work. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Labor budget for the remediation work. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Percentage of airport endpoints resolved by the supplied crosswalk. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Each selected record contributes its origin and destination endpoint to the workload denominator.",
+   "fails_when": "NULL destination slots are dropped or only origins are counted."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The supplied airport crosswalk determines reference coverage while all unresolved endpoints remain in the workload.",
+   "fails_when": "An inner join or a nonnull-code filter removes remediation work."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The requested activity threshold selects records from the annual T-100 extract.",
+   "fails_when": "A different year, threshold, activity measure or deduplicated airport list replaces the selected records."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Labor cost and hours are charged per unresolved record endpoint at the requested rates.",
+   "fails_when": "Resolved endpoints are charged or distinct codes replace endpoint occurrences."
+  }
+ ]
+}

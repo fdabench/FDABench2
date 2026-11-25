@@ -1,0 +1,20 @@
+{
+ "case_id": "uk_gcloud_saas__sales_sme_award_status",
+ "space": "uk_gcloud_saas",
+ "def_id": "uk_gcloud_saas.doc.sales_sme_award_status",
+ "rule": "SME share of G-Cloud sales value is attributed using the supplier's SME status at the time of the award (sme_status_at_time: Micro, Small, Medium or SME (Unclassified)), not its current register status.",
+ "quote": "45% of total sales by value (71% by volume) have been awarded to small and medium-sized enterprises (SMEs).",
+ "doc_path": "output/documents/spending/gcloud_sales_pre2019/notes/gcloud_sales_landing_2018.html",
+ "db": "${DATA_ROOT}/uk_gcloud_saas/output/duckdb/uk_gcloud_saas.duckdb",
+ "tables": [
+  "fact_gcloud_sales_pre2019"
+ ],
+ "key_cols": [
+  "return_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Historical SME statistics must reflect what was awarded to SMEs at the time; the sales table carries both an award-time and a current size label that disagree on ~9% of rows (£286m), and an analyst picking the readily available current label silently shifts the share (45.2% vs 43.6% overall)."
+ },
+ "definition": "SME attribution for awarded sales uses the supplier's SME status at the time of the award rather than its current status."
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "ipeds.08",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The headline is the arithmetic mean of numeric cost_attendance values in fact_scorecard_institution.",
+   "fails_when": "fails when the median cost is substituted for the documented mean."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports the numeric cost population and the invalid-token population separately.",
+   "fails_when": "fails when all snapshot rows are treated as usable costs."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation follows the full published cost-of-attendance definition from the affordability document.",
+   "fails_when": "fails when a different price concept is aggregated."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The mean is computed in dollars and rounded only after aggregation.",
+   "fails_when": "fails when values are divided by 100 as though the stored amounts were cents."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The denominator excludes literal unavailable cost tokens rather than treating them as zero-dollar institutions.",
+   "fails_when": "fails when unavailable costs are zero-filled."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report distinguishes the arithmetic mean from the distribution median and labels the final result as a whole-dollar national cost.",
+   "fails_when": "fails when the mean is called a median or the dollar unit is missing."
+  }
+ ]
+}

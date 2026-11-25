@@ -1,0 +1,56 @@
+{
+ "task_id": "us_respiratory_surveillance.g11t_rs_rev_02_p2",
+ "title": "Spring outreach forecast",
+ "type": "audit",
+ "persona_context": "You support a U.S. community clinic planning outreach to adult patients.",
+ "question": "Our clinic manager needs an RSV outreach forecast for May 16, 2024. The roster has 8 people at each whole-year age from 58 through 89, all community-dwelling, never vaccinated against RSV, and without increased-risk conditions. Please estimate the number we can invite to discuss vaccination and those outside that pool, with the youngest age we would contact. At 10 minutes per invitation, how much staff time should the manager reserve?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "youngest_age": {
+     "type": "number",
+     "desc": "Age of the youngest person in the outreach pool.",
+     "unit": "years",
+     "rounding": "integer",
+     "critical": false
+    },
+    "invitees": {
+     "type": "number",
+     "desc": "People to invite for a discussion about RSV vaccination.",
+     "unit": "people",
+     "rounding": "integer",
+     "critical": true
+    },
+    "outside_pool": {
+     "type": "number",
+     "desc": "People on the roster outside the outreach pool.",
+     "unit": "people",
+     "rounding": "integer",
+     "critical": false
+    },
+    "staff_minutes": {
+     "type": "number",
+     "desc": "Total staff time to handle the invitations.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ },
+ "position": null,
+ "split": "work",
+ "control": false,
+ "inputs": [],
+ "line": "g11t",
+ "revision_event": "RS-REV-02",
+ "revision_role": "P",
+ "period": "old"
+}

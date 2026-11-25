@@ -1,0 +1,6 @@
+{
+ "description": "Existing user 609 rates 10 more movies, cloned from user 1's 2000-era ratings (same timestamps) for movies user 609 had not rated.",
+ "sql": [
+  "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('609' AS userId) FROM content_interaction_movielens_small WHERE userId = '1' AND rating IS NOT NULL AND timestamp IS NOT NULL AND movieId NOT IN (SELECT movieId FROM content_interaction_movielens_small WHERE userId = '609' AND movieId IS NOT NULL) ORDER BY movieId LIMIT 10"
+ ]
+}

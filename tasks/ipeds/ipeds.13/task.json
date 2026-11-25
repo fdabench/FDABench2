@@ -1,0 +1,64 @@
+{
+ "task_id": "ipeds.13",
+ "title": "Summarize private completion",
+ "type": "analyze",
+ "persona_context": "You are an institutional-research analyst preparing a release-scoped College Scorecard outcome summary.",
+ "question": "The policy team is comparing completion outcomes for private institutions in the current Scorecard snapshot. Calculate the mean four-year rate from reported numeric outcomes, state the contributing population and unavailable count, and document the full private-control row count used for the audit.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "private_rows": {
+     "type": "number",
+     "desc": "Rows in the requested private-institution population in the snapshot.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "institutions": {
+     "type": "number",
+     "desc": "Private institutions contributing a reported numeric four-year completion outcome.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "unavailable_rates": {
+     "type": "number",
+     "desc": "Private rows with an unavailable or nonnumeric four-year completion outcome.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "private_completion_rate": {
+     "type": "number",
+     "desc": "Mean four-year completion rate among private institutions with numeric outcomes, rounded to four decimals.",
+     "unit": "rate",
+     "rounding": "4 decimals"
+    },
+    "nonprofit_available": {
+     "type": "number",
+     "desc": "Private nonprofit institutions with a numeric four-year completion outcome, retained as a scope contrast.",
+     "unit": "institutions",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

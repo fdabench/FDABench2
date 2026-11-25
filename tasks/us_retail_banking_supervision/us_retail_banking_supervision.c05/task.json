@@ -1,0 +1,67 @@
+{
+ "task_id": "us_retail_banking_supervision.c05",
+ "title": "Reconcile the HMDA exemption snapshot",
+ "type": "analyze",
+ "persona_context": "You are a bank-supervision analyst at a U.S. banking regulator validating an HMDA exemption estimate.",
+ "question": "The supervisory estimate needs an auditable March 2020 bank snapshot. Review the applicable governing materials, apply the governing asset cutoff to the March 2020 snapshot, then report the qualifying population, deposits in source and dollar units, and any duplicate institution keys.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "threshold_asset_units": {
+     "type": "number",
+     "desc": "The operative exemption threshold expressed in the FDIC ASSET field units.",
+     "unit": "FDIC asset units",
+     "rounding": "integer"
+    },
+    "eligible_institutions": {
+     "type": "number",
+     "desc": "Institutions in the requested snapshot at or below the operative threshold.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "eligible_deposits_fdic_thousands": {
+     "type": "number",
+     "desc": "DEP total for eligible institutions in the FDIC table’s thousands-of-dollars units.",
+     "unit": "FDIC thousands of dollars",
+     "rounding": "one decimal"
+    },
+    "eligible_deposits_usd": {
+     "type": "number",
+     "desc": "DEP total for eligible institutions converted to U.S. dollars.",
+     "unit": "USD",
+     "rounding": "integer"
+    },
+    "eligible_cert_duplicates": {
+     "type": "number",
+     "desc": "Duplicate CERT keys among the eligible snapshot rows.",
+     "unit": "duplicate keys",
+     "rounding": "integer"
+    },
+    "threshold_effective_on": {
+     "type": "string",
+     "desc": "Effective date of the Federal Register asset exemption used for the snapshot.",
+     "unit": "ISO date"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 30,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

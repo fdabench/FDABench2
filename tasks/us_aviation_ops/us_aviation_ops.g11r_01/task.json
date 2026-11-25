@@ -1,0 +1,42 @@
+{
+ "task_id": "us_aviation_ops.g11r_01",
+ "title": "Operations slice quality review",
+ "type": "audit",
+ "persona_context": "You are an aviation operations analyst preparing a release decision.",
+ "question": "As the flight operations analyst, advise the release board whether the 2024 annual T-100 traffic records whose origin airport codes sort before M are ready for planning use. State the row population, describe any carrier attribution gap, and explain the publication implication.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "segment_rows": {
+     "type": "number",
+     "desc": "Rows in the selected T-100 slice.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "unattributed_segment_rows": {
+     "type": "number",
+     "desc": "Rows without carrier attribution.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "verdict": {
+     "type": "string",
+     "desc": "Business decision on whether carrier-level totals can be used for publication.",
+     "critical": true
+    },
+    "reason_code": {
+     "type": "string",
+     "desc": "Plain-language business reason for the carrier-publication decision.",
+     "critical": true
+    }
+   }
+  }
+ }
+}

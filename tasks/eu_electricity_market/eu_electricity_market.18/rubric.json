@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.18",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The artifact contains one DE and one LU allocation for every complete 2024 DE-LU source hour and marks the allocation reconciliation as successful.",
+   "fails_when": "fails when hours are missing, duplicated, or the reconciliation flag is true despite a nonzero balance."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The source prices come from the deduplicated fact_price_hourly DE-LU series rather than the three-copy prices_de_lu table.",
+   "fails_when": "fails when physical copies in prices_de_lu are multiplied into the extract."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The bridge_zone_country DE-LU shares are applied as country-specific weights and sum to the full bridge share.",
+   "fails_when": "fails when the Germany price is left unweighted or bridge rows are double-counted."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Each allocated_price_eur_mwh equals the source-zone price multiplied by that country share, with missing source prices remaining missing.",
+   "fails_when": "fails when allocations copy the source price to both countries or replace null prices with zero."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The extract preserves the leap-day hour and therefore uses the complete calendar-year source coverage.",
+   "fails_when": "fails when the leap-day rows are excluded from the artifact."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The balance delta is computed by summing non-null country allocations against the corresponding source-zone prices across all hours.",
+   "fails_when": "fails when reconciliation is checked only on one country or on an unweighted total."
+  }
+ ]
+}

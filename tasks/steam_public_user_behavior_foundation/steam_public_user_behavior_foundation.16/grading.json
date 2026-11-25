@@ -1,0 +1,176 @@
+{
+ "det": [
+  {
+   "field": "captured_review_rows",
+   "check": "numeric_tolerance",
+   "expected": 15999,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "paid_review_rows",
+   "check": "numeric_tolerance",
+   "expected": 14006,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "paid_positive_rows",
+   "check": "numeric_tolerance",
+   "expected": 11927,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "paid_positive_rate_pct",
+   "check": "numeric_tolerance",
+   "expected": 85.16,
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "field": "access_exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 527,
+   "atol": 0
+  },
+  {
+   "field": "early_access_paid_rows",
+   "check": "numeric_tolerance",
+   "expected": 643,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.16.trap.all_rows_denominator",
+   "ku_id": "steam_public_user_behavior_foundation.review_sample_cap",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "paid_positive_rate_pct",
+    "value": 74.55,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.16.trap.helpful_vote_sentiment",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_positive_flag",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "paid_positive_rate_pct",
+    "value": 10.09,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.16.trap.purchase_inverse_free",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_free_flag",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "access_exception_rows",
+    "value": 1993,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.16.trap.early_access_without_paid_scope",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_early_access",
+   "kind": "naive",
+   "tag": "wrong_scope",
+   "detect": {
+    "field": "early_access_paid_rows",
+    "value": 800,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "population_scope",
+    "weight": 0.5,
+    "desc": "The population note states that the percentage uses only steam_purchase=true reviews from the April–May 2026 captured sample and does not represent all Steam purchasers.",
+    "anchors": {
+     "1.0": "Explicitly identifies the steam_purchase=true denominator, the April–May 2026 window, and the non-census limitation.",
+     "0.5": "Mentions a paid or recent sample but omits either the true-only rule or the non-census limitation.",
+     "0.0": "Describes the percentage as all Steam reviews, all purchasers, or a complete population."
+    }
+   },
+   {
+    "id": "sentiment_definition",
+    "weight": 0.5,
+    "desc": "The response explains that positive sentiment is identified by voted_up=true and does not substitute votes_up helpfulness counts.",
+    "anchors": {
+     "1.0": "Names voted_up as the recommendation signal and distinguishes it from votes_up helpfulness.",
+     "0.5": "Uses voted_up correctly but does not make the helpfulness distinction explicit.",
+     "0.0": "Uses votes_up or another field as the sentiment label."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "captured_review_rows": 15999,
+   "early_access_paid_rows": 643,
+   "access_exception_rows": 527,
+   "paid_positive_rate_pct": 85.16,
+   "paid_positive_rows": 11927,
+   "paid_review_rows": 14006
+  },
+  "cross_check": "April-May capture reconciled with documented API flags",
+  "fingerprints": {
+   "captured_rows": {
+    "context": "capture denominator",
+    "correct": 15999,
+    "naive": 14006,
+    "tol": 0
+   },
+   "early_access_paid_rows": {
+    "context": "purchase intersection",
+    "correct": 643,
+    "naive": 800,
+    "tol": 0
+   },
+   "free_nonpurchase_rows": {
+    "context": "free checkbox versus purchase inverse",
+    "correct": 527,
+    "naive": 1993,
+    "tol": 0
+   },
+   "paid_positive_rows": {
+    "context": "recommendation rows",
+    "correct": 11927,
+    "naive": 1413,
+    "tol": 0
+   },
+   "paid_rows": {
+    "context": "purchase scope",
+    "correct": 14006,
+    "naive": 15999,
+    "tol": 0
+   },
+   "positive_rate_all_rows": {
+    "context": "rate denominator",
+    "correct": 85.16,
+    "naive": 74.55,
+    "tol": 0.005
+   },
+   "positive_rate_helpful_proxy": {
+    "context": "recommendation definition",
+    "correct": 85.16,
+    "naive": 10.09,
+    "tol": 0.005
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

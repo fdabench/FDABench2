@@ -1,0 +1,145 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "statistical_difference",
+   "expected": -14470.771,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "direction",
+   "expected": "negative",
+   "critical": true
+  },
+  {
+   "field": "tj_component_rows",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "inland_consumption_tj",
+   "check": "numeric_tolerance",
+   "expected": 829394.732,
+   "atol": 0.001,
+   "critical": false
+  },
+  {
+   "field": "observed_gross_tj",
+   "check": "numeric_tolerance",
+   "expected": 843865.503,
+   "atol": 0.001,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.statistical_difference_unit_mismatch",
+   "ku_id": "eu_electricity_market.eurostat_value_depends_on_unit",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "statistical_difference",
+    "value": -18836.058,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.statistical_difference_wrong_metric",
+   "ku_id": "eu_electricity_market.doc.eurostat_statistical_difference",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "statistical_difference",
+    "value": 843865.503,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "formula",
+    "weight": 0.45,
+    "desc": "The explanation states that statistical difference equals inland consumption minus observed gross consumption, with observed gross consumption equal to FC_E + TI_E + NRG_E + DL.",
+    "anchors": {
+     "1.0": "Both the subtraction and all four named components are stated correctly.",
+     "0.5": "States a residual subtraction but omits or mislabels one component.",
+     "0.0": "Uses the component sum itself as the statistical difference."
+    }
+   },
+   {
+    "id": "unit_choice",
+    "weight": 0.3,
+    "desc": "The explanation identifies TJ as the selected reporting unit and does not combine GWH, TJ, and KTOE rows.",
+    "anchors": {
+     "1.0": "Explicitly filters/selects TJ and warns against mixing the three scales.",
+     "0.5": "Mentions TJ but gives no unit-mixing rationale.",
+     "0.0": "Combines values from different units."
+    }
+   },
+   {
+    "id": "interpretation",
+    "weight": 0.25,
+    "desc": "The explanation interprets the negative residual as a reconciliation shortfall.",
+    "anchors": {
+     "1.0": "Clearly links the negative sign to a shortfall.",
+     "0.5": "Reports negativity without the shortfall interpretation.",
+     "0.0": "Calls it an excess or gives the opposite interpretation."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "direction": "negative",
+   "inland_consumption_tj": 829394.732,
+   "observed_gross_tj": 843865.503,
+   "statistical_difference": -14470.771,
+   "tj_component_rows": 5
+  },
+  "cross_check": "agree:component-row mapping and conditional aggregate residual",
+  "fingerprints": {
+   "inland_consumption_tj": {
+    "context": "inland consumption TJ",
+    "correct": 829394.732,
+    "naive": 1079591.911,
+    "tol": 0.001
+   },
+   "observed_gross_tj": {
+    "context": "gross consumption TJ",
+    "correct": 843865.503,
+    "naive": 1098427.969,
+    "tol": 0.001
+   },
+   "statistical_difference_tj": {
+    "context": "statistical difference TJ",
+    "correct": -14470.771,
+    "naive": 843865.503,
+    "tol": 0.001
+   },
+   "tj_component_rows": {
+    "context": "TJ rows",
+    "correct": 5,
+    "naive": 15,
+    "tol": 0
+   },
+   "unit_mixed_residual_tj": {
+    "context": "residual TJ",
+    "correct": -14470.771,
+    "naive": -18836.058,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "case_id": "us_automotive_quality_supply_chain__recall_type_scope",
+ "space": "us_automotive_quality_supply_chain",
+ "def_id": "us_automotive_quality_supply_chain.doc.recall_type_scope",
+ "rule": "Vehicle-recall counts include only NHTSA recall rows whose recall-type code ends in V; equipment (E), tire (T) and child-restraint (C) campaigns are excluded.",
+ "quote": "Vehicle, Equipment, Child Restraint, Or Tire Part 573 Defect/Noncompliance Report",
+ "doc_path": "output/documents/nhtsa_recalls_flat/rcl_dictionary.txt",
+ "db": "${DATA_ROOT}/us_automotive_quality_supply_chain/output/duckdb/us_automotive_quality_supply_chain.duckdb",
+ "tables": [
+  "fact_recall_campaign"
+ ],
+ "key_cols": [
+  "campaign_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The Part 573 report type code (suffix V/E/T/C) is the only field that separates vehicle recalls from equipment, tire and child-restraint campaigns; product_type is a uniform 'Vehicle or equipment' label, so an analyst who skips the code dictionary overcounts vehicle recalls."
+ },
+ "definition": "A vehicle-recall scope includes only campaigns whose RCLTYPECD/recall_type code ends in V, excluding equipment, tire and child-restraint campaigns."
+}

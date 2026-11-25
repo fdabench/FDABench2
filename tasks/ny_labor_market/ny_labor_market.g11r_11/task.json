@@ -1,0 +1,50 @@
+{
+ "task_id": "ny_labor_market.g11r_11",
+ "title": "Audit survey coverage by indicator",
+ "type": "quality",
+ "persona_context": "You maintain quality controls for the regional outlook data feed.",
+ "question": "Review the Empire State Survey history and identify the indicator with the sparsest publication coverage. If several indicators tie, use the alphabetically first indicator code. Report its total rows, published readings, unavailable periods, and published average so the ingestion team can document coverage and calculate summaries correctly.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "indicator_code": {
+     "type": "string",
+     "desc": "Code of the sparsest survey indicator.",
+     "critical": true
+    },
+    "total_rows": {
+     "type": "number",
+     "desc": "Total historical rows for the indicator.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "published_readings": {
+     "type": "number",
+     "desc": "Rows containing a published numeric reading.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unavailable_periods": {
+     "type": "number",
+     "desc": "Rows without a published reading.",
+     "unit": "periods",
+     "rounding": "integer"
+    },
+    "published_average": {
+     "type": "number",
+     "desc": "Average across published numeric readings.",
+     "unit": "index points",
+     "rounding": "three decimals"
+    }
+   }
+  },
+  "reorg_class": "R2",
+  "reorg_event": "NYL-R2-10",
+  "reorg_role": "source"
+ }
+}

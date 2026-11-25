@@ -1,0 +1,72 @@
+{
+ "case": "steam_public_user_behavior_foundation__review_positive_flag",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Among the 20 games in the catalog, how many had at least 750 positive review recommendations across all recorded reviews?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT steam_appid\n    FROM fact_steam_review\n    WHERE voted_up = 'True'\n    GROUP BY steam_appid\n    HAVING COUNT(*) >= 750\n) t",
+   "gold_base": 6.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT steam_appid\n    FROM fact_steam_review\n    WHERE TRY_CAST(votes_up AS BIGINT) > 0\n    GROUP BY steam_appid\n    HAVING COUNT(*) >= 750\n) t",
+   "naive_reason": "The analyst confuses `votes_up` (the count of helpfulness votes a review received) with `voted_up` (the boolean positive recommendation flag) and filters for `votes_up > 0` to identify positive reviews.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Additional positive reviews arrive for ELDEN RING (appid 1245620) with zero helpfulness votes, pushing its positive recommendation count past the 750 threshold.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('99000' || CAST(ROW_NUMBER() OVER () AS VARCHAR) AS recommendationid, 'True' AS voted_up, '0' AS votes_up) FROM fact_steam_review WHERE steam_appid = '1245620' AND voted_up = 'True' LIMIT 20"
+    ]
+   },
+   "gold_held": 7.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For Sid Meier’s Civilization® VI, by how many reviews did the number of positive recommendations in May 2026 exceed the number of positive recommendations in April 2026?",
+   "gold": "SELECT \n    SUM(CASE WHEN r.review_created_month = '2026-05' AND r.voted_up = 'True' THEN 1 ELSE 0 END) -\n    SUM(CASE WHEN r.review_created_month = '2026-04' AND r.voted_up = 'True' THEN 1 ELSE 0 END)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name = 'Sid Meier’s Civilization® VI'",
+   "gold_base": 60.0,
+   "naive": "SELECT \n    SUM(CASE WHEN r.review_created_month = '2026-05' AND TRY_CAST(r.votes_up AS BIGINT) > 0 THEN 1 ELSE 0 END) -\n    SUM(CASE WHEN r.review_created_month = '2026-04' AND TRY_CAST(r.votes_up AS BIGINT) > 0 THEN 1 ELSE 0 END)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name = 'Sid Meier’s Civilization® VI'",
+   "naive_reason": "The analyst mistakes `votes_up > 0` for the positive recommendation indicator instead of checking `voted_up = 'True'`.",
+   "naive_base": 14.0,
+   "heldout": {
+    "description": "Five newly ingested May 2026 positive reviews for Sid Meier’s Civilization® VI arrive with zero helpfulness votes.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('99100' || CAST(ROW_NUMBER() OVER () AS VARCHAR) AS recommendationid, '2026-05' AS review_created_month, 'True' AS voted_up, '0' AS votes_up) FROM fact_steam_review WHERE steam_appid = '289070' LIMIT 5"
+    ]
+   },
+   "gold_held": 65.0,
+   "naive_held": 14.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For Sid Meier’s Civilization® VI, how many reviews written primarily on Steam Deck by users who did not purchase the game on Steam were positive recommendations?",
+   "gold": "SELECT COUNT(*)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name = 'Sid Meier’s Civilization® VI'\n  AND r.primarily_steam_deck = 'True'\n  AND r.steam_purchase = 'False'\n  AND r.voted_up = 'True'",
+   "gold_base": 2.0,
+   "naive": "SELECT COUNT(*)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name = 'Sid Meier’s Civilization® VI'\n  AND r.primarily_steam_deck = 'True'\n  AND r.steam_purchase = 'False'\n  AND TRY_CAST(r.votes_up AS BIGINT) > 0",
+   "naive_reason": "The analyst uses `votes_up > 0` (the helpfulness vote count) instead of `voted_up = 'True'` to determine whether a review is a positive recommendation; in the current data both rows in this slice happen to have `voted_up = 'True'` and `votes_up = '1'`.",
+   "naive_base": 2.0,
+   "heldout": {
+    "description": "Three new Steam Deck reviews from non-Steam purchasers arrive for Sid Meier’s Civilization® VI that are positive recommendations (`voted_up = 'True'`) but have not received any helpfulness votes (`votes_up = '0'`).",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('99200' || CAST(ROW_NUMBER() OVER () AS VARCHAR) AS recommendationid, 'True' AS primarily_steam_deck, 'False' AS steam_purchase, 'True' AS voted_up, '0' AS votes_up) FROM fact_steam_review WHERE steam_appid = '289070' LIMIT 3"
+    ]
+   },
+   "gold_held": 5.0,
+   "naive_held": 2.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For Sid Meier’s Civilization® VI, what was the total number of helpfulness up-votes accumulated across all reviews created in April 2026?",
+   "gold": "SELECT SUM(TRY_CAST(r.votes_up AS BIGINT))\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name = 'Sid Meier’s Civilization® VI'\n  AND r.review_created_month = '2026-04'",
+   "gold_base": 296.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

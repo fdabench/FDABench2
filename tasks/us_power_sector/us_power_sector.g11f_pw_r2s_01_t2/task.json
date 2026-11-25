@@ -1,0 +1,51 @@
+{
+ "task_id": "us_power_sector.g11f_pw_r2s_01_t2",
+ "title": "Missouri fuel price exposure",
+ "type": "analysis",
+ "question": "The Missouri energy buyer is setting next year’s price guardrail using 2024 subbituminous coal deliveries. How much received heat cost more than $2 per MMBtu, what share of all received heat was that, and what was its heat-weighted average price? Say whether the share exceeded our 40% planning limit.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "above_budget_heat_mmbtu": {
+     "type": "number",
+     "description": "Heat purchased at a delivered price above the budget threshold.",
+     "critical": true,
+     "unit": "MMBtu",
+     "rounding": "6 decimals",
+     "desc": "Above budget heat mmbtu for the scope stated in the request."
+    },
+    "above_budget_heat_share_pct": {
+     "type": "number",
+     "description": "Percentage of all received heat purchased above the budget threshold.",
+     "critical": true,
+     "unit": "percent",
+     "rounding": "6 decimals",
+     "desc": "Above budget heat share percent for the scope stated in the request."
+    },
+    "above_budget_price_dollars_per_mmbtu": {
+     "type": "number",
+     "description": "Heat-weighted delivered price of purchases above the threshold.",
+     "critical": false,
+     "unit": "USD/MMBtu",
+     "rounding": "6 decimals",
+     "desc": "Above budget price dollars per mmbtu for the scope stated in the request."
+    },
+    "planning_status": {
+     "type": "string",
+     "description": "Whether the exposure share exceeded the planning limit.",
+     "critical": false,
+     "allowed_values": [
+      "Above the planning limit",
+      "Within the planning limit"
+     ],
+     "desc": "Planning status for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_r5",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Ohio plant 99999's April 2024 ledger is isolated using Plant State, plant_id_eia, report_month and matching report_year and year values in fact_eia923_fuel_consumption.",
+   "fails_when": "Fails when records sharing the plant identifier elsewhere in the archive or other reporting months enter the controller's close."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "For the controller's source ledger, period text in either heat measure marks an affected record rather than fuel with measured zero heat, and those records remain assigned to their energy-source group.",
+   "fails_when": "Fails when zero imputation hides exceptions, missing cells are counted instead of affected rows, or removing unreadable records understates source_detail coverage."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The Ohio controller can reconcile summed source_detail row counts, exception counts and source heat to the corresponding whole-ledger totals in the submission.",
+   "fails_when": "Fails when source_detail contains only the leading fuels, omits represented zero-heat categories, or cannot account for the headline population and heat."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Ohio source heat is accumulated across all prime movers carrying the same energy_source_code, while physical quantities with different EIA-923 units are excluded from the MMBtu addition.",
+   "fails_when": "Fails when the largest equipment row substitutes for a fuel subtotal or raw fuel_consumed_units substitutes for total_fuel_consumption_mmbtu."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The emissions-review heat balance reads elec_fuel_consumption_mmbtu as the electricity-use portion of total fuel heat and reports the remaining heat as total less electricity use.",
+   "fails_when": "Fails when the electricity-use column is assumed to equal all consumed heat, the residual is reversed, or values from a different source population are combined."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The denominator behind the Ohio headline mix includes numeric heat from source_detail categories outside the leading-fuel display.",
+   "fails_when": "Fails when leading-fuel shares are normalized to their own subtotal or divided by nationwide April heat."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The controller receives a complete source_detail ledger and a separate three-group top_fuels display, both ranked by descending source heat with ascending source code for ties.",
+   "fails_when": "Fails when LIMIT truncates the full ledger, when a source is repeated by prime mover, or when equal-heat rows have no stable ordering."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The close procedure can accept another state, plant and reporting month while producing both the full source ledger and headline reconciliation from a common filtered population.",
+   "fails_when": "Fails when the commands leave only an Ohio answer file or separate fixed queries whose plant-month filters must be manually kept in sync."
+  }
+ ]
+}

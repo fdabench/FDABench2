@@ -1,0 +1,158 @@
+{
+ "det": [
+  {
+   "id": "target_timing",
+   "field": "target_timing",
+   "check": "field_equals",
+   "expected": "September or October",
+   "critical": true
+  },
+  {
+   "id": "late_timing",
+   "field": "late_timing",
+   "check": "field_equals",
+   "expected": "Continue after October while virus circulating",
+   "critical": true
+  },
+  {
+   "id": "preferred_window_months",
+   "field": "preferred_window_months",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "preferred_window_end_month",
+   "field": "preferred_window_end_month",
+   "check": "numeric_tolerance",
+   "expected": 10,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "late_guidance_word_count",
+   "field": "late_guidance_word_count",
+   "check": "numeric_tolerance",
+   "expected": 22,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "timing_section_word_count",
+   "field": "timing_section_word_count",
+   "check": "numeric_tolerance",
+   "expected": 808,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.c02.september_only",
+   "ku_id": "us_respiratory_surveillance.c.flu_timing",
+   "kind": "naive",
+   "detect": {
+    "field": "target_timing",
+    "value": "September only",
+    "atol": 0
+   },
+   "tag": "wrong_metric_definition"
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.trap.c02.stop_after_october",
+   "ku_id": "us_respiratory_surveillance.c.flu_timing",
+   "kind": "naive",
+   "detect": {
+    "field": "late_timing",
+    "value": "Stop after October",
+    "atol": 0
+   },
+   "tag": "wrong_metric_definition"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "preferred_window",
+    "weight": 0.45,
+    "desc": "The submission identifies September or October as the preferred timing for most one-dose recipients.",
+    "anchors": {
+     "1.0": "target_timing is September or October.",
+     "0.5": "Mentions a fall window but leaves one of the two months unclear.",
+     "0.0": "Uses September only or a July/August-only window."
+    }
+   },
+   {
+    "id": "late_qualification",
+    "weight": 0.4,
+    "desc": "The submission preserves the recommendation to continue vaccination after October while influenza viruses circulate and unexpired vaccine is available.",
+    "anchors": {
+     "1.0": "late_timing is Continue after October while virus circulating and the note preserves both conditions.",
+     "0.5": "Says vaccination may continue later but omits one condition.",
+     "0.0": "Uses Stop after October or says later vaccination is never beneficial."
+    }
+   },
+   {
+    "id": "dated_authority",
+    "weight": 0.15,
+    "desc": "The note attributes the classifications to the 2024–25 ACIP recommendation rather than inferring a local calendar rule.",
+    "anchors": {
+     "1.0": "The 2024–25 ACIP source and both classifications are clearly identified.",
+     "0.5": "The timing is correct but the dated authority is only implicit.",
+     "0.0": "The answer relies on an undated or contrary rule."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "late_guidance_word_count": 22,
+   "late_timing": "Continue after October while virus circulating",
+   "preferred_window_end_month": 10,
+   "preferred_window_months": 2,
+   "target_timing": "September or October",
+   "timing_section_word_count": 808
+  },
+  "cross_check": "agree:printed-page extraction and cited-page concatenation",
+  "fingerprints": {
+   "late_guidance_character_count": {
+    "context": "guidance characters",
+    "correct": 158,
+    "naive": 0,
+    "tol": 0
+   },
+   "late_guidance_word_count": {
+    "context": "guidance words",
+    "correct": 22,
+    "naive": 0,
+    "tol": 0
+   },
+   "preferred_window_end_month": {
+    "context": "vaccination month",
+    "correct": 10,
+    "naive": 9,
+    "tol": 0
+   },
+   "preferred_window_months": {
+    "context": "vaccination months",
+    "correct": 2,
+    "naive": 1,
+    "tol": 0
+   },
+   "timing_section_word_count": {
+    "context": "recommendation words",
+    "correct": 808,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "task_id": "us_power_sector.07",
+ "title": "Sign off signed net generation",
+ "type": "semantic",
+ "persona_context": "You are a utility regulatory analytics lead maintaining the operations glossary.",
+ "question": "The operations glossary needs one net-generation measure across the 2018–2025 filings. Reconcile the parsed population and negative observations, report the signed total and negative component, and identify the filing definition that governs the metric.",
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/metric_signed_net_generation.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "source_rows": {
+     "type": "number",
+     "desc": "Generation rows available in the 2018–2025 filing window.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "parsed_rows": {
+     "type": "number",
+     "desc": "Rows with a usable net-generation observation",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "negative_row_count": {
+     "type": "number",
+     "desc": "Parsed rows whose net-generation observation is negative.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "net_generation_mwh": {
+     "type": "number",
+     "desc": "Signed net-generation total under the filing definition for 2018–2025.",
+     "unit": "MWh",
+     "rounding": "1 decimal"
+    },
+    "generation_component_mwh": {
+     "type": "number",
+     "desc": "Component total included in the reported net-generation measure",
+     "unit": "MWh",
+     "rounding": "1 decimal"
+    },
+    "generation_definition": {
+     "type": "string",
+     "desc": "Filing definition used for this metric; choose one of the three source-defined filing bases",
+     "unit": "label",
+     "rounding": "none",
+     "allowed_values": [
+      "Definition used for filing",
+      "Alternative filing definition",
+      "Other filing definition"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 30,
+   "basis": "rebuild budget"
+  },
+  "efficiency": {
+   "max_tool_calls": 20,
+   "basis": "rebuild budget"
+  },
+  "capped": {
+   "max_tool_calls": 20
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

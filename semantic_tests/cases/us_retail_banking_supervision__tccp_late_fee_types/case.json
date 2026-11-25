@@ -1,0 +1,21 @@
+{
+ "case_id": "us_retail_banking_supervision__tccp_late_fee_types",
+ "space": "us_retail_banking_supervision",
+ "def_id": "us_retail_banking_supervision.doc.tccp_late_fee_types",
+ "rule": "Because Late Fee Types is a multiple-selection field, a product has a repeat-late-fee policy whenever the repeat-fee (within six billing cycles) option is among its selected options, alone or combined with first-fee or policy-detail options.",
+ "quote": "Type of late fee policies",
+ "doc_path": "output/documents/card_terms/tccp_data_dictionary.html",
+ "db": "${DATA_ROOT}/us_retail_banking_supervision/output/duckdb/us_retail_banking_supervision.duckdb",
+ "tables": [
+  "fact_cc_terms_survey"
+ ],
+ "key_cols": [
+  "plan_availability",
+  "top25_issuer"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Late Fee Types stores semicolon-joined multi-select options; counting repeat-late-fee products requires option membership, and an analyst who filters on exact equality silently drops nearly all products (435 vs 1 overall)."
+ },
+ "definition": "Late Fee Types is a multiple-selection field, so repeat-late-fee policy is present whenever the repeat-fee option appears with first-fee or policy-detail options."
+}

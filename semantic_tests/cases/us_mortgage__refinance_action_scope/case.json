@@ -1,0 +1,22 @@
+{
+ "case_id": "us_mortgage__refinance_action_scope",
+ "space": "us_mortgage",
+ "def_id": "us_mortgage.doc.refinance_action_scope",
+ "rule": "Refinance volume (loan purposes 31 and 32) counts only originated loans (action_taken = 1); approved-but-not-accepted applications (action_taken = 2) are excluded.",
+ "quote": "For the 2023 HMDA refinance reporting view, \"refinance volume\" means originated loans only. Use `action_taken = 1` as the reported volume.",
+ "doc_path": "output/documents/methodology/round4_hmda_refinance_scope_memo_2023.md",
+ "db": "${DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",
+ "tables": [
+  "fact_hmda_applications",
+  "dim_loan_features"
+ ],
+ "key_cols": [
+  "activity_year",
+  "loan_purpose"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The memo fixes which HMDA action codes make up reported refinance volume; action_taken=2 rows exist in the data (2,317 in 2023 refinance, ~$1.1B), so an analyst who treats every approval as volume overstates the metric by ~4.9%."
+ },
+ "definition": "For the 2023 HMDA refinance view, refinance volume is originated loans only (action_taken = 1), not approved-but-not-accepted applications."
+}

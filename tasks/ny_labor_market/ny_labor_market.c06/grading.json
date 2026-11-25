@@ -1,0 +1,118 @@
+{
+ "det": [
+  {
+   "id": "april_employment",
+   "check": "numeric_tolerance",
+   "field": "april_employment",
+   "expected": 7643358,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "quarter_average_comparator",
+   "check": "numeric_tolerance",
+   "field": "quarter_average_comparator",
+   "expected": 7882956,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "april_to_june_change",
+   "check": "numeric_tolerance",
+   "field": "april_to_june_change",
+   "expected": 501330,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "timing_basis",
+   "check": "field_equals",
+   "field": "timing_basis",
+   "expected": "Pay period including the 12th of the month",
+   "critical": true
+  },
+  {
+   "id": "may_employment",
+   "check": "numeric_tolerance",
+   "field": "may_employment",
+   "expected": 7860821,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "june_employment",
+   "check": "numeric_tolerance",
+   "field": "june_employment",
+   "expected": 8144688,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.c06.quarter_mean_as_april",
+   "kind": "naive",
+   "tag": "wrong_reference_period",
+   "detect": {
+    "field": "april_employment",
+    "value": 7882956,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.c06.june_level_as_change",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "april_to_june_change",
+    "value": 8144688,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.c06.may_point_employment_naive",
+   "kind": "naive",
+   "tag": "wrong_reconciliation",
+   "detect": {
+    "field": "may_employment",
+    "value": 7643358,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "april_employment": 7643358,
+   "april_to_june_change": 501330,
+   "june_employment": 8144688,
+   "may_employment": 7860821,
+   "quarter_average_comparator": 7882956,
+   "timing_basis": "Pay period including the 12th of the month"
+  },
+  "fingerprints": {
+   "april_point_employment": {
+    "context": "workers",
+    "correct": 7643358,
+    "naive": 7882956,
+    "tol": 0
+   },
+   "april_to_june_change": {
+    "context": "workers",
+    "correct": 501330,
+    "naive": 8144688,
+    "tol": 0
+   },
+   "may_point_employment": {
+    "context": "workers",
+    "correct": 7860821,
+    "naive": 7643358,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

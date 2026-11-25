@@ -1,0 +1,67 @@
+{
+ "task_id": "ofac_sanctions.01",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the distinct current SDN entity total for the stated snapshot.",
+   "fails_when": "fails when the total is omitted or counts detail rows."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Provides a count for each entity category present in the snapshot.",
+   "fails_when": "fails when any category count is missing."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts entities at one current row per entity before producing the category breakdown.",
+   "fails_when": "fails when duplicate detail records are used as entities."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Orders the category breakdown by descending count and then category label.",
+   "fails_when": "fails when the required deterministic ordering is absent."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Uses the published entity type labels consistently in the breakdown.",
+   "fails_when": "fails when labels are renamed or conflated."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Explains that the denominator represents distinct entities in the current snapshot.",
+   "fails_when": "fails when the denominator is described as rows from a joined extract."
+  }
+ ]
+}

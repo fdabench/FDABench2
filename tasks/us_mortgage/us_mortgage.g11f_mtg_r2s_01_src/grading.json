@@ -1,0 +1,82 @@
+{
+ "det": [
+  {
+   "id": "denied_income_observations",
+   "field": "denied_income_observations",
+   "check": "numeric_tolerance",
+   "expected": 86837,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "median_annual_income_usd",
+   "field": "median_annual_income_usd",
+   "check": "numeric_tolerance",
+   "expected": 90000.0,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "lower_quartile_income_usd",
+   "field": "lower_quartile_income_usd",
+   "check": "numeric_tolerance",
+   "expected": 55000.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "upper_quartile_income_usd",
+   "field": "upper_quartile_income_usd",
+   "check": "numeric_tolerance",
+   "expected": 143000.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_src.naive.median_annual_income_usd",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "median_annual_income_usd",
+    "value": 90.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_src.naive.lower_quartile_income_usd",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "lower_quartile_income_usd",
+    "value": 55.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_01_src.naive.upper_quartile_income_usd",
+   "kind": "naive",
+   "tag": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts.",
+   "detect": {
+    "field": "upper_quartile_income_usd",
+    "value": 143.0,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "denied_income_observations": 86837,
+   "median_annual_income_usd": 90000.0,
+   "lower_quartile_income_usd": 55000.0,
+   "upper_quartile_income_usd": 143000.0
+  },
+  "program": "reference/gold.py"
+ }
+}

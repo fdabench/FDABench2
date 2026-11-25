@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "row_count",
+   "check": "numeric_tolerance",
+   "expected": 2500,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "source_relation",
+   "check": "exact_match",
+   "expected": "fact_fuel_economy_vehicle",
+   "critical": true
+  },
+  {
+   "field": "count_basis",
+   "check": "exact_match",
+   "expected": "physical rows before filtering",
+   "critical": false
+  },
+  {
+   "field": "source_relation",
+   "check": "exact_match",
+   "expected": "fact_fuel_economy_vehicle",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.fuel_year_count_as_rows",
+   "ku_id": "us_automotive_quality_supply_chain.doc_fuel_phev_blended",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "row_count",
+    "value": 5,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.fuel_document_count_as_rows",
+   "ku_id": "us_automotive_quality_supply_chain.fuel_economy_zero_and_minus_one_are_sentinels",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "row_count",
+    "value": 6,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "row_count": 2500,
+   "source_relation": "fact_fuel_economy_vehicle",
+   "count_basis": "physical rows before filtering"
+  },
+  "cross_check": "agree:COUNT(*) and grouped fuel_vehicle_id population",
+  "fingerprints": {
+   "document_count_answer_trap": {
+    "context": "rows",
+    "correct": 2500,
+    "naive": 6,
+    "tol": 0
+   },
+   "fuel_document_rows": {
+    "context": "documents",
+    "correct": 6,
+    "naive": null,
+    "tol": 0
+   },
+   "grouped_rows_reconciled": {
+    "context": "rows",
+    "correct": 2500,
+    "naive": null,
+    "tol": 0
+   },
+   "mounted_rows": {
+    "context": "rows",
+    "correct": 2500,
+    "naive": null,
+    "tol": 0
+   },
+   "represented_model_years": {
+    "context": "years",
+    "correct": 5,
+    "naive": null,
+    "tol": 0
+   },
+   "vehicle_id_groups": {
+    "context": "vehicles",
+    "correct": 2500,
+    "naive": null,
+    "tol": 0
+   },
+   "year_count_answer_trap": {
+    "context": "rows",
+    "correct": 2500,
+    "naive": 5,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

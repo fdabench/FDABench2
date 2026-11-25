@@ -1,0 +1,6 @@
+{
+ "description": "A supplemental statewide total-covered record for 2024 Q1 is appended (late-reported establishments), cloned from the Albany County 2024 Q1 total record with area set to the state. Total and taxable wages move by different amounts, so the naive (taxable) answer and the documented (total) answer diverge further.",
+ "sql": [
+  "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE ('36000' AS area_fips) FROM fact_qcew_quarterly_ny WHERE area_fips='36001' AND own_code='0' AND industry_code='10' AND size_code='0' AND year=2024 AND qtr='1' LIMIT 1"
+ ]
+}

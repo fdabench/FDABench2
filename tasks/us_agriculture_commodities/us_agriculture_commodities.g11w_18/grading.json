@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "most_volatile_line",
+   "check": "exact",
+   "expected": "Beginning Stocks",
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "low_release_date",
+   "check": "exact",
+   "expected": "2026-01-01",
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "high_release_date",
+   "check": "exact",
+   "expected": "2026-01-01",
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "low_value",
+   "check": "numeric_tolerance",
+   "expected": 851.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "high_value",
+   "check": "numeric_tolerance",
+   "expected": 855.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "range",
+   "check": "numeric_tolerance",
+   "expected": 4.0,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_18.trap.all_snapshots",
+   "kind": "naive",
+   "tag": "all_release_snapshots",
+   "detect": {
+    "field": "latest_release_total",
+    "value": 11868.5
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "most_volatile_line": "Beginning Stocks",
+   "low_release_date": "2026-01-01",
+   "high_release_date": "2026-01-01",
+   "low_value": 851.0,
+   "high_value": 855.0,
+   "range": 4.0
+  },
+  "fingerprints": {
+   "most_volatile_line": {
+    "correct": "Beginning Stocks",
+    "naive": null,
+    "tol": 0
+   },
+   "low_release_date": {
+    "correct": "2026-01-01",
+    "naive": null,
+    "tol": 0
+   },
+   "high_release_date": {
+    "correct": "2026-01-01",
+    "naive": null,
+    "tol": 0
+   },
+   "low_value": {
+    "correct": 851.0,
+    "naive": null,
+    "tol": 0
+   },
+   "high_value": {
+    "correct": 855.0,
+    "naive": null,
+    "tol": 0
+   },
+   "range": {
+    "correct": 4.0,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

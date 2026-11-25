@@ -1,0 +1,56 @@
+{
+ "task_id": "terminal_search_ad_recommendation.05",
+ "title": "Define relevant search judgments",
+ "type": "semantic",
+ "persona_context": "You are a search-quality analyst documenting the relevance contract for an evaluation score.",
+ "question": "I’m documenting the relevance rule for the search score. Which judgment labels count toward relevance, and which one is excluded?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "relevant_labels": {
+     "type": "list",
+     "desc": "Judgment names included in the search relevance definition, sorted lexically.",
+     "unit": "labels",
+     "rounding": "none"
+    },
+    "excluded_label": {
+     "type": "string",
+     "desc": "Judgment name excluded from the search relevance definition.",
+     "unit": "label",
+     "rounding": "none"
+    },
+    "relevant_judgment_rows": {
+     "type": "number",
+     "desc": "Delivered search judgments counted toward relevance.",
+     "unit": "judgments",
+     "rounding": "integer"
+    },
+    "excluded_judgment_rows": {
+     "type": "number",
+     "desc": "Delivered search judgments excluded from relevance.",
+     "unit": "judgments",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 14,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 9,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 9
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

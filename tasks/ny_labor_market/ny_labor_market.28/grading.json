@@ -1,0 +1,98 @@
+{
+ "det": [
+  {
+   "id": "mapped_rows",
+   "field": "mapped_rows",
+   "check": "numeric_tolerance",
+   "expected": 6636,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "retained_percent",
+   "field": "retained_percent",
+   "check": "numeric_tolerance",
+   "expected": 56.4862,
+   "critical": true,
+   "atol": 0.0001
+  },
+  {
+   "id": "total_rows",
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 11748,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "unmapped_rows",
+   "field": "unmapped_rows",
+   "check": "numeric_tolerance",
+   "expected": 5112,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.28.retained_percent_naive",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "retained_percent",
+    "value": 67.6471,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.28.unmapped_rows_naive",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "unmapped_rows",
+    "value": 264,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "mapped_rows": 6636,
+   "retained_percent": 56.4862,
+   "total_rows": 11748,
+   "unmapped_rows": 5112
+  },
+  "cross_check": "Left bridge coverage agrees with independent industry membership counts",
+  "fingerprints": {
+   "mapped_rows": {
+    "context": "rows",
+    "correct": 6636,
+    "naive": 552,
+    "tol": 0
+   },
+   "retained_percent": {
+    "context": "percent",
+    "correct": 56.4862,
+    "naive": 67.6471,
+    "tol": 0.0001
+   },
+   "total_rows": {
+    "context": "rows",
+    "correct": 11748,
+    "naive": 816,
+    "tol": 0
+   },
+   "unmapped_rows": {
+    "context": "rows",
+    "correct": 5112,
+    "naive": 264,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

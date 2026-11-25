@@ -1,0 +1,93 @@
+{
+ "task_id": "us_mortgage.g11w_37",
+ "items": [
+  {
+   "id": "actions",
+   "type": "result",
+   "critical": true,
+   "text": "Reports the number of action records in the requested operational extract.",
+   "fails_when": "Fails when action records are missing or count a different extract.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "span",
+   "type": "process",
+   "critical": true,
+   "text": "Reports date span in days from the earliest through latest dated action.",
+   "fails_when": "Fails when date span days is absent or cannot be recomputed from stated dates.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "years",
+   "type": "foundation",
+   "critical": false,
+   "text": "Lists the calendar years represented by dated actions.",
+   "fails_when": "Fails when a represented year is omitted or an unsupported year is added.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "median",
+   "type": "result",
+   "critical": false,
+   "text": "Reports the median action year using the dated action records.",
+   "fails_when": "Fails when median action year is missing or calculated from undated or unrelated rows.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "peak",
+   "type": "process",
+   "critical": false,
+   "text": "Identifies the year with the greatest number of actions and gives its count.",
+   "fails_when": "Fails when the peak year lacks a count or is not supported by year totals.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "dates",
+   "type": "foundation",
+   "critical": false,
+   "text": "States the earliest and latest action dates used in the summary.",
+   "fails_when": "Fails when either boundary date is missing or unverifiable.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "evidence",
+   "type": "result",
+   "critical": false,
+   "text": "Provides commands or record references that allow the action-year calculations to be audited.",
+   "fails_when": "Fails when no audit trail is supplied.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "clarity",
+   "type": "process",
+   "critical": false,
+   "text": "Uses explicit date formats and units throughout the operational memo.",
+   "fails_when": "Fails when date formats or units are ambiguous.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  }
+ ]
+}

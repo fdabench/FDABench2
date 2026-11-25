@@ -1,0 +1,39 @@
+{
+ "task_id": "ipeds.g11s_ip_rev_01_c",
+ "title": "Board research-peer census",
+ "type": "analyze",
+ "persona_context": "You support institutional research and university planning.",
+ "question": "The provost needs a national research-peer census for the October 2025 board meeting. Please check the directory documentation to establish which Carnegie classifications apply now, then tell us how many R1 and R2 institutions there are and how the R1 group divides between public and private nonprofit institutions. Include a short source-backed explanation for the board secretary.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "r1_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "How many institutions belong to the requested R1 peer pool."
+    },
+    "r2_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "How many institutions belong to the requested R2 peer pool."
+    },
+    "public_r1": {
+     "type": "number",
+     "desc": "How many institutions in that R1 pool are public."
+    },
+    "private_nonprofit_r1": {
+     "type": "number",
+     "desc": "How many institutions in that R1 pool are private nonprofit."
+    }
+   }
+  }
+ }
+}

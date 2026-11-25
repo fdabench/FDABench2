@@ -1,0 +1,82 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r2-05_target",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The borough table includes Manhattan, Brooklyn, Queens, the Bronx, Staten Island, EWR, and an unknown bucket, with separate trip bases and delivered-without-request counts.",
+   "fails_when": "Fails when boroughs are collapsed, the unknown bucket is discarded, or one borough’s count is assigned to another."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Delivered-without-request activity is defined as a shared match marked Y paired with a shared request marked N, and the report keeps that measure separate from request volume.",
+   "fails_when": "Fails when request-marked rows are reported as delivered-without-request rows or when the two flag outcomes are treated as interchangeable."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The overall delivered-without-request rate uses the all-trip March denominator and the borough rates use each borough’s own trip base.",
+   "fails_when": "Fails when a rate is divided by request rows, matched rows, only airport trips, or a provider subtotal."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow reads the March 2025 HVFHS partition, profiles both sharing flags at trip grain, and then groups by the pickup-zone borough enrichment.",
+   "fails_when": "Fails when another month is read, rows are prefiltered to requests, or grouping occurs without the pickup-zone join."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "A separate drop-off-zone enrichment identifies airport destinations among delivered-without-request rows, while the pickup borough remains the reporting geography.",
+   "fails_when": "Fails when airport status is inferred from pickup borough, when only pickup zones are joined, or when all trips to airports are counted regardless of the two flags."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The priority borough is selected by comparing delivered-without-request counts on the same metric across borough rows, with the stated tie rule available for review.",
+   "fails_when": "Fails when priority is chosen from total trips, request-only volume, airport rows, or an unstated metric."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The final answer makes the independence of request and match outcomes operational by preserving match-only rows and showing that they can occur without a request.",
+   "fails_when": "Fails when match-only rows are forced to zero, omitted, or described as impossible because a match supposedly requires a request."
+  }
+ ]
+}

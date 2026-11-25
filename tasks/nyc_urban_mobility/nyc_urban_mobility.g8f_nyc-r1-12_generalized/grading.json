@@ -1,0 +1,206 @@
+{
+ "det": [
+  {
+   "field": "manhattan_pickups_total",
+   "check": "numeric_tolerance",
+   "expected": 2901873,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "pickup_boroughs",
+   "check": "field_equals",
+   "expected": [
+    {
+     "borough": "Bronx",
+     "trip_rows": 5126
+    },
+    {
+     "borough": "Brooklyn",
+     "trip_rows": 25421
+    },
+    {
+     "borough": "EWR",
+     "trip_rows": 462
+    },
+    {
+     "borough": "Manhattan",
+     "trip_rows": 2901873
+    },
+    {
+     "borough": "Queens",
+     "trip_rows": 338690
+    },
+    {
+     "borough": "Staten Island",
+     "trip_rows": 317
+    },
+    {
+     "borough": "Unknown",
+     "trip_rows": 32232
+    },
+    {
+     "borough": "unknown",
+     "trip_rows": 3113
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "providers",
+   "check": "field_equals",
+   "expected": [
+    {
+     "Manhattan_pickups": 778130,
+     "monthly_share": 0.264084,
+     "provider_name": "Creative Mobile Technologies",
+     "trip_rows": 873389,
+     "vendor_id": 1
+    },
+    {
+     "Manhattan_pickups": 2123743,
+     "monthly_share": 0.735579,
+     "provider_name": "Curb Mobility",
+     "trip_rows": 2432732,
+     "vendor_id": 2
+    },
+    {
+     "Manhattan_pickups": 0,
+     "monthly_share": 0.000337,
+     "provider_name": "Myle Technologies",
+     "trip_rows": 1113,
+     "vendor_id": 6
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 3307234,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-12_generalized.rare_vendor_dropped",
+   "ku_id": "nyc_urban_mobility.d.yellow_vendor_codes",
+   "kind": "naive",
+   "tag": "rare_vendor_dropped",
+   "detect": {
+    "field": "providers",
+    "value": [
+     {
+      "Manhattan_pickups": 778130,
+      "monthly_share": 0.264084,
+      "provider_name": "Creative Mobile Technologies",
+      "trip_rows": 873389,
+      "vendor_id": 1
+     },
+     {
+      "Manhattan_pickups": 2123743,
+      "monthly_share": 0.735579,
+      "provider_name": "Curb Mobility",
+      "trip_rows": 2432732,
+      "vendor_id": 2
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-12_generalized.wrong_denominator",
+   "ku_id": "nyc_urban_mobility.d.yellow_vendor_codes",
+   "kind": "naive",
+   "tag": "wrong_denominator",
+   "detect": {
+    "field": "total_rows",
+    "value": 3306121,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-12_generalized.dropoff_substituted_for_pickup",
+   "ku_id": "nyc_urban_mobility.d.yellow_vendor_codes",
+   "kind": "naive",
+   "tag": "dropoff_substituted_for_pickup",
+   "detect": {
+    "field": "manhattan_pickups_total",
+    "value": 2895124,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "manhattan_pickups_total": 2901873,
+   "pickup_boroughs": [
+    {
+     "borough": "Bronx",
+     "trip_rows": 5126
+    },
+    {
+     "borough": "Brooklyn",
+     "trip_rows": 25421
+    },
+    {
+     "borough": "EWR",
+     "trip_rows": 462
+    },
+    {
+     "borough": "Manhattan",
+     "trip_rows": 2901873
+    },
+    {
+     "borough": "Queens",
+     "trip_rows": 338690
+    },
+    {
+     "borough": "Staten Island",
+     "trip_rows": 317
+    },
+    {
+     "borough": "Unknown",
+     "trip_rows": 32232
+    },
+    {
+     "borough": "unknown",
+     "trip_rows": 3113
+    }
+   ],
+   "providers": [
+    {
+     "Manhattan_pickups": 778130,
+     "monthly_share": 0.264084,
+     "provider_name": "Creative Mobile Technologies",
+     "trip_rows": 873389,
+     "vendor_id": 1
+    },
+    {
+     "Manhattan_pickups": 2123743,
+     "monthly_share": 0.735579,
+     "provider_name": "Curb Mobility",
+     "trip_rows": 2432732,
+     "vendor_id": 2
+    },
+    {
+     "Manhattan_pickups": 0,
+     "monthly_share": 0.000337,
+     "provider_name": "Myle Technologies",
+     "trip_rows": 1113,
+     "vendor_id": 6
+    }
+   ],
+   "total_rows": 3307234
+  },
+  "cross_check": "runtime dictionary parsing and parquet aggregation; acceptance report records independent reconciliation",
+  "program": "reference/gold.py"
+ }
+}

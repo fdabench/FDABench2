@@ -1,0 +1,76 @@
+{
+ "task_id": "us_agriculture_commodities.g11k_agr-r1-05_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the requested allocation or benchmark with the correct supporting quantity.",
+   "fails_when": "The allocation quantity or benchmark is absent or outside the deterministic tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the derived dollar amount consistently with the requested business calculation.",
+   "fails_when": "The dollar amount is missing, miscalculated, or outside the deterministic tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Makes the budget or procurement decision consistently with the computed amount and the requested limit.",
+   "fails_when": "The decision conflicts with the business limit or computed amount."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Tests the purchase threshold on observed winter-wheat prices and treats unavailable prices as unknown.",
+   "fails_when": "Converts a missing quote to zero and authorizes a free-grain order."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Uses the specified commodity, location coverage, measure, and reporting period.",
+   "fails_when": "The computation mixes another crop, period, measure, or geographic level."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Returns the requested structured answer with the stated units and precision.",
+   "fails_when": "The answer omits a requested measure, uses incompatible units, or rounds beyond the allowed tolerance."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "Bases the requested quantities on the available NASS observations.",
+   "fails_when": "The answer substitutes invented observations or unsupported estimates for the requested data."
+  }
+ ]
+}

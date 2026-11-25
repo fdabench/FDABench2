@@ -1,0 +1,36 @@
+{
+ "case": "us_automotive_quality_supply_chain__complaint_blank_yn",
+ "questions": [
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many distinct make and model pairs had at least 20 no-crash consumer complaints across received months in 2025?",
+   "gold": "SELECT COUNT(*) AS model_count\nFROM (\n  SELECT make, model\n  FROM fact_consumer_complaint\n  WHERE received_month LIKE '2025-%'\n  GROUP BY make, model\n  HAVING COUNT(CASE WHEN COALESCE(crash, 'N') IN ('N', 'False', 'false', '0') THEN 1 END) >= 20\n) t",
+   "gold_base": 4.0,
+   "naive": "SELECT COUNT(*) AS model_count\nFROM (\n  SELECT make, model\n  FROM fact_consumer_complaint\n  WHERE received_month LIKE '2025-%'\n  GROUP BY make, model\n  HAVING COUNT(CASE WHEN crash IN ('N', 'False', 'false', '0') THEN 1 END) >= 20\n) t",
+   "naive_reason": "Without knowing that blank crash indicators represent no-crash ('N') complaints, an analyst counts only explicit negative values ('N', 'False') and excludes records where crash is NULL, resulting in 0 models meeting the 20-complaint threshold instead of 4.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Additional 2025 consumer complaints with blank crash indicators are ingested for the Toyota Camry, pushing its 2025 no-crash complaint total above 20.",
+    "sql": [
+     "INSERT INTO fact_consumer_complaint SELECT * REPLACE (CAST(11600001 + row_number() OVER () AS VARCHAR) AS odi_number, '2025-06' AS received_month, '06/02/2025' AS received_date, NULL AS crash, REPLACE(raw_record_json, odi_number, CAST(11600001 + row_number() OVER () AS VARCHAR)) AS raw_record_json) FROM fact_consumer_complaint WHERE make = 'Toyota' AND model = 'Camry' AND crash IS NULL LIMIT 15"
+    ]
+   },
+   "gold_held": 5.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "How many consumer complaints involving a crash were received for the Hyundai Ioniq 5 across received months in 2025?",
+   "gold": "SELECT COUNT(*) AS crash_complaints\nFROM fact_consumer_complaint\nWHERE make = 'Hyundai' AND model = 'Ioniq 5' AND received_month LIKE '2025-%' AND crash IN ('True', 'Y', 'true', '1')",
+   "gold_base": 1.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

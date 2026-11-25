@@ -1,0 +1,47 @@
+{
+ "task_id": "ofac_sanctions.g11r_05",
+ "title": "Measure Arabic alias coverage",
+ "type": "analyze",
+ "persona_context": "You are a multilingual screening analyst preparing an Arabic-name coverage review.",
+ "question": "The screening team is sizing Arabic-name review work. Count the source alias rows and distinct SDN entities represented, report the number of script labels in this slice, and record the reporting choice used when one party has multiple name forms.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "nonlatin_alias_rows": {
+     "type": "number",
+     "desc": "Arabic alias source rows in the review slice.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "nonlatin_entities": {
+     "type": "number",
+     "desc": "Distinct SDN entities represented by Arabic aliases.",
+     "unit": "entities",
+     "rounding": "integer",
+     "critical": true
+    },
+    "nonlatin_script_count": {
+     "type": "number",
+     "desc": "Distinct script labels in the Arabic review slice.",
+     "unit": "scripts",
+     "rounding": "integer"
+    },
+    "counting_rule": {
+     "type": "string",
+     "desc": "Business reporting choice for parties with multiple name forms.",
+     "critical": true,
+     "allowed_values": [
+      "Party-level view",
+      "Alias-level view",
+      "Omitted-name view"
+     ]
+    }
+   }
+  }
+ }
+}

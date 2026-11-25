@@ -1,0 +1,152 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0005', 'B03406', NULL, '2025-03-01 10:00:19', NULL, '2025-03-01 10:04:40', '2025-03-01 10:39:24', 48, 104, 16.958, 2084, 56.53, 22.98, 1.99, 0.0, 0.0, 2.5, 13.5, 51.31, 'N', 'N', 'N', 'N', 'N', 1.5, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-01 10:00:00', '2025-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0003', 'B03404', 'B03404', '2025-03-25 13:45:28', NULL, '2025-03-25 13:48:05', '2025-03-25 13:53:10', 121, 121, 1.05, 306, 9.3, 0.0, 0.21, 0.74, 0.0, 0.0, 0.0, 4.57, 'N', 'N', 'N', 'N', 'N', 0.0, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-25 13:00:00', '2025-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0005', 'B03406', NULL, '2025-03-01 10:00:19', NULL, '2025-03-01 10:04:40', '2025-03-01 10:39:24', 48, 1, 16.958, 2084, 56.53, 22.98, 1.99, 0.0, 0.0, 2.5, 13.5, 51.31, 'N', 'N', 'N', 'N', 'N', 1.5, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-01 10:00:00', '2025-03')"
+  ],
+  "expected_diff": {
+   "2025-03|HV0005": [
+    1335185.0,
+    1335187.5
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0003', 'B03406', NULL, '2025-03-01 10:00:19', NULL, '2025-03-01 10:04:40', '2025-03-01 10:39:24', 48, 1, 16.958, 2084, 56.53, 22.98, 1.99, 0.0, 0.0, 2.5, 13.5, 51.31, 'N', 'N', 'N', 'N', 'N', 1.5, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-01 10:00:00', '2025-03')"
+  ],
+  "expected_diff": {
+   "2025-03|HV0003": [
+    3088805.0,
+    3088807.5
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0005', 'B03406', NULL, '2025-03-01 10:00:19', NULL, '2025-03-01 10:04:40', '2025-03-01 10:39:24', 48, 1, 16.958, 2084, 56.53, 22.98, 1.99, 0.0, 0.0, 2.5, 13.5, 51.31, 'N', 'N', 'N', 'N', 'N', 1.5, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-01 10:00:00', '2025-02')"
+  ],
+  "expected_diff": {
+   "2025-02|HV0005": [
+    918402.5,
+    918405.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0005', 'B03406', NULL, '2025-03-01 10:00:19', NULL, '2025-03-01 10:04:40', '2025-03-01 10:39:24', 48, 1, 16.958, 2084, 56.53, 22.98, 1.99, 0.0, 0.0, 2.5, 13.5, 51.31, 'N', 'N', 'N', 'N', 'N', 1.5, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-01 10:00:00', '2025-01')"
+  ],
+  "expected_diff": {
+   "2025-01|HV0005": [
+    950597.5,
+    950600.0
+   ]
+  }
+ },
+ {
+  "tid": "t06",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0005', 'B03406', NULL, '2025-02-09 15:24:34', NULL, '2025-02-09 15:27:14', '2025-02-09 15:40:44', 1, 113, 1.545, 810, 16.46, 0.0, 0.41, 1.46, 2.75, 0.0, 0.0, 10.01, 'N', 'N', 'N', 'N', 'N', 1.5, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-02.parquet', '2025-02-09 15:00:00', '2025-02')"
+  ],
+  "expected_diff": {
+   "2025-02|HV0005": [
+    918402.5,
+    918405.0
+   ]
+  }
+ },
+ {
+  "tid": "t07",
+  "kind": "shift",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0005', 'B03406', NULL, '2025-01-29 06:32:20', NULL, '2025-01-29 06:34:42', '2025-01-29 06:41:36', 1, 230, 1.413, 414, 9.63, 0.0, 0.26, 0.85, 2.75, 0.0, 0.0, 5.97, 'N', 'N', 'N', 'N', 'N', 1.5, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-01.parquet', '2025-01-29 06:00:00', '2025-01')"
+  ],
+  "expected_diff": {
+   "2025-01|HV0005": [
+    950597.5,
+    950600.0
+   ]
+  }
+ },
+ {
+  "tid": "t08",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0003', 'B03404', 'B03404', '2025-03-25 13:45:28', '2025-03-25 13:47:07', '2025-03-25 13:48:05', '2025-03-25 13:53:10', 121, 121, 1.05, 306, 9.3, 0.0, 0.21, 0.74, 0.0, 2.5, 0.0, 4.57, 'N', 'N', 'N', 'N', 'N', 0.0, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-25 13:00:00', '2025-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t09",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0003', 'B03406', 'B03404', '2025-03-25 13:45:28', '2025-03-25 13:47:07', '2025-03-25 13:48:05', '2025-03-25 13:53:10', 121, 121, 1.05, 306, 9.3, 0.0, 0.21, 0.74, 0.0, 0.0, 0.0, 4.57, 'N', 'N', 'N', 'N', 'N', 0.0, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-25 13:00:00', '2025-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t10",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0003', 'B03404', NULL, '2025-03-25 13:45:28', '2025-03-25 13:47:07', '2025-03-25 13:48:05', '2025-03-25 13:53:10', 121, 121, 1.05, 306, 9.3, 0.0, 0.21, 0.74, 0.0, 0.0, 0.0, 4.57, 'N', 'N', 'N', 'N', 'N', 0.0, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-25 13:00:00', '2025-03')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t11",
+  "kind": "invariance",
+  "table": "output/datasets/trip_event/raw/fhvhv/*.parquet",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" VALUES ('HV0003', 'B03404', 'B03404', '2025-03-25 13:45:28', '2025-03-25 13:47:07', '2025-03-25 13:48:05', '2025-03-25 13:53:10', 121, 121, 1.05, 306, 9.3, 0.0, 0.21, 0.74, 0.0, 0.0, 0.0, 4.57, 'N', 'N', 'N', 'N', 'N', 1.5, '${DATA_ROOT}/nyc_urban_mobility/output/datasets/trip_event/raw/fhvhv/fhvhv_tripdata_2025-03.parquet', '2025-03-25 13:00:00', '2025-03')"
+  ],
+  "expected_diff": {}
+ }
+]

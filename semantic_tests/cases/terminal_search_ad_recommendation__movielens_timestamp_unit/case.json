@@ -1,0 +1,20 @@
+{
+ "case_id": "terminal_search_ad_recommendation__movielens_timestamp_unit",
+ "space": "terminal_search_ad_recommendation",
+ "def_id": "terminal_search_ad_recommendation.doc.movielens_timestamp_unit",
+ "rule": "MovieLens rating timestamps are Unix epoch seconds since 1970-01-01 00:00 UTC, so rating dates/years must be derived by interpreting them as seconds (not milliseconds) in UTC.",
+ "quote": "Timestamps represent seconds since midnight Coordinated Universal Time (UTC) of January 1, 1970.",
+ "doc_path": "output/documents/content_interaction/movielens_small/ml_latest_small_readme.html",
+ "db": "${DATA_ROOT}/terminal_search_ad_recommendation/output/duckdb/terminal_search_ad_recommendation.duckdb",
+ "tables": [
+  "content_interaction_movielens_small"
+ ],
+ "key_cols": [
+  "rating_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Any time-based rating analysis (per-year volume, era shares, recency windows) depends on the documented epoch unit; the raw integers are stored as text with no unit, and a millisecond reading (common for web event logs) silently collapses all ratings into 1970 and changes every dated answer."
+ },
+ "definition": "MovieLens rating timestamps are Unix seconds from 1970-01-01 UTC, not milliseconds."
+}

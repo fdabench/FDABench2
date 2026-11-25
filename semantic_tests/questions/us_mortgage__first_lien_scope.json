@@ -1,0 +1,72 @@
+{
+ "case": "us_mortgage__first_lien_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In 2024, how many New York counties had more than $1.8 billion in total first-lien mortgage application dollar volume across all reported HMDA applications?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT g.county_code\n    FROM fact_hmda_applications f\n    JOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\n    JOIN dim_geography g ON f.geography_id = g.geography_id\n    WHERE f.activity_year = '2024'\n      AND lf.lien_status = '1'\n      AND g.county_code != 'None'\n    GROUP BY g.county_code\n    HAVING SUM(TRY_CAST(f.loan_amount AS BIGINT)) > 1800000000\n)",
+   "gold_base": 14.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT g.county_code\n    FROM fact_hmda_applications f\n    JOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\n    JOIN dim_geography g ON f.geography_id = g.geography_id\n    WHERE f.activity_year = '2024'\n      AND g.county_code != 'None'\n    GROUP BY g.county_code\n    HAVING SUM(TRY_CAST(f.loan_amount AS BIGINT)) > 1800000000\n)",
+   "naive_reason": "A naive analyst sums loan_amount across all mortgage applications in each county without filtering to lien_status = '1' in dim_loan_features, thereby including subordinate-lien loans (lien_status = '2') and pushing counties like Saratoga (36091) and Albany (36001) over the $1.8 billion threshold.",
+   "naive_base": 16.0,
+   "heldout": {
+    "description": "Late-reported 2024 subordinate-lien applications arrive for New York counties.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE ('9900001_' || application_id AS application_id, '631' AS loan_feature_id) FROM fact_hmda_applications WHERE activity_year = '2024' LIMIT 20"
+    ]
+   },
+   "gold_held": 14.0,
+   "naive_held": 16.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "What was the change in total first-lien mortgage application dollar volume (in dollars, 2024 minus 2022) across all reported HMDA applications in Suffolk County (county_code 36103) from 2022 to 2024?",
+   "gold": "SELECT\n    SUM(CASE WHEN f.activity_year = '2024' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) -\n    SUM(CASE WHEN f.activity_year = '2022' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) AS volume_change\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE g.county_code = '36103'\n  AND f.activity_year IN ('2022', '2024')\n  AND lf.lien_status = '1'",
+   "gold_base": -10614945000.0,
+   "naive": "SELECT\n    SUM(CASE WHEN f.activity_year = '2024' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) -\n    SUM(CASE WHEN f.activity_year = '2022' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) AS volume_change\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE g.county_code = '36103'\n  AND f.activity_year IN ('2022', '2024')",
+   "naive_reason": "A naive analyst computes the 2024 minus 2022 dollar volume change across all applications in Suffolk County without filtering to lien_status = '1', including subordinate-lien loans in both years.",
+   "naive_base": -10474225000.0,
+   "heldout": {
+    "description": "Additional late-reported 2024 subordinate-lien mortgage applications are loaded for Suffolk County.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE ('9900002_' || application_id AS application_id, '631' AS loan_feature_id) FROM fact_hmda_applications WHERE activity_year = '2024' AND geography_id = '21174' LIMIT 25"
+    ]
+   },
+   "gold_held": -10614945000.0,
+   "naive_held": -10469740000.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In 2024, what was the difference in total VA (loan_type 3) first-lien mortgage application dollar volume (in dollars) between Suffolk County (county_code 36103) and Erie County (county_code 36029)?",
+   "gold": "SELECT\n    SUM(CASE WHEN g.county_code = '36103' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) -\n    SUM(CASE WHEN g.county_code = '36029' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) AS va_first_lien_diff\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2024'\n  AND lf.loan_type = '3'\n  AND lf.lien_status = '1'\n  AND g.county_code IN ('36103', '36029')",
+   "gold_base": 230795000.0,
+   "naive": "SELECT\n    SUM(CASE WHEN g.county_code = '36103' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) -\n    SUM(CASE WHEN g.county_code = '36029' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) AS va_first_lien_diff\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE f.activity_year = '2024'\n  AND lf.loan_type = '3'\n  AND g.county_code IN ('36103', '36029')",
+   "naive_reason": "A naive analyst filters to VA applications (loan_type = '3') in 2024 but omits the lien_status = '1' filter. In the current 2024 data there happen to be zero subordinate-lien VA applications (whereas earlier years have rows with loan_feature_id in ('631', '635', '864')), so both queries return the same value today.",
+   "naive_base": 230795000.0,
+   "heldout": {
+    "description": "Late-filed 2024 VA subordinate-lien applications (loan_feature_id '631') arrive for Suffolk County.",
+    "sql": [
+     "INSERT INTO fact_hmda_applications SELECT * REPLACE ('9900003_' || application_id AS application_id, '631' AS loan_feature_id) FROM fact_hmda_applications WHERE activity_year = '2024' AND geography_id = '21174' LIMIT 15"
+    ]
+   },
+   "gold_held": 230795000.0,
+   "naive_held": 233730000.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the change in total subordinate-lien mortgage application dollar volume (in dollars, 2024 minus 2022) across all reported HMDA applications in Suffolk County (county_code 36103) from 2022 to 2024?",
+   "gold": "SELECT\n    SUM(CASE WHEN f.activity_year = '2024' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) -\n    SUM(CASE WHEN f.activity_year = '2022' THEN TRY_CAST(f.loan_amount AS BIGINT) ELSE 0 END) AS subordinate_volume_change\nFROM fact_hmda_applications f\nJOIN dim_loan_features lf ON f.loan_feature_id = lf.loan_feature_id\nJOIN dim_geography g ON f.geography_id = g.geography_id\nWHERE g.county_code = '36103'\n  AND f.activity_year IN ('2022', '2024')\n  AND lf.lien_status = '2'",
+   "gold_base": 140720000.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

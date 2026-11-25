@@ -1,0 +1,68 @@
+{
+ "task_id": "us_power_sector.10",
+ "title": "Reconcile gas receipt units",
+ "type": "reconcile",
+ "persona_context": "You are the procurement analyst signing the annual gas-receipt reconciliation for regulatory reporting.",
+ "question": "Procurement's 2024 gas total looks out of scale beside a cubic-foot forecast. Reconcile the annual natural-gas receipts with the filing's source convention, show the converted volume and month coverage, and state the source unit used for citation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "receipt_row_count": {
+     "type": "number",
+     "desc": "Natural-gas receipt rows included in the 2024 filing population.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "reporting_month_count": {
+     "type": "number",
+     "desc": "Distinct reporting months represented by the included 2024 receipts.",
+     "unit": "months",
+     "rounding": "integer"
+    },
+    "reported_receipts": {
+     "type": "number",
+     "desc": "Natural-gas receipts summed in the filing source unit.",
+     "unit": "source volume units",
+     "rounding": "1 decimal"
+    },
+    "reported_unit": {
+     "type": "string",
+     "desc": "Source volume unit used for the natural-gas receipt total.",
+     "unit": "text",
+     "rounding": "none"
+    },
+    "conversion_factor": {
+     "type": "number",
+     "desc": "Cubic feet per source reporting unit used for the conversion.",
+     "unit": "cubic feet per source unit",
+     "rounding": "integer"
+    },
+    "equivalent_cubic_feet": {
+     "type": "number",
+     "desc": "The same receipts expressed as individual cubic feet.",
+     "unit": "cubic feet",
+     "rounding": "1 decimal"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "rebuild budget"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "rebuild budget"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

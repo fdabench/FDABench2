@@ -1,0 +1,49 @@
+{
+ "task_id": "us_respiratory_surveillance.g11v_rs_rev_01_p1",
+ "title": "ACIP influenza vaccine composition revision",
+ "type": "multimodal",
+ "persona_context": "You are a public-health data curator supporting surveillance documentation.",
+ "question": "Prepare the surveillance reference entry for the 2023-24 influenza season by confirming the archived ACIP vaccine composition, comparing the egg-based and cell or recombinant formulations, and citing the printed source page.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "component_count": {
+     "type": "number",
+     "desc": "Number of virus components in each formulation for the requested season.",
+     "unit": "components"
+    },
+    "egg_components": {
+     "type": "list",
+     "desc": "Virus strain identifiers in order for the egg-based formulation."
+    },
+    "cell_recombinant_components": {
+     "type": "list",
+     "desc": "Virus strain identifiers in order for the cell or recombinant formulation."
+    },
+    "platform_differences": {
+     "type": "list",
+     "desc": "Platform-specific strain substitutions, pairing the egg and cell or recombinant identifiers. Each item carries the keys egg, cell_recombinant.",
+     "item_fields": {
+      "egg": {
+       "type": "string",
+       "desc": "Egg of the item."
+      },
+      "cell_recombinant": {
+       "type": "string",
+       "desc": "Cell recombinant of the item."
+      }
+     }
+    },
+    "printed_page": {
+     "type": "number",
+     "desc": "Printed page containing the composition subsection.",
+     "unit": "page"
+    }
+   }
+  }
+ }
+}

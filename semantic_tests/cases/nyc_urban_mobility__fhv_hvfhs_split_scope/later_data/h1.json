@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving HVFHS (high-volume) trip records for June 2025: 25 HV0005 trips re-delivered with a different drop-off zone.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (CAST(161 AS BIGINT) AS dolocationid) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-06' AND hvfhs_license_num = 'HV0005' LIMIT 25"
+ ]
+}

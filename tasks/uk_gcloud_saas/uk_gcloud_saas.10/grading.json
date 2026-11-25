@@ -1,0 +1,112 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "notice_count",
+   "expected": 17323,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "undisclosed_awards",
+   "expected": 210,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "undisclosed_share_pct",
+   "expected": 1.2123,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "with_any_bound",
+   "expected": 95,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "with_lower_bound",
+   "expected": 72,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "with_upper_bound",
+   "expected": 64,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "bound_coverage_pct",
+   "expected": 45.2381,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "with_both_bounds",
+   "expected": 41,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.10.raw_missing_rows",
+   "tag": "raw_missing_rows",
+   "kind": "naive",
+   "description": "Collection rows instead of notices",
+   "detect": {
+    "field": "undisclosed_awards",
+    "value": 215,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.10.undisclosed_awards",
+   "tag": "undisclosed_awards",
+   "kind": "naive",
+   "description": "Zero amount mistaken for undisclosed",
+   "detect": {
+    "field": "undisclosed_awards",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.10.with_any_bound",
+   "tag": "with_any_bound",
+   "kind": "naive",
+   "description": "Double-count notices carrying both bounds",
+   "detect": {
+    "field": "with_any_bound",
+    "value": 136,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "bound_coverage_pct": 45.2381,
+   "notice_count": 17323,
+   "undisclosed_awards": 210,
+   "undisclosed_share_pct": 1.2123,
+   "with_any_bound": 95,
+   "with_both_bounds": 41,
+   "with_lower_bound": 72,
+   "with_upper_bound": 64
+  },
+  "script": "reference/gold.py"
+ }
+}

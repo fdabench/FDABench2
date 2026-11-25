@@ -1,0 +1,49 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r2-12_t2",
+ "title": "JFK February 2025 airborne schedule overrun",
+ "type": "query",
+ "persona_context": "Airspace performance is reviewing arrival-sequencing demand at JFK in February 2025.",
+ "question": "Airspace performance is reviewing arrival-sequencing demand at JFK in February 2025. Among completed, nondiverted BTS flights with complete timing records, count landings occurring after the published scheduled arrival time and total the minutes they overran that time. Also report how many reporting carriers and scheduled flight dates contributed to those late landings.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "late_landings": {
+     "type": "number",
+     "desc": "Flights landing after their published scheduled arrival time.",
+     "unit": "landings",
+     "rounding": "integer",
+     "critical": true
+    },
+    "airborne_overrun_minutes": {
+     "type": "number",
+     "desc": "Total minutes by which those landings exceeded the published scheduled arrival time.",
+     "unit": "minutes",
+     "rounding": "2 decimals",
+     "critical": true
+    },
+    "carriers_affected": {
+     "type": "number",
+     "desc": "Distinct reporting carriers operating the late landings.",
+     "unit": "carriers",
+     "rounding": "integer"
+    },
+    "operating_days_affected": {
+     "type": "number",
+     "desc": "Distinct scheduled flight dates with a late landing.",
+     "unit": "days",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  }
+ }
+}

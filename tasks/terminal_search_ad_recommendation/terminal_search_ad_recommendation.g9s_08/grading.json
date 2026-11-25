@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "field": "catalog_rows",
+   "check": "numeric_tolerance",
+   "expected": 3767,
+   "atol": 0
+  },
+  {
+   "field": "added_before_2015",
+   "check": "numeric_tolerance",
+   "expected": 242,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "added_from_2025",
+   "check": "numeric_tolerance",
+   "expected": 875,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "added_date_min",
+   "check": "field_equals",
+   "expected": "2010-11-12",
+   "critical": true
+  },
+  {
+   "field": "added_date_max",
+   "check": "field_equals",
+   "expected": "2026-05-20",
+   "critical": true
+  },
+  {
+   "field": "epoch_unit",
+   "check": "field_equals",
+   "expected": "Thousandth-second catalog date scale",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g9s_08.trap.seconds_parser",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "added_from_2025",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g9s_08.trap.epoch_dates",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "added_date_min",
+    "value": "1970-01-01",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "catalog_rows": 3767,
+   "added_before_2015": 242,
+   "added_from_2025": 875,
+   "added_date_min": "2010-11-12",
+   "added_date_max": "2026-05-20",
+   "epoch_unit": "Thousandth-second catalog date scale"
+  },
+  "fingerprints": {
+   "pre_2015_rows": {
+    "correct": 242,
+    "naive": 0,
+    "tol": 0,
+    "context": "rows"
+   },
+   "recent_rows": {
+    "correct": 875,
+    "naive": 0,
+    "tol": 0,
+    "context": "rows"
+   },
+   "epoch_unit": {
+    "correct": "Thousandth-second catalog date scale",
+    "naive": "Whole-second catalog date scale",
+    "tol": 0,
+    "context": "unit"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "task_id": "us_agriculture_commodities.g11t_agr_rev_02_c",
+ "title": "Compliance committee regulatory briefing",
+ "type": "audit",
+ "persona_context": "Renewable fuels compliance analyst supporting refinery and import planning.",
+ "question": "The compliance committee meets on January 9, 2025 to approve this quarter's fuel plan: 100,000,000 gallons of obligated gasoline and diesel. Explain the regulatory basis for the percentages now governing our RIN coverage, with a citation to the operative provision. How much coverage does the plan require in each statutory biofuel category, and what is the overall renewable fuel percentage?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "cellulosic_rins": {
+     "type": "number",
+     "desc": "RIN coverage required for cellulosic biofuel in the requested plan.",
+     "unit": "RINs",
+     "rounding": "Nearest whole RIN",
+     "critical": true
+    },
+    "biomass_diesel_rins": {
+     "type": "number",
+     "desc": "RIN coverage required for biomass-based diesel in the requested plan.",
+     "unit": "RINs",
+     "rounding": "Nearest whole RIN",
+     "critical": false
+    },
+    "advanced_rins": {
+     "type": "number",
+     "desc": "RIN coverage required for advanced biofuel in the requested plan.",
+     "unit": "RINs",
+     "rounding": "Nearest whole RIN",
+     "critical": true
+    },
+    "renewable_rins": {
+     "type": "number",
+     "desc": "Overall renewable fuel RIN coverage required for the requested plan.",
+     "unit": "RINs",
+     "rounding": "Nearest whole RIN",
+     "critical": false
+    },
+    "renewable_standard_pct": {
+     "type": "number",
+     "desc": "Overall renewable fuel percentage applicable to the requested plan.",
+     "unit": "percent",
+     "rounding": "Two decimal places",
+     "critical": false
+    }
+   }
+  }
+ },
+ "line": "g11t",
+ "split": "work",
+ "kind": "revision",
+ "control": false,
+ "when": "2025-01-09",
+ "revision_event": "AGR-REV-02",
+ "revision_role": "C",
+ "period": "new"
+}

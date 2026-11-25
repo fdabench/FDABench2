@@ -1,0 +1,52 @@
+{
+ "det": [
+  {
+   "field": "russia_tagged_entities",
+   "check": "field_equals",
+   "expected": 6393,
+   "critical": true
+  },
+  {
+   "field": "blocked_vessel_entities",
+   "check": "field_equals",
+   "expected": 448,
+   "critical": false
+  },
+  {
+   "field": "license_covered_entities",
+   "check": "field_equals",
+   "expected": 5945,
+   "critical": true
+  },
+  {
+   "field": "scope_rule",
+   "check": "field_equals",
+   "expected": "License scope",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g9s_21.vessel_inclusion",
+   "kind": "naive",
+   "tag": "scope_exclusion",
+   "detect": {
+    "field": "license_covered_entities",
+    "value": 6393
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "blocked_vessel_entities": 448,
+   "license_covered_entities": 5945,
+   "russia_tagged_entities": 6393,
+   "scope_rule": "License scope"
+  },
+  "program": "reference/gold.py"
+ }
+}

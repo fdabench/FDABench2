@@ -1,0 +1,37 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "daypart_impressions",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.5,
+   "critical": true
+  },
+  {
+   "field": "daypart_clicks",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "daypart_readers",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "daypart_exposure_share",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 1e-06,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1.0
+ }
+}

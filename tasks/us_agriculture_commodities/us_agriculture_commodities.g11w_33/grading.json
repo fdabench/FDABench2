@@ -1,0 +1,135 @@
+{
+ "det": [
+  {
+   "field": "central_reportable_traders",
+   "check": "numeric_tolerance",
+   "expected": 374,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "low_reportable_traders",
+   "check": "numeric_tolerance",
+   "expected": 351,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "open_interest_contracts",
+   "check": "numeric_tolerance",
+   "expected": 543432,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "open_interest_report_date",
+   "check": "field_equals",
+   "expected": "2026-02-03",
+   "critical": false
+  },
+  {
+   "field": "open_interest_change_percent",
+   "check": "numeric_tolerance",
+   "expected": -2.43,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_33.trap.median_reportable_traders",
+   "kind": "naive",
+   "tag": "Arithmetic mean substituted for median trader count",
+   "detect": {
+    "field": "central_reportable_traders",
+    "value": 368.46
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_33.trap.minimum_reportable_traders",
+   "kind": "naive",
+   "tag": "Closing trader count substituted for quarterly minimum",
+   "detect": {
+    "field": "low_reportable_traders",
+    "value": 377
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_33.trap.peak_open_interest_contracts",
+   "kind": "naive",
+   "tag": "Sum of weekly open interest substituted for peak",
+   "detect": {
+    "field": "open_interest_contracts",
+    "value": 6426026
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_33.trap.peak_open_interest_report_date",
+   "kind": "naive",
+   "tag": "Trader-count peak date substituted for open-interest peak date",
+   "detect": {
+    "field": "open_interest_report_date",
+    "value": "2026-01-20"
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11w_33.trap.open_interest_change_pct",
+   "kind": "naive",
+   "tag": "Closing open interest used as the change denominator",
+   "detect": {
+    "field": "open_interest_change_percent",
+    "value": -2.49
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "central_reportable_traders": 374,
+   "low_reportable_traders": 351,
+   "open_interest_change_percent": -2.43,
+   "open_interest_contracts": 543432,
+   "open_interest_report_date": "2026-02-03"
+  },
+  "fingerprints": {
+   "central_reportable_traders": {
+    "context": "traders",
+    "correct": 374,
+    "naive": 368.46,
+    "tol": 0
+   },
+   "low_reportable_traders": {
+    "context": "traders",
+    "correct": 351,
+    "naive": 377,
+    "tol": 0
+   },
+   "open_interest_change_percent": {
+    "context": "percent",
+    "correct": -2.43,
+    "naive": -2.49,
+    "tol": 0.01
+   },
+   "open_interest_contracts": {
+    "context": "contracts",
+    "correct": 543432,
+    "naive": 6426026,
+    "tol": 0
+   },
+   "open_interest_report_date": {
+    "context": "report date",
+    "correct": "2026-02-03",
+    "naive": "2026-01-20",
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

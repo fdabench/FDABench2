@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.g11r_04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports matched rows, matched applications, unmatched applications, and coverage for the 2020 review.",
+   "fails_when": "Any requested coverage measure is missing or incorrect."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Restricts applications and community profiles to the 2020 HMDA population.",
+   "fails_when": "Records from another filing year enter the reconciliation."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts each tract community profile once when measuring matched applications.",
+   "fails_when": "Repeated profile records inflate the matched population."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reconciles matched and unmatched application counts to the selected application population.",
+   "fails_when": "The reported components do not conserve the selected population."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Uses the selected application population as the denominator for the coverage percentage.",
+   "fails_when": "The percentage uses a different or unstated denominator."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Labels row, application, and percentage measures with clear business units.",
+   "fails_when": "A measure is mislabeled or cannot be interpreted."
+  }
+ ]
+}

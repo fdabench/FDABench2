@@ -1,0 +1,248 @@
+{
+ "det": [
+  {
+   "field": "monthly",
+   "check": "list_exact",
+   "expected": [
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -657965.475,
+     "generation_mwh": 762600.3,
+     "month": 1,
+     "net_mwh": 104634.825
+    },
+    {
+     "consumption_hours": 672,
+     "consumption_mwh": -444763.9,
+     "generation_mwh": 697642.475,
+     "month": 2,
+     "net_mwh": 252878.575
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -786302.825,
+     "generation_mwh": 736678.45,
+     "month": 3,
+     "net_mwh": -49624.375
+    },
+    {
+     "consumption_hours": 720,
+     "consumption_mwh": -783362.5,
+     "generation_mwh": 699354.225,
+     "month": 4,
+     "net_mwh": -84008.275
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -311866.825,
+     "generation_mwh": 732767.125,
+     "month": 5,
+     "net_mwh": 420900.3
+    },
+    {
+     "consumption_hours": 720,
+     "consumption_mwh": -618051.45,
+     "generation_mwh": 699030.225,
+     "month": 6,
+     "net_mwh": 80978.775
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -550927.225,
+     "generation_mwh": 592070.525,
+     "month": 7,
+     "net_mwh": 41143.3
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -644576.2,
+     "generation_mwh": 541959.675,
+     "month": 8,
+     "net_mwh": -102616.525
+    },
+    {
+     "consumption_hours": 720,
+     "consumption_mwh": -908418.725,
+     "generation_mwh": 692556.55,
+     "month": 9,
+     "net_mwh": -215862.175
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -797526.15,
+     "generation_mwh": 679216.225,
+     "month": 10,
+     "net_mwh": -118309.925
+    },
+    {
+     "consumption_hours": 720,
+     "consumption_mwh": -690193.95,
+     "generation_mwh": 767988.975,
+     "month": 11,
+     "net_mwh": 77795.025
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -638014.333,
+     "generation_mwh": 780849.942,
+     "month": 12,
+     "net_mwh": 142835.609
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "physical_rows",
+   "check": "numeric_tolerance",
+   "expected": 700800,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "logical_rows",
+   "check": "numeric_tolerance",
+   "expected": 140160,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "consumption_total_mwh",
+   "check": "numeric_tolerance",
+   "expected": -7831969.558,
+   "critical": false,
+   "atol": 0.0005,
+   "rtol": 1e-06
+  },
+  {
+   "field": "coverage_hours_total",
+   "check": "numeric_tolerance",
+   "expected": 8760,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "duplicate_factor",
+   "check": "numeric_tolerance",
+   "expected": 5.0,
+   "critical": false,
+   "atol": 0.0005,
+   "rtol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r1-01_near.naive",
+   "ku_id": "eu_electricity_market.pumped_storage_consumption_is_negative_load",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "monthly",
+    "value": "event-invariant naive aggregate"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "consumption_total_mwh": -7831969.558,
+   "coverage_hours_total": 8760,
+   "duplicate_factor": 5.0,
+   "logical_rows": 140160,
+   "monthly": [
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -657965.475,
+     "generation_mwh": 762600.3,
+     "month": 1,
+     "net_mwh": 104634.825
+    },
+    {
+     "consumption_hours": 672,
+     "consumption_mwh": -444763.9,
+     "generation_mwh": 697642.475,
+     "month": 2,
+     "net_mwh": 252878.575
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -786302.825,
+     "generation_mwh": 736678.45,
+     "month": 3,
+     "net_mwh": -49624.375
+    },
+    {
+     "consumption_hours": 720,
+     "consumption_mwh": -783362.5,
+     "generation_mwh": 699354.225,
+     "month": 4,
+     "net_mwh": -84008.275
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -311866.825,
+     "generation_mwh": 732767.125,
+     "month": 5,
+     "net_mwh": 420900.3
+    },
+    {
+     "consumption_hours": 720,
+     "consumption_mwh": -618051.45,
+     "generation_mwh": 699030.225,
+     "month": 6,
+     "net_mwh": 80978.775
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -550927.225,
+     "generation_mwh": 592070.525,
+     "month": 7,
+     "net_mwh": 41143.3
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -644576.2,
+     "generation_mwh": 541959.675,
+     "month": 8,
+     "net_mwh": -102616.525
+    },
+    {
+     "consumption_hours": 720,
+     "consumption_mwh": -908418.725,
+     "generation_mwh": 692556.55,
+     "month": 9,
+     "net_mwh": -215862.175
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -797526.15,
+     "generation_mwh": 679216.225,
+     "month": 10,
+     "net_mwh": -118309.925
+    },
+    {
+     "consumption_hours": 720,
+     "consumption_mwh": -690193.95,
+     "generation_mwh": 767988.975,
+     "month": 11,
+     "net_mwh": 77795.025
+    },
+    {
+     "consumption_hours": 744,
+     "consumption_mwh": -638014.333,
+     "generation_mwh": 780849.942,
+     "month": 12,
+     "net_mwh": 142835.609
+    }
+   ],
+   "physical_rows": 700800
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

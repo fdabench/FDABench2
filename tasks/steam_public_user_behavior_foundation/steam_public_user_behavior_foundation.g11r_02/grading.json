@@ -1,0 +1,39 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "earliest_month",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "latest_month",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "min_title_reviews",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "max_title_reviews",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "mean_title_reviews",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all"
+}

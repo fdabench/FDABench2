@@ -1,0 +1,73 @@
+{
+ "task_id": "uk_gcloud_saas.03",
+ "title": "Set the procurement award grain",
+ "type": "analyze",
+ "question": "A procurement data steward is preparing the 2022 buyer hand-off for downstream planning. Reconcile the quarterly award extract with its companion panel and establish the amount and buyer priorities the team can use. Explain the financial adjustment needed before combining the available feeds.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "award_total_gbp": {
+     "type": "number",
+     "desc": "Reconciled value of the 2022 awards, in GBP to two decimals."
+    },
+    "combined_feed_total_gbp": {
+     "type": "number",
+     "desc": "Combined value reported across the award publication and its companion feed for 2022, in GBP to two decimals."
+    },
+    "distinct_notices": {
+     "type": "number",
+     "desc": "Unique notice_id values in the 2022 quarterly extracts."
+    },
+    "inflation_pct": {
+     "type": "number",
+     "desc": "Combined-feed excess divided by reconciled notice value, multiplied by 100; four decimals."
+    },
+    "leading_buyers": {
+     "type": "list",
+     "desc": "The three buyers with the largest reconciled values, each showing buyer, value in GBP, and share of the reconciled total; round values to two decimals and shares to six decimals, ordered from largest value. Each item carries the keys buyer, share, value_gbp.",
+     "item_fields": {
+      "buyer": {
+       "type": "string",
+       "desc": "Buyer of the item."
+      },
+      "share": {
+       "type": "number",
+       "desc": "Share of the item."
+      },
+      "value_gbp": {
+       "type": "number",
+       "desc": "Value gbp of the item."
+      }
+     }
+    },
+    "adjustment_observation_count": {
+     "type": "number",
+     "desc": "Number of source observations in the feed-reconciliation adjustment population."
+    },
+    "adjustment_notice_ids": {
+     "type": "list",
+     "desc": "Sorted notice identifiers in the feed-reconciliation adjustment population."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

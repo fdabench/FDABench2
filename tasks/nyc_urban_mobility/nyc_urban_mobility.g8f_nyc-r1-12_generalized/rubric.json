@@ -1,0 +1,92 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r1-12_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "This provider table identifies the observed VendorID 6 records as Myle Technologies even though that provider contributes no Manhattan pickups.",
+   "fails_when": "Myle is omitted because its Manhattan count is zero, or VendorID 6 is reported as an unknown provider."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Provider identification is tied to the VendorID entry in the TLC Yellow Taxi Trip Records dictionary, whose current name for code 2 is Curb Mobility.",
+   "fails_when": "The report and commands provide no identifiable yellow-dictionary source for the mapping, or identify code 2 only as VeriFone using an older roster."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "This coverage population comes from yellow_tripdata_2023-06.parquet without an additional pickup-timestamp filter that would turn file reconciliation into calendar-month extraction.",
+   "fails_when": "The analysis scans a different monthly file or discards June-file records whose pickup timestamps fall outside June."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Manhattan activity is obtained by matching PULocationID to dim_taxi_zone.locationid and selecting its Manhattan borough, as the yellow dictionary defines pickup as meter engagement.",
+   "fails_when": "DOLocationID supplies the Manhattan classification, or Manhattan is inferred from fare rates instead of the pickup-zone borough."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Each monthly provider share uses the complete June yellow-file population, so retaining Myle changes the denominator as well as the provider roster.",
+   "fails_when": "Shares are renormalized over only Creative Mobile Technologies and Curb Mobility, or are divided by Manhattan pickups or annual trip volume."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "This pickup-borough reconciliation preserves the taxi-zone dimension's EWR and Unknown labels and keeps absent borough values in the separate lowercase unknown bucket.",
+   "fails_when": "The output restricts geography to the five NYC boroughs, merges Unknown with lowercase unknown, or drops records whose lookup borough is null."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "This coverage explanation treats VendorID as the TPEP provider that supplied a trip record, so provider trip volume is not presented as a count of taxi vehicles or fleet owners.",
+   "fails_when": "The report calls the provider counts fleet sizes or ownership totals, or gives no explanation of what the provider grouping represents."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A missing pickup-borough value affects geographic attribution rather than whether a June trip belongs in its provider's activity total.",
+   "fails_when": "A null borough or unsuccessful zone match removes a trip from provider activity, or the coverage explanation claims geographic uncertainty makes the provider record invalid."
+  }
+ ]
+}

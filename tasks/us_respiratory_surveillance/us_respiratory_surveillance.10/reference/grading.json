@@ -1,0 +1,67 @@
+{
+  "det": [
+    {
+      "id": "baseline_percent",
+      "check": "numeric_tolerance",
+      "field": "baseline_percent",
+      "expected": 3.1,
+      "atol": 0,
+      "critical": true
+    },
+    {
+      "id": "interpretation_enum",
+      "check": "field_equals",
+      "field": "interpretation",
+      "expected": "SEASONAL_REFERENCE_THRESHOLD",
+      "critical": true
+    }
+  ],
+  "det_gate": "all",
+  "traps": [
+    {
+      "trap_id": "us_respiratory_surveillance.trap.ili_baseline_low_activity_cutoff",
+      "ku_id": "us_respiratory_surveillance.doc.ili_baseline_31",
+      "kind": "naive",
+      "detect": {"field": "baseline_percent", "value": 2.0, "atol": 0},
+      "tag": "wrong_metric_definition"
+    },
+    {
+      "trap_id": "us_respiratory_surveillance.trap.ili_interpretation_low_activity",
+      "ku_id": "us_respiratory_surveillance.doc.ili_baseline_31",
+      "kind": "naive",
+      "detect": {"field": "interpretation", "value": "LOW_ACTIVITY_CUTOFF", "atol": 0},
+      "tag": "wrong_metric_definition"
+    }
+  ],
+  "rubric": {
+    "weight": 0.2,
+    "pass_threshold": 0.6,
+    "criteria": [
+      {
+        "id": "season_scope",
+        "weight": 1.0,
+        "desc": "The submitted interpretation identifies the 3.1% value as the 2025–26 national seasonal reference threshold used to compare weekly outpatient ILI activity, rather than the separate 2.0% low-activity definition.",
+        "anchors": {
+          "1.0": "SEASONAL_REFERENCE_THRESHOLD is paired with 3.1%.",
+          "0.5": "The value is 3.1% but the intended comparison role is only partially identified.",
+          "0.0": "The response uses 2.0% or treats the low-activity cutoff as the season baseline."
+        }
+      }
+    ]
+  },
+  "score": {"det_weight": 0.7},
+  "gold": {
+    "solution": "reference/gold.py",
+    "answer": {
+      "baseline_percent": 3.1,
+      "interpretation": "SEASONAL_REFERENCE_THRESHOLD"
+    },
+    "cross_check": "agree:HTML extraction and parquet latest-week threshold counts",
+    "fingerprints": {
+      "latest_national_week_rows": {"context": "weekly rows", "correct": 172, "naive": 9833, "tol": 0},
+      "parquet_crosscheck_weeks": {"context": "weeks", "correct": 53, "naive": null, "tol": 0},
+      "season_baseline_percent": {"context": "baseline", "correct": 3.1, "naive": 2.0, "tol": 0},
+      "weeks_above_season_baseline": {"context": "weeks", "correct": 53, "naive": 103, "tol": 0}
+    }
+  }
+}

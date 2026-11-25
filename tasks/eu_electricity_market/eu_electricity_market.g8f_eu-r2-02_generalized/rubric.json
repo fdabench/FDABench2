@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r2-02_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The migration comparison reads the two France source vintages, shows their category counts, and identifies Battery and Battery Consumption as labels introduced by the later vintage.",
+   "fails_when": "Fails when the vintages are swapped, the set difference is omitted, or either storage label is absent."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The mapping keeps Battery as positive discharge and Battery Consumption as negative charging, with each assigned to its corresponding canonical total.",
+   "fails_when": "Fails when either sign is flipped, charging is made positive, or the canonical fields are exchanged."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Discharge, charging, and their signed net are delivered as separate MWh measures so a reader can recompute the net rule.",
+   "fails_when": "Fails when only the net is supplied or the charging total is reported only as an absolute magnitude."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The method reads FR__y2024.json and FR__y2025.json independently and derives the directed production-type set difference from those raw files.",
+   "fails_when": "Fails when one raw vintage is reused for both sides or labels are inferred from a normalized table."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The MWh totals multiply each raw series by its source interval duration before adding the signed series.",
+   "fails_when": "Fails when source points are summed without interval weighting or absolute values are added."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The note treats the added storage labels as a vocabulary migration and preserves them as distinct fields instead of folding them into an older category.",
+   "fails_when": "Fails when either label is merged into a pre-existing production type or the vintage change is described as a value-only change."
+  }
+ ]
+}

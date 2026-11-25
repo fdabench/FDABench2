@@ -1,0 +1,68 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.27",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Return the exact number of rows in the mounted snapshot.",
+   "fails_when": "Fails when the report does not return the exact number of rows in the mounted snapshot.."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Count every snapshot row without restricting the population.",
+   "fails_when": "Fails when the report does not count every snapshot row without restricting the population.."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Demonstrate that each physical row contributes once.",
+   "fails_when": "Fails when the report does not demonstrate that each physical row contributes once.."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Apply no predicate before counting the snapshot.",
+   "fails_when": "Fails when the report does not apply no predicate before counting the snapshot.."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Name the source relation and counting operation.",
+   "fails_when": "Fails when the report does not name the source relation and counting operation.."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Give the precise whole-row total as an integer.",
+   "fails_when": "Fails when the report does not give the precise whole-row total as an integer.."
+  }
+ ]
+}

@@ -1,0 +1,609 @@
+scenario_id: ofac_sanctions
+
+sources:
+
+  - id: ofac_recent_actions
+    name: OFAC Recent Actions chronological event log (2015-01 → present)
+    layer: chronological_action_log
+    official_url: https://ofac.treasury.gov/recent-actions
+    description: >
+      Chronological feed of every public OFAC action (designation,
+      delisting, identification update, general license issuance /
+      amendment / supersession, FAQ release, enforcement action,
+      sanctions program creation). Each entry has an action_date,
+      program tag(s), short title, and a link to the press release or
+      Federal Register notice. Full archive back to 2001; we capture
+      2015-01 → 2026-04 of the window. Anchor source for the
+      scenario's event-time backbone.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: irregular
+    refresh_strategy: append
+    priority: critical
+    time_scope:
+      start: 2015-01
+      end: 2026-04
+      last_extracted: 2026-04-30
+    entities:
+      - recent_action_event
+      - program
+      - sdn_entity
+      - general_license
+      - enforcement_case
+    join_keys:
+      - action_date
+      - action_url
+      - program_code
+    join_strength: strong
+    supports_tables:
+      - fact_recent_action
+      - bridge_recent_action_program
+    outputs:
+      - output/datasets/chronological_action_log/raw/ofac_recent_actions/
+      - output/datasets/chronological_action_log/tables/ofac_recent_actions/
+      - output/documents/chronological_action_log/ofac_recent_actions_press_releases/
+    script: scripts/recent_actions.py
+    implementation_status: implemented
+    notes:
+      - >
+        Year-archive URL pattern (to be confirmed at script time):
+        https://ofac.treasury.gov/recent-actions?items_per_page=100&page=N
+        The page paginates back through history; iterate until the
+        first action_date < 2015-01. Save each landing-page row + the
+        linked press-release HTML.
+      - >
+        Each linked press release is captured to documents/ and bound
+        to the action row via action_url. Apply HTML integrity check
+        (visible text ≥ 4KB) before recording status:ok.
+      - >
+        action_category is derived from the row's category badge
+        (designation / delisting / general license / enforcement /
+        FAQ / publication-of-EO / other). Preserve the OFAC label
+        verbatim in raw; the derived category lives only in the
+        tables/ output.
+
+  - id: ofac_sdn_list
+    name: OFAC Specially Designated Nationals (SDN) List — current snapshot
+    layer: sdn_designation
+    official_url: https://ofac.treasury.gov/specially-designated-nationals-and-blocked-persons-list-sdn-human-readable-lists
+    description: >
+      Current-state machine-readable SDN list. Captured in three
+      formats for redundancy: (a) advanced XML (sdn_advanced.xml) —
+      full structured detail including programs, aliases, ID
+      documents, addresses, citizenships, dates of birth, places of
+      birth, vessel call signs, etc.; (b) ISO 20022 XML via the
+      Sanctions List Service; (c) legacy CSV trio (SDN.CSV + ADD.CSV
+      + ALT.CSV) for diff against the older format. snapshot_date is
+      the run date.
+    acquisition_mode: structured_download
+    artifact_format: xml
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: critical
+    time_scope:
+      start: 2026-04
+      end: 2026-04
+      last_extracted: 2026-04-30
+    entities:
+      - sdn_entity
+      - program
+      - country
+    join_keys:
+      - entity_uid
+      - program_code
+    join_strength: strong
+    supports_tables:
+      - fact_sdn_entity
+      - fact_sdn_program_designation
+      - fact_sdn_alias
+      - fact_sdn_address
+      - fact_sdn_id_document
+      - fact_sdn_birth_data
+    outputs:
+      - output/datasets/sdn_designation/raw/ofac_sdn_list/
+      - output/datasets/sdn_designation/tables/ofac_sdn_list/
+    script: scripts/sdn_snapshot.py
+    implementation_status: implemented
+    notes:
+      - >
+        Primary endpoint to try first:
+        https://www.treasury.gov/ofac/downloads/sdn_advanced.xml
+        Fallback (in case of redirect to SLS):
+        https://sanctionslist.ofac.treas.gov/api/PublicationPreview/exports/SDN_ENHANCED.XML
+        Also fetch SDN.CSV + ADD.CSV + ALT.CSV for cross-check.
+      - >
+        snapshot_date is recorded as the run UTC date; this is the
+        only snapshot grain available — daily history is not in scope
+        (Hook 1).
+
+  - id: ofac_consolidated_list
+    name: OFAC Consolidated Non-SDN List — current snapshot (SSI, FSE, PLC, NS-CMIC, …)
+    layer: consolidated_designation
+    official_url: https://ofac.treasury.gov/consolidated-sanctions-list-non-sdn-lists
+    description: >
+      Non-SDN consolidated lists: Sectoral Sanctions Identifications
+      (SSI), Foreign Sanctions Evaders (FSE), Non-SDN Palestinian
+      Legislative Council (NS-PLC), Non-SDN Menu-Based Sanctions
+      (NS-MBS), Non-SDN Iran Sanctions Act (NS-ISA), 13599 List,
+      Non-SDN Communist Chinese Military Industrial Companies (NS-CMIC),
+      Capital Markets Sanctions list. Captured in advanced XML and
+      legacy CSV.
+    acquisition_mode: structured_download
+    artifact_format: xml
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: 2026-04
+      end: 2026-04
+      last_extracted: 2026-04-30
+    entities:
+      - sdn_entity
+      - program
+    join_keys:
+      - entity_uid
+      - program_code
+      - list_code
+    join_strength: strong
+    supports_tables:
+      - fact_consolidated_entity
+      - fact_consolidated_program_designation
+      - fact_consolidated_alias
+      - fact_consolidated_address
+    outputs:
+      - output/datasets/consolidated_designation/raw/ofac_consolidated_list/
+      - output/datasets/consolidated_designation/tables/ofac_consolidated_list/
+    script: scripts/sdn_snapshot.py
+    implementation_status: implemented
+    notes:
+      - >
+        Endpoint to try first:
+        https://www.treasury.gov/ofac/downloads/consolidated/cons_advanced.xml
+        Plus per-list CSVs (NS-PLCLIST.CSV, FSELIST.CSV, etc.) from
+        https://www.treasury.gov/ofac/downloads/consolidated/
+      - >
+        Same shape as SDN — entity + program + alias + address fan-out.
+        list_code distinguishes which non-SDN list the entity sits on.
+
+  - id: ofac_enforcement_actions
+    name: OFAC Civil Penalties and Enforcement Information (per-year pages + per-case PDFs)
+    layer: enforcement_settlement
+    official_url: https://ofac.treasury.gov/civil-penalties-and-enforcement-information
+    description: >
+      Annual pages list every published OFAC enforcement action —
+      civil penalty, settlement agreement, finding of violation, or
+      cautionary letter — with respondent name, settlement date, dollar
+      amount, and a link to the per-case settlement-agreement PDF.
+      Each PDF contains factual findings, enumerated violations,
+      penalty calculation, mitigating / aggravating factors, and
+      compliance commitments.
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: irregular
+    refresh_strategy: append
+    priority: critical
+    time_scope:
+      start: 2015-01
+      end: 2026-04
+      last_extracted: 2026-04-30
+    entities:
+      - enforcement_case
+      - program
+      - sdn_entity
+    join_keys:
+      - case_id
+      - settlement_date
+      - respondent_name
+    join_strength: strong
+    supports_tables:
+      - fact_enforcement_settlement
+      - fact_enforcement_violation
+    outputs:
+      - output/datasets/enforcement_settlement/raw/ofac_enforcement_actions/
+      - output/datasets/enforcement_settlement/tables/ofac_enforcement_actions/
+      - output/documents/enforcement_settlement/ofac_enforcement_pdfs/
+    script: scripts/enforcement.py
+    implementation_status: implemented
+    notes:
+      - >
+        Per-year landing-page URL pattern (confirmed):
+        https://ofac.treasury.gov/civil-penalties-and-enforcement-information/<YYYY>-enforcement-information
+        Iterate YYYY = 2015..2026.
+      - >
+        case_id is OFAC-internal where present, otherwise generated as
+        sha256(respondent_name|settlement_date|action_url)[:16].
+      - >
+        Apply PDF integrity check (last 1KB contains %%EOF) before
+        recording status:ok. Re-fetch on truncation; never accept
+        Wayback-truncated 1MiB PDFs.
+
+  - id: ofac_general_licenses
+    name: OFAC General Licenses (per-program GL pages + per-GL PDFs)
+    layer: general_license
+    official_url: https://ofac.treasury.gov/sanctions-programs-and-country-information
+    description: >
+      General Licenses authorize transactions otherwise prohibited by a
+      sanctions program. Each program has a dedicated page listing its
+      live + historical (revoked / superseded) GLs. Each GL is published
+      as a PDF Federal Register notice with an issuance date,
+      authorization scope, expiration, and program tags. Capture the
+      per-program GL list page + every linked GL PDF (live and
+      superseded) for programs active in 2015-2026.
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: irregular
+    refresh_strategy: append
+    priority: high
+    time_scope:
+      start: 2015-01
+      end: 2026-04
+      last_extracted: 2026-04-30
+    entities:
+      - general_license
+      - program
+    join_keys:
+      - gl_id
+      - program_code
+      - issue_date
+    join_strength: strong
+    supports_tables:
+      - fact_general_license_event
+      - dim_general_license
+    outputs:
+      - output/datasets/general_license/raw/ofac_general_licenses/
+      - output/datasets/general_license/tables/ofac_general_licenses/
+      - output/documents/general_license/ofac_gl_pdfs/
+    script: scripts/general_licenses.py
+    implementation_status: implemented
+    notes:
+      - >
+        Program list root page links to per-program pages (Russia,
+        Iran, Cuba, Venezuela, Syria, Belarus, Burma, Counter
+        Terrorism, Counter Narcotics, Cyber, Magnitsky, …). Each
+        program page has a "General Licenses" section with PDF links.
+      - >
+        gl_id is the OFAC-assigned identifier (e.g. GL-13M, GL-8L).
+        Letter suffix indicates revision sequence; the family
+        (GL-13M, GL-13L, GL-13K, …) shares a base number. Preserve
+        both raw gl_id and parsed (gl_base, gl_revision) for the
+        revision-history task hook (Hook 4).
+      - >
+        Apply PDF integrity check before status:ok.
+
+  - id: ofac_faqs
+    name: OFAC FAQ corpus — program-tagged guidance (current snapshot)
+    layer: faq_guidance
+    official_url: https://ofac.treasury.gov/faqs
+    description: >
+      ~1,200 program-tagged FAQ entries. Each FAQ has an FAQ number,
+      release date, last-updated date, program tag(s), question text,
+      answer text. FAQs are revised continuously; only the current
+      snapshot is in scope.
+    acquisition_mode: structured_download
+    artifact_format: json
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: 2026-04
+      end: 2026-04
+      last_extracted: 2026-04-30
+    entities:
+      - faq
+      - program
+    join_keys:
+      - faq_id
+      - program_code
+    join_strength: moderate
+    supports_tables:
+      - fact_faq
+      - bridge_faq_program
+    outputs:
+      - output/datasets/faq_guidance/raw/ofac_faqs/
+      - output/datasets/faq_guidance/tables/ofac_faqs/
+    script: scripts/faqs.py
+    implementation_status: implemented
+    notes:
+      - >
+        Try the OFAC FAQ JSON endpoint first:
+        https://ofac.treasury.gov/api/faqs (verify at script time;
+        fall back to HTML scrape of the per-FAQ pages indexed under
+        /faqs/{n}).
+      - >
+        last_updated_date enables a partial revision-history task —
+        an agent can ask "which FAQs were revised in 2024 under the
+        Russia program?" Only the current snapshot is captured;
+        revision history before today is preserved only via Recent
+        Actions cross-references where applicable.
+
+  - id: ecfr_31_chapter_v
+    name: 31 CFR Chapter V — Sanctions Regulations text (eCFR API)
+    layer: regulation_text
+    official_url: https://www.ecfr.gov/current/title-31/subtitle-B/chapter-V
+    description: >
+      Full text of every active Treasury sanctions regulation under
+      31 CFR Parts 500–598. Each Part corresponds to a sanctions
+      program (Cuba = Part 515, Iran = Parts 535/560/561/562, Russia
+      = Part 587, Venezuela = Part 591, etc.). Captured via the eCFR
+      JSON+XML public API.
+    acquisition_mode: structured_download
+    artifact_format: xml
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: 2026-04
+      end: 2026-04
+      last_extracted: 2026-04-30
+    entities:
+      - cfr_section
+      - program
+    join_keys:
+      - cfr_part
+      - cfr_section
+      - program_code
+    join_strength: strong
+    supports_tables:
+      - fact_cfr_section
+      - bridge_cfr_part_program
+    outputs:
+      - output/datasets/regulation_text/raw/ecfr_31_chapter_v/
+      - output/datasets/regulation_text/tables/ecfr_31_chapter_v/
+    script: scripts/ecfr_chapter_v.py
+    implementation_status: implemented
+    notes:
+      - >
+        eCFR API:
+        https://www.ecfr.gov/api/versioner/v1/full/{date}/title-31.xml
+        Plus structure endpoint:
+        https://www.ecfr.gov/api/versioner/v1/structure/{date}/title-31.json
+        Filter to chapter V at parse time. The {date} is the run date.
+      - >
+        Historical-version queries (e.g. "what did 31 CFR 535 say on
+        2018-06-30?") are downstream — out of scope for this
+        bootstrap, but the eCFR API supports them so future agent
+        tasks can use the same endpoint.
+
+  - id: whitehouse_executive_orders
+    name: Executive Orders authorizing OFAC sanctions programs (HTML/PDF)
+    layer: executive_authority
+    official_url: https://www.federalregister.gov/executive-orders
+    description: >
+      Curated list of the Executive Orders that authorize each OFAC
+      sanctions program (e.g. EO 13660 / 13661 / 13662 / 13685 /
+      13694 / 13848 / 14024 / 14071 / 14066 / 14068, plus older Iran,
+      Cuba, Counter Terrorism, Counter Narcotics, Magnitsky EOs).
+      Captured from Federal Register HTML + PDF; cross-referenced to
+      programs in the modeling layer.
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: irregular
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: 2015-01
+      end: 2026-04
+      last_extracted: 2026-04-30
+    entities:
+      - executive_order
+      - program
+    join_keys:
+      - eo_number
+      - signing_date
+      - program_code
+    join_strength: moderate
+    supports_tables:
+      - dim_executive_order
+      - bridge_eo_program
+    outputs:
+      - output/datasets/executive_authority/raw/whitehouse_executive_orders/
+      - output/datasets/executive_authority/tables/whitehouse_executive_orders/
+      - output/documents/executive_authority/eo_pdfs/
+    script: scripts/executive_orders.py
+    implementation_status: implemented
+    notes:
+      - >
+        Federal Register API:
+        https://www.federalregister.gov/api/v1/documents.json?conditions[type][]=PRESDOCU&conditions[presidential_document_type][]=executive_order
+        Filter post-script for EOs cited in OFAC program landing
+        pages or 31 CFR Chapter V authority lines. Curated EO list
+        maintained inline in scripts/executive_orders.py.
+      - >
+        EO ↔ program mapping is many-to-many (EO 13694 supports
+        Cyber program; EO 14024 supports Russia program; EO 14066
+        amends 14024; etc.). Bridge table preserves this. Hook 5.
+
+  - id: ofac_sdn_data_spec
+    name: OFAC SDN/Consolidated list data formats and schemas
+    layer: methodology
+    official_url: https://ofac.treasury.gov/specially-designated-nationals-list-data-formats-data-schemas
+    description: >
+      Authoritative file-format and field-level schemas for the OFAC
+      SDN list, Consolidated Sanctions List, and Sanctions List
+      Service. Patch-fetched 2026-05 to close schema-doc gap.
+    acquisition_mode: pdf_capture
+    artifact_format: mixed
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope:
+      start: 2026-05
+      end: 2026-05
+      last_extracted: 2026-05-05
+    entities: [document]
+    join_keys: [source_id]
+    join_strength: weak
+    supports_tables: [dim_document]
+    outputs:
+      - output/documents/methodology/ofac_sdn_data_spec/
+    script: scripts/sdn_data_spec.py
+    implementation_status: implemented
+    notes:
+      - "weak join: data spec / file format docs. Interpretive context only."
+
+  - id: un_consolidated_list
+    name: UN Security Council Consolidated Sanctions List
+    layer: un_designation
+    official_url: https://www.un.org/securitycouncil/content/un-sc-consolidated-list
+    description: 'Independent UN Security Council consolidated sanctions list (XML). The same person/entity may be on the UN list with a different reference number, listing date, and alias set, or on OFAC but not the UN list. Not reconciled.'
+    acquisition_mode: structured_download
+    artifact_format: xml
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2026-06, end: 2026-06, last_extracted: '2026-06-26'}
+    entities: [un_sanction_entity]
+    join_keys: [un_reference, name]
+    join_strength: weak
+    supports_tables: [fact_un_sanction_entity, bridge_crosslist_entity]
+    outputs: [output/datasets/un_designation/raw/, output/datasets/un_designation/tables/]
+    script: scripts/fetch_crosslist_sanctions.py
+    implementation_status: implemented
+    notes: 'Fuzzy name match to OFAC SDN; set-membership and identifier disagreements preserved, not reconciled.'
+  - id: uk_ofsi_consolidated_list
+    name: UK OFSI Consolidated List of Financial Sanctions Targets
+    layer: uk_designation
+    official_url: https://www.gov.uk/government/publications/financial-sanctions-consolidated-list-of-targets/consolidated-list-of-targets
+    description: 'Post-Brexit UK OFSI consolidated financial-sanctions list (CSV). UK regime/name/DOB frequently diverge from OFAC and UN. Not reconciled.'
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope: {start: 2026-06, end: 2026-06, last_extracted: '2026-06-26'}
+    entities: [uk_sanction_entity]
+    join_keys: [uk_group_id, name]
+    join_strength: weak
+    supports_tables: [fact_uk_sanction_entity, bridge_crosslist_entity]
+    outputs: [output/datasets/uk_designation/raw/, output/datasets/uk_designation/tables/]
+    script: scripts/fetch_crosslist_sanctions.py
+    implementation_status: implemented
+    notes:
+      - "Weak join by design: independent UK authority; divergence from OFAC/UN is the point, not reconciled."
+
+  - id: eu_consolidated_list
+    name: EU Consolidated Financial Sanctions List (FSF)
+    layer: eu_designation
+    official_url: https://www.sanctionsmap.eu/
+    description: 'EU consolidated financial sanctions list (CSV via public FSF token endpoint). One row per name-alias, so entity counts are alias-multiplied (raw preserved). EU programme/naming diverge from OFAC/UN. Not reconciled.'
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope: {start: 2026-06, end: 2026-06, last_extracted: '2026-06-26'}
+    entities: [eu_sanction_entity]
+    join_keys: [eu_reference, name]
+    join_strength: weak
+    supports_tables: [fact_eu_sanction_entity, bridge_crosslist_entity]
+    outputs: [output/datasets/eu_designation/raw/, output/datasets/eu_designation/tables/]
+    script: scripts/fetch_crosslist_sanctions.py
+    implementation_status: implemented
+    notes:
+      - "Weak join by design: independent EU authority, alias-multiplied rows; divergence from OFAC/UN preserved, not reconciled."
+
+  - id: audit_materialized_dim_country_local_20260709
+    name: Audit-materialized country reference table from local collected CSV
+    layer: reference
+    official_url: https://www.iso.org/iso-3166-country-codes.html
+    source_actual: output/datasets/_collected/dim_country/raw/dim_country.csv
+    license: unverified
+    caveat: >
+      Audit provenance addendum only. The materialized table came from
+      the local collected CSV, not from a network refresh. The original
+      local file did not carry independent source metadata; ISO 3166 is
+      recorded as the reference standard named in stage1 evidence.
+      ofac_location_code and m49_code are sparse/empty in the current
+      local table, so this source must not be treated as complete OFAC
+      location-code coverage.
+    description: >
+      248-row country/territory reference table materialized during the
+      provenance pass to provide the declared dim_country right table.
+      The preserved join key is country_iso.
+    acquisition_mode: local_materialization
+    artifact_format: csv
+    cadence: snapshot
+    refresh_strategy: manual
+    priority: medium
+    time_scope: {start: 2026-07, end: 2026-07, last_extracted: '2026-07-09'}
+    entities: [country]
+    join_keys: [country_iso]
+    join_strength: weak
+    supports_tables: [dim_country]
+    outputs:
+      - output/datasets/_collected/dim_country/raw/dim_country.csv
+      - output/datasets/_collected/dim_country/tables/dim_country.parquet
+    script: unverified
+    implementation_status: implemented
+    notes:
+      - "Materialize audit record: output/audit/provenance/materialize_ofac_sanctions.json."
+      - "Row count: 248. Grain: country_iso."
+      - "Left-table FK usability still depends on later rebuild/repair because current fact_sdn_address.country_iso values were reported as all empty/type-mismatched in the materialize caveat."
+
+  - id: ofac_program_tag_definitions_stage1_20260708
+    name: OFAC Program Tag Definitions stage1-derived dim_program source
+    layer: reference
+    official_url: https://ofac.treasury.gov/specially-designated-nationals-list-sdn-list/program-tag-definitions-for-ofac-sanctions-lists
+    license: unverified
+    caveat: >
+      Stage1 final materialized dim_program from the observed
+      program_code universe and cross-checked semantics against the
+      OFAC Program Tag Definitions page. Local shell DNS failed during
+      collection, so the page was not downloaded into the workspace in
+      this pass; the table should be treated as an audit-derived
+      reference, not a complete authoritative OFAC tag registry.
+    description: >
+      135-row program reference table produced by the stage1 final
+      audit so downstream FK probes have a concrete parent table for
+      observed scenario program_code values.
+    acquisition_mode: audit_materialization
+    artifact_format: csv
+    cadence: snapshot
+    refresh_strategy: manual
+    priority: medium
+    time_scope: {start: 2026-07, end: 2026-07, last_extracted: '2026-07-08'}
+    entities: [program]
+    join_keys: [program_code]
+    join_strength: weak
+    supports_tables: [dim_program]
+    outputs:
+      - output/datasets/reference/tables/dim_program/dim_program.csv
+      - output/datasets/reference/tables/dim_program/dim_program.parquet
+    script: unverified
+    implementation_status: implemented
+    notes:
+      - "Manifest record: output/datasets/reference/_manifest.jsonl slice_key=dim_program_stage1_final."
+      - "Row count: 135. FAQ-category labels remain marked as faq_category rather than forced into OFAC program tags."
+
+  - id: ofac_enforcement_violation_stage1_extract_20260708
+    name: Stage1 extracted OFAC enforcement violation detail
+    layer: enforcement_settlement
+    official_url: https://ofac.treasury.gov/civil-penalties-and-enforcement-information
+    license: unverified
+    caveat: >
+      Partial audit-derived extraction from cached official OFAC
+      enforcement pages and per-case PDFs. Rows are produced only where
+      CFR/program evidence was identifiable by the stage1 extraction;
+      cases without identifiable program evidence are omitted. This is
+      not a complete per-violation legal finding corpus.
+    description: >
+      218-row fact_enforcement_violation table materialized by the
+      stage1 final audit from archived OFAC enforcement materials.
+    acquisition_mode: derived_from_cached_documents
+    artifact_format: csv
+    cadence: snapshot
+    refresh_strategy: manual
+    priority: medium
+    time_scope: {start: 2015, end: 2025, last_extracted: '2026-07-08'}
+    entities: [enforcement_case, enforcement_violation, program]
+    join_keys: [case_id, violation_seq, program_code]
+    join_strength: moderate
+    supports_tables: [fact_enforcement_violation]
+    outputs:
+      - output/datasets/enforcement_settlement/tables/fact_enforcement_violation/fact_enforcement_violation.csv
+      - output/datasets/enforcement_settlement/tables/fact_enforcement_violation/fact_enforcement_violation.parquet
+    script: unverified
+    implementation_status: implemented
+    notes:
+      - "Manifest record: output/datasets/enforcement_settlement/_manifest.jsonl slice_key=fact_enforcement_violation_stage1_final."
+      - "Source coverage follows cached OFAC enforcement collection, 2015-2025; 2026 enforcement page was recorded as http_404 in the base manifest."

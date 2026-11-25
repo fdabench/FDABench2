@@ -1,0 +1,191 @@
+{
+ "det": [
+  {
+   "field": "positions",
+   "check": "numeric_tolerance",
+   "expected": 502000,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "scope_exclusions",
+   "check": "list_exact",
+   "expected": [
+    "internal transfers, promotions or demotions, or recall from layoffs",
+    "start dates more than 30 days in the future",
+    "employees have been hired but the employees have not yet reported for work",
+    "temporary help agencies, employee leasing companies, outside contractors, or consultants"
+   ],
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/openings_brief.csv",
+   "format": "csv",
+   "schema": {
+    "period": "string",
+    "geography": "string",
+    "industry": "string",
+    "seasonal_adjustment": "string",
+    "measure": "string",
+    "published_openings_level": "number",
+    "positions": "number",
+    "unit": "string",
+    "series_id": "string",
+    "source_file": "string"
+   },
+   "row_count": 1,
+   "key_cols": [
+    "period",
+    "series_id"
+   ],
+   "float_round": 0,
+   "canonical_sha256": "60ccbbbad6bda2ba1a897659a61213e0d6fcccec04789d49c7341d80b139473e",
+   "cell_probes": [
+    {
+     "key": {
+      "period": "2024-12",
+      "series_id": "JTS000000360000000JOL"
+     },
+     "column": "published_openings_level",
+     "expected": 502
+    },
+    {
+     "key": {
+      "period": "2024-12",
+      "series_id": "JTS000000360000000JOL"
+     },
+     "column": "positions",
+     "expected": 502000
+    },
+    {
+     "key": {
+      "period": "2024-12",
+      "series_id": "JTS000000360000000JOL"
+     },
+     "column": "geography",
+     "expected": "New York"
+    },
+    {
+     "key": {
+      "period": "2024-12",
+      "series_id": "JTS000000360000000JOL"
+     },
+     "column": "seasonal_adjustment",
+     "expected": "Seasonally Adjusted"
+    },
+    {
+     "key": {
+      "period": "2024-12",
+      "series_id": "JTS000000360000000JOL"
+     },
+     "column": "measure",
+     "expected": "Job openings"
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT COUNT(*) FROM artifact",
+     "expected": 1
+    },
+    {
+     "sql": "SELECT positions - published_openings_level * 1000 FROM artifact",
+     "expected": 0
+    },
+    {
+     "sql": "SELECT COUNT(*) FROM artifact WHERE measure = 'Job openings' AND seasonal_adjustment = 'Seasonally Adjusted'",
+     "expected": 1
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "published_openings_level",
+   "check": "numeric_tolerance",
+   "expected": 502.0,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.trap.jolts_level_unit_scale",
+   "ku_id": "ny_labor_market.b.jolts_level_thousands",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "positions",
+    "value": 502,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "positions": 502000,
+   "scope_exclusions": [
+    "internal transfers, promotions or demotions, or recall from layoffs",
+    "start dates more than 30 days in the future",
+    "employees have been hired but the employees have not yet reported for work",
+    "temporary help agencies, employee leasing companies, outside contractors, or consultants"
+   ],
+   "published_openings_level": 502.0
+  },
+  "cross_check": "agree:handbook exclusions and parquet/warehouse December level",
+  "fingerprints": {
+   "december_source_rows": {
+    "context": "December rows",
+    "correct": 2,
+    "naive": 1,
+    "tol": 0
+   },
+   "deduplicated_opening_records": {
+    "context": "opening records",
+    "correct": 1,
+    "naive": 2,
+    "tol": 0
+   },
+   "duplicate_source_rows": {
+    "context": "duplicate rows",
+    "correct": 1,
+    "naive": 0,
+    "tol": 0
+   },
+   "openings_positions": {
+    "context": "positions",
+    "correct": 502000,
+    "naive": 502,
+    "tol": 0
+   },
+   "positions_scale_factor": {
+    "context": "positions",
+    "correct": 1000,
+    "naive": 1,
+    "tol": 0
+   },
+   "raw_openings_thousands": {
+    "context": "thousand openings",
+    "correct": 502.0,
+    "naive": null,
+    "tol": 0
+   },
+   "scope_exclusion_count": {
+    "context": "exclusions",
+    "correct": 4,
+    "naive": 0,
+    "tol": 0
+   },
+   "warehouse_positions": {
+    "context": "warehouse positions",
+    "correct": 502000,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

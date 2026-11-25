@@ -1,0 +1,64 @@
+{
+ "task_id": "us_aviation_ops.g8r_av-jit-02_r1",
+ "title": "ATL January 2024 airport weather and arrival performance review",
+ "type": "report",
+ "persona_context": "You are an aviation operations analyst preparing an airport performance pack for the network operations team.",
+ "question": "Network operations needs a complete airport-month review for ATL in January 2024. Report traffic, arrival reliability, local weather, precipitation activity, hourly coverage, and leading report formats with shares.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "eligible_arrivals": {
+     "type": "number",
+     "desc": "Usable arrivals for the reliability summary."
+    },
+    "exactly_15_count": {
+     "type": "number",
+     "desc": "Arrivals at the specified delay point."
+    },
+    "flight_rows": {
+     "type": "number",
+     "desc": "All flight rows in the airport-month slice."
+    },
+    "precipitation_event_rate": {
+     "type": "number",
+     "desc": "Share of weather observations marked as precipitation."
+    },
+    "strict_on_time_rate": {
+     "type": "number",
+     "desc": "Share meeting the punctuality standard."
+    },
+    "top_weather_report_types": {
+     "type": "array",
+     "desc": "Leading report formats with counts and shares. Each item carries the keys observation_rows, report_type, share.",
+     "item_fields": {
+      "observation_rows": {
+       "type": "number",
+       "desc": "Observation rows of the item."
+      },
+      "report_type": {
+       "type": "string",
+       "desc": "Report type of the item."
+      },
+      "share": {
+       "type": "number",
+       "desc": "Share of the item."
+      }
+     }
+    },
+    "weather_observation_rows": {
+     "type": "number",
+     "desc": "Weather observations in the airport-month slice."
+    },
+    "weather_unique_hours": {
+     "type": "number",
+     "desc": "Hourly coverage represented by weather observations."
+    }
+   }
+  }
+ }
+}

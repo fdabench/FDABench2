@@ -1,0 +1,62 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_sdn_program_designation",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_program_designation\" VALUES ('9548', 'HRIT-SY', '2026-04-30', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "HRIT-SY": [
+    1.0,
+    2.0
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_sdn_program_designation",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_program_designation\" VALUES ('9548', 'UHRPA', '2026-04-30', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "UHRPA": [
+    1.0,
+    2.0
+   ]
+  }
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_sdn_entity",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('100601095367', '2026-04-30', 'MAESAI K.D.P. COMPANY LTD.', 'entity', '', '', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    18898.0,
+    18899.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_sdn_entity",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('100601095367', '2026-04-30', 'MAESAI K.D.P. COMPANY LTD.', 'entity', '', '', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    18898.0,
+    18899.0
+   ]
+  }
+ }
+]

@@ -1,0 +1,93 @@
+{
+ "det": [
+  {
+   "field": "classified_trips",
+   "check": "numeric_tolerance",
+   "expected": 3184606,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "standard_trips",
+   "check": "numeric_tolerance",
+   "expected": 3021866,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "standard_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 94.889792,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "rollout_decision",
+   "check": "field_equals",
+   "expected": "Proceed",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t2.naive_classified_trips",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "classified_trips",
+    "value": 3228594,
+    "atol": 0
+   },
+   "fingerprint_ref": "classified_trips",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t2.naive_standard_share_pct",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "standard_share_pct",
+    "value": 93.596965,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "standard_share_pct",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t2.naive_rollout_decision",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "rollout_decision",
+    "value": "Hold",
+    "atol": 0
+   },
+   "fingerprint_ref": "rollout_decision",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "classified_trips": 3184606,
+   "rollout_decision": "Proceed",
+   "standard_share_pct": 94.889792,
+   "standard_trips": 3021866
+  }
+ }
+}

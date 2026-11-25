@@ -1,0 +1,68 @@
+{
+ "task_id": "us_power_sector.g8f_pw-r1-04_near",
+ "title": "PacifiCorp 2020 plant-capacity reconciliation",
+ "type": "audit",
+ "persona_context": "You are a utility-data auditor preparing a plant portfolio tie-out for regulatory review.",
+ "question": "The regulatory team is checking PacifiCorp's 2020 plant portfolio before a filing refresh. Reconcile the source records into a defensible capacity rollup, preserve the unreconciled comparison, and quantify the duplicate-record follow-up for the review packet.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "identity_year_count": {
+     "type": "number",
+     "unit": "identity-years",
+     "rounding": "integer",
+     "desc": "Distinct plant identities retained for utility 303 in reporting year 2020."
+    },
+    "duplicate_identity_years": {
+     "type": "number",
+     "unit": "groups",
+     "rounding": "integer",
+     "desc": "Retained identities represented by more than one source record."
+    },
+    "raw_source_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "All source records for utility 303 in reporting year 2020 before identity reconciliation."
+    },
+    "raw_capacity_mw": {
+     "type": "number",
+     "unit": "MW",
+     "rounding": "3 decimals",
+     "desc": "Capacity sum over that same unreconciled source population."
+    },
+    "reconciled_capacity_mw": {
+     "type": "number",
+     "unit": "MW",
+     "rounding": "3 decimals",
+     "desc": "Capacity retained for utility 303's 2020 plant portfolio."
+    },
+    "additional_source_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Additional source records in the 2020 portfolio review."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

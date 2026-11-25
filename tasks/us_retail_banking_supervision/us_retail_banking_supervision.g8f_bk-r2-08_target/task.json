@@ -1,0 +1,90 @@
+{
+ "task_id": "us_retail_banking_supervision.g8f_bk-r2-08_target",
+ "title": "Reconcile 2024 complaint coverage before release",
+ "type": "audit",
+ "persona_context": "You are a consumer-finance supervision analytics lead preparing a complaint coverage memo.",
+ "question": "The 2024 complaint dashboard is awaiting sign-off. Reconcile complaint rows to the state directory, show the matched and residual geography populations, assess dispute-response completeness within each population, and state whether the resulting dispute KPI is fit for release.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "coverage_rows": {
+     "type": "list",
+     "desc": "Rows ordered with matched geography before residual geography; each row summarizes complaint volume, distinct state-code coverage, and usable and unavailable dispute-response counts.",
+     "unit": "coverage rows",
+     "rounding": "integer",
+     "items": {
+      "type": "object",
+      "properties": {
+       "coverage_group": {
+        "type": "string",
+        "description": "Whether the complaint population matched the reference state directory or remained residual."
+       },
+       "complaint_rows": {
+        "type": "number",
+        "description": "Complaint rows in this geography population."
+       },
+       "state_code_count": {
+        "type": "number",
+        "description": "Distinct state codes represented in this population."
+       },
+       "unavailable_response_rows": {
+        "type": "number",
+        "description": "Rows without a usable dispute response."
+       },
+       "eligible_response_rows": {
+        "type": "number",
+        "description": "Rows with a usable Yes or No dispute response."
+       }
+      }
+     }
+    },
+    "matched_complaints": {
+     "type": "number",
+     "desc": "Number of 2024 complaint rows that match the state directory by state code.",
+     "unit": "complaints"
+    },
+    "unmatched_complaints": {
+     "type": "number",
+     "desc": "Number of 2024 complaint rows with no matching state-directory code.",
+     "unit": "complaints"
+    },
+    "unmatched_state_codes": {
+     "type": "number",
+     "desc": "Number of distinct 2024 complaint state codes without a state-directory match.",
+     "unit": "state codes"
+    },
+    "eligible_rate": {
+     "type": "number",
+     "desc": "Substantive Yes-or-No dispute responses divided by all 2024 complaint rows, rounded to six decimals.",
+     "unit": "fraction",
+     "rounding": "six decimals"
+    },
+    "release_decision": {
+     "type": "string",
+     "allowed_values": [
+      "publish",
+      "do not publish"
+     ],
+     "desc": "Whether the dispute KPI has enough substantive response coverage for release.",
+     "unit": "decision"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

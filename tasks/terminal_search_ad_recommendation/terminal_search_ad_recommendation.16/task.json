@@ -1,0 +1,76 @@
+{
+ "task_id": "terminal_search_ad_recommendation.16",
+ "title": "Separate sports click performance from audience reach",
+ "type": "analyze",
+ "persona_context": "The sports editor wants to know whether MIND engagement reflects broad audience participation or repeated clicks from the same readers.",
+ "question": "The sports editor wants to know whether MIND engagement reflects broad audience participation or repeated clicks from the same readers. Measure sports click-through performance and the share of exposed readers who clicked, with the supporting populations needed to reconcile both measures. Use the captured sample and explain how article records and reading history affect the calculation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "impression_rows": {
+     "type": "number",
+     "desc": "Delivered sports impression-candidate rows used as exposure for CTR.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "current_clicks": {
+     "type": "number",
+     "desc": "Positive current click outcomes among those sports impression rows.",
+     "unit": "clicks",
+     "rounding": "integer"
+    },
+    "click_through_rate": {
+     "type": "number",
+     "desc": "Current sports clicks divided by sports impression rows.",
+     "unit": "rate",
+     "rounding": "5 decimal places"
+    },
+    "exposed_users": {
+     "type": "number",
+     "desc": "Distinct users with at least one sports impression in the captured sample.",
+     "unit": "users",
+     "rounding": "integer"
+    },
+    "clicked_users": {
+     "type": "number",
+     "desc": "Distinct exposed users with at least one positive current sports click.",
+     "unit": "users",
+     "rounding": "integer"
+    },
+    "repeat_click_users": {
+     "type": "number",
+     "desc": "Distinct sports-exposed users with more than one positive current click.",
+     "unit": "users",
+     "rounding": "integer"
+    },
+    "clicking_user_share": {
+     "type": "number",
+     "desc": "Clicked users divided by exposed users, counting a person once in each population.",
+     "unit": "rate",
+     "rounding": "5 decimal places"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 7,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 7
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,184 @@
+{
+ "card_id": "us_automotive_quality_supply_chain__tsb_distinct_communication",
+ "space": "us_automotive_quality_supply_chain",
+ "key_cols": [
+  "make"
+ ],
+ "metric": {
+  "name": "distinct_manufacturer_communications_per_make",
+  "description": "Number of distinct manufacturer communications (Technical Service Bulletins / documents) identified by nhtsa_id_number. For a make row, the value is how many distinct communications reference that make; a communication covering several makes is counted once under each of them. For the added row with make = 'ALL', the value is how many distinct communications exist in the whole archive, each counted exactly once regardless of how many makes or products it covers. The output has the columns make and value; value is the integer count delivered as a DOUBLE.",
+  "unit": "communications (count of distinct nhtsa_id_number values)",
+  "grain": [
+   {
+    "column": "make",
+    "meaning": "One output row per distinct make, derived from fact_manufacturer_communication.make by removing leading/trailing spaces and uppercasing, so casing/spacing variants of the same manufacturer collapse into one make. A make gets a row only if it is non-NULL and not the empty string '' after this normalization; makes that are NULL, blank, or spaces-only in the source produce no row. One extra row with the literal make = 'ALL' is appended (UNION ALL) after the per-make rows, holding the archive-wide total computed over every communication with a usable ID and with no make filter applied."
+   }
+  ],
+  "tables": [
+   "fact_manufacturer_communication"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "A communication is identified by its NHTSA ID number with leading and trailing spaces removed; IDs are compared in this trimmed form, so ' ABC' and 'ABC' are the same communication. Any row whose nhtsa_id_number is NULL, or whose trimmed ID is the empty string '', is discarded before any counting and contributes nothing anywhere: not to any make row and not to the 'ALL' row. The table fact_manufacturer_communication is read in full, with no other filters, no joins, and no date, model, or component conditions.",
+   "misreading": "An analyst unaware of this would keep blank or missing IDs and count their rows as communications (often one per product), or park them in an 'Unknown'/'(blank)' bucket, inflating every per-make value and the 'ALL' total.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The metric counts communications, not file rows. fact_manufacturer_communication is a flat file holding one record per TSB/Document ID per product (Make, Model, Model Year), so the same communication is repeated across its product/component rows. Rows are first collapsed to one row per distinct pair of nhtsa_id_number and make, and the value counts distinct nhtsa_id_number values, never rows. A communication therefore contributes exactly 1 to a given make no matter how many product/component rows repeat it there, and a communication that appears under several makes contributes 1 to each of those makes.",
+   "misreading": "An analyst would plausibly count raw rows (one per product or model year) or count distinct combinations of nhtsa_id_number and model, inflating the metric by the number of products each communication covers, or would assume a communication spanning several makes must be assigned to only one of them.",
+   "sites": [
+    "s3",
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Make attribution comes solely from the column make of fact_manufacturer_communication on the same row as the communication ID; no model, component, or external vehicle lookup is used. The reported make is that source value with leading/trailing spaces removed and uppercased, so 'ford', 'Ford ', and 'FORD' all become the single make 'FORD' and their counts are combined.",
+   "misreading": "An analyst would plausibly report the make exactly as it appears in the file, splitting one manufacturer's total across 'Ford', 'FORD ', etc., or would derive the make from the model name or a joined vehicle dimension, changing which communications land in each make bucket.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The make-validity filter applies only to the per-make breakdown, never to the total. In the breakdown, a communication whose normalized make is NULL or the empty string '' (source make NULL, blank, or spaces-only) is excluded and appears under no make. The 'ALL' row is computed over all rows with a usable ID and no make condition, so it still counts communications that have no usable make. As a result the per-make values never reconcile to 'ALL': their sum can be lower (no-make communications are only in 'ALL') or higher (a multi-make communication is counted once under each make but only once in 'ALL').",
+   "misreading": "An analyst would plausibly add a blank/'Unknown' make row to the output, or assume 'ALL' equals the sum of the per-make rows and try to force a reconciliation, wrongly concluding that communications are missing or double-counted.",
+   "sites": [
+    "s4",
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT nhtsa_id_number IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m07"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "TRIM(nhtsa_id_number) <> ''",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT make IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m08"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "make <> ''",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "COUNT(DISTINCT nhtsa_id_number)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_manufacturer_communication.make",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

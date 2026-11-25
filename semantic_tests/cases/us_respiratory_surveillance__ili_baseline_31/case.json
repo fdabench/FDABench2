@@ -1,0 +1,20 @@
+{
+ "case_id": "us_respiratory_surveillance__ili_baseline_31",
+ "space": "us_respiratory_surveillance",
+ "def_id": "us_respiratory_surveillance.doc.ili_baseline_31",
+ "rule": "Weeks of elevated national influenza-like illness are counted against CDC's national ILI baseline of 3.1% (strictly above), not the 2.0% low-activity threshold, using the latest publication issue of each week.",
+ "quote": "During the 2025-2026 influenza season, the national baseline is 3.1%.",
+ "doc_path": "output/documents/methodology/respiratory_data_methodology/raw/ilinet_overview.html",
+ "db": "${DATA_ROOT}/us_respiratory_surveillance/output/duckdb/us_respiratory_surveillance.duckdb",
+ "tables": [
+  "fact_ili_weekly"
+ ],
+ "key_cols": [
+  "mmwr_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The baseline is a season-specific number stated only in CDC methodology; any 'weeks above baseline' count over fact_ili_weekly depends on it, and an analyst using the familiar 2.0% threshold gets materially different counts (103 vs 53 over the series)."
+ },
+ "definition": "For the 2025-2026 season CDC's national ILI baseline is 3.1%, rather than the 2.0% low-activity threshold."
+}

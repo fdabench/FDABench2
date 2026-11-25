@@ -1,0 +1,841 @@
+scenario_id: us_retail_banking_supervision
+sources:
+- id: cfpb_complaints
+  name: CFPB Consumer Complaint Database
+  layer: complaint_event
+  official_url: https://www.consumerfinance.gov/data-research/consumer-complaints/
+  description: 'Every formal consumer complaint received by CFPB about a consumer
+    financial product or service. Public since 2011-12; daily refresh; free bulk CSV
+    + JSON. Bulk CSV at https://files.consumerfinance.gov/ccdb/complaints.csv.zip
+    is the authoritative download. Captured as monthly snapshots; trailing 12 months
+    refreshed each run to absorb CFPB''s post-hoc redaction edits.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - consumer_complaint
+  - company
+  - geography_state
+  join_keys:
+  - complaint_id
+  - company_name
+  - state
+  - date_received
+  join_strength: strong
+  supports_tables:
+  - fact_cfpb_complaint
+  - dim_complaint_taxonomy_version
+  outputs:
+  - output/datasets/complaint_event/cfpb_complaints/
+  script: scripts/fetch_cfpb_complaints.py
+  implementation_status: ok
+  companion_docs:
+  - url: https://cfpb.github.io/api/ccdb/
+    kind: schema
+    reason: API field reference + product/issue taxonomy + version history
+  - url: https://files.consumerfinance.gov/ccdb/dataset/fields.csv
+    kind: schema
+    reason: field manifest
+  parse_audit: required
+  notes: 'P3/P4-relevant: CFPB product/issue taxonomy revised ~2017 and ~2023; labels
+    appear and disappear across the boundaries.
+
+    '
+- id: ecfr_12cfr_consumer
+  name: 12 CFR consumer-finance Parts — historical versions via eCFR
+  layer: regulation
+  official_url: https://www.ecfr.gov/api/versioner/v1/
+  description: 'Every effective-dated version of 12 CFR Parts 1002 (Reg B / ECOA),
+    1005 (Reg E / EFTA), 1006 (Reg F / FDCPA), 1016 (Reg P / Privacy), 1022 (Reg V
+    / FCRA), 1026 (Reg Z / TILA — non-mortgage subset), 1030 (Reg DD / TISA), 1090
+    (CFPB Larger Participants), plus Reg CC (12 CFR Part 229, FRB) within the time
+    window. Each version has explicit valid_from / valid_to from the eCFR API. Reg
+    X 1024 (RESPA) and the mortgage-specific portions of Reg Z 1026 are out of scope.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - regulation_version
+  - cfr_part
+  join_keys:
+  - title_chapter_part
+  - effective_date
+  join_strength: strong
+  supports_tables:
+  - dim_regulation_version
+  - fact_regulation_version_diff
+  outputs:
+  - output/datasets/regulation/ecfr_12cfr/
+  - output/documents/regulation/ecfr_12cfr/
+  script: scripts/fetch_ecfr_12cfr.py
+  implementation_status: ok
+  companion_docs:
+  - url: https://www.ecfr.gov/reader-aids/ecfr-developer-resources/rest-api-interactive-documentation
+    kind: schema
+    reason: API operation reference
+  notes: 'Walker: /api/versioner/v1/titles.json → list of effective dates per Title
+    12 → /api/versioner/v1/full/{date}/title-12.xml?part=N to fetch part-N at that
+    date. Cache each (part, effective_date) pair.
+
+    '
+- id: cfpb_rules_fr
+  name: CFPB Final Rules from Federal Register
+  layer: regulation
+  official_url: https://www.federalregister.gov/api/v1/documents
+  description: 'All Federal Register documents where agency = "consumer-financial-
+    protection-bureau" and type ∈ {Rule, Proposed Rule, Notice}, 2018-01 → 2026-04.
+    Each has effective_date, document_number, publication_date, agency, action, abstract,
+    and a PDF URL.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - federal_register_notice
+  - regulation_version
+  join_keys:
+  - document_number
+  - effective_date
+  - cfr_references
+  join_strength: strong
+  supports_tables:
+  - fact_federal_register_notice
+  - dim_regulation_version
+  outputs:
+  - output/datasets/regulation/cfpb_rules_fr/
+  - output/documents/regulation/cfpb_rules_fr/
+  script: scripts/fetch_cfpb_rules_fr.py
+  implementation_status: ok
+  companion_docs:
+  - url: https://www.federalregister.gov/developers/api/v1
+    kind: schema
+    reason: FR API documentation
+  parse_audit: required
+- id: cfpb_enforcement_actions
+  name: CFPB Enforcement Actions (consent orders + civil actions)
+  layer: enforcement_action
+  official_url: https://www.consumerfinance.gov/enforcement/actions/
+  description: 'Every CFPB-filed enforcement action 2012-present, with company, action
+    date, summary, regulation cited, consent order PDF, and amendments. Indexed via
+    consumerfinance.gov enforcement page; leaves are PDFs.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: pdf
+  cadence: monthly
+  refresh_strategy: append
+  priority: high
+  index_max_leaves: 1000
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - enforcement_action
+  - company
+  - regulation_version
+  join_keys:
+  - action_id
+  - company_name
+  - filed_date
+  join_strength: strong
+  supports_tables:
+  - fact_cfpb_enforcement_action
+  - dim_company
+  outputs:
+  - output/datasets/enforcement_action/cfpb_enforcement/
+  - output/documents/enforcement_action/cfpb_enforcement/
+  script: scripts/fetch_cfpb_enforcement.py
+  implementation_status: ok
+- id: cfpb_supervisory_highlights
+  name: CFPB Supervisory Highlights (semi-annual)
+  layer: supervisory_doc
+  official_url: https://www.consumerfinance.gov/data-research/research-reports/
+  description: 'Semi-annual narrative supervisory findings from CFPB examinations.
+    Identifies emerging issues; coins terms; supersedes earlier issues. ~2 issues
+    per year, PDF artifacts.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: append
+  priority: high
+  index_max_leaves: 40
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - supervisory_finding
+  - regulation_version
+  join_keys:
+  - issue_number
+  - publication_date
+  join_strength: moderate
+  supports_tables:
+  - fact_supervisory_finding
+  outputs:
+  - output/datasets/supervisory_doc/cfpb_supervisory_highlights/
+  - output/documents/supervisory_doc/cfpb_supervisory_highlights/
+  script: scripts/fetch_cfpb_supervisory_highlights.py
+  implementation_status: ok
+- id: cfpb_advisory_opinions
+  name: CFPB Advisory Opinions + Director's Policy Statements
+  layer: supervisory_doc
+  official_url: https://www.consumerfinance.gov/rules-policy/advisory-opinions/
+  description: 'Formal interpretive guidance, including 2022 UDAAP Discrimination
+    Statement, 2023 abusive-acts advisory, junk-fee advisory, NSF advisory, FCRA advisory
+    opinions. Each carries effective_date and supersedes earlier prose.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: append
+  priority: high
+  index_max_leaves: 100
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - supervisory_finding
+  - regulation_version
+  join_keys:
+  - advisory_id
+  - effective_date
+  join_strength: moderate
+  supports_tables:
+  - fact_supervisory_finding
+  outputs:
+  - output/datasets/supervisory_doc/cfpb_advisory_opinions/
+  - output/documents/supervisory_doc/cfpb_advisory_opinions/
+  script: scripts/fetch_cfpb_advisory_opinions.py
+  implementation_status: ok
+- id: fdic_enforcement
+  name: FDIC Enforcement Decisions and Orders
+  layer: enforcement_action
+  official_url: https://orders.fdic.gov/s/searchform
+  description: 'Every formal FDIC enforcement order, civil money penalty, and removal/prohibition
+    order. Salesforce-hosted React search front + per-order PDF leaves; fetch via
+    underlying Lightning REST endpoint or Wayback fallback. ~3000-4000 orders 2018-2026.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: pdf
+  cadence: monthly
+  refresh_strategy: append
+  priority: high
+  index_max_leaves: 5000
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - enforcement_action
+  - bank_institution
+  join_keys:
+  - order_id
+  - cert
+  - issued_date
+  join_strength: strong
+  supports_tables:
+  - fact_fdic_enforcement_action
+  - dim_bank_institution
+  outputs:
+  - output/datasets/enforcement_action/fdic_enforcement/
+  - output/documents/enforcement_action/fdic_enforcement/
+  script: scripts/fetch_fdic_enforcement.py
+  implementation_status: skipped
+  notes: 'P6-relevant: individual prohibition orders name specific bank employees
+    barred from banking. PII surface, public. Skipped in bootstrap after documented
+    fallback ladder; CFPB, OCC, Fed, and NY DFS remain as authority overlays.'
+  skip_reason: access_blocked
+  skip_reason_detail: orders.fdic.gov is a Salesforce Lightning shell behind per-session
+    access controls; fallback ladder rungs 1-7 were walked and no public PDF archive
+    was recoverable.
+  skip_probed_at: '2026-05-15T05:48:46.460232+00:00'
+- id: occ_enforcement
+  name: OCC Enforcement Actions Search
+  layer: enforcement_action
+  official_url: https://apps.occ.gov/EASearch/
+  description: 'Every OCC enforcement action against national banks and federal savings
+    associations. Searchable; per-action PDF orders.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: pdf
+  cadence: monthly
+  refresh_strategy: append
+  priority: high
+  index_max_leaves: 2500
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - enforcement_action
+  - bank_institution
+  join_keys:
+  - action_id
+  - charter_number
+  - issued_date
+  join_strength: strong
+  supports_tables:
+  - fact_occ_enforcement_action
+  - dim_bank_institution
+  outputs:
+  - output/datasets/enforcement_action/occ_enforcement/
+  - output/documents/enforcement_action/occ_enforcement/
+  script: scripts/fetch_occ_enforcement.py
+  implementation_status: ok
+- id: fed_enforcement
+  name: Federal Reserve Enforcement Actions
+  layer: enforcement_action
+  official_url: https://www.federalreserve.gov/supervisionreg/enforcement-actions.htm
+  description: 'Federal Reserve enforcement actions on state member banks and BHCs.
+    HTML index by year; PDF orders.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: pdf
+  cadence: yearly
+  refresh_strategy: append
+  priority: medium
+  index_max_leaves: 1500
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - enforcement_action
+  - bank_holding_co
+  join_keys:
+  - action_id
+  - rssd_id
+  - filed_date
+  join_strength: strong
+  supports_tables:
+  - fact_fed_enforcement_action
+  - dim_bank_institution
+  outputs:
+  - output/datasets/enforcement_action/fed_enforcement/
+  - output/documents/enforcement_action/fed_enforcement/
+  script: scripts/fetch_fed_enforcement.py
+  implementation_status: ok
+- id: ny_dfs_actions
+  name: New York Department of Financial Services — press releases + enforcement orders
+  layer: enforcement_action
+  official_url: https://www.dfs.ny.gov/reports_and_publications/press_releases
+  description: 'NY DFS is the most active US state banking supervisor. Captures banking-related
+    press releases (filter by keywords: bank, deposit, collection, credit, Zelle,
+    overdraft, fraud, BSA, AML, Part 500) plus the per-action consent-order PDFs.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: monthly
+  refresh_strategy: append
+  priority: high
+  index_max_leaves: 600
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - ny_dfs_action
+  - company
+  - bank_institution
+  join_keys:
+  - dfs_action_id
+  - issued_date
+  join_strength: moderate
+  supports_tables:
+  - fact_ny_dfs_action
+  outputs:
+  - output/datasets/enforcement_action/ny_dfs_actions/
+  - output/documents/enforcement_action/ny_dfs_actions/
+  script: scripts/fetch_ny_dfs_actions.py
+  implementation_status: ok
+  notes: 'Only state-level source in this scenario; depth-over-breadth. Captures NY
+    GBL § 349 and § 600-series state-law-flavored enforcement that overlaps federal
+    CFPB/OCC actions.
+
+    '
+- id: scotus_cfpb_v_cfsa
+  name: Supreme Court — CFPB v. CFSA decision (2024)
+  layer: judicial_opinion
+  official_url: https://www.supremecourt.gov/opinions/23pdf/22-448_o7jp.pdf
+  description: 'The 2024 SCOTUS opinion upholding CFPB funding structure. Includes
+    the underlying 5th Circuit decision and dissents.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2024-05
+    end: 2024-05
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - judicial_opinion
+  join_keys:
+  - case_number
+  join_strength: moderate
+  supports_tables:
+  - fact_judicial_opinion
+  outputs:
+  - output/documents/judicial_opinion/scotus_cfpb_v_cfsa/
+  script: scripts/fetch_scotus_cfpb_v_cfsa.py
+  implementation_status: ok
+- id: credit_card_court_filings
+  name: Credit-card Late-Fee Rule court filings (ND-TX + 5th Circuit + SCOTUS)
+  layer: judicial_opinion
+  official_url: https://www.courtlistener.com/docket/?q=Chamber+of+Commerce+v.+CFPB+Late+Fee
+  description: Court orders in Chamber of Commerce v. CFPB (Northern District of Texas),
+    5th Circuit appeals, and any SCOTUS petitions on the 2024 Credit Card Late Fee
+    Final Rule. Includes the 2024-05-10 preliminary injunction and all subsequent
+    rulings. Fetched via courtlistener.com free API. Public U.S. Chamber case-document
+    archive captured as the no-auth source of record; CourtListener remains optional
+    when CL_API_TOKEN is available.
+  acquisition_mode: index_then_leaves
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: append
+  priority: high
+  index_max_leaves: 100
+  time_scope:
+    start: 2024-03
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - judicial_opinion
+  join_keys:
+  - case_number
+  - docket_number
+  - filed_date
+  join_strength: strong
+  supports_tables:
+  - fact_judicial_opinion
+  outputs:
+  - output/datasets/judicial_opinion/credit_card_late_fee_litigation/
+  - output/documents/judicial_opinion/credit_card_late_fee_litigation/
+  script: scripts/fetch_credit_card_court_filings.py
+  implementation_status: ok
+- id: fdic_consumer_compliance_manual
+  name: FDIC Consumer Compliance Examination Manual
+  layer: supervisory_doc
+  official_url: https://www.fdic.gov/resources/supervision-and-examinations/consumer-compliance-examination-manual/
+  description: FDIC examiner-side definitions of consumer-finance terms. Updated annually
+    with explicit revision history. Carries an authority layer parallel to the CFPB
+    rule layer — used in P2 cases. Current FDIC manual is HTML-first; section HTML
+    pages are archived instead of stale PDF chapter paths.
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: medium
+  index_max_leaves: 60
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - examiner_manual_section
+  join_keys:
+  - manual_section_id
+  - revision_date
+  join_strength: moderate
+  supports_tables:
+  - fact_examiner_manual_section
+  outputs:
+  - output/datasets/supervisory_doc/fdic_consumer_compliance_manual/
+  - output/documents/supervisory_doc/fdic_consumer_compliance_manual/
+  script: scripts/fetch_fdic_consumer_compliance_manual.py
+  implementation_status: ok
+- id: fdic_qbp
+  name: FDIC Quarterly Banking Profile
+  layer: industry_context
+  official_url: https://www.fdic.gov/analysis/quarterly-banking-profile/
+  description: 'FDIC''s industry commentary. Quarterly aggregate metrics across all
+    FDIC-insured institutions + narrative discussion. PDF + structured CSV tables.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: pdf
+  cadence: quarterly
+  refresh_strategy: append
+  priority: low
+  index_max_leaves: 80
+  time_scope:
+    start: 2018-Q1
+    end: 2026-Q1
+    last_extracted: '2026-05-15T05:48:46.460232+00:00'
+  entities:
+  - industry_context
+  join_keys:
+  - quarter
+  join_strength: weak
+  supports_tables:
+  - fact_industry_aggregate
+  outputs:
+  - output/datasets/industry_context/fdic_qbp/
+  - output/documents/industry_context/fdic_qbp/
+  script: scripts/fetch_fdic_qbp.py
+  implementation_status: ok
+  notes: 'Weak join by design: QBP is industry aggregate context only; it does not
+    join to bank- or complaint-level facts except by broad quarter.'
+
+- id: fdic_financials
+  name: FDIC Financial Data API - per-bank quarterly financials
+  layer: bank_financials
+  official_url: https://banks.data.fdic.gov/docs/
+  description: 'Structured JSON (no key) of per-bank quarterly financials: assets, deposits, net income, noninterest income, ROA/ROE, net interest margin, equity, employees. Numeric backbone joined to dim_bank_institution by CERT/charter.'
+  acquisition_mode: structured_download
+  artifact_format: json
+  cadence: quarterly
+  refresh_strategy: append_new_quarter
+  priority: high
+  time_scope: {start: 2018-01, end: 2026-03, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [bank_institution]
+  join_keys: [cert, name]
+  join_strength: strong
+  supports_tables: [fact_fdic_financials_quarterly]
+  outputs: [output/datasets/bank_financials/raw/, output/datasets/bank_financials/tables/]
+  script: scripts/fetch_bank_financials.py
+  implementation_status: implemented
+  notes: 'Service-charge subline (RIAD4080/overdraft/NSF) not in this endpoint - FFIEC CDR follow-up; NONII covers noninterest income.'
+- id: fred_banking_series
+  name: FRED banking macro series (delinquency / charge-off / consumer credit)
+  layer: bank_financials
+  official_url: https://fred.stlouisfed.org/
+  description: 'No-key CSV time series: credit-card and consumer-loan delinquency rates, charge-off rates, consumer credit outstanding, household debt service ratio.'
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: quarterly
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope: {start: 2018-01, end: 2026-03, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [macro_series]
+  join_keys: [series_id, date]
+  join_strength: weak
+  supports_tables: [fact_bank_macro_series]
+  outputs: [output/datasets/bank_financials/raw/, output/datasets/bank_financials/tables/]
+  script: scripts/fetch_bank_financials.py
+  implementation_status: implemented
+- id: cfpb_tccp_survey
+  name: CFPB Terms of Credit Card Plans (TCCP) Survey
+  layer: card_terms
+  official_url: https://www.consumerfinance.gov/data-research/credit-card-data/terms-credit-card-plans-survey/
+  description: 'Semi-annual structured survey (xlsx, 1990+) of credit-card price and availability terms across 150+ issuers: APRs, fees, credit limits.'
+  acquisition_mode: structured_download
+  artifact_format: xlsx
+  cadence: semiannual
+  refresh_strategy: append_new_wave
+  priority: medium
+  time_scope: {start: 2024-01, end: 2025-12, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [credit_card_plan, company]
+  join_keys: [company_name]
+  join_strength: moderate
+  supports_tables: [fact_cc_terms_survey]
+  outputs: [output/datasets/card_terms/raw/, output/datasets/card_terms/tables/]
+  script: scripts/fetch_tccp.py
+  implementation_status: implemented
+  notes: '663 rows x 147 columns; header row auto-detected (xlsx has title rows). Data dictionary archived in output/documents/card_terms/.'
+- id: stage1_final_dim_bank_institution
+  source_id: stage1_final_dim_bank_institution
+  name: Stage-1 materialized bank institution dimension
+  layer: bank_institution
+  official_url: https://banks.data.fdic.gov/docs/
+  url: https://banks.data.fdic.gov/docs/; https://apps.occ.gov/EASearch/
+  license: unverified
+  description: Stage-1 materialization of dim_bank_institution from already-local official FDIC quarterly financial rows and OCC enforcement metadata.
+  acquisition_mode: derived_materialization
+  artifact_format: csv_parquet
+  cadence: snapshot
+  refresh_strategy: rebuild_from_local_facts
+  priority: high
+  time_scope:
+    start: 2018-Q1
+    end: 2026-Q1
+    last_extracted: '2026-07-08T06:39:06.266298+00:00'
+  entities:
+  - bank_institution
+  join_keys:
+  - fdic_cert
+  - charter_number
+  join_strength: moderate
+  supports_tables:
+  - dim_bank_institution
+  outputs:
+  - output/datasets/bank_institution/tables/dim_bank_institution/
+  implementation_status: ok
+  caveat: Derived from local FDIC Financial API quarterly fact rows plus OCC charter-only enforcement rows; it is not an official comprehensive institution dimension, and live FDIC DNS was unavailable during the stage-1 run.
+- id: stage1_final_dim_company
+  source_id: stage1_final_dim_company
+  name: Stage-1 materialized canonical company-name dimension
+  layer: company
+  official_url: https://cfpb.github.io/api/ccdb/fields.html
+  url: https://cfpb.github.io/api/ccdb/fields.html; https://www.consumerfinance.gov/enforcement/actions/; https://www.federalreserve.gov/supervisionreg/enforcement-actions.htm
+  license: unverified
+  description: Stage-1 materialization of dim_company from raw company-name strings in local official complaint, enforcement, and card-term sources.
+  acquisition_mode: derived_materialization
+  artifact_format: csv_parquet
+  cadence: snapshot
+  refresh_strategy: rebuild_from_local_facts
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-05
+    last_extracted: '2026-07-08T06:39:06.266298+00:00'
+  entities:
+  - company
+  join_keys:
+  - company_name_canonical
+  join_strength: moderate
+  supports_tables:
+  - dim_company
+  outputs:
+  - output/datasets/company/tables/dim_company/
+  implementation_status: ok
+  caveat: Name-resolution dimension only; generated from raw strings and local enforcement HTML titles with normalized string grouping, not legal-entity adjudication.
+- id: stage1_final_dim_complaint_taxonomy_version
+  source_id: stage1_final_dim_complaint_taxonomy_version
+  name: Stage-1 materialized CFPB complaint taxonomy labels
+  layer: complaint_event
+  official_url: https://cfpb.github.io/api/ccdb/fields.html
+  url: https://cfpb.github.io/api/ccdb/fields.html; https://files.consumerfinance.gov/ccdb/complaints.csv.zip
+  license: unverified
+  description: Stage-1 materialization of dim_complaint_taxonomy_version from observed CFPB complaint Product/Sub-product/Issue/Sub-issue labels.
+  acquisition_mode: derived_materialization
+  artifact_format: csv_parquet
+  cadence: snapshot
+  refresh_strategy: rebuild_from_complaint_rows
+  priority: high
+  time_scope:
+    start: 2018-01-01
+    end: 2026-05-10
+    last_extracted: '2026-07-08T06:39:06.266298+00:00'
+  entities:
+  - complaint_taxonomy_label
+  join_keys:
+  - taxonomy_kind
+  - label
+  - parent_label
+  join_strength: moderate
+  supports_tables:
+  - dim_complaint_taxonomy_version
+  outputs:
+  - output/datasets/complaint_event/tables/dim_complaint_taxonomy_version/
+  implementation_status: ok
+  caveat: Derived from observed local CFPB complaint rows; effective_from is first observed complaint date, not an official CFPB taxonomy release date.
+- id: stage1_doc_fed_enforcement_window_jsonl
+  source_id: stage1_doc_fed_enforcement_window_jsonl
+  name: Federal Reserve enforcement actions window JSONL provenance
+  layer: enforcement_action
+  official_url: https://www.federalreserve.gov/supervisionreg/enforcement-actions.htm
+  url: https://www.federalreserve.gov/supervisionreg/enforcement-actions.htm
+  license: unverified
+  description: Local JSONL index used as row provenance for fact_fed_enforcement_action fields such as effective_date, individual_name, banking_organization, action_type, and press_release_url.
+  acquisition_mode: index_capture
+  artifact_format: jsonl
+  cadence: snapshot
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2018-01-03
+    end: 2026-04-14
+    last_extracted: '2026-05-15T04:09:43.098175+00:00'
+  entities:
+  - enforcement_action
+  - bank_institution
+  supports_tables:
+  - fact_fed_enforcement_action
+  outputs:
+  - output/documents/enforcement_action/fed_enforcement/_fetch_enforcementactions_window.jsonl
+  implementation_status: ok
+  caveat: Index-level row provenance; individual PDFs remain separate leaves, and some URLs are relative paths normalized from the Federal Reserve site.
+- id: stage1_doc_cfpb_enforcement_action_details
+  source_id: stage1_doc_cfpb_enforcement_action_details
+  name: CFPB enforcement action HTML/PDF detail provenance
+  layer: enforcement_action
+  official_url: https://www.consumerfinance.gov/enforcement/actions/
+  url: https://www.consumerfinance.gov/enforcement/actions/apple-inc/
+  license: unverified
+  description: Stage-1 doc-data confirmation that CFPB enforcement HTML action pages and child PDFs expose details for pointer rows, including docket number, filing date, status, product, and respondent text.
+  acquisition_mode: document_pointer_validation
+  artifact_format: html_pdf
+  cadence: snapshot
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-07-08T06:40:30.263152+00:00'
+  entities:
+  - enforcement_action
+  - company
+  supports_tables:
+  - fact_cfpb_enforcement_action
+  outputs:
+  - output/documents/enforcement_action/cfpb_enforcement/apple-inc.html
+  - output/documents/enforcement_action/cfpb_enforcement/apple-inc/
+  implementation_status: ok
+  caveat: Confirms extractable fields in local documents, but current fact_cfpb_enforcement_action remains pointer-level and does not materialize docket/status/product fields.
+- id: stage1_doc_ny_dfs_block_pr202504101
+  source_id: stage1_doc_ny_dfs_block_pr202504101
+  name: NY DFS Block Inc. press-release pointer provenance
+  layer: enforcement_action
+  official_url: https://www.dfs.ny.gov/reports_and_publications/press_releases
+  url: https://www.dfs.ny.gov/reports_and_publications/press_releases/pr202504101
+  license: unverified
+  description: Stage-1 doc-data confirmation for fact_ny_dfs_action row pr202504101 and its local HTML pointer.
+  acquisition_mode: document_pointer_validation
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2025-04-10
+    end: 2025-04-10
+    last_extracted: '2026-07-08T06:40:30.263152+00:00'
+  entities:
+  - ny_dfs_action
+  - company
+  supports_tables:
+  - fact_ny_dfs_action
+  outputs:
+  - output/documents/enforcement_action/ny_dfs_actions/pr202504101.html
+  implementation_status: ok
+  caveat: Hard pointer provenance for this Block Inc. row only; stage-1 audit warned that other sampled NY DFS press releases contradict the retail-banking enforcement scope.
+- id: stage1_doc_us_chamber_late_fee_litigation
+  source_id: stage1_doc_us_chamber_late_fee_litigation
+  name: U.S. Chamber credit-card late-fee litigation archive
+  layer: judicial_opinion
+  official_url: https://www.uschamber.com/cases/consumer-protection/cfpb-late-fees-rule
+  url: https://www.uschamber.com/cases/consumer-protection/cfpb-late-fees-rule; https://www.uschamber.com/cases/consumer-protection/chamber-of-commerce-v-cfpb
+  license: unverified
+  description: Stage-1 doc-data/doc-doc confirmation that U.S. Chamber parent case pages and linked filings support the local Chamber of Commerce v. CFPB late-fee litigation document set.
+  acquisition_mode: index_then_leaves
+  artifact_format: html_pdf
+  cadence: snapshot
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2024-03
+    end: 2026-04
+    last_extracted: '2026-07-08T06:40:30.263152+00:00'
+  entities:
+  - judicial_opinion
+  - court_filing
+  supports_tables:
+  - fact_judicial_opinion
+  outputs:
+  - output/documents/judicial_opinion/credit_card_late_fee_litigation/
+  implementation_status: ok
+  caveat: Parent pages establish litigation-series context; many fact_judicial_opinion rows have sparse date metadata, so filing/decision dates often require reading the PDFs.
+- id: stage1_doc_cfpb_credit_card_market_report_2023
+  source_id: stage1_doc_cfpb_credit_card_market_report_2023
+  name: CFPB 2023 Consumer Credit Card Market report for TCCP context
+  layer: card_terms
+  official_url: https://www.consumerfinance.gov/data-research/research-reports/the-consumer-credit-card-market-2023/
+  url: https://files.consumerfinance.gov/f/documents/cfpb_consumer-credit-card-market-report_2023.pdf
+  license: unverified
+  description: Stage-1 doc-data confirmation that the 2023 CFPB Consumer Credit Card Market report describes TCCP survey scope and collection context.
+  acquisition_mode: document_context_validation
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2023
+    end: 2023
+    last_extracted: '2026-07-08T06:40:30.263152+00:00'
+  entities:
+  - credit_card_plan
+  - company
+  supports_tables:
+  - fact_cc_terms_survey
+  outputs:
+  - output/documents/supervisory_doc/cfpb_advisory_opinions/cfpb_consumer-credit-card-market-report_2023.pdf
+  implementation_status: ok
+  caveat: Analytic context for TCCP survey design and issuer sample; not row-level provenance for the current fact_cc_terms_survey rows.
+- id: stage1_doc_cfpb_earned_wage_access_ao_chain
+  source_id: stage1_doc_cfpb_earned_wage_access_ao_chain
+  name: CFPB earned-wage-access advisory opinion rescission chain
+  layer: supervisory_doc
+  official_url: https://www.consumerfinance.gov/rules-policy/advisory-opinions/
+  url: https://files.consumerfinance.gov/f/documents/cfpb_ao-rescinding-earned-wage-access-2020_2025-01.pdf; https://files.consumerfinance.gov/f/documents/cfpb_earned-wage-access-advisory-opinion_2025-12.pdf
+  license: unverified
+  description: Stage-1 doc-doc confirmation that the January 2025 rescission and later earned-wage-access advisory opinion are part of the same topic/version chain.
+  acquisition_mode: document_relationship_validation
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2025-01
+    end: 2025-12
+    last_extracted: '2026-07-08T06:40:30.263152+00:00'
+  entities:
+  - supervisory_finding
+  supports_tables:
+  - fact_supervisory_finding
+  outputs:
+  - output/documents/supervisory_doc/cfpb_advisory_opinions/cfpb_ao-rescinding-earned-wage-access-2020_2025-01.pdf
+  - output/documents/supervisory_doc/cfpb_advisory_opinions/cfpb_earned-wage-access-advisory-opinion_2025-12.pdf
+  implementation_status: ok
+  caveat: Doc-doc version-chain provenance only; it does not create a separate extracted finding row beyond the publication-level supervisory_doc table.
+- id: stage1_doc_cfpb_fcra_disclosures_rule_versions
+  source_id: stage1_doc_cfpb_fcra_disclosures_rule_versions
+  name: CFPB FCRA disclosures annual rule-version pages
+  layer: supervisory_doc
+  official_url: https://www.consumerfinance.gov/rules-policy/final-rules/fair-credit-reporting-act-disclosures/
+  url: https://www.consumerfinance.gov/rules-policy/final-rules/fair-credit-reporting-act-disclosures/; https://www.consumerfinance.gov/rules-policy/final-rules/fair-credit-reporting-act-disclosures-2025/
+  license: unverified
+  description: Stage-1 doc-doc confirmation that local FCRA disclosure HTML pages represent a versioned annual rule series.
+  acquisition_mode: document_relationship_validation
+  artifact_format: html
+  cadence: annual
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2024
+    end: 2026-01-01
+    last_extracted: '2026-07-08T06:40:30.263152+00:00'
+  entities:
+  - supervisory_finding
+  - regulation_version
+  supports_tables:
+  - fact_supervisory_finding
+  outputs:
+  - output/documents/supervisory_doc/cfpb_advisory_opinions/fair-credit-reporting-act-disclosures.html
+  - output/documents/supervisory_doc/cfpb_advisory_opinions/fair-credit-reporting-act-disclosures-2025.html
+  implementation_status: ok
+  caveat: Version-series document provenance only; local table remains publication-level and does not extract annual disclosure thresholds as separate rows.

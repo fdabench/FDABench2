@@ -1,0 +1,250 @@
+{
+ "card_id": "us_agriculture_commodities__ers_capital_consumption_ebitc",
+ "space": "us_agriculture_commodities",
+ "key_cols": [
+  "State",
+  "Year"
+ ],
+ "metric": {
+  "name": "Farm-sector EBITC by state and year",
+  "description": "Earnings of a state's farm sector before interest and capital consumption charges, built from the USDA ERS annual farm income series. One value = net farm income + interest expense + capital consumption (the ERS economic depreciation charge) for one state in one calendar year; net farm income is stated after these charges, so interest expense and capital consumption are added back. On a row where Year is 'ALL', the value is the same quantity summed over all years in which that state has all three components reported. Amounts are nominal (not inflation-adjusted) and are in thousands of US dollars exactly as published; no unit conversion is applied.",
+  "unit": "thousand nominal US dollars",
+  "grain": [
+   {
+    "column": "State",
+    "meaning": "The State column of fact_farm_income_annual with leading and trailing blanks removed - the ERS state identifier exactly as recorded. It is the grouping key throughout, and the state code is embedded inside the series keys that select the components."
+   },
+   {
+    "column": "Year",
+    "meaning": "The Year column of fact_farm_income_annual read as a whole number (the calendar year), grouped on that number and written as text in the output. The literal 'ALL' labels one extra row per state whose value is the sum of that state's EBITC over all of its complete state-years. Each state-year with all three components reported yields exactly one row, plus one 'ALL' row per state."
+   }
+  ],
+  "tables": [
+   "fact_farm_income_annual"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Net farm income and interest expense are identified by matching the artificialKey column, with surrounding blanks removed, exactly and case-sensitively against a key assembled as prefix + the row's own State value + suffix: net farm income from 'FIA' + State + 'NTFI--P', and interest expense from 'EXA' + State + 'IN--EXP' (for a state recorded as 'CA': 'FIACANTFI--P' and 'EXACAIN--EXP'). Because the state code is embedded in the key, a state can only pick up its own series. Amount is read as a number. Within one state and year, if the same series key appears on several rows, the largest Amount is kept.",
+   "misreading": "An analyst who does not know the key scheme would plausibly match on the suffix alone (any key ending in 'NTFI--P' or 'IN--EXP'), assume one common key for all states (pulling the national series into every state), or grab a different income or interest series from the same table, silently changing state totals.",
+   "sites": [
+    "s6",
+    "s7",
+    "s9",
+    "s10"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The third component added back, capital consumption, is the ERS economic depreciation charge: the series whose artificialKey equals 'EXA' + State + 'CC--EXP'. It is deliberately used instead of tax-code depreciation, and no other depreciation or expense series in the table is read.",
+   "misreading": "An analyst would plausibly add back tax-code or book depreciation from another '--EXP' series in the table (both look like 'depreciation'), or skip the add-back as a mere expense, changing the EBITC level for every state-year.",
+   "sites": [
+    "s8",
+    "s11"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Rows of fact_farm_income_annual whose Amount is missing (NULL) are dropped before any computation: an unreported amount means the series is not available for that state-year, never zero. This is the only row-level filter in the metric - no state, year, or series is excluded for any other reason.",
+   "misreading": "An analyst would plausibly keep those rows and treat a missing Amount as 0, which lets the state-year survive with an understated EBITC instead of being excluded.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A state-year receives an EBITC value only when all three components - net farm income, interest expense, and capital consumption - are present. If any one of the three series is missing for a given state and year, the entire state-year is dropped: no partial sums, no zero-filled components, no filler rows.",
+   "misreading": "An analyst would plausibly compute EBITC from whatever components exist, treating the missing one as zero, and publish an understated value for that state-year instead of omitting it.",
+   "sites": [
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Besides one row per complete state-year, each state gets exactly one extra row with Year = 'ALL', whose value is the sum of that state's EBITC over its complete state-years only. The total is per state - there is no national 'ALL' row - and a state with no complete state-year produces no rows at all, not even an 'ALL' row.",
+   "misreading": "An analyst would plausibly read 'ALL' as a U.S.-wide total across states, or as a multi-year average, or compute it over every year present in the source (including state-years dropped for a missing component).",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The time grain is the calendar year taken directly from the Year column of fact_farm_income_annual, normalized to a whole number for grouping and written back as text in the output. There is no fiscal-year shift, no date parsing, and no restriction on which years are included.",
+   "misreading": "An analyst would plausibly derive the year from another date or period column in the table, apply a fiscal-year offset, or group on the raw Year text so that the same year written in different formats splits into separate rows.",
+   "sites": [
+    "s12"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(ebitc)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT Amount IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT net_farm_income IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m06",
+    "m14"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT interest_expense IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m07",
+    "m15"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "NOT capital_consumption IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m08",
+    "m13"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "CASE WHEN series_key = 'FIA' || state || 'NTFI--P' THEN amount_k END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "CASE WHEN series_key = 'EXA' || state || 'IN--EXP' THEN amount_k END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m11"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "CASE WHEN series_key = 'EXA' || state || 'CC--EXP' THEN amount_k END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m12"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "series_key = 'FIA' || state || 'NTFI--P'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m16"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s10",
+   "fragment": "series_key = 'EXA' || state || 'IN--EXP'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m17"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "series_key = 'EXA' || state || 'CC--EXP'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m18"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "fact_farm_income_annual.Year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 0,
+  "tests_run": 0
+ }
+}

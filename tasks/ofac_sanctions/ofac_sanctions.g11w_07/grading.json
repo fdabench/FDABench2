@@ -1,0 +1,56 @@
+{
+ "det": [
+  {
+   "field": "settlement_cases",
+   "check": "field_equals",
+   "expected": 12,
+   "critical": true
+  },
+  {
+   "field": "penalty_total_usd",
+   "check": "field_equals",
+   "expected": 48790404.0,
+   "critical": true
+  },
+  {
+   "field": "average_penalty_usd",
+   "check": "field_equals",
+   "expected": 4065867.0,
+   "critical": false
+  },
+  {
+   "field": "voluntary_disclosure_cases",
+   "check": "field_equals",
+   "expected": 0,
+   "critical": false
+  },
+  {
+   "field": "egregious_cases",
+   "check": "field_equals",
+   "expected": 0,
+   "critical": false
+  },
+  {
+   "field": "dominant_action_type",
+   "check": "field_equals",
+   "expected": "settlement",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "settlement_cases": 12,
+   "penalty_total_usd": 48790404.0,
+   "average_penalty_usd": 4065867.0,
+   "voluntary_disclosure_cases": 0,
+   "egregious_cases": 0,
+   "dominant_action_type": "settlement"
+  },
+  "program": "reference/gold.py"
+ }
+}

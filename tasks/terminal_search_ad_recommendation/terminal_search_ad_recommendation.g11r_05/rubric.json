@@ -1,0 +1,74 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11r_05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Separates movie metadata rows from link rows.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts rating observations independently from catalog records.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts tag observations independently from catalog records.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports total rows equal to all four record types combined.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Keeps source record types mutually exclusive.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provides every requested count.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  }
+ ],
+ "reorg_class": "R1",
+ "reorg_event": "TSA-R2-08",
+ "reorg_role": "near"
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Late-filed 2022 LAR records: 25 applications cloned from existing 2022 applications with reported positive income, given new non-colliding application_ids. Gold total grows by 1000x the stored income sum of these rows; the naive (dollars) reading grows only by the raw stored sum.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 3000000 AS VARCHAR) AS application_id) FROM fact_hmda_applications WHERE activity_year = '2022' AND TRY_CAST(income AS DOUBLE) > 0 ORDER BY CAST(application_id AS BIGINT) LIMIT 25"
+ ]
+}

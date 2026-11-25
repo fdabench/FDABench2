@@ -1,0 +1,224 @@
+{
+ "card_id": "steam_public_user_behavior_foundation__review_early_access",
+ "space": "steam_public_user_behavior_foundation",
+ "key_cols": [
+  "steam_appid",
+  "review_created_month"
+ ],
+ "metric": {
+  "name": "early_access_reviews",
+  "description": "Count of Steam reviews for one game in one month that Steam flags as having been posted while the game was in Early Access. The status comes solely from the review field written_during_early_access on fact_steam_review being true; it is never derived by comparing review dates to release dates. The output column value holds this count as a DOUBLE (3.0 means three such reviews); a game-month whose surviving reviews are all flagged false or unknown still appears with value 0.0.",
+  "unit": "reviews (count)",
+  "grain": [
+   {
+    "column": "steam_appid",
+    "meaning": "Steam application id of the reviewed game, taken from fact_steam_review.steam_appid after (1) dropping rows where recommendationid is NULL, (2) deduplicating to one row per recommendationid (smallest steam_appid wins, then smallest review_created_month), and (3) keeping only rows whose steam_appid equals dim_game.steam_appid; only catalogued games appear."
+   },
+   {
+    "column": "review_created_month",
+    "meaning": "Month in which the review was created, taken verbatim from fact_steam_review.review_created_month through the same NULL-id filter, deduplication and catalog join; one output row per distinct (steam_appid, review_created_month), with rows ordered by steam_appid then review_created_month."
+   }
+  ],
+  "tables": [
+   "fact_steam_review",
+   "dim_game"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Reviews without an id are discarded first: any fact_steam_review row with recommendationid NULL is removed before deduplication and never contributes to any game-month.",
+   "misreading": "Keep NULL-id rows as anonymous reviews (inflating the count) or lump them together as a single review; the certified metric drops them outright.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Exactly one row per review survives: rows are deduplicated by recommendationid, keeping the duplicate with the smallest steam_appid and, among those, the smallest review_created_month. Deduplication runs before the catalog join, so the survivor is chosen without regard to catalog membership; if duplicates tie on recommendationid, steam_appid and review_created_month but disagree on written_during_early_access, which flag survives is not deterministic.",
+   "misreading": "Count every row of fact_steam_review, double-counting reviews that appear more than once in the extract, or deduplicate on a different key (for example steam_appid plus recommendationid) or keep the latest duplicate instead of the deterministic first.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only catalogued games are measured: a review is kept only when its steam_appid matches dim_game.steam_appid (inner join on that single key); reviews of games missing from dim_game are silently excluded. No dim_game column other than steam_appid is used, and the join assumes dim_game is unique per steam_appid (reviews would fan out if dim_game held duplicate appids).",
+   "misreading": "Count every review regardless of whether the game exists in dim_game, or use a left join so uncatalogued games appear as an unknown game in the output.",
+   "sites": [
+    "s4",
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Early Access status is read only from Steam's own flag written_during_early_access on the review row, never by comparing the review's month to the game's release or Early-Access-exit date. The flag is cast leniently to a boolean (DuckDB TRY_CAST semantics): recognized boolean literals such as true/false in any case (also t/f, 1/0) become TRUE/FALSE; any other or missing value becomes NULL instead of raising an error.",
+   "misreading": "Re-derive Early Access by testing review_created_month against the game's release date in dim_game, which misclassifies reviews written around the exit from Early Access; or use a strict cast that rejects or errors on non-boolean flag values.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The boolean flag becomes a 0/1 indicator: TRUE gives 1; FALSE gives 0; NULL (missing or unparseable flag) also gives 0. A review with a NULL flag stays in the data and simply does not count as an Early Access review; it is not excluded.",
+   "misreading": "Filter out reviews whose flag is NULL or unparseable, or count them as Early Access on the assumption that unknown means yes.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The value of a game-month is the sum of the 0/1 indicators over all surviving reviews of that game in that month, cast to DOUBLE (values print like 3.0). Non-Early-Access reviews contribute 0, so game-months that have catalogued reviews but none flagged Early Access still appear with value 0.0; the number is a count of Early Access reviews, not a share and not the total review count.",
+   "misreading": "Report total reviews or the Early-Access share per month, or omit game-months with no Early Access reviews so zero rows disappear from the output.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The game key of the output is the review's own fact_steam_review.steam_appid, carried through the NULL-id filter, deduplication and catalog join; the app id is never taken from dim_game or any other mapping table. Output rows are grouped by this steam_appid together with review_created_month and sorted by steam_appid then review_created_month.",
+   "misreading": "Group by a game name or by an app id sourced from dim_game or another game table, which can merge or split games differently than the review's own key.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(early_access_review)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT recommendationid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "ROW_NUMBER() OVER (PARTITION BY recommendationid ORDER BY steam_appid, review_cr",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "JOIN dim_game AS g ON g.steam_appid = r.steam_appid",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "TRY_CAST(written_during_early_access AS BOOLEAN)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "CASE WHEN is_early_access_review THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_steam_review.steam_appid",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "dim_game.steam_appid",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

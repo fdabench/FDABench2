@@ -1,0 +1,82 @@
+{
+ "det": [
+  {
+   "id": "published_mean",
+   "check": "numeric_tolerance",
+   "field": "published_mean",
+   "expected": -3.045,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "id": "published_months",
+   "check": "numeric_tolerance",
+   "field": "published_months",
+   "expected": 20,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "unavailable_months",
+   "check": "numeric_tolerance",
+   "field": "unavailable_months",
+   "expected": 76,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "diagnostic_mean",
+   "check": "numeric_tolerance",
+   "field": "diagnostic_mean",
+   "expected": -0.634,
+   "atol": 0.001,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11r_10.trap.zero_fill",
+   "kind": "naive",
+   "tag": "zero_imputation",
+   "detect": {
+    "field": "published_mean",
+    "value": -0.634,
+    "atol": 0.001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "published_mean": -3.045,
+   "published_months": 20,
+   "unavailable_months": 76,
+   "diagnostic_mean": -0.634
+  },
+  "fingerprints": {
+   "published_mean": {
+    "correct": -3.045,
+    "naive": -0.634,
+    "tol": 0.001,
+    "context": "index points"
+   },
+   "published_months": {
+    "correct": 20,
+    "naive": 96,
+    "tol": 0,
+    "context": "months"
+   },
+   "unavailable_months": {
+    "correct": 76,
+    "naive": 0,
+    "tol": 0,
+    "context": "months"
+   }
+  },
+  "cross_check": "Published and unavailable survey months were counted separately.",
+  "program": "reference/gold.py"
+ }
+}

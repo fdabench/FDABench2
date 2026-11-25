@@ -1,0 +1,6 @@
+{
+ "description": "Ten existing IRAN-EO13902 vessels are additionally designated under the IRAN program (multi-program designation). Naive IRAN count rises; ordinary counts unchanged.",
+ "sql": [
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('IRAN' AS program_code) FROM fact_sdn_program_designation d WHERE d.program_code = 'IRAN-EO13902' AND d.entity_uid IN (SELECT entity_uid FROM fact_sdn_entity WHERE entity_type = 'vessel') AND d.entity_uid NOT IN (SELECT entity_uid FROM fact_sdn_program_designation WHERE program_code = 'IRAN') ORDER BY CAST(d.entity_uid AS INTEGER) LIMIT 10"
+ ]
+}

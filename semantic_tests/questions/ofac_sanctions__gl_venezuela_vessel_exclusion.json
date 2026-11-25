@@ -1,0 +1,75 @@
+{
+ "case": "ofac_sanctions__gl_venezuela_vessel_exclusion",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What percentage of the GL 48A-covered population of program VENEZUELA-EO13850 have at least one recorded SDN alias?",
+   "gold": "SELECT COUNT(DISTINCT CASE WHEN al.entity_uid IS NOT NULL THEN e.entity_uid END) * 100.0 / COUNT(DISTINCT e.entity_uid)\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nLEFT JOIN fact_sdn_alias al ON e.entity_uid = al.entity_uid\nWHERE p.program_code = 'VENEZUELA-EO13850'\n  AND e.entity_type <> 'vessel'",
+   "gold_base": 33.88429752066116,
+   "naive": "SELECT COUNT(DISTINCT CASE WHEN al.entity_uid IS NOT NULL THEN e.entity_uid END) * 100.0 / COUNT(DISTINCT e.entity_uid)\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nLEFT JOIN fact_sdn_alias al ON e.entity_uid = al.entity_uid\nWHERE p.program_code = 'VENEZUELA-EO13850'",
+   "naive_reason": "Counts all SDN designees under program VENEZUELA-EO13850, including blocked vessels, which are excluded from the GL 48A-covered population because Venezuela General License 48A does not authorize any transaction involving a blocked vessel.",
+   "naive_base": 27.11864406779661,
+   "heldout": {
+    "description": "Two existing SDN vessels are additionally designated under program VENEZUELA-EO13850 in a subsequent sanctions list update.",
+    "sql": [
+     "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('15036' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '26623' AND program_code = 'VENEZUELA-EO13850' LIMIT 1",
+     "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('15037' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '26624' AND program_code = 'VENEZUELA-EO13850' LIMIT 1"
+    ]
+   },
+   "gold_held": 33.88429752066116,
+   "naive_held": 27.932960893854748
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "What is the difference between the total number of distinct SDN designees under program VENEZUELA and the GL 48A-covered population of program VENEZUELA-EO13850 (computed as VENEZUELA minus VENEZUELA-EO13850 GL 48A-covered population)?",
+   "gold": "SELECT\n  (SELECT COUNT(DISTINCT entity_uid)\n   FROM fact_sdn_program_designation\n   WHERE program_code = 'VENEZUELA')\n  -\n  (SELECT COUNT(DISTINCT e.entity_uid)\n   FROM fact_sdn_program_designation p\n   JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n   WHERE p.program_code = 'VENEZUELA-EO13850'\n     AND e.entity_type <> 'vessel')",
+   "gold_base": 45.0,
+   "naive": "SELECT\n  (SELECT COUNT(DISTINCT entity_uid)\n   FROM fact_sdn_program_designation\n   WHERE program_code = 'VENEZUELA')\n  -\n  (SELECT COUNT(DISTINCT e.entity_uid)\n   FROM fact_sdn_program_designation p\n   JOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\n   WHERE p.program_code = 'VENEZUELA-EO13850')",
+   "naive_reason": "Subtracts all distinct SDN designees under program VENEZUELA-EO13850 rather than restricting the GL 48A-covered population to non-vessel SDN designees.",
+   "naive_base": -11.0,
+   "heldout": {
+    "description": "Two existing SDN vessels are additionally designated under program VENEZUELA-EO13850 in a subsequent sanctions list update.",
+    "sql": [
+     "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('15038' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '26623' AND program_code = 'VENEZUELA-EO13850' LIMIT 1",
+     "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('15039' AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid = '26624' AND program_code = 'VENEZUELA-EO13850' LIMIT 1"
+    ]
+   },
+   "gold_held": 45.0,
+   "naive_held": -13.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "How many designees in the GL 48A-covered population of program VENEZUELA-EO13850 have at least one SDN address with a non-empty city?",
+   "gold": "SELECT COUNT(DISTINCT e.entity_uid)\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nJOIN fact_sdn_address a ON e.entity_uid = a.entity_uid\nWHERE p.program_code = 'VENEZUELA-EO13850'\n  AND e.entity_type <> 'vessel'\n  AND a.city <> ''",
+   "gold_base": 97.0,
+   "naive": "SELECT COUNT(DISTINCT e.entity_uid)\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nJOIN fact_sdn_address a ON e.entity_uid = a.entity_uid\nWHERE p.program_code = 'VENEZUELA-EO13850'\n  AND a.city <> ''",
+   "naive_reason": "Fails to exclude blocked vessels when counting the GL 48A-covered population of program VENEZUELA-EO13850; on current data all vessel records under VENEZUELA-EO13850 have an empty city field, masking the missing filter until vessel records with a recorded port city arrive.",
+   "naive_base": 97.0,
+   "heldout": {
+    "description": "Later SDN address updates populate home port city information for two blocked vessels designated under program VENEZUELA-EO13850.",
+    "sql": [
+     "INSERT INTO fact_sdn_address SELECT * REPLACE ('26623' AS entity_uid, '80005' AS address_uid) FROM fact_sdn_address WHERE entity_uid = '26367' AND city = 'Caracas' LIMIT 1",
+     "INSERT INTO fact_sdn_address SELECT * REPLACE ('26624' AS entity_uid, '80006' AS address_uid) FROM fact_sdn_address WHERE entity_uid = '26727' AND city = 'Caracas' LIMIT 1"
+    ]
+   },
+   "gold_held": 97.0,
+   "naive_held": 99.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "How many distinct SDN vessels are designated under program VENEZUELA-EO13850?",
+   "gold": "SELECT COUNT(DISTINCT e.entity_uid)\nFROM fact_sdn_program_designation p\nJOIN fact_sdn_entity e ON p.entity_uid = e.entity_uid\nWHERE p.program_code = 'VENEZUELA-EO13850'\n  AND e.entity_type = 'vessel'",
+   "gold_base": 56.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

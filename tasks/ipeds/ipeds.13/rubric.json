@@ -1,0 +1,81 @@
+{
+ "task_id": "ipeds.13",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The private completion population includes both private nonprofit and private for-profit control values.",
+   "fails_when": "Fails when only private nonprofit institutions contribute to the summary."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported completion statistic is an arithmetic mean of numeric completion_c150_4 outcomes rounded to four decimals.",
+   "fails_when": "Fails when the statistic is a median, an unrounded value, or a different completion field."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The contributing-institution count is separate from the private-row count, and the unavailable-rate count accounts for the remainder.",
+   "fails_when": "Fails when unavailable private rows are counted as contributors."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis reads fact_scorecard_institution and applies the private control filter before parsing completion_c150_4.",
+   "fails_when": "Fails when a different table or a completion proxy replaces the institution snapshot."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Literal NA and other unparseable completion_c150_4 values are excluded from the mean denominator rather than converted to zero.",
+   "fails_when": "Fails when unavailable outcomes are imputed or included in the average."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The methods note keeps the private-scope decision distinct from the missing-outcome decision.",
+   "fails_when": "Fails when scope and missingness are described as one rule."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The rate and every count are described as applying to the same filtered private institution snapshot.",
+   "fails_when": "Fails when the numerator and denominator come from different private populations."
+  }
+ ]
+}

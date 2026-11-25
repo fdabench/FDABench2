@@ -1,0 +1,127 @@
+{
+ "det": [
+  {
+   "id": "industry_contacts",
+   "field": "industry_contacts",
+   "check": "numeric_tolerance",
+   "expected": 7372,
+   "critical": true,
+   "atol": 0.5
+  },
+  {
+   "id": "industry_hours",
+   "field": "industry_hours",
+   "check": "numeric_tolerance",
+   "expected": 1843,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "us_contacts",
+   "field": "us_contacts",
+   "check": "numeric_tolerance",
+   "expected": 4179,
+   "critical": true,
+   "atol": 0.5
+  },
+  {
+   "id": "us_hours",
+   "field": "us_hours",
+   "check": "numeric_tolerance",
+   "expected": 1044.75,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "intake_categories",
+   "field": "intake_categories",
+   "check": "set_equals",
+   "expected": [
+    "Complaints",
+    "Inquiries",
+    "Opinions"
+   ],
+   "critical": false,
+   "case_insensitive": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_c.other_rule.industry_contacts",
+   "kind": "naive",
+   "tag": "outdated_measure",
+   "naive": 6616,
+   "detect": {
+    "field": "industry_contacts",
+    "value": 6616,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_c.other_rule.industry_hours",
+   "kind": "naive",
+   "tag": "outdated_measure",
+   "naive": 1654,
+   "detect": {
+    "field": "industry_hours",
+    "value": 1654,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_c.other_rule.us_contacts",
+   "kind": "naive",
+   "tag": "outdated_measure",
+   "naive": 3698,
+   "detect": {
+    "field": "us_contacts",
+    "value": 3698,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_c.other_rule.us_hours",
+   "kind": "naive",
+   "tag": "outdated_measure",
+   "naive": 924.5,
+   "detect": {
+    "field": "us_hours",
+    "value": 924.5,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11t_av_rev_02_c.other_rule.intake_categories",
+   "kind": "naive",
+   "tag": "outdated_measure",
+   "naive": [
+    "Complaints"
+   ],
+   "detect": {
+    "field": "intake_categories",
+    "value": [
+     "Complaints"
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "industry_contacts": 7372,
+   "industry_hours": 1843,
+   "us_contacts": 4179,
+   "us_hours": 1044.75,
+   "intake_categories": [
+    "Complaints",
+    "Inquiries",
+    "Opinions"
+   ]
+  },
+  "program": "reference/gold.py"
+ }
+}

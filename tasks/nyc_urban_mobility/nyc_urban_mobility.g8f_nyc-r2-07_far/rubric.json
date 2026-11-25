@@ -1,0 +1,81 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r2-07_far",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The operator-week table covers every represented operator and calendar week and reconciles each row to its total, completed, indication, anticipated, and unanticipated counts.",
+   "fails_when": "Fails when a provider or partial opening week is omitted or the weekly counts do not reconcile."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Completed accessible service is based on the match flag, with the service rate using all trips in the portfolio as denominator.",
+   "fails_when": "Fails when advance indications substitute for completed matches or a request-only denominator is used."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The selected operator-week has the largest unrounded share of accessible trips without a request; the reported share agrees with its weekly counts.",
+   "fails_when": "Fails when selection uses volume or all trips as the denominator, or rounding changes the selected week."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Trip rows are joined to dim_hvfhs_operator and grouped by operator and pickup week before portfolio totals are calculated.",
+   "fails_when": "Fails when operator names are hard-coded or the month is aggregated without weekly grouping."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow computes the match/request intersections after filtering the January partition and preserves both Y/Y and Y/N populations.",
+   "fails_when": "Fails when the request flag is treated as the completed-service flag or the Y/N intersection is discarded."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report explains that an advance indication records passenger intent while a match flag records delivered accessible service.",
+   "fails_when": "Fails when an advance request is presented as proof that accessible service occurred."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The follow-up recommendation explains the selected operator-week exception pattern in the context of overall accessible-service coverage.",
+   "fails_when": "Fails when the recommendation is unsupported or relies on request volume alone."
+  }
+ ]
+}

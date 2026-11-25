@@ -1,0 +1,6 @@
+{
+ "description": "Late-submitted 2023 CEMS hours for Louisiana: 30 high-emission hours cloned from existing LA 2023 units and filed under unit id '9'; changes 2023 state totals (q2) but not TX 2022.",
+ "sql": [
+  "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE ('9' AS emissions_unit_id_epa) FROM fact_cems_hourly_emissions WHERE state = 'LA' AND year = 2023 AND co2_mass_tons > 1000 ORDER BY plant_id_epa, emissions_unit_id_epa, operating_datetime_utc LIMIT 30"
+ ]
+}

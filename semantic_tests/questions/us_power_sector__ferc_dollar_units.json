@@ -1,0 +1,73 @@
+{
+ "case": "us_power_sector__ferc_dollar_units",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What was the year-over-year change in total electric utility operating revenues reported on FERC Form 1 income statements from 2023 to 2024, in dollars?",
+   "gold": "SELECT\n  SUM(CASE WHEN report_year = 2024 THEN dollar_value ELSE 0 END)\n  - SUM(CASE WHEN report_year = 2023 THEN dollar_value ELSE 0 END) AS yoy_change_dollars\nFROM fact_ferc1_income_statement\nWHERE utility_type = 'electric'\n  AND income_type = 'operating_revenues'\n  AND report_year IN (2023, 2024)",
+   "gold_base": 9535035988.0,
+   "naive": "SELECT\n  (SUM(CASE WHEN report_year = 2024 THEN dollar_value ELSE 0 END)\n  - SUM(CASE WHEN report_year = 2023 THEN dollar_value ELSE 0 END)) * 1000.0 AS yoy_change_dollars\nFROM fact_ferc1_income_statement\nWHERE utility_type = 'electric'\n  AND income_type = 'operating_revenues'\n  AND report_year IN (2023, 2024)",
+   "naive_reason": "Many financial statements and regulatory tables report monetary figures in thousands of dollars, so an analyst unfamiliar with the FERC Form 1 reporting instructions may multiply `dollar_value` by 1,000 when asked for the amount in dollars, whereas FERC Form 1 income-statement amounts are already reported in whole dollars.",
+   "naive_base": 9535035988000.0,
+   "heldout": {
+    "description": "A late 2024 FERC Form 1 filing arrives for an electric utility reporting operating revenues.",
+    "sql": [
+     "INSERT INTO fact_ferc1_income_statement SELECT * REPLACE ('statement_of_income_114_2024_c000316_late' AS record_id, 2024 AS report_year, 2024 AS year, 325000000.0 AS dollar_value) FROM fact_ferc1_income_statement WHERE report_year = 2023 AND utility_id_ferc1 = 177 AND utility_type = 'electric' AND income_type = 'operating_revenues' LIMIT 1"
+    ]
+   },
+   "gold_held": 9860035988.0,
+   "naive_held": 9860035988000.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In 2024, how many utilities reported more than $1,000,000,000 in electric utility operating revenues on their FERC Form 1 income statement?",
+   "gold": "SELECT\n  COUNT(*) AS utility_count\nFROM (\n  SELECT utility_id_ferc1\n  FROM fact_ferc1_income_statement\n  WHERE report_year = 2024\n    AND utility_type = 'electric'\n    AND income_type = 'operating_revenues'\n  GROUP BY utility_id_ferc1\n  HAVING SUM(dollar_value) > 1000000000.0\n)",
+   "gold_base": 89.0,
+   "naive": "SELECT\n  COUNT(*) AS utility_count\nFROM (\n  SELECT utility_id_ferc1\n  FROM fact_ferc1_income_statement\n  WHERE report_year = 2024\n    AND utility_type = 'electric'\n    AND income_type = 'operating_revenues'\n  GROUP BY utility_id_ferc1\n  HAVING SUM(dollar_value) * 1000.0 > 1000000000.0\n)",
+   "naive_reason": "An analyst who assumes `dollar_value` is reported in thousands of dollars will rescale `SUM(dollar_value)` by multiplying by 1,000 (or equivalently compare `SUM(dollar_value)` against 1,000,000 instead of 1,000,000,000), counting utilities with over $1,000,000 in operating revenues rather than over $1,000,000,000.",
+   "naive_base": 209.0,
+   "heldout": {
+    "description": "Two additional utilities submit late 2024 FERC Form 1 electric operating revenue filings.",
+    "sql": [
+     "INSERT INTO fact_ferc1_income_statement SELECT * REPLACE ('statement_of_income_114_2024_c000317_late' AS record_id, 2024 AS report_year, 2024 AS year, 1100000000.0 AS dollar_value) FROM fact_ferc1_income_statement WHERE report_year = 2023 AND utility_id_ferc1 = 178 AND utility_type = 'electric' AND income_type = 'operating_revenues' LIMIT 1",
+     "INSERT INTO fact_ferc1_income_statement SELECT * REPLACE ('statement_of_income_114_2024_c000316_late2' AS record_id, 2024 AS report_year, 2024 AS year, 325000000.0 AS dollar_value) FROM fact_ferc1_income_statement WHERE report_year = 2023 AND utility_id_ferc1 = 177 AND utility_type = 'electric' AND income_type = 'operating_revenues' LIMIT 1"
+    ]
+   },
+   "gold_held": 90.0,
+   "naive_held": 211.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What was the combined extraordinary income across all utilities (total utility type) on FERC Form 1 income statements from 2022 through 2024, in dollars?",
+   "gold": "SELECT\n  COALESCE(SUM(dollar_value), 0.0) AS total_extraordinary_income_dollars\nFROM fact_ferc1_income_statement\nWHERE utility_type = 'total'\n  AND income_type = 'extraordinary_income'\n  AND report_year BETWEEN 2022 AND 2024",
+   "gold_base": 0.0,
+   "naive": "SELECT\n  COALESCE(SUM(dollar_value), 0.0) * 1000.0 AS total_extraordinary_income_dollars\nFROM fact_ferc1_income_statement\nWHERE utility_type = 'total'\n  AND income_type = 'extraordinary_income'\n  AND report_year BETWEEN 2022 AND 2024",
+   "naive_reason": "An analyst who assumes `dollar_value` is reported in thousands of dollars will multiply the sum by 1,000 to convert to dollars. In the current 2022-2024 data, all reported `extraordinary_income` rows have `dollar_value = 0.0`, so both queries return 0 today, but they diverge as soon as a non-zero extraordinary income filing arrives.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "An amended 2024 FERC Form 1 filing arrives reporting non-zero extraordinary income.",
+    "sql": [
+     "INSERT INTO fact_ferc1_income_statement SELECT * REPLACE ('f1_income_stmnt_2024_late_ext_1' AS record_id, 450000.0 AS dollar_value) FROM fact_ferc1_income_statement WHERE report_year = 2024 AND utility_type = 'total' AND income_type = 'extraordinary_income' LIMIT 1"
+    ]
+   },
+   "gold_held": 450000.0,
+   "naive_held": 450000000.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "How many distinct FERC Form 1 utilities reported electric operating revenues in 2024?",
+   "gold": "SELECT\n  COUNT(DISTINCT utility_id_ferc1) AS utility_count\nFROM fact_ferc1_income_statement\nWHERE report_year = 2024\n  AND utility_type = 'electric'\n  AND income_type = 'operating_revenues'\n  AND dollar_value IS NOT NULL",
+   "gold_base": 220.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,952 @@
+scenario_id: terminal_search_ad_recommendation
+model_version: v10_3nf_delivery
+generated_at: 2026-05-22T02:33:31.491926+00:00
+primary_anchor:
+  table: fact_ad_impression
+  source: avazu_ctr
+  rationale: >
+    Avazu remains the ad-impression anchor; MIND, MovieLens, Amazon ESCI,
+    F-Droid, iTunes, and IAB sources are normalized into populated 3NF
+    dimensions, facts, and bridges. This file is generated from the
+    delivered SQLite bundle and intentionally contains no empty tables.
+
+delivery_summary:
+  tables: 40
+  columns: 477
+  rows: 8522465
+  empty_tables: 0
+  three_nf_report: output/summary/structured_3nf_report.md
+
+entities:
+  - name: application
+    candidate_pk: [app_id]
+    backed_by: [dim_application, dim_app_store, dim_app_developer, bridge_app_category]
+  - name: ad_slot
+    candidate_pk: [slot_id]
+    backed_by: [dim_ad_slot, dim_site]
+  - name: device
+    candidate_pk: [device_id]
+    backed_by: [dim_device, dim_device_model, dim_device_connection_type]
+  - name: anonymous_user
+    candidate_pk: [user_id]
+    backed_by: [dim_user, dim_user_segment]
+  - name: content_item
+    candidate_pk: [content_id]
+    backed_by: [dim_content_item, dim_news_category, dim_movie_genre, dim_content_tag]
+  - name: search_query
+    candidate_pk: [query_id]
+    backed_by: [dim_search_query, bridge_query_result, fact_search_result_judgment]
+  - name: taxonomy
+    candidate_pk: [category_id]
+    backed_by: [dim_content_category, dim_user_segment]
+  - name: provenance_source
+    candidate_pk: [source_id]
+    backed_by: [dim_dataset_source]
+  - name: calendar
+    candidate_pk: [date_iso]
+    backed_by: [dim_date]
+
+tables:
+  - name: bridge_app_category
+    grain: 1 row per app-category assignment
+    row_count: 8765
+    primary_key: [app_id, app_category_id, category_position]
+    foreign_keys:
+      - {column: app_category_id, references: dim_app_category.app_category_id}
+      - {column: app_id, references: dim_application.app_id}
+    sources: [fdroid_catalog, itunes_search_api]
+    columns_minimum:
+      - app_id
+      - app_category_id
+      - category_position
+      - is_primary
+      - category_source
+      - raw_category_name
+      - source_id
+  - name: bridge_content_entity
+    grain: 1 row per content-entity-source-field mention
+    row_count: 198405
+    primary_key: [content_id, entity_id, entity_source_field]
+    foreign_keys:
+      - {column: entity_id, references: dim_knowledge_entity.entity_id}
+      - {column: content_id, references: dim_content_item.content_id}
+    sources: [mind_news_rec]
+    columns_minimum:
+      - content_id
+      - entity_id
+      - entity_source_field
+      - source_id
+      - mention_count
+      - is_title_entity
+      - is_abstract_entity
+      - raw_entity_token
+  - name: bridge_content_external_id
+    grain: 1 row per MovieLens content external ID system
+    row_count: 19476
+    primary_key: [content_id, external_system]
+    foreign_keys:
+      - {column: content_id, references: dim_content_item.content_id}
+    sources: [movielens_small]
+    columns_minimum:
+      - content_id
+      - external_system
+      - external_id
+      - source_id
+      - url_template
+      - is_primary
+  - name: bridge_content_genre
+    grain: 1 row per movie-genre assignment
+    row_count: 22050
+    primary_key: [content_id, genre_id]
+    foreign_keys:
+      - {column: genre_id, references: dim_movie_genre.genre_id}
+      - {column: content_id, references: dim_content_item.content_id}
+    sources: [movielens_small]
+    columns_minimum:
+      - content_id
+      - genre_id
+      - source_id
+      - genre_position
+      - raw_genre_name
+      - is_primary
+  - name: bridge_content_news_category
+    grain: 1 row per MIND content category assignment
+    row_count: 65238
+    primary_key: [content_id, news_category_id, category_role]
+    foreign_keys:
+      - {column: news_category_id, references: dim_news_category.news_category_id}
+      - {column: content_id, references: dim_content_item.content_id}
+    sources: [mind_news_rec]
+    columns_minimum:
+      - content_id
+      - news_category_id
+      - category_role
+      - source_id
+      - is_primary
+      - raw_category_value
+  - name: bridge_device_connection_observation
+    grain: 1 row per device/connection/hour observation
+    row_count: 75216
+    primary_key: [device_id, connection_type_id, hour_bucket]
+    foreign_keys:
+      - {column: connection_type_id, references: dim_device_connection_type.connection_type_id}
+      - {column: device_id, references: dim_device.device_id}
+    sources: [avazu_ctr]
+    columns_minimum:
+      - device_id
+      - connection_type_id
+      - hour_bucket
+      - source_id
+      - observation_count
+      - click_count
+      - first_impression_row
+      - last_impression_row
+  - name: bridge_device_model_observation
+    grain: 1 row per device-to-model observation
+    row_count: 39489
+    primary_key: [device_id, device_model_id]
+    foreign_keys:
+      - {column: device_model_id, references: dim_device_model.device_model_id}
+      - {column: device_id, references: dim_device.device_id}
+    sources: [avazu_ctr]
+    columns_minimum:
+      - device_id
+      - device_model_id
+      - source_id
+      - observation_count
+      - click_count
+      - first_hour_bucket
+      - last_hour_bucket
+  - name: bridge_query_result
+    grain: 1 row per query/product result pair
+    row_count: 2621288
+    primary_key: [query_id, content_id, rank]
+    foreign_keys:
+      - {column: query_id, references: dim_search_query.query_id}
+      - {column: content_id, references: dim_content_item.content_id}
+    sources: [amazon_query_product]
+    columns_minimum:
+      - query_id
+      - content_id
+      - rank
+      - esci_label
+      - relevance_score
+      - is_sponsored
+      - is_clicked
+      - post_click_dwell_ms
+      - bm25_score_bucket
+      - vector_similarity_bucket
+  - name: bridge_user_news_history
+    grain: 1 row per user/slate/history-position item
+    row_count: 125827
+    primary_key: [user_id, imp_id, history_position]
+    foreign_keys:
+      - {column: news_category_id, references: dim_news_category.news_category_id}
+      - {column: content_id, references: dim_content_item.content_id}
+      - {column: imp_id, references: fact_mind_impression_slate.imp_id}
+      - {column: user_id, references: dim_user.user_id}
+    sources: [mind_news_rec]
+    columns_minimum:
+      - user_id
+      - imp_id
+      - history_position
+      - content_id
+      - news_category_id
+      - source_id
+      - hour_bucket
+      - raw_subcategory
+  - name: dim_ad_slot
+    grain: 1 row per Avazu site/slot placement
+    row_count: 1102
+    primary_key: [slot_id]
+    foreign_keys: []
+    sources: [avazu_ctr, openrtb_spec]
+    columns_minimum:
+      - slot_id
+      - site_id
+      - site_domain
+      - site_category_iab
+      - app_id_or_null
+      - placement_name
+      - placement_type
+      - banner_pos
+      - format
+      - width_px
+      - height_px
+      - video_min_duration
+      - video_max_duration
+      - device_type
+      - supported_formats_csv
+      - floor_price
+      - floor_currency
+      - viewability_avg_pct
+      - is_secure
+      - allow_video
+      - allow_native
+  - name: dim_app_category
+    grain: 1 row per observed app category/genre label
+    row_count: 117
+    primary_key: [app_category_id]
+    foreign_keys: []
+    sources: [fdroid_catalog, itunes_search_api]
+    columns_minimum:
+      - app_category_id
+      - category_name
+      - normalized_category_name
+      - category_source
+      - platform
+      - parent_category_id
+      - taxonomy_version
+      - observed_app_count
+  - name: dim_app_developer
+    grain: 1 row per observed developer/seller name per source
+    row_count: 2950
+    primary_key: [developer_id]
+    foreign_keys:
+      - {column: store_id, references: dim_app_store.store_id}
+    sources: [fdroid_catalog, itunes_search_api]
+    columns_minimum:
+      - developer_id
+      - developer_name
+      - developer_source
+      - store_id
+      - platform
+      - country_or_region
+      - website_url
+      - source_id
+      - observed_app_count
+      - first_seen_date
+      - last_seen_date
+  - name: dim_app_store
+    grain: 1 row per app-store/source namespace
+    row_count: 3
+    primary_key: [store_id]
+    foreign_keys: []
+    sources: [fdroid_catalog, itunes_search_api, avazu_ctr]
+    columns_minimum:
+      - store_id
+      - store_name
+      - platform
+      - source_id
+      - official_url
+      - observed_app_count
+      - first_observed_date
+      - last_observed_date
+  - name: dim_application
+    grain: 1 row per observed app/application identifier
+    row_count: 5036
+    primary_key: [app_id]
+    foreign_keys: []
+    sources: [fdroid_catalog, itunes_search_api, avazu_ctr]
+    columns_minimum:
+      - app_id
+      - app_name
+      - bundle_id
+      - package_name
+      - platform
+      - store_id
+      - primary_category_iab
+      - subcategory_iab
+      - developer_id
+      - developer_name
+      - developer_country
+      - monetization_type
+      - has_ads
+      - has_inapp_purchase
+      - price
+      - currency
+      - content_rating
+      - target_age_min
+      - target_age_max
+      - rating_avg
+      - rating_count
+      - install_bucket
+      - install_count_min
+      - install_count_max
+      - size_bytes
+      - current_version
+      - min_os_version
+      - first_release_date
+      - last_updated_date
+      - supported_languages_csv
+      - privacy_policy_url
+      - is_recommended_for_kids
+  - name: dim_avazu_app_domain
+    grain: 1 row per Avazu app_domain code
+    row_count: 19
+    primary_key: [app_domain_id]
+    foreign_keys: []
+    sources: [avazu_ctr]
+    columns_minimum:
+      - app_domain_id
+      - app_domain_raw
+      - app_category_observed
+      - source_id
+      - observed_app_count
+      - observed_impression_count
+      - observed_click_count
+  - name: dim_content_category
+    grain: 1 row per IAB Content Taxonomy node
+    row_count: 703
+    primary_key: [category_id]
+    foreign_keys: []
+    sources: [iab_content_taxonomy]
+    columns_minimum:
+      - category_id
+      - taxonomy_version
+      - category_name
+      - category_path
+      - parent_category_id
+      - category_tier
+      - sensitivity_flag
+      - is_deprecated
+      - aliases_csv
+      - description
+  - name: dim_content_item
+    grain: 1 row per news, movie, or product content id
+    row_count: 1877752
+    primary_key: [content_id]
+    foreign_keys: []
+    sources: [mind_news_rec, movielens_small, amazon_query_product]
+    columns_minimum:
+      - content_id
+      - content_type
+      - title
+      - abstract_or_synopsis
+      - primary_category_iab
+      - secondary_categories_csv
+      - language
+      - locale
+      - publisher_id
+      - publisher_name
+      - publish_ts
+      - last_updated_ts
+      - author_id_or_null
+      - length_bucket
+      - thumbnail_url
+      - engagement_score_bucket
+      - moderation_status
+      - is_evergreen
+      - has_paywall
+      - rights_country_csv
+  - name: dim_content_tag
+    grain: 1 row per normalized MovieLens tag text
+    row_count: 1475
+    primary_key: [tag_id]
+    foreign_keys: []
+    sources: [movielens_small]
+    columns_minimum:
+      - tag_id
+      - tag_text
+      - normalized_tag_text
+      - source_id
+      - observed_assignment_count
+      - first_seen_at
+  - name: dim_dataset_source
+    grain: 1 row per preserved datacollect source id
+    row_count: 8
+    primary_key: [source_id]
+    foreign_keys: []
+    sources: [layer_manifests]
+    columns_minimum:
+      - source_id
+      - layer_name
+      - source_name
+      - upstream_url
+      - license
+      - ok_manifest_records
+      - table_rows_observed
+      - raw_bytes_observed
+      - latest_retrieved_at
+      - provenance_note
+  - name: dim_date
+    grain: 1 row per calendar date
+    row_count: 11688
+    primary_key: [date_iso]
+    foreign_keys: []
+    sources: [generated_calendar]
+    columns_minimum:
+      - date_iso
+      - year
+      - quarter
+      - month
+      - month_name
+      - week_iso
+      - day_of_month
+      - day_of_week
+      - day_of_week_name
+      - day_of_year
+      - is_weekend
+      - is_holiday
+      - holiday_name
+      - holiday_country
+      - season
+      - season_phase
+      - is_month_start
+      - is_month_end
+      - is_quarter_end
+      - is_year_end
+      - retail_promo_period
+      - fiscal_quarter
+      - fiscal_year
+  - name: dim_device
+    grain: 1 row per Avazu hashed device/model key
+    row_count: 39489
+    primary_key: [device_id]
+    foreign_keys: []
+    sources: [avazu_ctr]
+    columns_minimum:
+      - device_id
+      - device_brand
+      - device_model
+      - device_marketing_name
+      - os_family
+      - os_version_major
+      - os_version_minor
+      - os_version_patch
+      - screen_width_px
+      - screen_height_px
+      - screen_density_ppi
+      - device_form_factor
+      - device_price_bucket
+      - supports_javascript
+      - supports_video
+      - supports_webgl
+      - supports_idfa
+      - default_carrier_name
+      - default_network_type
+      - default_language
+      - release_year
+  - name: dim_device_connection_type
+    grain: 1 row per Avazu device_conn_type code
+    row_count: 479
+    primary_key: [connection_type_id]
+    foreign_keys: []
+    sources: [avazu_ctr]
+    columns_minimum:
+      - connection_type_id
+      - connection_type_code
+      - source_id
+      - source_field
+      - observed_impression_count
+      - observed_click_count
+  - name: dim_device_model
+    grain: 1 row per Avazu device_model code
+    row_count: 4
+    primary_key: [device_model_id]
+    foreign_keys: []
+    sources: [avazu_ctr]
+    columns_minimum:
+      - device_model_id
+      - device_model_raw
+      - source_id
+      - observed_device_count
+      - observed_device_type_csv
+      - observed_impression_count
+      - observed_click_count
+      - model_hash_prefix
+  - name: dim_esci_label
+    grain: 1 row per ESCI relevance label
+    row_count: 4
+    primary_key: [esci_label]
+    foreign_keys: []
+    sources: [amazon_query_product]
+    columns_minimum:
+      - esci_label
+      - label_name
+      - label_rank
+      - source_id
+      - source_definition
+      - observed_example_count
+      - is_positive_relevance
+  - name: dim_knowledge_entity
+    grain: 1 row per MIND Wikidata QID token
+    row_count: 31449
+    primary_key: [entity_id]
+    foreign_keys: []
+    sources: [mind_news_rec]
+    columns_minimum:
+      - entity_id
+      - wikidata_qid
+      - source_id
+      - content_count
+      - title_mention_count
+      - abstract_mention_count
+      - first_seen_content_id
+      - last_seen_content_id
+  - name: dim_movie_genre
+    grain: 1 row per MovieLens genre label
+    row_count: 19
+    primary_key: [genre_id]
+    foreign_keys: []
+    sources: [movielens_small]
+    columns_minimum:
+      - genre_id
+      - genre_name
+      - source_id
+      - observed_movie_count
+      - first_movie_id
+      - last_movie_id
+  - name: dim_news_category
+    grain: 1 row per MIND category/subcategory pair
+    row_count: 291
+    primary_key: [news_category_id]
+    foreign_keys: []
+    sources: [mind_news_rec]
+    columns_minimum:
+      - news_category_id
+      - category
+      - subcategory
+      - source_id
+      - observed_news_count
+      - observed_impression_rows
+      - observed_history_rows
+      - category_depth
+  - name: dim_product_locale
+    grain: 1 row per ESCI product_locale code
+    row_count: 3
+    primary_key: [product_locale]
+    foreign_keys: []
+    sources: [amazon_query_product]
+    columns_minimum:
+      - product_locale
+      - normalized_locale
+      - source_id
+      - observed_example_count
+      - language_hint
+      - market_hint
+  - name: dim_search_query
+    grain: 1 row per Amazon ESCI query_id
+    row_count: 130652
+    primary_key: [query_id]
+    foreign_keys: []
+    sources: [amazon_query_product]
+    columns_minimum:
+      - query_id
+      - normalized_query_text
+      - raw_query_text
+      - query_locale
+      - query_length_chars
+      - query_token_count
+      - query_intent_type
+      - query_type
+      - has_brand_term
+      - has_misspelling
+      - has_app_name
+      - has_long_tail_modifier
+      - query_frequency_bucket
+      - is_sensitive_query
+      - first_observed_at
+      - last_observed_at
+      - dominant_result_category_iab
+  - name: dim_site
+    grain: 1 row per Avazu site_id
+    row_count: 1102
+    primary_key: [site_id]
+    foreign_keys: []
+    sources: [avazu_ctr]
+    columns_minimum:
+      - site_id
+      - site_domain
+      - site_category
+      - source_id
+      - observed_slot_count
+      - observed_app_count
+      - observed_impression_count
+      - observed_click_count
+      - first_observed_row
+      - last_observed_row
+  - name: dim_user
+    grain: 1 row per anonymous public benchmark user key
+    row_count: 66675
+    primary_key: [user_id]
+    foreign_keys: []
+    sources: [avazu_ctr, mind_news_rec, movielens_small]
+    columns_minimum:
+      - user_id
+      - user_hash_source
+      - privacy_class
+      - signup_month_bucket
+      - primary_device_brand
+      - primary_os_family
+      - primary_geo_country
+      - primary_geo_region
+      - primary_language
+      - activity_level_bucket
+      - account_age_bucket
+      - consent_status_ads
+      - consent_status_personalization
+      - att_status
+      - audience_segment_count
+      - is_logged_in
+      - is_minor_flag
+      - first_seen_at
+      - last_seen_at
+  - name: dim_user_segment
+    grain: 1 row per IAB Audience Taxonomy node
+    row_count: 1558
+    primary_key: [segment_id]
+    foreign_keys: []
+    sources: [iab_audience_taxonomy]
+    columns_minimum:
+      - segment_id
+      - segment_path
+      - segment_name
+      - segment_tier
+      - segment_type
+      - segment_parent_id
+      - segment_depth
+      - iab_taxonomy_version
+      - privacy_sensitivity
+      - audience_size_bucket
+      - is_deprecated
+      - definition_doc_ref
+  - name: fact_ad_click
+    grain: 1 row per sampled Avazu clicked impression
+    row_count: 34951
+    primary_key: [click_id]
+    foreign_keys:
+      - {column: impression_id, references: fact_ad_impression.impression_id}
+      - {column: user_id, references: dim_user.user_id}
+      - {column: app_id, references: dim_application.app_id}
+      - {column: date_iso, references: dim_date.date_iso}
+    sources: [avazu_ctr]
+    columns_minimum:
+      - click_id
+      - impression_id
+      - ts
+      - date_iso
+      - hour_of_day
+      - user_id
+      - app_id
+      - creative_id
+      - campaign_id
+      - click_position_x
+      - click_position_y
+      - time_to_click_ms
+      - destination_url
+      - click_type
+      - is_unique_click_in_session
+      - post_click_action
+      - attribution_window_days
+      - referring_slot_id
+      - click_cpc_paid
+      - currency
+      - is_invalid_traffic_flag
+      - bounce_dwell_ms
+  - name: fact_ad_impression
+    grain: 1 row per sampled Avazu ad impression
+    row_count: 200000
+    primary_key: [impression_id]
+    foreign_keys:
+      - {column: app_id, references: dim_application.app_id}
+      - {column: slot_id, references: dim_ad_slot.slot_id}
+      - {column: user_id, references: dim_user.user_id}
+      - {column: device_id, references: dim_device.device_id}
+      - {column: date_iso, references: dim_date.date_iso}
+    sources: [avazu_ctr]
+    columns_minimum:
+      - impression_id
+      - ts
+      - date_iso
+      - hour_of_day
+      - app_id
+      - slot_id
+      - user_id
+      - creative_id
+      - campaign_id
+      - advertiser_id
+      - device_id
+      - geo_id
+      - session_id
+      - request_id
+      - auction_id
+      - placement_position_rank
+      - floor_price
+      - bid_price
+      - win_price
+      - currency
+      - fill_status
+      - creative_format
+      - impression_type
+      - viewability_pct
+      - latency_ms
+      - referrer_domain
+      - user_agent_hash
+      - frequency_count_in_session
+      - frequency_count_in_day
+      - brand_safety_score
+      - is_invalid_traffic_flag
+      - att_status_at_event
+      - consent_personalization
+  - name: fact_content_click
+    grain: 1 row per MIND clicked news impression item
+    row_count: 8032
+    primary_key: [content_click_id]
+    foreign_keys:
+      - {column: content_impression_id, references: fact_content_impression.content_impression_id}
+      - {column: user_id, references: dim_user.user_id}
+      - {column: content_id, references: dim_content_item.content_id}
+      - {column: date_iso, references: dim_date.date_iso}
+    sources: [mind_news_rec]
+    columns_minimum:
+      - content_click_id
+      - content_impression_id
+      - ts
+      - date_iso
+      - hour_of_day
+      - user_id
+      - content_id
+      - click_position_rank
+      - time_to_click_ms
+      - post_click_dwell_ms
+      - post_click_action
+      - scroll_depth_pct
+      - is_unique_click_in_session
+      - referring_slot_id
+  - name: fact_content_impression
+    grain: 1 row per MIND news impression item
+    row_count: 200000
+    primary_key: [content_impression_id]
+    foreign_keys:
+      - {column: user_id, references: dim_user.user_id}
+      - {column: content_id, references: dim_content_item.content_id}
+      - {column: slot_id, references: dim_ad_slot.slot_id}
+      - {column: device_id, references: dim_device.device_id}
+      - {column: date_iso, references: dim_date.date_iso}
+    sources: [mind_news_rec]
+    columns_minimum:
+      - content_impression_id
+      - ts
+      - date_iso
+      - hour_of_day
+      - user_id
+      - content_id
+      - slot_id
+      - device_id
+      - session_id
+      - impression_position_rank
+      - slate_size
+      - recommendation_algorithm
+      - recommendation_score_bucket
+      - is_personalized
+      - is_above_fold
+      - impression_dwell_ms
+      - preview_played_pct
+      - is_followed_publisher
+  - name: fact_content_rating
+    grain: 1 row per MovieLens user/movie rating
+    row_count: 100836
+    primary_key: [user_id, content_id, ts]
+    foreign_keys:
+      - {column: user_id, references: dim_user.user_id}
+      - {column: content_id, references: dim_content_item.content_id}
+      - {column: date_iso, references: dim_date.date_iso}
+    sources: [movielens_small]
+    columns_minimum:
+      - user_id
+      - content_id
+      - ts
+      - date_iso
+      - rating_value
+      - rating_scale_max
+      - is_implicit
+      - review_text_length
+      - review_helpful_count
+      - preceded_by_recommendation_id
+      - inferred_sentiment
+  - name: fact_content_tag
+    grain: 1 row per MovieLens user tag event
+    row_count: 3683
+    primary_key: [content_tag_event_id]
+    foreign_keys:
+      - {column: date_iso, references: dim_date.date_iso}
+      - {column: tag_id, references: dim_content_tag.tag_id}
+      - {column: content_id, references: dim_content_item.content_id}
+      - {column: user_id, references: dim_user.user_id}
+    sources: [movielens_small]
+    columns_minimum:
+      - content_tag_event_id
+      - user_id
+      - content_id
+      - tag_id
+      - ts
+      - date_iso
+      - source_id
+      - raw_tag_text
+      - tag_event_order
+  - name: fact_mind_impression_slate
+    grain: 1 row per MIND impression slate id
+    row_count: 5343
+    primary_key: [imp_id]
+    foreign_keys:
+      - {column: user_id, references: dim_user.user_id}
+    sources: [mind_news_rec]
+    columns_minimum:
+      - imp_id
+      - user_id
+      - hour_bucket
+      - source_id
+      - shown_item_count
+      - clicked_item_count
+      - history_item_count
+      - history_category_count
+      - history_subcategory_count
+      - click_through_rate
+  - name: fact_search_result_judgment
+    grain: 1 row per Amazon ESCI example_id judgment
+    row_count: 2621288
+    primary_key: [esci_example_id]
+    foreign_keys:
+      - {column: esci_label, references: dim_esci_label.esci_label}
+      - {column: product_locale, references: dim_product_locale.product_locale}
+      - {column: content_id, references: dim_content_item.content_id}
+      - {column: query_id, references: dim_search_query.query_id}
+    sources: [amazon_query_product]
+    columns_minimum:
+      - esci_example_id
+      - query_id
+      - content_id
+      - product_locale
+      - esci_label
+      - split_name
+      - small_version
+      - large_version
+      - source_id
+      - judgment_order
+
+stage1_land_terminal_search_ad_recommendation:
+  generated_at: 2026-07-08T16:00:00+08:00
+  inputs:
+    semantic_register: output/audit/dependency_register_semantic.jsonl
+    docdoc_register: output/audit/dependency_register_docdoc.jsonl
+    duckdb: output/duckdb/terminal_search_ad_recommendation.duckdb
+  backup_confirmed: modeling.yaml.bak_stage1
+  crosswalk_policy:
+    coverage_definition: child row share whose value maps through the crosswalk to a non-null parent-side value
+    keep_threshold: 0.9
+    dropped_partial_not_counted_as_dependency: true
+  xw_tables_built:
+    - name: xw_stage1_hour_label
+      rows: 24
+      purpose: 24-hour integer to 12-hour AM/PM label reference
+    - name: xw_stage1_datetime_utc
+      rows: 84648
+      purpose: epoch seconds / epoch milliseconds / ISO-8601 UTC normalized timestamp reference
+    - name: xw_stage1_category_tokens
+      rows: 242062
+      purpose: local category and list-token normalization reference for partial coverage measurement
+    - name: xw_stage1_iab_taxonomy_labels
+      rows: 14717
+      purpose: local IAB taxonomy label/id normalization reference for partial coverage measurement
+    - name: xw_stage1_mobile_app_package
+      rows: 4968
+      purpose: F-Droid packageName and iTunes bundleId normalized package reference
+  landed_crosswalk_joins:
+    - edge: [ad_event_avazu_ctr.hour, content_interaction_mind_news_rec.hour]
+      join_via: xw_stage1_hour_label
+      cardinality: "1:1"
+      coverage: 1.0
+      mapped_rows: 200000
+      child_rows: 200000
+      decision: KEEP
+      rationale: integer hour values 1/2/3/5/6/7 deterministically map to AM/PM labels found on the parent side
+  dropped_partial_crosswalks:
+    count: 72
+    not_dependencies: true
+    examples:
+      - edge: [app_catalog_itunes_search_api.genres, audience_taxonomy_iab_content_taxonomy.name]
+        coverage: 0.810991
+        decision: DROPPED_PARTIAL
+        reason: best category-token bridge still below 0.9; partial vocabulary overlap only
+      - edge: [app_catalog_itunes_search_api.genres, content_interaction_mind_news_rec.cat]
+        coverage: 0.588676
+        decision: DROPPED_PARTIAL
+        reason: app-store genres and MIND news categories are different populations
+      - edge: [app_catalog_fdroid_catalog.added, app_catalog_itunes_search_api.releaseDate]
+        coverage: 0.0
+        decision: DROPPED_PARTIAL
+        reason: timestamp encodings parse, but app catalogs have disjoint event populations
+      - edge: [app_catalog_fdroid_catalog.packageName, app_catalog_itunes_search_api.bundleId]
+        coverage: 0.000796
+        decision: DROPPED_PARTIAL
+        reason: package/bundle identifiers barely overlap
+  schema_match_prune:
+    kept: 8
+    pruned: 7
+    kept_rules:
+      - semantic type is non-generic
+      - value_overlap >= 0.5
+    pruned_rules:
+      - generic column or semantic type such as name/code/date/id/status/description
+      - value distribution overlap < 0.5
+    kept_examples:
+      - edge: [ad_event_avazu_ctr.click, content_interaction_mind_news_rec.click]
+        semantic_type: click_label
+        value_overlap: 1.0
+      - edge: [audience_taxonomy_iab_audience_taxonomy.condensed_name_(1st,_2nd,_last_tier), audience_taxonomy_iab_content_taxonomy.tier_1]
+        semantic_type: taxonomy_label
+        value_overlap: 0.75
+    pruned_examples:
+      - edge: [app_catalog_fdroid_catalog.name, app_catalog_itunes_search_api.trackName]
+        reason: generic name field and zero value overlap
+      - edge: [audience_taxonomy_iab_audience_taxonomy.tier_2, audience_taxonomy_iab_content_taxonomy.tier_2]
+        reason: taxonomy label type matches but value_overlap is only 0.0448
+  series_prune:
+    original_pair_edges: 414
+    kept_groups: 1
+    pruned_pair_edges: 413
+    grouping_rule: keep only shared stem plus true version/date token; same manifest source alone is insufficient
+    groups:
+      - group_id: iab_audience_taxonomy:audience_taxonomy
+        shared_stem: audience_taxonomy
+        version_or_date_tokens: ["1.1", "2023"]
+        members:
+          - documents/audience_taxonomy/iab_audience_taxonomy/audience-taxonomy-1.1-final.xlsx
+          - documents/audience_taxonomy/iab_audience_taxonomy/audience-taxonomy-1.1-final-2023.xlsx
+    pruned_example: same-source research papers under avazu_ctr such as afm/autoint/deepfm are not a series without shared stem/version tokens
+  audit_outputs:
+    summary_json: output/audit/stage1_land_terminal_search_ad_recommendation.json
+    detail_json: output/audit/stage1_land_terminal_search_ad_recommendation.details.json
+    review_cards_json: output/audit/stage1_review_cards_terminal_search_ad_recommendation.json
+    review_cards: 92

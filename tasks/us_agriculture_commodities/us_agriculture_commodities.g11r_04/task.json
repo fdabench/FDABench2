@@ -1,0 +1,69 @@
+{
+ "task_id": "us_agriculture_commodities.g11r_04",
+ "title": "Establish domain-aware planting summary for Illinois",
+ "type": "query",
+ "persona_context": "requester: analyst when: 2023-04",
+ "question": "For the 2022 Illinois corn acreage review, analyze planting percentages by domain and category. Identify the represented domains, report the highest percentage within each domain, and include the supporting source details for the acreage percentages.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "domain_category_highlights": {
+     "type": "array",
+     "desc": "Each represented domain and category with its planting percentage, rounded to one decimal place. Each item carries the keys category, domain, percentage.",
+     "item_fields": {
+      "category": {
+       "type": "string",
+       "desc": "Category of the item."
+      },
+      "domain": {
+       "type": "string",
+       "desc": "Domain of the item."
+      },
+      "percentage": {
+       "type": "number",
+       "desc": "Percentage of the item."
+      }
+     }
+    },
+    "highest_percentage_by_domain": {
+     "type": "array",
+     "desc": "The highest planting percentage for each represented domain, rounded to one decimal place. Each item carries the keys domain, percentage.",
+     "item_fields": {
+      "domain": {
+       "type": "string",
+       "desc": "Domain of the item."
+      },
+      "percentage": {
+       "type": "number",
+       "desc": "Percentage of the item."
+      }
+     }
+    },
+    "domain_count": {
+     "type": "number",
+     "rounding": "integer",
+     "desc": "Domain count for the scope stated in the request."
+    },
+    "source_row_count": {
+     "type": "number",
+     "rounding": "integer",
+     "desc": "Source row count for the scope stated in the request."
+    },
+    "unit": {
+     "type": "string",
+     "allowed_values": [
+      "share of planted acreage",
+      "acres",
+      "bushels"
+     ],
+     "desc": "Unit for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

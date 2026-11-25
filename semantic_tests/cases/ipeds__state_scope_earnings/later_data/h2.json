@@ -1,0 +1,6 @@
+{
+ "description": "Three Guam public institutions are re-reported under new unitids with low earnings taken from existing PR values; only the jurisdiction-inclusive metric reacts.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('8' || unitid AS unitid, '17713' AS earnings_md_10yr) FROM fact_scorecard_institution WHERE state = 'GU' ORDER BY unitid LIMIT 3"
+ ]
+}

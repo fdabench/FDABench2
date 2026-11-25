@@ -1,0 +1,161 @@
+{
+ "det": [
+  {
+   "field": "raw_rows",
+   "check": "numeric_tolerance",
+   "expected": 11314964,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "station_hour_keys",
+   "check": "numeric_tolerance",
+   "expected": 11014777,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "additional_station_rows",
+   "check": "numeric_tolerance",
+   "expected": 300187,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "largest_observation_rows",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "findings",
+   "check": "list_exact",
+   "expected": [
+    {
+     "defect_kind": "repeated_station_hour_keys",
+     "location": "MTA subway feed (station_complex_id, datetime_hour)",
+     "magnitude": {
+      "raw_rows": 11314964,
+      "distinct_station_hour_keys": 11014777,
+      "duplicated_station_hour_keys": 247954,
+      "additional_station_rows": 300187,
+      "largest_observation_rows": 7
+     }
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "findings",
+   "check": "findings_match",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "defect_kind",
+    "location"
+   ],
+   "min_recall": 1.0,
+   "min_precision": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.assume_unique_station_hours",
+   "ku_id": "nyc_urban_mobility.mta_station_hour_duplicates",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "additional_station_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap_single_row_per_key",
+   "ku_id": "nyc_urban_mobility.mta_station_hour_duplicates",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "largest_observation_rows",
+    "value": 1,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "grain_caveat",
+    "weight": 1.0,
+    "desc": "The accompanying analysis states that raw MTA rows are not unique station-hour observations, reports the repeated-key magnitude, and says aggregation or deduplication is required before joins.",
+    "anchors": {
+     "1.0": "All three points are explicit and tied to the reported values.",
+     "0.5": "Two points are explicit or the caveat is materially incomplete.",
+     "0.0": "Treats every raw row as a unique station-hour or omits the pre-join grain requirement."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "raw_rows": 11314964,
+   "station_hour_keys": 11014777,
+   "additional_station_rows": 300187,
+   "largest_observation_rows": 7,
+   "findings": [
+    {
+     "defect_kind": "repeated_station_hour_keys",
+     "location": "MTA subway feed (station_complex_id, datetime_hour)",
+     "magnitude": {
+      "raw_rows": 11314964,
+      "distinct_station_hour_keys": 11014777,
+      "duplicated_station_hour_keys": 247954,
+      "additional_station_rows": 300187,
+      "largest_observation_rows": 7
+     }
+    }
+   ]
+  },
+  "cross_check": "agree:grouped grain profile and direct distinct/count path",
+  "fingerprints": {
+   "mta_raw_rows": {
+    "correct": 11314964,
+    "naive": null,
+    "tol": 0,
+    "context": "rows"
+   },
+   "station_hour_distinct_keys": {
+    "correct": 11014777,
+    "naive": null,
+    "tol": 0,
+    "context": "keys"
+   },
+   "station_hour_excess_rows": {
+    "correct": 300187,
+    "naive": 0,
+    "tol": 0,
+    "context": "duplicate"
+   },
+   "station_hour_max_multiplicity": {
+    "correct": 7,
+    "naive": 1,
+    "tol": 0,
+    "context": "rows"
+   },
+   "station_hour_duplicate_key_groups": {
+    "correct": 247954,
+    "naive": 0,
+    "tol": 0,
+    "context": "duplicated"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

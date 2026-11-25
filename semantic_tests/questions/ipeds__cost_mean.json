@@ -1,0 +1,72 @@
+{
+ "case": "ipeds__cost_mean",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across all states and jurisdictions in the College Scorecard dataset, how many have a public institutional affordability exceeding $20,000?",
+   "gold": "WITH state_affordability AS (\n    SELECT\n        f.state,\n        AVG(TRY_CAST(f.cost_attendance AS DOUBLE)) AS affordability\n    FROM fact_scorecard_institution f\n    JOIN dim_control c ON f.control = c.control_id\n    WHERE c.control_name = 'Public'\n    GROUP BY f.state\n)\nSELECT COUNT(*)\nFROM state_affordability\nWHERE affordability > 20000",
+   "gold_base": 19.0,
+   "naive": "WITH state_affordability AS (\n    SELECT\n        f.state,\n        MEDIAN(TRY_CAST(f.cost_attendance AS DOUBLE)) AS affordability\n    FROM fact_scorecard_institution f\n    JOIN dim_control c ON f.control = c.control_id\n    WHERE c.control_name = 'Public'\n    GROUP BY f.state\n)\nSELECT COUNT(*)\nFROM state_affordability\nWHERE affordability > 20000",
+   "naive_reason": "Without the business rule defining institutional affordability as the arithmetic mean of the full published cost of attendance, an analyst may summarize the typical cost across institutions in a state using the median (matching the median convention used for earnings in the same table).",
+   "naive_base": 10.0,
+   "heldout": {
+    "description": "Late filings add a public institution branch record in Alabama with its published cost of attendance.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('999001' AS unitid, '27153' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '100654' LIMIT 1"
+    ]
+   },
+   "gold_held": 19.0,
+   "naive_held": 10.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Among institutions with an admission rate strictly below 50%, what is the difference in dollars between the institutional affordability of private not-for-profit institutions and that of public institutions (private not-for-profit minus public)?",
+   "gold": "SELECT\n    AVG(TRY_CAST(f.cost_attendance AS DOUBLE)) FILTER (WHERE c.control_name = 'Private not-for-profit') -\n    AVG(TRY_CAST(f.cost_attendance AS DOUBLE)) FILTER (WHERE c.control_name = 'Public') AS affordability_diff\nFROM fact_scorecard_institution f\nJOIN dim_control c ON f.control = c.control_id\nWHERE TRY_CAST(f.admit_rate AS DOUBLE) < 0.50",
+   "gold_base": 34134.645631067964,
+   "naive": "SELECT\n    MEDIAN(TRY_CAST(f.cost_attendance AS DOUBLE)) FILTER (WHERE c.control_name = 'Private not-for-profit') -\n    MEDIAN(TRY_CAST(f.cost_attendance AS DOUBLE)) FILTER (WHERE c.control_name = 'Public') AS affordability_diff\nFROM fact_scorecard_institution f\nJOIN dim_control c ON f.control = c.control_id\nWHERE TRY_CAST(f.admit_rate AS DOUBLE) < 0.50",
+   "naive_reason": "An analyst unfamiliar with the rule defining institutional affordability as the arithmetic mean of published cost of attendance may compute the median cost of attendance for each control category instead.",
+   "naive_base": 48904.5,
+   "heldout": {
+    "description": "Next load adds a selective public university campus record in Delaware with its published cost of attendance.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('999002' AS unitid, '27939' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '130934' LIMIT 1"
+    ]
+   },
+   "gold_held": 34141.24563106796,
+   "naive_held": 48311.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For private not-for-profit institutions, what is the difference in dollars between the institutional affordability in New Mexico (NM) and the institutional affordability in Delaware (DE) (New Mexico minus Delaware)?",
+   "gold": "SELECT\n    AVG(TRY_CAST(f.cost_attendance AS DOUBLE)) FILTER (WHERE f.state = 'NM') -\n    AVG(TRY_CAST(f.cost_attendance AS DOUBLE)) FILTER (WHERE f.state = 'DE') AS affordability_diff\nFROM fact_scorecard_institution f\nJOIN dim_control c ON f.control = c.control_id\nWHERE c.control_name = 'Private not-for-profit'",
+   "gold_base": 18944.0,
+   "naive": "SELECT\n    MEDIAN(TRY_CAST(f.cost_attendance AS DOUBLE)) FILTER (WHERE f.state = 'NM') -\n    MEDIAN(TRY_CAST(f.cost_attendance AS DOUBLE)) FILTER (WHERE f.state = 'DE') AS affordability_diff\nFROM fact_scorecard_institution f\nJOIN dim_control c ON f.control = c.control_id\nWHERE c.control_name = 'Private not-for-profit'",
+   "naive_reason": "An analyst who does not know that institutional affordability is defined as the arithmetic mean rather than the median will compute the median cost of attendance for each state; because both New Mexico and Delaware currently have exactly two private not-for-profit institutions with numeric cost of attendance values, the arithmetic mean and the median coincide until a third numeric record arrives.",
+   "naive_base": 18944.0,
+   "heldout": {
+    "description": "A late filing supplies the published cost of attendance for an additional private not-for-profit institution record in New Mexico.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('999003' AS unitid, '28145' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '245652' LIMIT 1"
+    ]
+   },
+   "gold_held": 14320.0,
+   "naive_held": 5137.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Among public institutions in Alabama (AL) with reported 10-year median earnings, what is the median across institutions of those 10-year median earnings in dollars?",
+   "gold": "SELECT\n    MEDIAN(TRY_CAST(f.earnings_md_10yr AS DOUBLE)) AS median_inst_earnings\nFROM fact_scorecard_institution f\nJOIN dim_control c ON f.control = c.control_id\nWHERE c.control_name = 'Public'\n  AND f.state = 'AL'",
+   "gold_base": 39842.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

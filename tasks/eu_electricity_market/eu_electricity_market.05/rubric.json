@@ -1,0 +1,72 @@
+{
+ "task_id": "eu_electricity_market.05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The price-quality deliverable contains one finding for every requested year-zone cell and a separate issue registry with the affected year and zone.",
+   "fails_when": "Fails when a requested cell is omitted or all defects are collapsed into one aggregate record."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Each finding keeps expected slots, non-NULL prices, missing observations, zero prices, and negative prices as separate measures.",
+   "fails_when": "Fails when NULL prices are counted as zero or missingness is derived from the zero and negative counts."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The expected population is built from dim_time_hour by year and crossed with dim_bidding_zone before fact_price_hourly is left-joined.",
+   "fails_when": "Fails when the denominator is inferred only from rows already present in fact_price_hourly."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The issue registry uses absent_price_rows for missing physical rows and null_price_values for NULL prices, with each record tied to its year-zone location.",
+   "fails_when": "Fails when absent rows and NULL values share one defect kind or their locations are not recorded."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Severity follows the stated cell rule: zero missing observations is complete, a missing share up to one percent is warning, and a larger share is critical.",
+   "fails_when": "Fails when severity is based on one global denominator, physical row count, or labels unrelated to the cell missing share."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The response reconciles the matrix-cell population, UTC spine hours, physical price rows, and total missing observations as four distinct diagnostics.",
+   "fails_when": "Fails when any diagnostic is replaced by a year count, a full-calendar assumption, or a repeated matrix value."
+  }
+ ]
+}

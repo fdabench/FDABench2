@@ -1,0 +1,113 @@
+{
+ "det": [
+  {
+   "field": "annual_fee_usd",
+   "check": "numeric_tolerance",
+   "expected": 9108.0,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "field": "covered_entities",
+   "check": "numeric_tolerance",
+   "expected": 712,
+   "atol": 0.1,
+   "critical": false
+  },
+  {
+   "field": "remaining_capacity",
+   "check": "numeric_tolerance",
+   "expected": 241,
+   "atol": 0.1,
+   "critical": false
+  },
+  {
+   "field": "subscription_keys",
+   "check": "numeric_tolerance",
+   "expected": 759,
+   "atol": 0.1,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11k_ofc-r2-08_t1.annual_fee_usd",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "annual_fee_usd",
+    "value": 2256.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11k_ofc-r2-08_t1.covered_entities",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "covered_entities",
+    "value": 159,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11k_ofc-r2-08_t1.remaining_capacity",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "remaining_capacity",
+    "value": 812,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11k_ofc-r2-08_t1.subscription_keys",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "subscription_keys",
+    "value": 188,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "annual_fee_usd": 9108.0,
+   "covered_entities": 712,
+   "remaining_capacity": 241,
+   "subscription_keys": 759
+  },
+  "fingerprints": {
+   "annual_fee_usd": {
+    "context": "Numeric storage collapses Identification Number identifiers, changing distinct subscription keys, entity coverage, annual fees and remaining plan capacity.",
+    "correct": 9108.0,
+    "naive": 2256.0,
+    "tol": 0.01
+   },
+   "covered_entities": {
+    "context": "Numeric storage collapses Identification Number identifiers, changing distinct subscription keys, entity coverage, annual fees and remaining plan capacity.",
+    "correct": 712,
+    "naive": 159,
+    "tol": 0.1
+   },
+   "remaining_capacity": {
+    "context": "Numeric storage collapses Identification Number identifiers, changing distinct subscription keys, entity coverage, annual fees and remaining plan capacity.",
+    "correct": 241,
+    "naive": 812,
+    "tol": 0.1
+   },
+   "subscription_keys": {
+    "context": "Numeric storage collapses Identification Number identifiers, changing distinct subscription keys, entity coverage, annual fees and remaining plan capacity.",
+    "correct": 759,
+    "naive": 188,
+    "tol": 0.1
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

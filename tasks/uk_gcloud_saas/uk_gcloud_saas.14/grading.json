@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "compliant_fraction",
+   "expected": 0.945592,
+   "critical": true,
+   "atol": 5e-05
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "maximum_months",
+   "expected": 48,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "missing_duration_awards",
+   "expected": 63,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "numeric_duration_awards",
+   "expected": 17957,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "over_horizon_awards",
+   "expected": 977,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "permitted_value_gbp",
+   "expected": 76059865851.32,
+   "critical": true,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.14.compliant_fraction",
+   "tag": "compliant_fraction",
+   "kind": "naive",
+   "description": "Missing durations included in denominator",
+   "detect": {
+    "field": "compliant_fraction",
+    "value": 0.942286,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.14.over_horizon_awards",
+   "tag": "over_horizon_awards",
+   "kind": "naive",
+   "description": "Initial-only exception queue",
+   "detect": {
+    "field": "over_horizon_awards",
+    "value": 2426,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.14.permitted_value_gbp",
+   "tag": "permitted_value_gbp",
+   "kind": "naive",
+   "description": "Initial term without optional extensions",
+   "detect": {
+    "field": "permitted_value_gbp",
+    "value": 36719508483.78,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "compliant_fraction": 0.945592,
+   "maximum_months": 48,
+   "missing_duration_awards": 63,
+   "numeric_duration_awards": 17957,
+   "over_horizon_awards": 977,
+   "permitted_value_gbp": 76059865851.32
+  },
+  "script": "reference/gold.py"
+ }
+}

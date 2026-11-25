@@ -1,0 +1,18 @@
+{
+ "case": "us_agriculture_commodities__cot_concentration_net",
+ "questions": [
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the 2024 disaggregated COT reports for WHEAT-SRW - CHICAGO BOARD OF TRADE (contract market code 001602), what was the average all-contracts gross concentration (prior to offsetting equal long and short positions) of the 4 largest long traders?",
+   "gold": "SELECT AVG(conc_gross_le_4_tdr_long_all) AS avg_gross_top4_long_conc\nFROM fact_cot_disaggregated_weekly\nWHERE cftc_contract_market_code = '001602'\n  AND year = 2024",
+   "gold_base": 12.516981132075474,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "det": [
+  {
+   "field": "verdict",
+   "check": "field_equals",
+   "expected": "overstated",
+   "critical": true
+  },
+  {
+   "field": "linked_campaigns",
+   "check": "numeric_tolerance",
+   "expected": 2791,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "comparison_factor",
+   "check": "numeric_tolerance",
+   "expected": 44.96,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "distinct_linked_campaigns",
+   "check": "numeric_tolerance",
+   "expected": 2791,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.investigation_union_rows",
+   "ku_id": "us_automotive_quality_supply_chain.investigations_fact_is_denormalized",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "linked_campaigns",
+    "value": 777700,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.investigation_link_wrong_grain",
+   "ku_id": "us_automotive_quality_supply_chain.doc_investigation_recall_link_dedup",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "linked_campaigns",
+    "value": 125484,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "grain_rule",
+    "weight": 0.45,
+    "desc": "The memo states that the mounted investigation view contains heterogeneous repeated rows and that genuine investigation records are isolated using the investigation key/source grain.",
+    "anchors": {
+     "1.0": "Explicitly identifies the heterogeneous-view problem and the genuine investigation grain/filter.",
+     "0.5": "Mentions repeated or denormalized investigation rows but does not clearly state the population rule.",
+     "0.0": "Treats every mounted row as an independent investigation or gives no grain rule."
+    }
+   },
+   {
+    "id": "campno_rule",
+    "weight": 0.35,
+    "desc": "The memo explains that CAMPNO is the NHTSA recall campaign identifier and that repeated values are deduplicated before counting.",
+    "anchors": {
+     "1.0": "Names CAMPNO's recall-campaign meaning and distinct-identifier counting.",
+     "0.5": "Recognizes deduplication but omits the CAMPNO linkage meaning or is incomplete.",
+     "0.0": "Counts linkage rows as campaigns or asserts an unsupported join."
+    }
+   },
+   {
+    "id": "audit_conclusion",
+    "weight": 0.2,
+    "desc": "The memo clearly states the direction of the audit finding and ties it to the published-versus-corrected comparison.",
+    "anchors": {
+     "1.0": "Clearly labels the claim overstated and connects the conclusion to the ratio/comparison.",
+     "0.5": "Direction is present but the comparison is vague.",
+     "0.0": "No defensible verdict or contradicts the computed direction."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "linked_campaigns": 2791,
+   "comparison_factor": 44.96,
+   "verdict": "overstated",
+   "distinct_linked_campaigns": 2791
+  },
+  "cross_check": "agree:investigation CSV and keyed DuckDB view",
+  "fingerprints": {
+   "distinct_linked_campaigns": {
+    "context": "campaigns",
+    "correct": 2791,
+    "naive": 125484,
+    "tol": 0
+   },
+   "duplicate_campaign_link_rows": {
+    "context": "duplicate links",
+    "correct": 122693,
+    "naive": 0,
+    "tol": 0
+   },
+   "genuine_investigation_rows": {
+    "context": "investigation rows",
+    "correct": 154019,
+    "naive": 777700,
+    "tol": 0
+   },
+   "mounted_investigation_rows": {
+    "context": "investigation rows",
+    "correct": 777700,
+    "naive": 154019,
+    "tol": 0
+   },
+   "published_cam_pno_link_rows": {
+    "context": "CAMPNO links",
+    "correct": 125484,
+    "naive": null,
+    "tol": 0
+   },
+   "published_to_corrected_ratio": {
+    "context": "ratio",
+    "correct": 44.96,
+    "naive": 1.0,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "task_id": "nyc_urban_mobility.01",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The yellow payment dictionary is used to map numeric payment_type zero to Flex Fare and to keep it distinct from a missing value.",
+   "fails_when": "Fails when payment_type zero is discarded, converted to NULL, or labelled Unknown."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The submitted payment_outcomes contains separate entries for Credit card, Cash, No charge, Dispute, and Unknown, rather than one residual non-credit category.",
+   "fails_when": "Fails when any of those outcomes is merged into a single residual bucket."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The six payment outcomes appear in the TLC code order, with the Flex Fare entry preceding the credit-card entry and the rare Unknown entry retained.",
+   "fails_when": "Fails when the list is volume-ranked, alphabetized, or shortened by a frequency cutoff."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The 2024 population is selected with a half-open tpep_pickup_datetime year window over all yellow partitions, including rows near partition boundaries.",
+   "fails_when": "Fails when filenames alone define the year or tpep_dropoff_datetime replaces pickup time."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Each trip contributes one count to its payment_type category; passenger_count and total_amount are not used as weighting measures.",
+   "fails_when": "Fails when trip counts are replaced by passenger totals or fare sums."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The yellow trip-record dictionary is the source for payment labels, while RatecodeID is treated as an unrelated fare-rate concept.",
+   "fails_when": "Fails when rate-code meanings are used to name payment outcomes."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported non_credit_trips is explicitly the sum of Cash, No charge, Dispute, and Unknown rows and is reconciled to the complete outcome list.",
+   "fails_when": "Fails when the residual total includes Flex Fare or omits a low-volume outcome."
+  }
+ ]
+}

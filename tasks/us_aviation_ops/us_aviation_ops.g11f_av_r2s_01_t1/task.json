@@ -1,0 +1,44 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_01_t1",
+ "title": "JFK holiday weather monitoring charge",
+ "type": "query",
+ "question": "The JFK facilities team needs to settle its July 4, 2024 weather-monitoring charge for the six-hour UTC period from 00:00 through 05:59. Count every weather report with a recorded temperature in that period. The charge is $2 for each degree above 68°F in each reading. How many readings are there, what is their mean temperature, and what warmth total and charge should we book?",
+ "deliverable": {
+  "kind": "answer",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "readings_in_window": {
+     "type": "number",
+     "desc": "Number of weather reports with a recorded temperature during the billing period.",
+     "unit": "readings",
+     "rounding": "integer",
+     "critical": true
+    },
+    "mean_temperature_f": {
+     "type": "number",
+     "desc": "Mean temperature during the billing window.",
+     "unit": "degrees Fahrenheit",
+     "rounding": "four decimal places",
+     "critical": false
+    },
+    "warmth_degree_readings": {
+     "type": "number",
+     "desc": "Total positive temperature excess above the billing threshold across the readings.",
+     "unit": "degree-readings",
+     "rounding": "four decimal places",
+     "critical": false
+    },
+    "monitoring_charge_usd": {
+     "type": "number",
+     "desc": "Charge owed for the weather-monitoring window.",
+     "unit": "USD",
+     "rounding": "four decimal places",
+     "critical": true
+    }
+   }
+  }
+ }
+}

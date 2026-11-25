@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r1-01_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The quarterly hand-off contains four chronological Spain 2024 rows with signed generation, signed pumping, the resulting net, and covered pumping hours.",
+   "fails_when": "Fails when any quarter is missing, reordered, or lacks one of the requested signed measures or coverage hours."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The quarter-level net is the signed combination of generation and pumping, and the annual consumption total agrees with the four rows.",
+   "fails_when": "Fails when pumping is made positive, omitted, or the annual total does not reconcile to the quarterly signed values."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Spain generation data is restricted to 2024 and both storage production categories are identified before quarterly aggregation.",
+   "fails_when": "Fails when another country or year is used or one of the two storage categories is absent from the aggregation."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Repeated observations are averaged at the UTC hour and production-category grain before energy and coverage totals are calculated.",
+   "fails_when": "Fails when repeated rows are summed directly or coverage is counted at the physical-row grain."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The hand-off reports physical rows, logical observations, and their multiplier as separate duplicate diagnostics.",
+   "fails_when": "Fails when duplicate populations are conflated or the multiplier cannot be checked from the reported counts."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Covered pumping hours are reported for each quarter and in total so the 2024 calendar coverage can be reviewed.",
+   "fails_when": "Fails when hours are inferred from energy or only an undifferentiated annual count is supplied."
+  }
+ ]
+}

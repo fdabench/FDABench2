@@ -1,0 +1,39 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_03_src",
+ "title": "January filing date audit",
+ "type": "analysis",
+ "question": "Data Operations needs a temporal coverage profile of the January 2024 yellow-taxi filing for its archive catalog. What are the earliest and latest pickup timestamps in the file, and how many distinct calendar months and calendar years do its pickups span?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "earliest_pickup": {
+     "type": "string",
+     "desc": "Earliest recorded pickup, in local time.",
+     "critical": false
+    },
+    "latest_pickup": {
+     "type": "string",
+     "desc": "Latest recorded pickup, in local time.",
+     "critical": false
+    },
+    "pickup_months": {
+     "type": "integer",
+     "desc": "Distinct calendar months represented by pickups.",
+     "critical": true,
+     "unit": "months"
+    },
+    "pickup_years": {
+     "type": "integer",
+     "desc": "Distinct calendar years represented by pickups.",
+     "critical": false,
+     "unit": "years"
+    }
+   }
+  }
+ }
+}

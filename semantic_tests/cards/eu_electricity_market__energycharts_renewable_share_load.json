@@ -1,0 +1,264 @@
+{
+ "card_id": "eu_electricity_market__energycharts_renewable_share_load",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "year"
+ ],
+ "metric": {
+  "name": "Renewable share of electricity consumption (Germany, Energy-Charts)",
+  "description": "Percentage of Germany's annual electricity consumption covered by renewable generation, following the Energy-Charts definition of renewable share (renewables relative to LOAD, not to total generation). value = 100.0 x (sum of renewable generation over all UTC hours of the year, in MWh) / (sum of hourly grid load over the same year, in MWh). Renewable generation comes from the public net-generation table energycharts_de, restricted to production types flagged renewable in dim_production_type; consumption comes from the load table energycharts_de_2. Example: value = 46.2 means renewables covered 46.2% of that year's load.",
+  "unit": "percent",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "One row per calendar year. The year is taken directly from the source year column of energycharts_de (generation side) and energycharts_de_2 (load side), cast to INTEGER; it is not derived from ts_utc, which is used only to deduplicate hourly observations. A year appears in the output only if it exists on both the generation side and the load side (inner join on year); years missing on either side are dropped entirely."
+   }
+  ],
+  "tables": [
+   "energycharts_de",
+   "energycharts_de_2",
+   "dim_production_type"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Which generation counts as renewable is decided exclusively by the dimension: energycharts_de is joined to dim_production_type on production_type_code (inner join, codes must match exactly), and only rows whose dim_production_type.renewable_flag equals the literal string '1' are counted. No hard-coded technology list is used, and production types that do not appear in dim_production_type are excluded from the numerator.",
+   "misreading": "An analyst would hard-code a list of renewable technologies (wind, solar, hydro, biomass, geothermal...), or treat renewable_flag as a boolean or the number 1 instead of the string '1', or join on a technology display name - renewable types flagged '1' in the dimension would then be over- or under-counted.",
+   "sites": [
+    "s2",
+    "s8",
+    "s9"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The generation table can contain several physical copies of the same reading. Rows where generation_mw is NULL are discarded; the remaining rows are collapsed to one logical observation per (year, production_type_code, ts_utc) whose value is the average of their generation_mw (values cast to DOUBLE).",
+   "misreading": "An analyst would sum the duplicate rows of the same hour (double-counting that hour's generation), keep an arbitrary or most-recent copy, or impute NULL readings as 0 MW before aggregating - changing the hourly value and the yearly total.",
+   "sites": [
+    "s1",
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Yearly renewable generation is the sum of the deduplicated hourly values across the year. Each value is average power in MW at a one-hour timestamp and is taken directly as that hour's energy in MWh (1 MW sustained for 1 hour = 1 MWh): no scaling by 8760 or by the number of observed hours, and hours with no observation contribute nothing.",
+   "misreading": "An analyst would average the hourly values and multiply by 8760 (or by the number of hours actually present), or report the average MW as the yearly figure - misstating the numerator by orders of magnitude and letting missing hours distort the total.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The denominator is the year's total electricity consumption: the sum of the deduplicated hourly load values from energycharts_de_2, each hourly MW load counting as 1 MWh. It is deliberately the LOAD, not total net generation - the metric follows the Energy-Charts definition of renewable share as renewable generation relative to consumption.",
+   "misreading": "An analyst would use total net generation (renewable plus conventional) as the denominator, i.e. the usual 'renewable share of generation', which differs from the load-based share whenever Germany imports or exports electricity and understates this metric in export-heavy years.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The load table is deduplicated the same way: rows where load_mw is NULL are discarded, and the remaining rows are collapsed to one logical observation per (year, ts_utc) by averaging load_mw (cast to DOUBLE).",
+   "misreading": "An analyst would sum duplicate load rows for the same hour (inflating consumption), impute NULL loads as 0 (deflating it), or keep one arbitrary row per timestamp.",
+   "sites": [
+    "s3",
+    "s6"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT generation_mw IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m03"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "d.renewable_flag = '1'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m01",
+    "m14"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT load_mw IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m20"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(generation_mw)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "SUM(g.mwh)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "AVG(CAST(load_mw AS DOUBLE))",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m15",
+    "m16",
+    "m17",
+    "m18",
+    "m19"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "SUM(load_mwh)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m21",
+    "m22",
+    "m23",
+    "m24",
+    "m25"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "energycharts_de.production_type_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "dim_production_type.production_type_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

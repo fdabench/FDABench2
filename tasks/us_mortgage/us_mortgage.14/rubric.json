@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.14",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Positive annual income is summed for 2024 and converted from reported thousands to dollars.",
+   "fails_when": "The answer leaves the sum in thousands or includes nonpositive income."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Mean numeric debt-to-income ratio is expressed in percentage points to six decimal places.",
+   "fails_when": "The reported mean is divided by one hundred or differs from the numeric-observation mean beyond rounding."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The calculation excludes nonnumeric debt-to-income bands and unavailable values from the mean denominator.",
+   "fails_when": "A textual band is converted to a midpoint or missing ratios contribute zero."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The unit note cites identifiable filing-guide sections for annual income and debt-to-income ratio.",
+   "fails_when": "Either reporting-unit interpretation lacks a section or page citation."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The income unit label describes the raw filing scale, while the aggregate is labelled in converted dollars.",
+   "fails_when": "The answer labels raw income as dollars or labels the converted sum as thousands."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The borrower-affordability note and structured answer use the same numeric summaries and DTI scale.",
+   "fails_when": "The note is missing or conflicts with the structured answer on an amount, mean or unit."
+  }
+ ]
+}

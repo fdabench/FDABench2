@@ -1,0 +1,42 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_eia923_fuel_consumption",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_eia923_fuel_consumption\" VALUES ('57059', '221', 'AK', 'IC', 'JF', NULL, 'Electric Utility', '1', '22', 'PACN', '', '', 'Y', '.', 'barrels', '0', '0', '0', '0', '0', '0', 2025, 4, 2025)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_eia923_fuel_consumption",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_eia923_fuel_consumption\" VALUES ('63593', '61227', 'MN', 'PV', 'SUN', NULL, 'NAICS-22 Non-Cogen', '2', '22', 'WNC', 'MRO', 'MISO', 'N', '.', '', '57', '194', '0', '0', '194', '0', 2020, 12, 2020)"
+  ],
+  "expected_diff": {
+   "2020|MN": [
+    577052533.0,
+    577052727.0
+   ]
+  }
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_eia923_fuel_consumption",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_eia923_fuel_consumption\" SET \"total_fuel_consumption_mmbtu\" = '213' WHERE CAST(\"plant_id_eia\" AS VARCHAR) IS NOT DISTINCT FROM '63593' AND CAST(\"Operator Id\" AS VARCHAR) IS NOT DISTINCT FROM '61227' AND CAST(\"Plant State\" AS VARCHAR) IS NOT DISTINCT FROM 'MN' AND CAST(\"prime_mover_code\" AS VARCHAR) IS NOT DISTINCT FROM 'PV' AND CAST(\"energy_source_code\" AS VARCHAR) IS NOT DISTINCT FROM 'SUN' AND CAST(\"AER Fuel Type Code\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"Sector Name\" AS VARCHAR) IS NOT DISTINCT FROM 'NAICS-22 Non-Cogen' AND CAST(\"EIA Sector Number\" AS VARCHAR) IS NOT DISTINCT FROM '2' AND CAST(\"NAICS Code\" AS VARCHAR) IS NOT DISTINCT FROM '22' AND CAST(\"Census Region\" AS VARCHAR) IS NOT DISTINCT FROM 'WNC' AND CAST(\"NERC Region\" AS VARCHAR) IS NOT DISTINCT FROM 'MRO' AND CAST(\"Balancing Authority Code\" AS VARCHAR) IS NOT DISTINCT FROM 'MISO' AND CAST(\"Combined Heat And Power Plant\" AS VARCHAR) IS NOT DISTINCT FROM 'N' AND CAST(\"Nuclear Unit Id\" AS VARCHAR) IS NOT DISTINCT FROM '.' AND CAST(\"Physical Unit Label\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"net_generation_mwh\" AS VARCHAR) IS NOT DISTINCT FROM '57' AND CAST(\"elec_fuel_consumption_mmbtu\" AS VARCHAR) IS NOT DISTINCT FROM '194' AND CAST(\"fuel_consumed_units\" AS VARCHAR) IS NOT DISTINCT FROM '0' AND CAST(\"fuel_mmbtu_per_unit\" AS VARCHAR) IS NOT DISTINCT FROM '0' AND CAST(\"fuel_consumed_for_electricity_units\" AS VARCHAR) IS NOT DISTINCT FROM '0' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2024' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '12' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2024'"
+  ],
+  "expected_diff": {
+   "2024|MN": [
+    489246872.0,
+    489246891.0
+   ]
+  }
+ }
+]

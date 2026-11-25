@@ -1,0 +1,75 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_01_t1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Originations qualifying for the assistance program agrees with the runtime reference.",
+   "fails_when": "The submitted measure is absent or differs from the reference beyond its grading tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Combined principal of qualifying loans agrees with the runtime reference.",
+   "fails_when": "The submitted measure is absent or differs from the reference beyond its grading tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Percentage of the assessment population qualifying for assistance agrees with the runtime reference.",
+   "fails_when": "The submitted measure is absent or differs from the reference beyond its grading tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Average principal per qualifying loan agrees with the runtime reference.",
+   "fails_when": "The submitted measure is absent or differs from the reference beyond its grading tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Eligibility is assessed against the requested annual-income ceiling within the stated population.",
+   "fails_when": "Eligibility uses a different ceiling or its share has a different population denominator."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The calculation reads the shipped data and supports the submitted population and arithmetic.",
+   "fails_when": "The answer is asserted without a reproducible data calculation or uses another data release."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Annual income is converted into dollar units before the requested business calculation.",
+   "fails_when": "The calculation compares raw income entries with dollar thresholds or dollar loan amounts."
+  }
+ ]
+}

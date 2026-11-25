@@ -1,0 +1,83 @@
+{
+ "task_id": "terminal_search_ad_recommendation.16",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Sports exposure includes only rows with a current click label in content_interaction_mind_news_rec, while sports article-corpus rows stay outside CTR.",
+   "fails_when": "Fails when the answer or report omits or contradicts this requirement: sports exposure includes only rows with a current click label in content_interaction_mind_news_rec, while sports article-corpus rows stay outside ctr."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The sports engagement numerator represents positive click outcomes for the current impression, with news_his treated as prior reading behavior.",
+   "fails_when": "Fails when the answer or report omits or contradicts this requirement: the sports engagement numerator represents positive click outcomes for the current impression, with news_his treated as prior reading behavior."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Audience participation is calculated from two distinct user_id sets: readers exposed to sports and the subset who clicked sports.",
+   "fails_when": "Fails when the answer or report omits or contradicts this requirement: audience participation is calculated from two distinct user_id sets: readers exposed to sports and the subset who clicked sports."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The sports selection applies to the current row's cat value instead of searching cat_his for earlier sports interests.",
+   "fails_when": "Fails when the answer or report omits or contradicts this requirement: the sports selection applies to the current row's cat value instead of searching cat_his for earlier sports interests."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The two engagement fractions retain their own populations: click outcomes over impressions and clicking readers over exposed readers.",
+   "fails_when": "Fails when the answer or report omits or contradicts this requirement: the two engagement fractions retain their own populations: click outcomes over impressions and clicking readers over exposed readers."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A MIND imp_id can carry several candidate outcomes, so distinct impression-request IDs are not the denominator for candidate-level sports CTR.",
+   "fails_when": "Fails when the answer or report omits or contradicts this requirement: a mind imp_id can carry several candidate outcomes, so distinct impression-request ids are not the denominator for candidate-level sports ctr."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A reader's non-sports click does not qualify that reader as a sports clicker unless the sports subset also contains a positive outcome.",
+   "fails_when": "Fails when the answer or report omits or contradicts this requirement: a reader's non-sports click does not qualify that reader as a sports clicker unless the sports subset also contains a positive outcome."
+  }
+ ]
+}

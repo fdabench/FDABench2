@@ -1,0 +1,43 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_17",
+ "title": "Soybean WASDE release snapshot review",
+ "type": "analyze",
+ "persona_context": "US agriculture commodities analytics desk analyst preparing a WASDE outlook review.",
+ "question": "Repeat the balance-sheet snapshot review for US soybeans marketing year 2024. Provide the latest release date, how many release snapshots are available, the latest release row count and total, and the total from the earliest release for comparison.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "latest_release_date": {
+     "type": "string",
+     "desc": "Date of the latest soybean balance-sheet release used in the review."
+    },
+    "release_count": {
+     "type": "integer",
+     "desc": "Number of distinct dated releases available for the selected commodity, country, and marketing year.",
+     "unit": "releases"
+    },
+    "latest_release_rows": {
+     "type": "integer",
+     "desc": "Number of source rows in the latest selected release.",
+     "unit": "rows"
+    },
+    "latest_release_total": {
+     "type": "number",
+     "desc": "Sum of numeric balance-sheet values in the latest selected release, in the source reporting units.",
+     "unit": "source units",
+     "rounding": "2 decimal places"
+    },
+    "first_release_total": {
+     "type": "number",
+     "desc": "Sum of numeric balance-sheet values in the earliest selected release, in the source reporting units.",
+     "unit": "source units",
+     "rounding": "2 decimal places"
+    }
+   }
+  }
+ }
+}

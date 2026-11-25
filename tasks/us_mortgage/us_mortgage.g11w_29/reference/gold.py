@@ -1,0 +1,4 @@
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import duckdb,json
+c=duckdb.connect(f'{_DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb',read_only=True);r=c.execute("select max(reporting_period) from portfolio_loans where reporting_period is not null").fetchone()[0];a=c.execute("select count(*),sum(try_cast(loan_count as double)),count(distinct deal_name),count(distinct reporting_period) from portfolio_loans where reporting_period=?",[r]).fetchone();print(json.dumps({'task_id':'us_mortgage.g11w_29','answer':{'latest_reporting_period':r,'portfolio_rows':int(a[0]),'loan_count_total':int(a[1]),'deal_count':int(a[2]),'period_count':int(a[3])}},separators=(',',':')))

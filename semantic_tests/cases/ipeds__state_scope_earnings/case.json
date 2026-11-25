@@ -1,0 +1,20 @@
+{
+ "case_id": "ipeds__state_scope_earnings",
+ "space": "ipeds",
+ "def_id": "ipeds.doc.state_scope_earnings",
+ "rule": "National earnings summaries cover institutions in all IPEDS jurisdictions: the 50 states, DC, and the other jurisdictions (territories and freely associated states), so no state-code filter is applied.",
+ "quote": "An institution’s physical location in any of the 50 states, the District of Columbia, and other jurisdictions.",
+ "doc_path": "output/documents/survey_methodology/08_institutional_groupings_in_ipeds.md",
+ "db": "${DATA_ROOT}/ipeds/output/duckdb/ipeds.duckdb",
+ "tables": [
+  "fact_scorecard_institution"
+ ],
+ "key_cols": [
+  "control"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "IPEDS defines the national universe as including other jurisdictions; an analyst writing a 'national' earnings figure commonly filters to 50 states + DC (e.g. via a state list), which shifts the mean by ~1.2% because Puerto Rico and other territories have lower earnings."
+ },
+ "definition": "The same IPEDS jurisdiction scope applies to national earnings summaries: include institutions in other jurisdictions as well as the 50 states and DC."
+}

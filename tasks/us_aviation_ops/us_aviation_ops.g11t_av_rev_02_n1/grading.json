@@ -1,0 +1,41 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "id": "us_contacts",
+   "field": "us_contacts",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.5
+  },
+  {
+   "id": "us_hours",
+   "field": "us_hours",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "id": "foreign_contacts",
+   "field": "foreign_contacts",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.5
+  },
+  {
+   "id": "foreign_hours",
+   "field": "foreign_hours",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1
+ }
+}

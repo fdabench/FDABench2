@@ -1,0 +1,20 @@
+{
+ "case_id": "eu_electricity_market__openmeteo_local_timezone_day",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.openmeteo_local_timezone_day",
+ "rule": "Open-Meteo daily values are defined on local calendar days starting at 00:00 local time of the location's time zone, so daily German (Berlin station) weather aggregates group the stored UTC instants by Europe/Berlin calendar date, not by the UTC date of ts_utc.",
+ "quote": "all timestamps are returned as local-time and data",
+ "doc_path": "output/documents/methodology/eu_data_methodology/raw/openmeteo_historical_api_doc.html",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "openmeteo_de"
+ ],
+ "key_cols": [
+  "local_date"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The Open-Meteo documentation defines daily values on local days (a timezone is required for daily variables, days start at 00:00 local time, GMT times must be offset to get the correct date). The archive stores hourly Berlin-station data as UTC instants, so every daily aggregate (daily mean, peak day, count of warm days) depends on the day boundary; an analyst who casts ts_utc to DATE shifts each day by 1-2 hours (e.g. 15 vs 18 summer-2025 days above 22 °C). Grounding is the doc's daily-value convention applied to stored GMT instants, not a literal statement about this table."
+ },
+ "definition": "Open-Meteo returns timestamps in the requested local timezone and starts each local-day response at 00:00 local time when a timezone is set."
+}

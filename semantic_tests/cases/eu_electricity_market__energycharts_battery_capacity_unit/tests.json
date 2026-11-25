@@ -1,0 +1,92 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "generation_installed_power",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"generation_installed_power\" SET \"installed_capacity_gw\" = '19.885' WHERE CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"production_type_code\" AS VARCHAR) IS NOT DISTINCT FROM 'Solar DC' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2010'"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "generation_installed_power",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"generation_installed_power\" VALUES ('SE', 'Solar AC', '2002', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "generation_installed_power",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"generation_installed_power\" VALUES ('SE', 'Solar AC', '2003', NULL)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "generation_installed_power",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"generation_installed_power\" SET \"installed_capacity_gw\" = '27.092' WHERE CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"production_type_code\" AS VARCHAR) IS NOT DISTINCT FROM 'Solar AC' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2011'"
+  ],
+  "expected_diff": {
+   "DE|2011": [
+    165.73299999999998,
+    168.19599999999997
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "generation_installed_power",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"generation_installed_power\" SET \"installed_capacity_gw\" = '1.1' WHERE CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'NL' AND CAST(\"production_type_code\" AS VARCHAR) IS NOT DISTINCT FROM 'Solar AC' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2014'"
+  ],
+  "expected_diff": {
+   "NL|2014": [
+    33.22,
+    33.32
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "generation_installed_power",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"generation_installed_power\" VALUES ('NL', 'Solar AC', '2002', '1.0')"
+  ],
+  "expected_diff": {
+   "NL|2002": [
+    null,
+    1.0
+   ]
+  }
+ },
+ {
+  "tid": "t06",
+  "kind": "shift",
+  "table": "generation_installed_power",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"generation_installed_power\" VALUES ('NL', 'Solar AC', '2005', '1.0')"
+  ],
+  "expected_diff": {
+   "NL|2005": [
+    null,
+    1.0
+   ]
+  }
+ }
+]

@@ -1,0 +1,6 @@
+{
+ "description": "New public institutions in CA with numeric completion rates (cloned from CA public reporters, new unitids). Out of private scope: must not change the private rate.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 91000000 AS VARCHAR) AS unitid) FROM fact_scorecard_institution WHERE state='CA' AND control='1' AND TRY_CAST(completion_c150_4 AS DOUBLE) IS NOT NULL ORDER BY unitid LIMIT 8"
+ ]
+}

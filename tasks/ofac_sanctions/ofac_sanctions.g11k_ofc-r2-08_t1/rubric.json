@@ -1,0 +1,85 @@
+{
+ "task_id": "ofac_sanctions.g11k_ofc-r2-08_t1",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Different identifiers to provision for the requested subscription. The result agrees with the runtime reference.",
+   "fails_when": "The value is missing or differs from the reference beyond its declared tolerance.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Listed entities with an identifier included in this subscription. The result agrees with the runtime reference.",
+   "fails_when": "The value is missing or differs from the reference beyond its declared tolerance.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Annual subscription charge for the requested coverage. The result agrees with the runtime reference.",
+   "fails_when": "The value is missing or differs from the reference beyond its declared tolerance.",
+   "id": "r3"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Identifier slots remaining after provisioning; a negative balance indicates a shortfall. The result agrees with the runtime reference.",
+   "fails_when": "The value is missing or differs from the reference beyond its declared tolerance.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Identifier strings are obtained from the lossless staged source before counting subscription keys.",
+   "fails_when": "Numeric coercion merges, truncates or removes identifier values.",
+   "id": "r5"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Only the requested identifier category contributes to both the subscription and entity coverage.",
+   "fails_when": "Other categories are included or entities without a supplied identifier are charged.",
+   "id": "r6"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Subscription charges follow distinct identifier values, while entity coverage describes the listed owners.",
+   "fails_when": "Document rows or entity identifiers substitute for subscription identifiers.",
+   "id": "r7"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The annual charge and remaining slots use the requested unit price and plan capacity.",
+   "fails_when": "A different price or capacity is used, or negative capacity is clamped to zero.",
+   "id": "r8"
+  }
+ ]
+}

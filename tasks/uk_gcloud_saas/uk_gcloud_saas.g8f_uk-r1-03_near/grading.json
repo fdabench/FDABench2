@@ -1,0 +1,151 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "source_rows",
+   "expected": 1398,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "panel_rows",
+   "expected": 1398,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "matching_panel_rows",
+   "expected": 1398,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_notices",
+   "expected": 1385,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "repeated_rows",
+   "expected": 13,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "reconciled_award_total_gbp",
+   "expected": 3837616398.95,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "combined_feed_total_gbp",
+   "expected": 7683234139.08,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "inflation_pct",
+   "expected": 100.2085,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "check": "field_equals",
+   "field": "leading_buyers",
+   "expected": [
+    {
+     "buyer": "Crown Commercial Service",
+     "value_gbp": 2502244400.0,
+     "share": 0.652031
+    },
+    {
+     "buyer": "Home Office",
+     "value_gbp": 113510382.97,
+     "share": 0.029578
+    },
+    {
+     "buyer": "H M REVENUE &amp; CUSTOMS",
+     "value_gbp": 88206111.0,
+     "share": 0.022985
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-03_near.reconciled_award_total_gbp",
+   "tag": "panel_union",
+   "kind": "naive",
+   "description": "Panel copy unioned with source",
+   "detect": {
+    "field": "reconciled_award_total_gbp",
+    "value": 7683234139.08,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-03_near.source_dedup",
+   "tag": "repeat_rows",
+   "kind": "naive",
+   "description": "Repeated source notices retained",
+   "detect": {
+    "field": "reconciled_award_total_gbp",
+    "value": 3841617069.54,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-03_near.distinct_notices",
+   "tag": "row_count",
+   "kind": "naive",
+   "description": "Collection rows counted as notices",
+   "detect": {
+    "field": "distinct_notices",
+    "value": 1398,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "combined_feed_total_gbp": 7683234139.08,
+   "reconciled_award_total_gbp": 3837616398.95,
+   "distinct_notices": 1385,
+   "inflation_pct": 100.2085,
+   "leading_buyers": [
+    {
+     "buyer": "Crown Commercial Service",
+     "share": 0.652031,
+     "value_gbp": 2502244400.0
+    },
+    {
+     "buyer": "Home Office",
+     "share": 0.029578,
+     "value_gbp": 113510382.97
+    },
+    {
+     "buyer": "H M REVENUE &amp; CUSTOMS",
+     "share": 0.022985,
+     "value_gbp": 88206111.0
+    }
+   ],
+   "matching_panel_rows": 1398,
+   "panel_rows": 1398,
+   "repeated_rows": 13,
+   "source_rows": 1398
+  },
+  "script": "reference/gold.py"
+ }
+}

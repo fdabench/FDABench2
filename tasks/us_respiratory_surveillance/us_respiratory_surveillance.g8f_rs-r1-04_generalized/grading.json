@@ -1,0 +1,176 @@
+{
+ "det": [
+  {
+   "id": "product_rows",
+   "field": "product_rows",
+   "check": "list_exact",
+   "expected": [
+    {
+     "pathogen_label": "COVID",
+     "row_count": 101,
+     "source_label": "cdc_covid_vax_jurisdiction"
+    },
+    {
+     "pathogen_label": "FLU",
+     "row_count": 98,
+     "source_label": "cdc_fluvaxview"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "id": "jurisdiction_observation_count",
+   "field": "jurisdiction_observation_count",
+   "check": "numeric_tolerance",
+   "expected": 99,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "measurement_review_count",
+   "field": "measurement_review_count",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "unmatched_observation_count",
+   "field": "unmatched_observation_count",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "union_caveat",
+   "field": "union_caveat",
+   "check": "field_equals",
+   "expected": "Keep products distinct; review pending.",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-04_generalized.trap.pool_streams",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "source_pooling",
+   "detect": {
+    "field": "product_rows",
+    "value": [
+     {
+      "pathogen_label": "ALL",
+      "row_count": 199,
+      "source_label": "combined"
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-04_generalized.trap.all_products_as_covid",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "pathogen_scope",
+   "detect": {
+    "field": "jurisdiction_observation_count",
+    "value": 196,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-04_generalized.trap.repeat_conflict",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "duplicate_handling",
+   "detect": {
+    "field": "measurement_review_count",
+    "value": 2,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-04_generalized.trap.covid_only_release_review",
+   "ku_id": "us_respiratory_surveillance.vaccination_multisource_union",
+   "kind": "naive",
+   "tag": "covid_only_release_review",
+   "detect": {
+    "field": "union_caveat",
+    "value": "Keep products distinct; review complete."
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "measurement_review_count": 0,
+   "jurisdiction_observation_count": 99,
+   "product_rows": [
+    {
+     "pathogen_label": "COVID",
+     "row_count": 101,
+     "source_label": "cdc_covid_vax_jurisdiction"
+    },
+    {
+     "pathogen_label": "FLU",
+     "row_count": 98,
+     "source_label": "cdc_fluvaxview"
+    }
+   ],
+   "unmatched_observation_count": 0,
+   "union_caveat": "Keep products distinct; review pending."
+  },
+  "fingerprints": {
+   "count_all_products_as_covid": {
+    "correct": 99,
+    "field": "jurisdiction_observation_count",
+    "naive": 196,
+    "tol": 0
+   },
+   "covid_only_release_review": {
+    "correct": "Keep products distinct; review pending.",
+    "field": "union_caveat",
+    "naive": "Keep products distinct; review complete.",
+    "tol": 0
+   },
+   "every_repeat_is_conflict": {
+    "correct": 0,
+    "field": "measurement_review_count",
+    "naive": 2,
+    "tol": 0
+   },
+   "pool_streams": {
+    "correct": [
+     {
+      "pathogen_label": "COVID",
+      "row_count": 101,
+      "source_label": "cdc_covid_vax_jurisdiction"
+     },
+     {
+      "pathogen_label": "FLU",
+      "row_count": 98,
+      "source_label": "cdc_fluvaxview"
+     }
+    ],
+    "field": "product_rows",
+    "naive": [
+     {
+      "pathogen_label": "ALL",
+      "row_count": 199,
+      "source_label": "combined"
+     }
+    ],
+    "tol": 0
+   }
+  },
+  "cross_check": "Independent source-scoped snapshot reconciliation with complete-row multiset matching.",
+  "program": "reference/gold.py"
+ }
+}

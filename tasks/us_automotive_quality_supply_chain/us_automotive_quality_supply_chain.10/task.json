@@ -1,0 +1,60 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.10",
+ "title": "Repairing the investigation-to-recall source selection",
+ "type": "repair",
+ "question": "The NHTSA investigation-to-recall campaign report needs a clean population for linking investigations to recalls. Please repair the supplied reporting query, return the corrected SQL, confirm whether the repair was applied, and state how many distinct campaigns remain in the resulting link output.",
+ "inputs": [
+  "inbox/views.sql"
+ ],
+ "deliverable": {
+  "kind": "patched_file",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/views_repaired.sql"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "patched": {
+     "type": "boolean",
+     "desc": "Whether the supplied query has been repaired to produce the intended investigation-to-recall report.",
+     "unit": "",
+     "rounding": ""
+    },
+    "distinct_campaigns": {
+     "type": "number",
+     "desc": "The number of distinct recall campaigns, in campaigns, represented in the repaired investigation-to-recall link output.",
+     "unit": "campaigns",
+     "rounding": "integer"
+    },
+    "campaign_coverage_gap_rows": {
+     "type": "number",
+     "desc": "Investigation records without an associated recall campaign.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "campaign_record_adjustment": {
+     "type": "number",
+     "desc": "Record-count adjustment identified by the campaign-link reconciliation.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

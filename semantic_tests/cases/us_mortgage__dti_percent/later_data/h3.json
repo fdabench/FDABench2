@@ -1,0 +1,7 @@
+{
+ "description": "Correction batch of 25 2021 and 25 2024 applications with low exact DTI of 36 (occurs in column), cloned from real rows with new ids.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(9200000 + CAST(application_id AS BIGINT) AS VARCHAR) AS application_id, '36' AS debt_to_income_ratio) FROM fact_hmda_applications WHERE activity_year = '2021' ORDER BY CAST(application_id AS BIGINT) DESC LIMIT 25",
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(9300000 + CAST(application_id AS BIGINT) AS VARCHAR) AS application_id, '36' AS debt_to_income_ratio) FROM fact_hmda_applications WHERE activity_year = '2024' ORDER BY CAST(application_id AS BIGINT) DESC LIMIT 25"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Annotation backfill adds 20 new Substitute judgements for US train small-version pairs (cloned rows with new example ids).",
+ "sql": [
+  "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('hx1_' || example_id AS example_id, 'hx1_' || product_id AS product_id, 'S' AS esci_label) FROM search_query_amazon_query_product WHERE product_locale = 'us' AND split = 'train' AND small_version = '1' AND esci_label = 'E' ORDER BY example_id LIMIT 20"
+ ]
+}

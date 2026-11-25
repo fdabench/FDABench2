@@ -1,0 +1,7 @@
+{
+ "description": "Late-arriving FluSurv-NET data: 3 additional national (US) aggregate rows and 3 Washington (53) rows for 2024, cloned from existing FluSurv-NET rows. The US aggregate must not count as a catchment state; Washington raises the 2024 catchment count but not the overall count.",
+ "sql": [
+  "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE (2024 AS mmwr_year) FROM fact_hospitalization_weekly WHERE surveillance_network = 'FluSurv-NET' AND state_code = '53' ORDER BY mmwr_year, mmwr_week LIMIT 3",
+  "INSERT INTO fact_hospitalization_weekly SELECT * FROM fact_hospitalization_weekly WHERE surveillance_network = 'FluSurv-NET' AND state_code = 'US' AND mmwr_year = 2025 ORDER BY mmwr_week, age_group_code LIMIT 3"
+ ]
+}

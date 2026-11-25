@@ -1,0 +1,20 @@
+{
+ "case_id": "ofac_sanctions__nonlatin_latin_duplicate",
+ "space": "ofac_sanctions",
+ "def_id": "ofac_sanctions.doc.nonlatin_latin_duplicate",
+ "rule": "Non-Latin alias rows are additional representations of an SDN that also has a Latin version, so non-Latin coverage is counted as distinct entities (entity_uid), not alias rows.",
+ "quote": "Any information presented in non-Latin character sets will also have a basic Latin version.",
+ "doc_path": "output/documents/methodology/ofac_sdn_data_spec/raw/sdn_advanced_standard_faq.html",
+ "db": "${DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb",
+ "tables": [
+  "fact_sdn_alias"
+ ],
+ "key_cols": [
+  "alias_script"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Many SDNs carry several non-Latin name forms next to their Latin version; sizing screening coverage by alias rows overstates the number of sanctioned parties by ~30%, an easy analyst mistake on fact_sdn_alias."
+ },
+ "definition": "A non-Latin representation is accompanied by a basic Latin version, so non-Latin alias rows should be counted by underlying entity rather than as independent entities."
+}

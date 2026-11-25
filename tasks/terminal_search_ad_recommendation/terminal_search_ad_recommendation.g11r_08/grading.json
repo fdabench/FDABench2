@@ -1,0 +1,69 @@
+{
+ "det": [
+  {
+   "field": "click_events",
+   "check": "numeric_tolerance",
+   "expected": 8032,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "impression_denominator",
+   "check": "numeric_tolerance",
+   "expected": 200000,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "click_through_rate",
+   "check": "numeric_tolerance",
+   "expected": 0.04016,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "non_click_events",
+   "check": "numeric_tolerance",
+   "expected": 191968,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.impression_denominator",
+   "ku_id": "terminal_search_ad_recommendation.reorg_fact",
+   "kind": "naive",
+   "tag": "scope_denominator",
+   "detect": {
+    "field": "impression_denominator",
+    "value": 265238,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.click_through_rate",
+   "ku_id": "terminal_search_ad_recommendation.reorg_fact",
+   "kind": "naive",
+   "tag": "scope_denominator",
+   "detect": {
+    "field": "click_through_rate",
+    "value": 0.03028,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "click_events": 8032,
+   "impression_denominator": 200000,
+   "click_through_rate": 0.04016,
+   "non_click_events": 191968
+  },
+  "program": "reference/gold.py"
+ }
+}

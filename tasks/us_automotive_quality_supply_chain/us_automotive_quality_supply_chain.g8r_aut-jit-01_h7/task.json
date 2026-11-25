@@ -1,0 +1,52 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g8r_aut-jit-01_h7",
+ "title": "Monthly supplier quality archive metric",
+ "type": "analyze",
+ "persona_context": "You are a procurement assurance analyst preparing the monthly supplier quality close.",
+ "question": "Procurement Assurance needs the July 2026 supplier quality archive close for its vendor review. Prepare the recurring campaign coverage and affected population brief across all suppliers, with enough archive evidence to audit the reporting scope.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "report_month": {
+     "type": "string",
+     "unit": "YYYY-MM",
+     "desc": "Calendar month covered by the archive metric."
+    },
+    "supplier_slice": {
+     "type": "string",
+     "unit": "supplier scope",
+     "desc": "Supplier population covered by the monthly oversight rollup."
+    },
+    "campaign_count": {
+     "type": "number",
+     "unit": "campaigns",
+     "rounding": "integer",
+     "desc": "Recall campaign coverage represented by amendments in the reporting month."
+    },
+    "affected_units": {
+     "type": "number",
+     "unit": "vehicles or products",
+     "rounding": "integer",
+     "desc": "Potentially affected population for the campaigns covered by the monthly archive metric."
+    },
+    "campaign_source_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Supporting recall archive rows for the campaigns represented in the reporting month."
+    },
+    "amendment_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Amendment records received during the reporting month."
+    }
+   }
+  }
+ }
+}

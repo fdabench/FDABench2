@@ -1,0 +1,46 @@
+{
+ "task_id": "uk_gcloud_saas.g11k_uk-r2-01_t2",
+ "title": "Set a portfolio support reserve",
+ "type": "analyze",
+ "question": "Treasury Planning is setting a support reserve for Crown Commercial Service awards in the 2023 Q4 extraction. Retain awards whose terms fit the G-Cloud 10 call-off benchmark. Report their combined published annualised value proxy and its mean per retained award. Set an annual support reserve at 0.2% of that combined proxy and spread it evenly across four quarters. Give the annual and quarterly reserve amounts, with all monetary results rounded to two decimals.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "retained_annualised_proxy_gbp": {
+     "type": "number",
+     "desc": "Combined published annualised value proxy of the retained portfolio, in pounds.",
+     "critical": true,
+     "rounding": "two decimal places"
+    },
+    "annual_support_reserve_gbp": {
+     "type": "number",
+     "desc": "Annual support funding for the retained portfolio, in pounds.",
+     "critical": false,
+     "rounding": "two decimal places"
+    },
+    "quarterly_support_reserve_gbp": {
+     "type": "number",
+     "desc": "Equal quarterly support funding, in pounds.",
+     "critical": false,
+     "rounding": "two decimal places"
+    },
+    "mean_retained_proxy_gbp": {
+     "type": "number",
+     "desc": "Mean published annualised value proxy per retained award, in pounds.",
+     "critical": false,
+     "rounding": "two decimal places"
+    }
+   }
+  }
+ },
+ "budget": {
+  "capped": {
+   "max_tool_calls": 10
+  }
+ }
+}

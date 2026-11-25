@@ -1,0 +1,7 @@
+{
+ "description": "Mix: 2021 tire recall rows (unknown year) plus 2024 equipment rows re-reported with model year 9999.",
+ "sql": [
+  "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_h3t_' || substr(recall_row_id, 8) AS recall_row_id) FROM fact_recall_campaign WHERE nhtsa_campaign_number LIKE '21T%' ORDER BY recall_row_id LIMIT 15",
+  "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_h3e_' || substr(recall_row_id, 8) AS recall_row_id, '9999' AS model_year) FROM fact_recall_campaign WHERE nhtsa_campaign_number LIKE '24E%' AND model_year <> '9999' ORDER BY recall_row_id LIMIT 6"
+ ]
+}

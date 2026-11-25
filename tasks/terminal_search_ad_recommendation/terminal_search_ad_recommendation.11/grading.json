@@ -1,0 +1,119 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "current_event_definition",
+   "expected": "Event outcome",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "history_definition",
+   "expected": "User context",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "history_context_relation",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "impression_rows",
+   "expected": 200000,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "current_clicks",
+   "expected": 8032,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "history_tokens",
+   "expected": 5024228,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.history_as_current",
+   "ku_id": "terminal_search_ad_recommendation.doc.mind_history_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "current_clicks",
+    "value": 5032260,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.mixed_grain_impression_rows",
+   "ku_id": "terminal_search_ad_recommendation.mind_mixed_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "impression_rows",
+    "value": 265238,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "c1",
+    "weight": 0.4,
+    "desc": "The methods note states that click is the outcome for the current impression row, including both clicked and non-clicked impression events, and does not treat history tokens as current clicks.",
+    "anchors": {
+     "1.0": "Clearly distinguishes the current impression's click/non-click outcome from history and says the click label belongs to this impression.",
+     "0.5": "Mentions current clicks but leaves the temporal or event scope partly implicit.",
+     "0.0": "Counts or describes history entries as additional current impression outcomes."
+    }
+   },
+   {
+    "id": "c2",
+    "weight": 0.4,
+    "desc": "The methods note states that news_his is the user's previously clicked-news context from before the current impression, not a second event grain or a current click count.",
+    "anchors": {
+     "1.0": "Explicitly describes news_his as prior user click behavior before the impression and says it is context rather than current events.",
+     "0.5": "Identifies history as earlier behavior but omits the relationship to the current impression.",
+     "0.0": "Defines news_his as current behavior, a timestamp, or an additional impression-event count."
+    }
+   },
+   {
+    "id": "c3",
+    "weight": 0.2,
+    "desc": "The methods note gives the auditable sanity-check counts: 200000 impression rows, 8032 current clicks, and 5024228 history tokens.",
+    "anchors": {
+     "1.0": "Reports all three counts with their meanings and keeps history tokens separate from current clicks.",
+     "0.5": "Reports two of the three counts or gives an imprecise label for one count.",
+     "0.0": "Omits the counts or reports the naive 5032260 current-plus-history total as current clicks."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "current_event_definition": "Event outcome",
+   "history_definition": "User context",
+   "history_context_relation": true,
+   "impression_rows": 200000,
+   "current_clicks": 8032,
+   "history_tokens": 5024228
+  },
+  "cross_check": "agree:SQL aggregate and ordered-row Python recount",
+  "program": "reference/gold.py"
+ }
+}

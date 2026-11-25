@@ -1,0 +1,81 @@
+{
+ "task_id": "us_respiratory_surveillance.24",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The correction is tied to the ACIP edition covering the reference sheet's target season, with its title or composition heading used to disambiguate it from the newer recommendation.",
+   "fails_when": "The newest ACIP file is used solely because it is newer, without verifying that its composition belongs to the archived entry's season."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The component count is taken within a formulation list, while distinct strain alternatives between egg and cell-based platforms are treated as alternatives at corresponding positions.",
+   "fails_when": "All unique strains across both lists are counted as components of a single formulation."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The cell/recombinant list is transcribed from the paragraph naming ccIIV4 and RIV4 rather than copied from the preceding egg-based formulation list.",
+   "fails_when": "The cell-based or recombinant formulation receives the egg-based strain list without inspecting its separate composition paragraph."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The platform comparison pairs component positions by influenza subtype or lineage before deciding which strain identifiers differ.",
+   "fails_when": "The comparison aligns alphabetically sorted strain names or treats a shared component as changed merely because its position shifted."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Strain identifiers retain the isolate numbers and years printed in the composition lists, so similarly named strains are not collapsed to a city name.",
+   "fails_when": "Identifiers lose their isolate or year suffix, or a strain from the newer edition is substituted into the archived list."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The citation locates the composition subsection in the recommendation PDF and reads the page label printed on that page, rather than using the viewer's physical sheet count.",
+   "fails_when": "The returned page is the physical PDF sheet number or the citation contains only a filename with no passage location."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The note distinguishes the composition subsection's virus ingredients from vaccine brand availability, dose guidance, and the summary of changed recommendations elsewhere in the ACIP report.",
+   "fails_when": "The requested full formulation is reconstructed only from the update summary or a vaccine-brand table."
+  }
+ ]
+}

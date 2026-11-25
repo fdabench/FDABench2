@@ -1,0 +1,21 @@
+{
+ "case_id": "us_power_sector__eia860_operating_status",
+ "space": "us_power_sector",
+ "def_id": "us_power_sector.doc.eia860_operating_status",
+ "rule": "Operating-fleet capacity counts only EIA-860 generators with status OP (in commercial operation); standby (SB) and out-of-service (OS, OA) generators in the operable table are excluded.",
+ "quote": "Operating – in service (commercial operation)",
+ "doc_path": "output/documents/regulation/eia_form_instructions/raw/eia860_instructions_2023.pdf",
+ "db": "${DATA_ROOT}/us_power_sector/output/duckdb/us_power_sector.duckdb",
+ "tables": [
+  "dim_generator_yearly_operable"
+ ],
+ "key_cols": [
+  "report_year",
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The operable table mixes in-service generators with standby and out-of-service units; an analyst reading 'operable' as 'operating' overstates fleet capacity (e.g. CA 2023 by ~2.8 GW), so the status filter is a real, breakable definitional rule."
+ },
+ "definition": "An EIA-860 generator is operating for an operating-fleet metric only when status OP means it is in commercial operation and producing some electricity."
+}

@@ -1,0 +1,86 @@
+{
+ "task_id": "us_respiratory_surveillance.g11x_rs-r1-07_i3",
+ "title": "Bound provisional Montana mortality counts",
+ "type": "query",
+ "persona_context": "You are a mortality-surveillance analyst checking a provisional NCHS extract before reporting a defensible state total.",
+ "question": "For the 2023 Montana mortality review, prepare a defensible COVID death total from the provisional NCHS state table for MMWR weeks 1–43 and all published age groups. Explain what blank cells mean for the estimate and include a concise reconciliation of the selected records and weeks.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "lower_bound_deaths": {
+     "type": "number",
+     "unit": "deaths",
+     "rounding": "integer",
+     "desc": "Defensible lower-bound COVID death count for Montana across MMWR weeks 2023-W01 through 2023-W43."
+    },
+    "blank_meaning": {
+     "type": "string",
+     "unit": "",
+     "rounding": "none",
+     "desc": "Business interpretation of blank provisional COVID mortality cells in the Montana slice."
+    },
+    "audit_expected_mortality_grid_rows": {
+     "type": "number",
+     "unit": "",
+     "rounding": "none",
+     "desc": "Reconciliation row count expected from the selected Montana entities, weeks, and age groups."
+    },
+    "audit_lower_bound_covid_deaths": {
+     "type": "number",
+     "unit": "",
+     "rounding": "none",
+     "desc": "Independent lower-bound COVID death total for the selected Montana slice."
+    },
+    "audit_mortality_entities": {
+     "type": "number",
+     "unit": "",
+     "rounding": "none",
+     "desc": "Number of mortality entities represented in the selected Montana slice."
+    },
+    "audit_mortality_table_rows": {
+     "type": "number",
+     "unit": "",
+     "rounding": "none",
+     "desc": "Number of source mortality rows retained for the selected Montana slice."
+    },
+    "audit_mortality_weeks": {
+     "type": "number",
+     "unit": "",
+     "rounding": "none",
+     "desc": "Number of reporting weeks represented in the selected Montana slice."
+    },
+    "audit_observed_covid_deaths": {
+     "type": "number",
+     "unit": "",
+     "rounding": "none",
+     "desc": "COVID deaths with numeric values in the selected Montana slice."
+    },
+    "audit_suppressed_mortality_cells": {
+     "type": "number",
+     "unit": "",
+     "rounding": "none",
+     "desc": "Blank COVID mortality cells retained in the selected Montana slice."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 28,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

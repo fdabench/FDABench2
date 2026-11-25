@@ -1,0 +1,78 @@
+{
+ "det": [
+  {
+   "field": "cash_trip_count",
+   "check": "numeric_tolerance",
+   "expected": 439191,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "cash_tips_recorded_usd",
+   "check": "numeric_tolerance",
+   "expected": 1008.39,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "cash_tip_coverage_count",
+   "check": "numeric_tolerance",
+   "expected": 439191,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "income_coverage",
+   "check": "field_equals",
+   "expected": "Incomplete",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_02_src.naive_cash_tip_coverage_count",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "cash_tip_coverage_count",
+    "value": 0,
+    "atol": 0
+   },
+   "fingerprint_ref": "cash_tip_coverage_count",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_02_src.naive_income_coverage",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "income_coverage",
+    "value": "Complete",
+    "atol": 0
+   },
+   "fingerprint_ref": "income_coverage",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "cash_tips_recorded_usd": 1008.39,
+   "cash_trip_count": 439191,
+   "income_coverage": "Incomplete",
+   "cash_tip_coverage_count": 439191
+  }
+ }
+}

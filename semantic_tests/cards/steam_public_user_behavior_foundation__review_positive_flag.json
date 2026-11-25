@@ -1,0 +1,183 @@
+{
+ "card_id": "steam_public_user_behavior_foundation__review_positive_flag",
+ "space": "steam_public_user_behavior_foundation",
+ "key_cols": [
+  "steam_appid"
+ ],
+ "metric": {
+  "name": "steam_positive_review_count",
+  "description": "For one Steam app, the number of its reviews in fact_steam_review whose author recommended the game (i.e., the review's voted_up flag is true). It is a raw count of positive recommendations, not a share or rating.",
+  "unit": "count of positive reviews (integer count converted to a decimal/double type in the output column 'value')",
+  "grain": [
+   {
+    "column": "steam_appid",
+    "meaning": "The Steam application id taken directly from fact_steam_review.steam_appid with leading/trailing whitespace trimmed; one output row is produced per distinct trimmed value, and all reviews whose steam_appid is NULL collapse into a single NULL group."
+   }
+  ],
+  "tables": [
+   "fact_steam_review"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The value is a raw count, not a ratio: each review contributes exactly 1 (positive) or 0 (not positive), and these 0/1 flags are summed per steam_appid to give the number of positive reviews; the integer count is then converted to a decimal (double) type. Every row of fact_steam_review is in scope: there is no filter of any kind (no restriction on language, playtime, review text, etc.) and no deduplication, so if the same recommendation_id appears more than once, each occurrence is counted.",
+   "misreading": "An analyst would plausibly compute the positivity rate (positive reviews divided by total reviews) or an average score instead of a count, or deduplicate reviews by recommendation_id before counting.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A review counts as positive if and only if its voted_up field is boolean TRUE after trimming surrounding whitespace. Everything else — an explicit FALSE, a missing (NULL) value, or text that does not parse as a boolean — is counted as NOT positive (0) via an explicit else-0 branch, and the row is kept in the data, never dropped. The flag is produced by a lenient (non-erroring) cast of the trimmed text to boolean: DuckDB's case-insensitive boolean literals apply ('true'/'t'/'yes'/'y'/'on'/'1' are TRUE, 'false'/'f'/'no'/'n'/'off'/'0' are FALSE); any other text yields NULL, which the else-0 branch treats as not positive.",
+   "misreading": "An analyst would plausibly exclude reviews whose voted_up is missing or malformed from the count entirely, or assume a blank/garbled flag means positive, changing the value for apps with dirty voted_up data.",
+   "sites": [
+    "s2",
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "votes_up — the number of 'helpful' votes a review received from other users — is read from fact_steam_review and staged as helpful_votes (a lenient cast to integer, NULL when unparseable), but it is deliberately not used anywhere in the metric. Reviews count equally regardless of how helpful other users found them, and votes_up is never a positivity signal: only voted_up decides whether a review is positive.",
+   "misreading": "An analyst would plausibly weight each positive review by its helpful votes, keep only reviews with votes_up > 0, or mistake votes_up for the recommendation label and count reviews with votes_up > 0 as positive.",
+   "sites": [
+    "s3",
+    "s6"
+   ],
+   "tests": [
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The grain is steam_appid exactly as it appears in the fact_steam_review table, after trimming leading/trailing whitespace. The id stays a text value: it is not converted to a number and not joined to any game/title dimension, so each output row is one distinct app id string from the raw reviews. Reviews with a NULL steam_appid are not discarded; they all fall into one shared NULL group in the output.",
+   "misreading": "An analyst would plausibly join to a games dimension and report by game title, cast steam_appid to an integer (dropping NULL or non-numeric ids), or filter out reviews with a missing app id.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t05"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(is_positive)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "TRY_CAST(TRIM(voted_up) AS BOOLEAN)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRY_CAST(votes_up AS INT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "CASE WHEN voted_up_flag THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_steam_review.steam_appid",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "fact_steam_review.votes_up",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t03",
+    "t04"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

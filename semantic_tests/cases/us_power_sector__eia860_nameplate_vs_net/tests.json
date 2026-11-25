@@ -1,0 +1,52 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "dim_generator_yearly_operable",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('10321', 'City of Kingman - (KS)', '1296', 'Kingman Municipal Power and Light Plant', 'KS', 'Kingman', '7', 'Natural Gas Internal Combustion Engine', 'IC', '', 'S', 'X', 'X', '', '', '0', '0.8', '2.1', '2.1', '1.2', 'N', ' ', ' ', 'OP', 'X', '11', '1979', ' ', ' ', 'N', 'Electric Utility', '1', 'X', 'NG', 'DFO', '', '', '', '', '', '', '', '', 'N', 'N', ' ', '1H', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', 'Y', 'N', 'Y', 'Operable', 2019, 2019)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "dim_generator_yearly_operable",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('40577', 'American Mun Power-Ohio, Inc', '7791', 'Montpelier', 'OH', 'Williams', '1', 'Petroleum Liquids', 'IC', '', 'J', 'X', 'X', '', '', '0', '0.8', '1.8', '1.8', '1.8', 'N', ' ', ' ', 'OP', 'X', '7', '2000', ' ', ' ', 'N', 'Electric Utility', '1', 'X', 'DFO', '', '', '', '', '', '', '', '', '', 'N', 'N', ' ', '10M', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', 'N', 'N', 'N', 'Operable', 2019, 2019)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "dim_generator_yearly_operable",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('10321', 'City of Kingman - (KS)', '1296', 'Kingman Municipal Power and Light Plant', 'SD', 'Kingman', '7', 'Natural Gas Internal Combustion Engine', 'IC', '', 'S', 'X', 'X', '', '', '2.4', '0.8', '2.1', '2.1', '1.2', 'N', ' ', ' ', 'OP', 'X', '11', '1979', ' ', ' ', 'N', 'Electric Utility', '1', 'X', 'NG', 'DFO', '', '', '', '', '', '', '', '', 'N', 'N', ' ', '1H', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', 'Y', 'N', 'Y', 'Operable', 2019, 2019)"
+  ],
+  "expected_diff": {
+   "2019|SD": [
+    4979.5,
+    4981.9
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "dim_generator_yearly_operable",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('40577', 'American Mun Power-Ohio, Inc', '7791', 'Montpelier', 'DE', 'Williams', '1', 'Petroleum Liquids', 'IC', '', 'J', 'X', 'X', '', '', '1.8', '0.8', '1.8', '1.8', '1.8', 'N', ' ', ' ', 'OP', 'X', '7', '2000', ' ', ' ', 'N', 'Electric Utility', '1', 'X', 'DFO', '', '', '', '', '', '', '', '', '', 'N', 'N', ' ', '10M', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', 'N', 'N', 'N', 'Operable', 2019, 2019)"
+  ],
+  "expected_diff": {
+   "2019|DE": [
+    3595.4999999999995,
+    3597.2999999999997
+   ]
+  }
+ }
+]

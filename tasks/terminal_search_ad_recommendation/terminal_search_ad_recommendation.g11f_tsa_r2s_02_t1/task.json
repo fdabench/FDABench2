@@ -1,0 +1,41 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_02_t1",
+ "title": "Summarize Productivity customer quality",
+ "type": "analyze",
+ "question": "The catalog team is benchmarking customer satisfaction for App Store Productivity apps in our snapshot. Give every app equal weight: what are the mean customer score and its population standard deviation, how many apps contribute scores, and how many fall below four stars?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "portfolio_mean": {
+     "type": "number",
+     "desc": "Mean customer score across Productivity apps.",
+     "critical": true,
+     "rounding": "six decimal places"
+    },
+    "portfolio_spread": {
+     "type": "number",
+     "desc": "Population standard deviation of Productivity customer scores.",
+     "critical": false,
+     "rounding": "six decimal places"
+    },
+    "scored_apps": {
+     "type": "number",
+     "desc": "Productivity apps contributing to the score summary.",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "below_four_apps": {
+     "type": "number",
+     "desc": "Productivity apps with customer scores below four stars.",
+     "critical": false,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

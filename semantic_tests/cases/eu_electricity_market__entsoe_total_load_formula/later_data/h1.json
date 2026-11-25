@@ -1,0 +1,7 @@
+{
+ "description": "A revised re-delivery of the pumped-storage consumption (charging) series for two July-2024 hours arrives alongside the original copies: 5 new physical rows each for 2024-07-15T08:00Z and 15:00Z carrying higher charging values (values already observed in the series). The averaged logical storage absorption rises, so certified load drops; a balance that ignores storage absorption does not move.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * REPLACE (-5804.55 AS generation_mw) FROM energycharts_de WHERE production_type_code = 'Hydro pumped storage consumption' AND ts_utc = '2024-07-15T15:00:00Z' LIMIT 5",
+  "INSERT INTO energycharts_de SELECT * REPLACE (-5276.525 AS generation_mw) FROM energycharts_de WHERE production_type_code = 'Hydro pumped storage consumption' AND ts_utc = '2024-07-15T08:00:00Z' LIMIT 5"
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "det": [
+  {
+   "id": "d_youngest_age",
+   "field": "youngest_age",
+   "check": "numeric_tolerance",
+   "expected": 60,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_invitees",
+   "field": "invitees",
+   "check": "numeric_tolerance",
+   "expected": 300,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_outside_pool",
+   "field": "outside_pool",
+   "check": "numeric_tolerance",
+   "expected": 60,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_staff_minutes",
+   "field": "staff_minutes",
+   "check": "numeric_tolerance",
+   "expected": 2400,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g11t_rs_rev_02_k.other_rule.youngest_age",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Applying the other adult RSV recommendation to the requested clinic context.",
+   "detect": {
+    "field": "youngest_age",
+    "value": 75,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11t_rs_rev_02_k.other_rule.invitees",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Applying the other adult RSV recommendation to the requested clinic context.",
+   "detect": {
+    "field": "invitees",
+    "value": 120,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11t_rs_rev_02_k.other_rule.outside_pool",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Applying the other adult RSV recommendation to the requested clinic context.",
+   "detect": {
+    "field": "outside_pool",
+    "value": 240,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11t_rs_rev_02_k.other_rule.staff_minutes",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Applying the other adult RSV recommendation to the requested clinic context.",
+   "detect": {
+    "field": "staff_minutes",
+    "value": 960,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "youngest_age": 60,
+   "invitees": 300,
+   "outside_pool": 60,
+   "staff_minutes": 2400
+  },
+  "fingerprints": {
+   "youngest_age": {
+    "correct": 60,
+    "naive": 75,
+    "tol": 0.01,
+    "context": "Applying the other adult RSV recommendation to the same clinic roster."
+   },
+   "invitees": {
+    "correct": 300,
+    "naive": 120,
+    "tol": 0.01,
+    "context": "Applying the other adult RSV recommendation to the same clinic roster."
+   },
+   "outside_pool": {
+    "correct": 60,
+    "naive": 240,
+    "tol": 0.01,
+    "context": "Applying the other adult RSV recommendation to the same clinic roster."
+   },
+   "staff_minutes": {
+    "correct": 2400,
+    "naive": 960,
+    "tol": 0.01,
+    "context": "Applying the other adult RSV recommendation to the same clinic roster."
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

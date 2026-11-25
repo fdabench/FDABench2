@@ -1,0 +1,52 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_02_src",
+ "title": "Assess Valve Index audience reach",
+ "type": "analyze",
+ "question": "Product strategy is reviewing Valve Index HMD reach using the archived April 2026 Steam hardware survey. What percentage of all Steam users does it represent, and is that above our 0.5% reach target? Give the complementary audience share and the number of other users per Index user so we can compare the opportunity.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "all_user_reach_pct": {
+     "type": "number",
+     "desc": "Valve Index HMD reach across all Steam users.",
+     "unit": "percent",
+     "rounding": "4 decimals",
+     "critical": true,
+     "tolerance": 0.005
+    },
+    "other_user_share_pct": {
+     "type": "number",
+     "desc": "Share of all Steam users outside the Valve Index HMD audience.",
+     "unit": "percent",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "other_users_per_owner": {
+     "type": "number",
+     "desc": "Other Steam users per Valve Index HMD user.",
+     "unit": "ratio",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "reach_decision": {
+     "type": "enum",
+     "desc": "Position relative to the proposed reach target.",
+     "unit": "none",
+     "rounding": "none",
+     "critical": false,
+     "allowed_values": [
+      "Above target",
+      "At or below target"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "next_renewal_month",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "field": "scheduled_volume_tons",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "scheduled_supplier_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "scheduled_volume_share_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 1e-05,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all"
+}

@@ -1,0 +1,155 @@
+{
+ "task_id": "us_retail_banking_supervision.g8r_bk-jit-01_h10",
+ "title": "CERT 58 March 2026 FDIC peer-benchmark card",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst preparing a retail-banking oversight review.",
+ "question": "For the regional review pack, please pull the March 31, 2026 filing for CERT 58. I need the institution's FDIC card alongside its Alabama quarter benchmark and peer leaders, with enough context to sign off the comparison.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "asset_thousands_usd": {
+     "type": "number",
+     "desc": "Total assets of the target institution for the requested quarter-end report, expressed in thousands of U.S. dollars.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "deposits_thousands_usd": {
+     "type": "number",
+     "desc": "Total deposits of the target institution for the requested quarter-end report, expressed in thousands of U.S. dollars.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "employee_count": {
+     "type": "number",
+     "desc": "The number of employees reported by the target institution for the requested quarter-end period, measured as persons.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "equity_thousands_usd": {
+     "type": "number",
+     "desc": "Total equity of the target institution for the requested quarter-end report, expressed in thousands of U.S. dollars.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "institution_name": {
+     "type": "string",
+     "desc": "The focal institution's reported name."
+    },
+    "net_income_thousands_usd": {
+     "type": "number",
+     "desc": "Net income of the target institution for the year to date ending at the requested quarter-end, expressed in thousands of U.S. dollars.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "nim_percent": {
+     "type": "number",
+     "desc": "The target institution’s net interest margin for the requested quarter, expressed as a percentage.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "roa_percent": {
+     "type": "number",
+     "desc": "The target institution’s return on assets for the year to date ending at the requested quarter-end, expressed as a percentage.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "roe_percent": {
+     "type": "number",
+     "desc": "The target institution’s return on equity for the requested quarter, expressed as a percentage.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "state": {
+     "type": "string",
+     "desc": "State abbreviation of the focal institution, used to define the comparison cohort."
+    },
+    "state_quarter_deposits_thousands_usd": {
+     "type": "number",
+     "desc": "Aggregate deposits across all FDIC institutions in the target state reporting the requested quarter-end, expressed in thousands of U.S. dollars.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "state_quarter_institutions": {
+     "type": "number",
+     "desc": "The count of all FDIC institutions in the target state with a report for the requested quarter-end.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "state_quarter_mean_nim_percent": {
+     "type": "number",
+     "desc": "The arithmetic mean of reported net interest margin percentages across all institutions in the target state and requested quarter.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "state_quarter_mean_roa_percent": {
+     "type": "number",
+     "desc": "The arithmetic mean of reported return-on-assets percentages across all institutions in the target state and requested quarter.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "state_quarter_mean_roe_percent": {
+     "type": "number",
+     "desc": "The arithmetic mean of reported return-on-equity percentages across all institutions in the target state and requested quarter.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "top_asset_peers": {
+     "type": "array",
+     "desc": "The three peer institutions requested for the target state and quarter, with each peer’s assets, certificate identifier, and name. List the peers from highest to lowest assets, using the certificate identifier to break equal asset values.",
+     "item_fields": {
+      "asset_thousands_usd": {
+       "type": "number",
+       "desc": "Assets for this institution, measured in thousands of U.S. dollars.",
+       "rounding": "six decimal places"
+      },
+      "cert": {
+       "type": "string",
+       "desc": "Certificate identifier for this institution."
+      },
+      "institution_name": {
+       "type": "string",
+       "desc": "Reported institution name."
+      }
+     }
+    },
+    "state_asset_total_thousands_usd": {
+     "type": "number",
+     "desc": "Aggregate assets for every institution in the focal state and report quarter, measured in thousands of U.S. dollars.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "target_asset_rank": {
+     "type": "number",
+     "desc": "One-based position of the focal institution when all matching state-quarter institutions are ordered by numeric assets descending, with CERT as the deterministic tie-break.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "target_roa_rank": {
+     "type": "number",
+     "desc": "One-based position of the focal institution among matching state-quarter institutions with a reported ROA, ordered by numeric ROA descending and CERT as tie-break.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "target_deposit_share_percent": {
+     "type": "number",
+     "desc": "The target institution’s share of deposits for the requested comparison cohort, expressed as a percentage.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "top_three_asset_total_thousands_usd": {
+     "type": "number",
+     "desc": "Combined assets for the three highest-asset institutions in the matching state-quarter, measured in thousands of U.S. dollars.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "top_three_asset_share_percent": {
+     "type": "number",
+     "desc": "Top-three asset total divided by total assets for the matching state-quarter, expressed as a percentage.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "top_three_deposit_total_thousands_usd": {
+     "type": "number",
+     "desc": "Combined deposits represented by the three institutions selected for the asset-leader comparison, measured in thousands of U.S. dollars.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "target_roa_vs_state_mean_delta_percent": {
+     "type": "number",
+     "desc": "Focal ROA minus the arithmetic mean ROA of matching state-quarter rows with a reported ROA, in percentage points.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    },
+    "state_missing_roe_count": {
+     "type": "number",
+     "desc": "Count of institutions in the comparison cohort with unavailable ROE.",
+     "rounding": "six decimals for continuous measures; integer for counts and ranks"
+    }
+   }
+  }
+ }
+}

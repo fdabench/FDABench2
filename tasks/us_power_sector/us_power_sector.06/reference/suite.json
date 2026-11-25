@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {"id": "build_all_smoke", "call": {"mode": "years_supported", "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]}, "expected": 8},
+    {"id": "all_partition_row_counts", "call": {"mode": "row_count", "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]}, "expected": {"2018": 167508, "2019": 174204, "2020": 181380, "2021": 189552, "2022": 197436, "2023": 205044, "2024": 215568, "2025": 91836}},
+    {"id": "nonregression_2018_rows", "call": {"mode": "row_count", "years": [2018]}, "expected": {"2018": 167508}},
+    {"id": "nonregression_2021_aer_alias", "call": {"mode": "fuel_alias", "years": [2021]}, "expected": {"2021": "AER Fuel Type Code"}},
+    {"id": "renamed_2022_mer_alias", "call": {"mode": "fuel_alias", "years": [2022]}, "expected": {"2022": "MER Fuel Type Code"}},
+    {"id": "silent_fuel_slice_2024_ng", "call": {"mode": "fuel_code_count", "years": [2024], "code": "NG"}, "expected": 40776},
+    {"id": "silent_fuel_slice_2025_ng", "call": {"mode": "fuel_code_count", "years": [2025], "code": "NG"}, "expected": 24324},
+    {"id": "duplicate_reserved_2025", "call": {"mode": "reserved_count", "years": [2025]}, "expected": {"2025": 2}},
+    {"id": "single_reserved_nonregression_2024", "call": {"mode": "reserved_count", "years": [2024]}, "expected": {"2024": 1}},
+    {"id": "sentinel_periods_preserved", "call": {"mode": "dot_count", "years": [2024]}, "expected": {"2024": 4914}},
+    {"id": "normalized_schema_columns", "call": {"mode": "normalized_columns", "years": [2018]}, "expected": ["elec_fuel_consumption_mmbtu", "energy_source_code", "fuel_consumed_for_electricity_units", "fuel_consumed_units", "fuel_mmbtu_per_unit", "net_generation_mwh", "physical_unit_label", "plant_id_eia", "prime_mover_code", "report_month", "report_year", "total_fuel_consumption_mmbtu"]}
+  ]
+}

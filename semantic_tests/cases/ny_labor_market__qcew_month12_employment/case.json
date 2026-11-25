@@ -1,0 +1,22 @@
+{
+ "case_id": "ny_labor_market__qcew_month12_employment",
+ "space": "ny_labor_market",
+ "def_id": "ny_labor_market.doc.qcew_month12_employment",
+ "rule": "A QCEW monthly employment figure is the count of covered workers in the pay period including the 12th of that month, so a month's employment is read from that month's own field (MNTH1EMP/MNTH2EMP/MNTH3EMP) of the quarterly record, never the quarter's three-month average.",
+ "quote": "QCEW monthly employment data represent the number of covered workers who worked during, or received pay",
+ "doc_path": "output/documents/methodology/bls_handbook/hom_cew.pdf",
+ "db": "${DATA_ROOT}/ny_labor_market/output/duckdb/ny_labor_market.duckdb",
+ "tables": [
+  "fact_nys_qcew_quarterly"
+ ],
+ "key_cols": [
+  "year",
+  "month",
+  "naics"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "QCEW employment is a point-in-time count for the pay period including the 12th of each month; quarterly records carry three such counts. Reporting a month (or the latest month) requires picking the right monthly field, and analysts routinely average the three fields because the row is labeled quarterly, which shifts the figure by ~1% (more in volatile quarters such as 2020 Q2)."
+ },
+ "definition": "A QCEW monthly employment observation counts covered workers in the pay period containing the 12th day of that month."
+}

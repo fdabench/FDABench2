@@ -1,0 +1,62 @@
+{
+ "task_id": "ipeds.g11x_ip-r1-05_i3",
+ "title": "2023 C_A reporting-cell profile",
+ "type": "audit",
+ "persona_context": "You are an IPEDS data steward supporting institutional research and quality reporting.",
+ "question": "A national institutional research team is reviewing the 2023 awards extract for award levels 6 through 8. Profile the reporting-cell volume, institutional and program coverage, and largest contribution by one institution, then confirm whether each complete reporting cell appears once.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_rows": {
+     "type": "number",
+     "desc": "The number of reporting cells in the designated 2023 extract for award levels 6 through 8."
+    },
+    "institutions": {
+     "type": "number",
+     "desc": "The number of institutions represented in those designated 2023 reporting cells."
+    },
+    "max_cells_per_institution": {
+     "type": "number",
+     "desc": "The largest number of reporting cells contributed by one institution in the designated 2023 extract."
+    },
+    "distinct_CIPCODE": {
+     "type": "number",
+     "desc": "The number of distinct program classifications represented in the designated 2023 reporting cells."
+    },
+    "distinct_MAJORNUM": {
+     "type": "number",
+     "desc": "The number of distinct major-number categories represented in the designated 2023 reporting cells."
+    },
+    "distinct_AWLEVEL": {
+     "type": "number",
+     "desc": "The number of award levels represented in the designated 2023 reporting cells."
+    },
+    "reporting_key_is_unique": {
+     "type": "boolean",
+     "desc": "Whether each complete institution, program, major, and award reporting cell appears only once in the designated 2023 extract."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 9,
+   "basis": "P75 of 6 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 6,
+   "basis": "0.75 x median(6 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 6
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

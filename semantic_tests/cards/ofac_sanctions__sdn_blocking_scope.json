@@ -1,0 +1,159 @@
+{
+ "card_id": "ofac_sanctions__sdn_blocking_scope",
+ "space": "ofac_sanctions",
+ "key_cols": [
+  "entity_type"
+ ],
+ "metric": {
+  "name": "SDN blocking population by entity type",
+  "description": "For one entity_type value (and for the added 'ALL' row), value is the number of distinct subjects listed on the current OFAC SDN list with that entity type: the population of unique SDN-designated subjects to which the SDN blocking obligation applies, split by how OFAC classifies the subject. The metric reads a single table, fact_sdn_entity (the SDN list only, no joins); OFAC non-SDN consolidated-list records are excluded. The value is a whole count delivered as a DOUBLE.",
+  "unit": "count of distinct subjects (distinct entity_uid), returned as DOUBLE",
+  "grain": [
+   {
+    "column": "entity_type",
+    "meaning": "One row per entity type present on the latest SDN snapshot, where entity_type is fact_sdn_entity.entity_type trimmed of whitespace and lowercased (typical values look like 'individual', 'entity', 'vessel', 'aircraft'; a NULL entity_type stays NULL and forms its own single group), plus one extra row whose entity_type is the literal uppercase string 'ALL' (which can never collide with the lowercased real types) holding the total across all types; the per-type rows and the 'ALL' row are appended with UNION ALL."
+   }
+  ],
+  "tables": [
+   "fact_sdn_entity"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Rows of fact_sdn_entity whose entity_uid is NULL are dropped before anything else: a record without an entity_uid is not a listed subject and never enters any entity_type group or the 'ALL' total. Because this filter runs first, the latest release date (the maximum snapshot_date) is also computed over rows with a non-NULL entity_uid only.",
+   "misreading": "An analyst would plausibly keep entity_uid-less records, treating them as one catch-all 'unknown' subject, letting them pile into a NULL bucket, or counting them as records, and might also pick the latest snapshot before dropping them, which can change which release is treated as current.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The population is measured only on the current SDN release: keep the rows whose snapshot_date equals the maximum snapshot_date over the staged SDN rows (which already exclude NULL entity_uid, and across all source_id values, since source_id is carried but never used to split releases); all earlier releases are discarded, not accumulated or unioned. snapshot_date is cast to DATE before comparing, so any time-of-day part is ignored and releases are compared by calendar day; a row with a NULL snapshot_date never matches and is silently dropped.",
+   "misreading": "An analyst would plausibly count distinct subjects across all snapshot dates at once, double counting every subject that stays listed across consecutive releases, or pin the metric to a fixed reporting date instead of the latest available release.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The blocking population is the set of distinct (entity_uid, entity_type) pairs on the current release: one entity_uid means one subject, and exact duplicate rows for the same subject with the same type are collapsed. Subject identity is entity_uid cast to text (VARCHAR) and trimmed of leading/trailing whitespace, so two identifiers that differ only in padding count as the same subject. A subject listed under two different entity_type values remains two pairs, one per type.",
+   "misreading": "An analyst might count raw SDN records instead of unique subjects, inflating the population whenever a subject appears in several entries of the same release, or might deduplicate on entity_uid alone and lose the fact that one subject can carry several entity types.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "value is the count of distinct entity_uid values in the group, cast to DOUBLE, so whole counts are delivered as floating-point numbers. Within one entity_type row each subject is counted once; the 'ALL' row counts each distinct subject once over the whole population even when that subject carries several entity types, so 'ALL' is at most the sum of the per-type values, and strictly less as soon as any subject carries more than one entity type.",
+   "misreading": "An analyst would plausibly assume 'ALL' equals the sum of the per-type rows and use that as a validation checksum (it fails when one subject has multiple entity types), or compute the total as a plain row count, and might not expect the counts to arrive as DOUBLE rather than integers.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Both the breakdown dimension and the population come from the SDN list table fact_sdn_entity alone, with no joins: entity_type is the type recorded on the SDN record itself, trimmed and lowercased, with no mapping to broader categories, and a NULL entity_type stays NULL. OFAC's non-SDN consolidated-list records (fact_consolidated_entity: SSI, CMIC, NS-PLC, MBS, and the rest) are not part of the SDN blocking denominator: that table is never read, joined or unioned, so it adds nothing to any entity_type row or to 'ALL'.",
+   "misreading": "An analyst would plausibly widen the 'blocking population' to all OFAC published lists, adding the SSI, CMIC, NS-PLC or MBS consolidated entries, or take the entity type from a shared entity dimension or the consolidated table, or report the raw unnormalized casing (for example 'Individual' instead of 'individual'); each of those yields numbers that will not tie to this metric.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT entity_uid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "snapshot_date = (SELECT MAX(snapshot_date) FROM stg_sdn)",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m01",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "COUNT(DISTINCT entity_uid)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_sdn_entity.entity_type",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

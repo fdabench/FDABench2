@@ -1,0 +1,92 @@
+{
+ "task_id": "ofac_sanctions.g8r_ofc-jit-01_h8",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": false,
+   "text": "The join-readiness note gives a document-row inventory rather than a distinct-holder inventory.",
+   "fails_when": "The total is missing, counts distinct entities, or excludes records with missing typed values.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "text": "The numeric usable count filters out infinities as well as missing values.",
+   "fails_when": "The count is absent or includes positive or negative infinity among usable numeric records.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "The note reports missing records separately from non-finite numeric records without counting a missing record twice.",
+   "fails_when": "Either count is missing, wrong, or includes records from the other category.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "text": "The commands establish that finite, null, and infinite record counts exhaust the inspected document table.",
+   "fails_when": "No partition is evidenced, a row can enter multiple categories, or the component counts fail to reconcile to the inventory.",
+   "evidence": [
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "text": "The requested usable share uses all document records as the denominator and finite records as the numerator.",
+   "fails_when": "The requested percentage is absent, uses nonmissing records as the denominator, or includes infinite records in the numerator.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": true,
+   "text": "The yes-or-no recommendation rejects the typed column as a sufficient key for lossless exact joins.",
+   "fails_when": "The recommendation is missing or approves the typed field alone as a lossless identifier.",
+   "evidence": [
+    "answer",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "text": "The note distinguishes numeric usability from preservation of an identifier’s original string representation.",
+   "fails_when": "The rationale is absent or claims finite numeric values prove preservation of leading zeroes or original spelling.",
+   "evidence": [
+    "final_report"
+   ]
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "text": "The recommendation connects the observed missing and infinite counts to the exact-join limitation.",
+   "fails_when": "The recommendation gives no observed category evidence or describes only one unusable category.",
+   "evidence": [
+    "final_report"
+   ]
+  }
+ ]
+}

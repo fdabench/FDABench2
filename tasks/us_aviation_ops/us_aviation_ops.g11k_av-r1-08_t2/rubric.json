@@ -1,0 +1,85 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r1-08_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Noncancelled departures flown by aircraft within the requested manufacturing cohort. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct aircraft responsible for those departures. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Total reported flight distance for those departures. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Maintenance reserve for the requested mileage exposure. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Aircraft identifiers are normalized before linking the flight and registry records.",
+   "fails_when": "Raw tail text is compared directly with the registry number."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Only the requested carrier, month, noncancelled departures and manufacturing cohort contribute to the reserve.",
+   "fails_when": "Any requested population restriction is missing."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Manufacturing information comes from the supplied current registry snapshot.",
+   "fails_when": "Manufacturing years are inferred from tail numbers or another source."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The reserve represents flight-distance exposure for the selected aircraft cohort.",
+   "fails_when": "The calculation substitutes aircraft age, elapsed flight time or a registry ownership claim for flight mileage."
+  }
+ ]
+}

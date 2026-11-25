@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.g11r_06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the four requested row populations for records filed in 2022.",
+   "fails_when": "Any requested population or total is missing or incorrect."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Restricts the reconciliation to the origination intake records filed in 2022.",
+   "fails_when": "Records from another filing year enter the counts."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Keeps tract-context, enterprise-context, neither-context, and total rows in one consistent population.",
+   "fails_when": "The components mix incompatible populations."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Uses integer row counts for each requested population.",
+   "fails_when": "A count is fractional, mislabeled, or has incompatible precision."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provides evidence that the component populations reconcile to the period total.",
+   "fails_when": "No supporting reconciliation is available."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Presents each population with a clear business description.",
+   "fails_when": "A population label is ambiguous."
+  }
+ ]
+}

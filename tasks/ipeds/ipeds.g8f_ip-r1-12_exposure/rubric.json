@@ -1,0 +1,90 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-12_exposure",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "institution_rows retains the full fact_scorecard_institution population, including other-jurisdiction state codes.",
+   "fails_when": "fails when a states-and-DC filter is used as the national denominator."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "numeric_earnings and unavailable_earnings partition national rows using numeric parsing of earnings_md_10yr.",
+   "fails_when": "fails when unavailable earnings are zero-filled or omitted."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The median, q1, and q3 use only parseable institution-level earnings in the retained population.",
+   "fails_when": "fails when the distribution uses all rows or pre-aggregated groups."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analyst reads the institutional-grouping methodology before classifying other-jurisdiction codes.",
+   "fails_when": "fails when scope is inferred from a convenience list without the methodology."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The query counts other-jurisdiction rows directly from state codes and applies the same parse rule to their numeric count.",
+   "fails_when": "fails when territory rows use a different denominator."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Geographic coverage is separate from the earnings statistic.",
+   "fails_when": "fails when adding jurisdictions is described as changing the statistic."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "distinct_state counts every state or jurisdiction code represented in the snapshot.",
+   "fails_when": "fails when only the fifty states are counted."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "state_coverage provides one ordered reconciliation row per state or jurisdiction code, including each row’s unavailable earnings count.",
+   "fails_when": "fails when the state breakdown omits codes or gives no row-level missingness accounting."
+  }
+ ]
+}

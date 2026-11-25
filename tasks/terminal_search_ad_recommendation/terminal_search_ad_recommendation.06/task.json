@@ -1,0 +1,76 @@
+{
+ "task_id": "terminal_search_ad_recommendation.06",
+ "title": "Reconcile ranking evaluation capacity",
+ "type": "semantic",
+ "persona_context": "Search engineering is sizing a reproduction of ESCI Task 1.",
+ "question": "Search engineering is sizing a reproduction of ESCI Task 1. Reconcile the delivered judgments to the benchmark's training and test populations, then estimate the average test workload per query. Show how much of the delivery falls outside this benchmark and explain the population choice so we can approve the evaluation budget.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "train_judgments": {
+     "type": "number",
+     "desc": "Judgment rows in the Task 1 training population across all delivered locales.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "test_judgments": {
+     "type": "number",
+     "desc": "Judgment rows in the Task 1 test population across all delivered locales.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "test_query_entities": {
+     "type": "number",
+     "desc": "Distinct queries represented in the Task 1 test population.",
+     "unit": "queries",
+     "rounding": "integer"
+    },
+    "test_text_entities": {
+     "type": "number",
+     "desc": "Distinct display-text values in the Task 1 test population.",
+     "unit": "texts",
+     "rounding": "integer"
+    },
+    "test_text_collision_rows": {
+     "type": "number",
+     "desc": "Task 1 test judgment rows whose display text is shared by multiple query identities.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "test_mean_depth": {
+     "type": "number",
+     "desc": "Average test workload per query in the Task 1 population, rounded to five decimals.",
+     "unit": "judgments per query",
+     "rounding": "5 decimal places"
+    },
+    "excluded_judgments": {
+     "type": "number",
+     "desc": "All delivered judgment rows minus the combined Task 1 training and test rows.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 18,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

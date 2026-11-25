@@ -1,0 +1,54 @@
+{
+ "case": "steam_public_user_behavior_foundation__review_purchase_scope",
+ "questions": [
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Among non-free games in our catalog, how many had at least 600 paid-purchaser reviews created in May 2026 (`2026-05`)?",
+   "gold": "SELECT COUNT(*) AS games_above_threshold\nFROM (\n    SELECT r.steam_appid\n    FROM fact_steam_review r\n    JOIN dim_game g ON r.steam_appid = g.steam_appid\n    WHERE g.is_free = 'False'\n      AND r.review_created_month = '2026-05'\n      AND r.steam_purchase = 'True'\n    GROUP BY r.steam_appid\n    HAVING COUNT(*) >= 600\n) t",
+   "gold_base": 8.0,
+   "naive": "SELECT COUNT(*) AS games_above_threshold\nFROM (\n    SELECT r.steam_appid\n    FROM fact_steam_review r\n    JOIN dim_game g ON r.steam_appid = g.steam_appid\n    WHERE g.is_free = 'False'\n      AND r.review_created_month = '2026-05'\n    GROUP BY r.steam_appid\n    HAVING COUNT(*) >= 600\n) t",
+   "naive_reason": "Without knowing the rule that paid-purchaser review counts require `steam_purchase = 'True'`, an analyst will count all May 2026 reviews for non-free games (or filter only on `received_for_free = 'False'`), counting 10 games (including Valheim and ELDEN RING) instead of 8.",
+   "naive_base": 11.0,
+   "heldout": {
+    "description": "Additional May 2026 reviews from non-Steam purchasers arrive for PAYDAY 2.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('999002_' || recommendationid AS recommendationid, '2026-05' AS review_created_month) FROM fact_steam_review WHERE steam_appid = '218620' AND steam_purchase = 'False' LIMIT 150"
+    ]
+   },
+   "gold_held": 8.0,
+   "naive_held": 12.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Across Terraria and Baldur's Gate 3 combined, what is the paid-purchaser review count among reviews that have attracted at least 1 comment?",
+   "gold": "SELECT COUNT(*) AS commented_paid_purchaser_reviews\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name IN ('Terraria', 'Baldur''s Gate 3')\n  AND CAST(r.comment_count AS INTEGER) >= 1\n  AND r.steam_purchase = 'True'",
+   "gold_base": 19.0,
+   "naive": "SELECT COUNT(*) AS commented_reviews\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name IN ('Terraria', 'Baldur''s Gate 3')\n  AND CAST(r.comment_count AS INTEGER) >= 1",
+   "naive_reason": "An analyst unaware of the rule will count all reviews with `comment_count >= 1` for Terraria and Baldur's Gate 3 without filtering on `steam_purchase = 'True'`. In the current data snapshot, all 19 commented reviews for these two games happen to have `steam_purchase = 'True'`, so both queries return 19 today.",
+   "naive_base": 19.0,
+   "heldout": {
+    "description": "New reviews with community comments written by non-Steam (retail key) purchasers are loaded for Terraria and Baldur's Gate 3.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('999003_' || recommendationid AS recommendationid, '2' AS comment_count) FROM fact_steam_review WHERE steam_appid IN ('105600', '1086940') AND steam_purchase = 'False' LIMIT 5"
+    ]
+   },
+   "gold_held": 19.0,
+   "naive_held": 24.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For reviews created in April 2026 (`2026-04`), what is the difference in the count of reviews where the reviewer received the product for free between PAYDAY 2 and Sid Meier’s Civilization® VI (calculated as PAYDAY 2 minus Sid Meier’s Civilization® VI)?",
+   "gold": "SELECT\n    COUNT(CASE WHEN g.name = 'PAYDAY 2' THEN 1 END) -\n    COUNT(CASE WHEN g.name = 'Sid Meier’s Civilization® VI' THEN 1 END) AS free_product_review_diff\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE r.review_created_month = '2026-04'\n  AND r.received_for_free = 'True'",
+   "gold_base": 18.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

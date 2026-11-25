@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "distinct_review_count",
+   "check": "numeric_tolerance",
+   "expected": 2400,
+   "atol": 0.5,
+   "critical": true
+  },
+  {
+   "field": "distinct_reviewer_count",
+   "check": "numeric_tolerance",
+   "expected": 2393,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "genre_relationship_count",
+   "check": "numeric_tolerance",
+   "expected": 12,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "average_reviews_per_relationship",
+   "check": "numeric_tolerance",
+   "expected": 800.0,
+   "atol": 0.005,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-03_t2.trap_distinct_review_count",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "distinct_review_count",
+    "value": 9600,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-03_t2.trap_distinct_reviewer_count",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "distinct_reviewer_count",
+    "value": 9600,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-03_t2.trap_genre_relationship_count",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "genre_relationship_count",
+    "value": 6,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.g11k_stm-r1-03_t2.trap_average_reviews_per_relationship",
+   "kind": "naive",
+   "tag": "naive_encoding",
+   "detect": {
+    "field": "average_reviews_per_relationship",
+    "value": 400.0,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "distinct_review_count": 2400,
+   "distinct_reviewer_count": 2393,
+   "genre_relationship_count": 12,
+   "average_reviews_per_relationship": 800.0
+  },
+  "fingerprints": {
+   "distinct_review_count": {
+    "correct": 2400,
+    "naive": 9600,
+    "tol": 0,
+    "context": "K-dependent aggregation"
+   },
+   "distinct_reviewer_count": {
+    "correct": 2393,
+    "naive": 9600,
+    "tol": 0,
+    "context": "K-dependent aggregation"
+   },
+   "genre_relationship_count": {
+    "correct": 12,
+    "naive": 6,
+    "tol": 0,
+    "context": "K-dependent aggregation"
+   },
+   "average_reviews_per_relationship": {
+    "correct": 800.0,
+    "naive": 400.0,
+    "tol": 0.01,
+    "context": "K-dependent aggregation"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

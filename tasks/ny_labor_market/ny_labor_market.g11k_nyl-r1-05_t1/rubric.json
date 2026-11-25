@@ -1,0 +1,69 @@
+{
+ "task_id": "ny_labor_market.g11k_nyl-r1-05_t1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports small_industries and the other requested business measures for the selected records.",
+   "fails_when": "Fails when the reported summary uses the wrong row interpretation."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports all requested fields with values consistent with the K-aware population.",
+   "fails_when": "Fails when the derived planning metric is based on an incorrect population."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Selects the stated period, geography, industry, and ownership scope before aggregating.",
+   "fails_when": "Fails when the requested period or business segment is changed."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Keeps the selected records at the intended reporting grain while calculating the derived measures.",
+   "fails_when": "Fails when source records are combined before applying the requested interpretation."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Reports the qualifying share as a percentage and the outreach budget in dollars.",
+   "fails_when": "Fails when either derived measure is missing or uses a different unit."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Presents each requested measure with clear business meaning and units.",
+   "fails_when": "Fails when the result is presented without the requested units or labels."
+  }
+ ]
+}

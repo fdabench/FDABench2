@@ -1,0 +1,75 @@
+{
+ "det": [
+  {
+   "field": "selectable_choices",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "retained_choices",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "removed_choices",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "relocated_choices",
+   "check": "numeric_tolerance",
+   "expected": 16,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "publisher_compatibility",
+   "check": "field_equals",
+   "expected": "Incompatible",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11q_tsa_rev_01_c.old_rule",
+   "kind": "naive",
+   "tag": "old_rule",
+   "detect": {
+    "field": "selectable_choices",
+    "value": 34,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "selectable_choices": 11,
+   "retained_choices": 11,
+   "removed_choices": 7,
+   "relocated_choices": 16,
+   "publisher_compatibility": "Incompatible"
+  },
+  "fingerprints": {
+   "selectable_choices": {
+    "context": "Old membership applied to the launch release",
+    "correct": 11,
+    "naive": 34,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

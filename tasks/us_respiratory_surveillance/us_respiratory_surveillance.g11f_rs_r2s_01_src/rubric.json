@@ -1,0 +1,97 @@
+{
+ "task_id": "us_respiratory_surveillance.g11f_rs_r2s_01_src",
+ "items": [
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": true,
+   "text": "The GHCN precipitation unit is read from the archived documentation and applied to the unscaled numbers in the weather fact.",
+   "fails_when": "Stored precipitation is interpreted directly as millimetres, producing the unconverted fingerprint.",
+   "evidence": [
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "text": "The calculation uses the requested station and time window, preserving the daily measurement grain.",
+   "fails_when": "A different station or period is substituted, or daily observations are duplicated.",
+   "evidence": [
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "text": "The rainy-day average and median use only days with positive rainfall; monthly accumulation uses every observed day.",
+   "fails_when": "Dry days are included in the rainy-day denominator or rainy days are counted after display rounding.",
+   "evidence": [
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "text": "The reported results are derived from the shipped observations with intermediate precision retained until final reporting.",
+   "fails_when": "A result is guessed, taken from an unrelated release, or materially changed by premature rounding.",
+   "evidence": [
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": false,
+   "text": "Average rainfall on a rainy day. The reported result agrees with the reference calculation within the answer contract.",
+   "fails_when": "The corresponding answer is absent or differs from the reference beyond the allowed tolerance.",
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "text": "Median rainfall on a rainy day. The reported result agrees with the reference calculation within the answer contract.",
+   "fails_when": "The corresponding answer is absent or differs from the reference beyond the allowed tolerance.",
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "Rainfall accumulated during the month. The reported result agrees with the reference calculation within the answer contract.",
+   "fails_when": "The corresponding answer is absent or differs from the reference beyond the allowed tolerance.",
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "binary": true
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "text": "Days with measurable rainfall. The reported result agrees with the reference calculation within the answer contract.",
+   "fails_when": "The corresponding answer is absent or differs from the reference beyond the allowed tolerance.",
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "binary": true
+  }
+ ]
+}

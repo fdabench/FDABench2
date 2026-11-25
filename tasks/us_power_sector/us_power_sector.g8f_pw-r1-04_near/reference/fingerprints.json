@@ -1,0 +1,30 @@
+{
+  "groups_vs_excess": {
+    "context": "Count duplicate groups instead of records beyond the first",
+    "correct": 12,
+    "field": "additional_source_rows",
+    "naive": 10,
+    "tol": 0
+  },
+  "max_vs_average": {
+    "context": "Average repeated capacities rather than retaining the maximum",
+    "correct": 11823.76,
+    "field": "reconciled_capacity_mw",
+    "naive": 10983.295,
+    "tol": 0.001
+  },
+  "max_vs_raw": {
+    "context": "Sum every source record instead of retaining one capacity per identity",
+    "correct": 11823.76,
+    "field": "reconciled_capacity_mw",
+    "naive": 14066.13,
+    "tol": 0.001
+  },
+  "year_scope": {
+    "context": "Use the exact reporting-year slice",
+    "correct": 84,
+    "field": "raw_source_rows",
+    "naive": 584,
+    "tol": 0
+  }
+}

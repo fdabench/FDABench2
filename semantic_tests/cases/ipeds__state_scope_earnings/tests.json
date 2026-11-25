@@ -1,0 +1,60 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100601095367', 'Ponce Health Sciences University-Centro Universitario de San Juan', 'PR', '3', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100108127101', 'Inter American University of Puerto Rico-School of Law', 'PR', '2', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '2', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    43793.97386385801,
+    43798.19968798752
+   ],
+   "2": [
+    54312.44796061885,
+    54320.28460997892
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '1', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "1": [
+    45376.20918367347,
+    45386.45283018868
+   ],
+   "ALL": [
+    43793.97386385801,
+    43798.19968798752
+   ]
+  }
+ }
+]

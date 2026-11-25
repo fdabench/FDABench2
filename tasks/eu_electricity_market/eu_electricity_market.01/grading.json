@@ -1,0 +1,176 @@
+{
+ "det": [
+  {
+   "field": "year_coverage",
+   "check": "list_exact",
+   "expected": [
+    {
+     "year": 2023,
+     "observed_hours": 6600,
+     "coverage_pct": 75.34
+    },
+    {
+     "year": 2024,
+     "observed_hours": 8784,
+     "coverage_pct": 100.27
+    },
+    {
+     "year": 2025,
+     "observed_hours": 8760,
+     "coverage_pct": 100.0
+    },
+    {
+     "year": 2026,
+     "observed_hours": 2160,
+     "coverage_pct": 24.66
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "archive_hours_total",
+   "check": "numeric_tolerance",
+   "expected": 26304,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "boundary_years",
+   "check": "list_exact",
+   "expected": [
+    2023,
+    2026
+   ],
+   "critical": false
+  },
+  {
+   "field": "standard_year_hours",
+   "check": "numeric_tolerance",
+   "expected": 8760,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.coverage_denominator",
+   "ku_id": "eu_electricity_market.hourly_window_is_partial_first_last_year",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "year_coverage",
+    "value": [
+     {
+      "year": 2023,
+      "observed_hours": 6600,
+      "coverage_pct": 100.0
+     },
+     {
+      "year": 2024,
+      "observed_hours": 8784,
+      "coverage_pct": 100.0
+     },
+     {
+      "year": 2025,
+      "observed_hours": 8760,
+      "coverage_pct": 100.0
+     },
+     {
+      "year": 2026,
+      "observed_hours": 2160,
+      "coverage_pct": 100.0
+     }
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "archive_hours_total": 26304,
+   "boundary_years": [
+    2023,
+    2026
+   ],
+   "standard_year_hours": 8760,
+   "year_coverage": [
+    {
+     "coverage_pct": 75.34,
+     "observed_hours": 6600,
+     "year": 2023
+    },
+    {
+     "coverage_pct": 100.27,
+     "observed_hours": 8784,
+     "year": 2024
+    },
+    {
+     "coverage_pct": 100.0,
+     "observed_hours": 8760,
+     "year": 2025
+    },
+    {
+     "coverage_pct": 24.66,
+     "observed_hours": 2160,
+     "year": 2026
+    }
+   ]
+  },
+  "cross_check": "agree:dim_time_hour_vs_fact_load_hourly_distinct_utc_hours",
+  "fingerprints": {
+   "archive_hour_rows": {
+    "context": "hours",
+    "correct": 26304,
+    "naive": 35040,
+    "tol": 0
+   },
+   "archive_year_count": {
+    "context": "years",
+    "correct": 4,
+    "naive": null,
+    "tol": 0
+   },
+   "year_2023_coverage_pct": {
+    "context": "coverage percent",
+    "correct": 75.34,
+    "naive": 100.0,
+    "tol": 0.005
+   },
+   "year_2023_observed_hours": {
+    "context": "hours",
+    "correct": 6600,
+    "naive": 8760,
+    "tol": 0
+   },
+   "year_2024_observed_hours": {
+    "context": "hours",
+    "correct": 8784,
+    "naive": 8760,
+    "tol": 0
+   },
+   "year_2025_observed_hours": {
+    "context": "hours",
+    "correct": 8760,
+    "naive": null,
+    "tol": 0
+   },
+   "year_2026_coverage_pct": {
+    "context": "coverage percent",
+    "correct": 24.66,
+    "naive": 100.0,
+    "tol": 0.005
+   },
+   "year_2026_observed_hours": {
+    "context": "hours",
+    "correct": 2160,
+    "naive": 8760,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

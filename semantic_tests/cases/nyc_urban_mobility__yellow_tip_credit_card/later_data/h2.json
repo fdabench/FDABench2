@@ -1,0 +1,7 @@
+{
+ "description": "Twenty 2024 no-charge/dispute trips (payment_type 3/4) cloned from real 2024 cash trips with zero tip.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (3 AS payment_type) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2024-03' AND payment_type = 2 LIMIT 10",
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (4 AS payment_type) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2024-03' AND payment_type = 2 LIMIT 10"
+ ]
+}

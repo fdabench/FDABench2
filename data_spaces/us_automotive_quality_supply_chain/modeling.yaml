@@ -1,0 +1,785 @@
+scenario_id: us_automotive_quality_supply_chain
+primary_anchor:
+  table: dim_manufacturer
+  source: vpic_api
+  rationale: >
+    vPIC manufacturer, make, model, equipment plant, and vehicle-variable
+    identifiers are the most stable public spine for joining quality,
+    compliance, procurement, and trade evidence.
+
+entities:
+  - name: manufacturer
+    candidate_pk: [manufacturer_id]
+    natural_keys: [manufacturer_name]
+    backed_by: [vpic_api, nhtsa_recalls_flat, nhtsa_manufacturer_comms_flat, usaspending_awards_api]
+  - name: make
+    candidate_pk: [make_id]
+    natural_keys: [make_name]
+    backed_by: [vpic_api, nhtsa_safety_ratings, fueleconomy_download]
+  - name: model
+    candidate_pk: [model_id]
+    natural_keys: [make_name, model_name]
+    backed_by: [vpic_api, nhtsa_safety_ratings, fueleconomy_download]
+  - name: component
+    candidate_pk: [component_id]
+    natural_keys: [component_name]
+    backed_by: [nhtsa_recalls_flat, nhtsa_complaints_api, nhtsa_investigations_flat, nhtsa_manufacturer_comms_flat]
+  - name: equipment_plant
+    candidate_pk: [equipment_plant_id]
+    natural_keys: [plant_code, plant_name, equipment_type]
+    backed_by: [vpic_api]
+  - name: procurement_award
+    candidate_pk: [award_id]
+    natural_keys: [award_id]
+    backed_by: [usaspending_awards_api]
+  - name: trade_flow
+    candidate_pk: [trade_flow_id]
+    natural_keys: [flow_type, hs_code, country_code, month]
+    backed_by: [census_trade_api]
+  - name: source_document
+    candidate_pk: [local_path]
+    natural_keys: [document_id, source_url]
+    backed_by: [reference_documents, nhtsa_manufacturer_comms_flat, nhtsa_recalls_flat]
+
+  - name: recall_campaign_ca
+    candidate_pk: [tc_recall_number]
+    natural_keys: [tc_recall_number, make, model, component]
+    backed_by: [transport_canada_recalls]
+  - name: recall_campaign_eu
+    candidate_pk: [eu_alert_number]
+    natural_keys: [eu_alert_number, make, model, component]
+    backed_by: [eu_safety_gate_recalls]
+  - name: recall_amendment
+    candidate_pk: [nhtsa_campaign_number, amendment_seq]
+    natural_keys: [nhtsa_campaign_number, amendment_seq]
+    backed_by: [nhtsa_recall_amendments]
+  - name: oem
+    candidate_pk: [cik]
+    natural_keys: [oem_name]
+    backed_by: [sec_edgar_oem_suppliers]
+  - name: data_access_rule
+    candidate_pk: [dataset_id, field_name]
+    natural_keys: [dataset_id, field_name, access_class]
+    backed_by: [nhtsa_ewr_cbi_access_rules]
+
+tables:
+  - name: dim_manufacturer
+    grain: one row per vPIC manufacturer record
+    primary_key: [manufacturer_id]
+    sources: [vpic_api]
+    columns_minimum:
+      - manufacturer_id
+      - manufacturer_name
+      - common_name
+      - manufacturer_type
+      - country
+      - state_province
+      - city
+      - address
+      - postal_code
+      - contact_name
+      - contact_email
+      - contact_phone
+      - vehicle_types
+      - raw_record_json
+      - source_url
+      - extracted_at
+
+  - name: dim_make
+    grain: one row per vPIC make
+    primary_key: [make_id]
+    sources: [vpic_api]
+    columns_minimum:
+      - make_id
+      - make_name
+      - manufacturer_id
+      - manufacturer_name
+      - vehicle_type_name
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: dim_model
+    grain: one row per make, model, and sampled model year
+    primary_key: [model_id]
+    foreign_keys:
+      - {column: make_id, references: dim_make.make_id}
+    sources: [vpic_api]
+    columns_minimum:
+      - model_id
+      - make_id
+      - make_name
+      - model_name
+      - sampled_model_year
+      - vehicle_type_id
+      - vehicle_type_name
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: dim_vehicle_type
+    grain: one row per vehicle type
+    primary_key: [vehicle_type_id]
+    sources: [vpic_api]
+    columns_minimum:
+      - vehicle_type_id
+      - vehicle_type_name
+      - description
+      - source_endpoint
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: dim_vehicle_variable
+    grain: one row per vPIC vehicle variable
+    primary_key: [variable_id]
+    sources: [vpic_api]
+    columns_minimum:
+      - variable_id
+      - variable_name
+      - data_type
+      - group_name
+      - description
+      - applies_to
+      - has_value_list
+      - source_url
+      - extracted_at
+      - raw_record_json
+
+  - name: dim_vehicle_variable_value
+    grain: one row per selected vPIC variable value
+    primary_key: [variable_value_id]
+    foreign_keys:
+      - {column: variable_id, references: dim_vehicle_variable.variable_id}
+    sources: [vpic_api]
+    columns_minimum:
+      - variable_value_id
+      - variable_id
+      - variable_name
+      - value_id
+      - value_name
+      - parent_value_id
+      - source_url
+      - extracted_at
+      - raw_record_json
+
+  - name: dim_equipment_plant
+    grain: one row per vPIC equipment plant code record
+    primary_key: [equipment_plant_id]
+    sources: [vpic_api]
+    columns_minimum:
+      - equipment_plant_id
+      - report_year
+      - report_type
+      - equipment_type
+      - plant_code
+      - plant_name
+      - company_name
+      - address
+      - city
+      - state_province
+      - country
+      - status
+      - source_url
+      - extracted_at
+
+  - name: dim_component_code
+    grain: one row per normalized NHTSA component string
+    primary_key: [component_id]
+    sources: [nhtsa_recalls_flat, nhtsa_complaints_api, nhtsa_investigations_flat, nhtsa_manufacturer_comms_flat]
+    columns_minimum:
+      - component_id
+      - component_name
+      - component_family
+      - first_seen_source
+      - first_seen_date
+      - source_count
+      - recall_count
+      - complaint_count
+      - communication_count
+      - extracted_at
+
+  - name: fact_recall_campaign
+    grain: one row per NHTSA recall campaign and affected product row
+    primary_key: [recall_row_id]
+    foreign_keys:
+      - {column: component, references: dim_component_code.component_name}
+    sources: [nhtsa_recalls_flat]
+    time_key: report_received_month
+    columns_minimum:
+      - recall_row_id
+      - nhtsa_campaign_number
+      - report_received_date
+      - report_received_month
+      - manufacturer
+      - component
+      - summary
+      - consequence
+      - remedy
+      - notes
+      - make
+      - model
+      - model_year
+      - product_type
+      - potential_units_affected
+      - mfr_campaign_number
+      - recall_type
+      - defect_notice_date
+      - owner_notification_date
+      - subject
+      - fmvss
+      - park_it
+      - park_outside
+      - source_file
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: bridge_recall_component
+    grain: one de-duplicated row per recall campaign, component, make, and model mapping
+    primary_key: [nhtsa_campaign_number, component_id, make, model]
+    foreign_keys:
+      - {column: component_id, references: dim_component_code.component_id}
+    sources: [nhtsa_recalls_flat]
+    columns_minimum:
+      - nhtsa_campaign_number
+      - component_id
+      - component_name
+      - component_order
+      - report_received_month
+      - make
+      - model
+      - source_url
+      - extracted_at
+
+  - name: fact_consumer_complaint
+    grain: one row per public ODI complaint returned by API
+    primary_key: [odi_number]
+    sources: [nhtsa_complaints_api]
+    time_key: received_month
+    columns_minimum:
+      - odi_number
+      - received_date
+      - received_month
+      - incident_date
+      - manufacturer
+      - make
+      - model
+      - model_year
+      - component
+      - summary
+      - crash
+      - fire
+      - injury
+      - death
+      - number_of_injuries
+      - number_of_deaths
+      - vin_prefix
+      - mileage
+      - product_type
+      - api_query
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: bridge_consumer_complaint_component
+    grain: one row per ODI complaint and normalized component reference
+    primary_key: [odi_number, component_id, component_order]
+    foreign_keys:
+      - {column: odi_number, references: fact_consumer_complaint.odi_number}
+      - {column: component_id, references: dim_component_code.component_id}
+    sources: [nhtsa_complaints_api]
+    columns_minimum:
+      - odi_number
+      - component_id
+      - component_name
+      - component_order
+      - source_url
+      - extracted_at
+
+  - name: fact_defect_investigation
+    grain: one row per ODI defect investigation row
+    primary_key: [investigation_row_id]
+    foreign_keys:
+      - column: component
+        references: dim_component_code.component_name
+        strength: moderate
+        caveat: Optional component field; Stage-1 final recheck found 100% inclusion for non-empty values but 1,358/154,019 empty child rows.
+    sources: [nhtsa_investigations_flat]
+    time_key: opened_month
+    columns_minimum:
+      - investigation_row_id
+      - action_number
+      - opened_date
+      - opened_month
+      - closed_date
+      - closed_month
+      - investigation_type
+      - status
+      - subject
+      - component
+      - manufacturer
+      - make
+      - model
+      - model_year_from
+      - model_year_to
+      - summary
+      - recall_campaign_number
+      - source_file
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: fact_manufacturer_communication
+    grain: one row per manufacturer communication or technical service bulletin row
+    primary_key: [communication_row_id]
+    foreign_keys:
+      - column: nhtsa_components
+        references: dim_component_code.component_name
+        strength: soft
+        caveat: Optional TSB component field; Stage-1 final recheck found 100% inclusion for non-empty values but 3,000/6,000 empty child rows.
+    sources: [nhtsa_manufacturer_comms_flat]
+    time_key: received_month
+    columns_minimum:
+      - communication_row_id
+      - nhtsa_id_number
+      - document_id
+      - bulletin_number
+      - replacement_bulletin_number
+      - mfr_communication_date
+      - received_date
+      - received_month
+      - date_added_to_file
+      - communication_type
+      - mfr_internal_campaign_id
+      - nhtsa_components
+      - mfr_component_system
+      - mfr_component_subsystem
+      - make
+      - model
+      - model_year
+      - summary
+      - pdf_url
+      - source_file
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: fact_safety_rating
+    grain: one row per NHTSA safety rating vehicle variant
+    primary_key: [vehicle_id]
+    sources: [nhtsa_safety_ratings]
+    time_key: model_year
+    columns_minimum:
+      - vehicle_id
+      - model_year
+      - make
+      - model
+      - vehicle_description
+      - overall_rating
+      - overall_front_crash_rating
+      - front_crash_driverside_rating
+      - front_crash_passengerside_rating
+      - overall_side_crash_rating
+      - side_crash_driverside_rating
+      - side_crash_passengerside_rating
+      - rollover_rating
+      - rollover_possibility
+      - dynamic_tip_result
+      - side_pole_crash_rating
+      - complaints_count
+      - recalls_count
+      - investigation_count
+      - nhtsa_electronic_stability_control
+      - nhtsa_forward_collision_warning
+      - nhtsa_lane_departure_warning
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: fact_fuel_economy_vehicle
+    grain: one row per FuelEconomy.gov vehicle id
+    primary_key: [fuel_vehicle_id]
+    sources: [fueleconomy_download]
+    time_key: model_year
+    columns_minimum:
+      - fuel_vehicle_id
+      - model_year
+      - make
+      - model
+      - vehicle_class
+      - drive
+      - transmission
+      - engine_displacement
+      - cylinders
+      - fuel_type
+      - fuel_type_1
+      - fuel_type_2
+      - city_mpg
+      - highway_mpg
+      - combined_mpg
+      - city_electricity_consumption
+      - highway_electricity_consumption
+      - combined_electricity_consumption
+      - co2_tailpipe_gpm
+      - co2_fuel_type_1
+      - co2_fuel_type_2
+      - annual_fuel_cost
+      - annual_consumption_barrels
+      - greenhouse_gas_score
+      - smog_score
+      - start_stop_technology
+      - phev_blended
+      - range_miles
+      - ev_motor
+      - battery_capacity_kwh
+      - charge_time_240v
+      - created_on
+      - modified_on
+      - source_file
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: dim_procurement_naics
+    grain: one row per automotive NAICS code used in procurement capture
+    primary_key: [naics_code]
+    sources: [usaspending_awards_api]
+    columns_minimum:
+      - naics_code
+      - naics_description
+      - naics_family
+      - included_reason
+      - first_seen_award_id
+      - award_count
+      - total_award_amount
+      - extracted_at
+
+  - name: fact_procurement_award
+    grain: one row per USAspending award search result
+    primary_key: [award_id]
+    foreign_keys:
+      - {column: naics_code, references: dim_procurement_naics.naics_code}
+    sources: [usaspending_awards_api]
+    time_key: action_month
+    columns_minimum:
+      - award_id
+      - generated_unique_award_id
+      - action_date
+      - action_month
+      - award_type
+      - award_type_description
+      - recipient_name
+      - recipient_uei
+      - recipient_duns
+      - recipient_parent_name
+      - awarding_agency
+      - awarding_sub_agency
+      - funding_agency
+      - funding_sub_agency
+      - award_amount
+      - total_obligation
+      - naics_code
+      - naics_description
+      - psc_code
+      - psc_description
+      - place_of_performance_state
+      - place_of_performance_country
+      - period_of_performance_start_date
+      - period_of_performance_current_end_date
+      - award_description
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: fact_trade_flow
+    grain: one row per month, flow type, HS code, and country
+    primary_key: [trade_flow_id]
+    sources: [census_trade_api]
+    time_key: month
+    columns_minimum:
+      - trade_flow_id
+      - flow_type
+      - month
+      - year
+      - hs_code
+      - hs_description
+      - country_code
+      - country_name
+      - customs_value_month
+      - customs_value_year_to_date
+      - general_value_month
+      - general_value_year_to_date
+      - quantity_1_month
+      - quantity_1_year_to_date
+      - quantity_1_unit
+      - quantity_2_month
+      - quantity_2_year_to_date
+      - quantity_2_unit
+      - source_url
+      - extracted_at
+      - raw_record_json
+      - bridge_confidence
+
+  - name: dim_source_document
+    grain: one row per archived public non-structured document
+    primary_key: [local_path]
+    sources: [reference_documents, nhtsa_manufacturer_comms_flat, nhtsa_recalls_flat]
+    columns_minimum:
+      - document_id
+      - source_id
+      - layer
+      - title
+      - document_kind
+      - source_url
+      - local_path
+      - content_type
+      - file_extension
+      - bytes
+      - sha256
+      - visible_text_bytes
+      - language
+      - related_table
+      - related_key
+      - extracted_at
+
+  - name: fact_recall_campaign_ca
+    grain: one row per Transport Canada recall and affected product row
+    primary_key: [tc_recall_row_id]
+    foreign_keys:
+      - {column: component, references: dim_component_code.component_name}
+    sources: [transport_canada_recalls]
+    time_key: recall_month
+    columns_minimum: [tc_recall_row_id, tc_recall_number, recall_date, recall_month, manufacturer, make, model, model_year, component, system_type, units_affected, notification_type, summary, source_url, extracted_at]
+    notes:
+      - Same defect as a NHTSA campaign but different number/date/unit count/wording. Not unioned with fact_recall_campaign.
+  - name: fact_recall_campaign_eu
+    grain: one row per EU Safety Gate motor-vehicle alert
+    primary_key: [eu_alert_row_id]
+    foreign_keys:
+      - {column: component, references: dim_component_code.component_name}
+    sources: [eu_safety_gate_recalls]
+    time_key: alert_month
+    columns_minimum: [eu_alert_row_id, eu_alert_number, alert_date, alert_month, brand, make, model, component, risk_type, risk_description, measures, country_notifying, source_url, extracted_at]
+  - name: bridge_recall_crossjurisdiction
+    grain: one fuzzy-matched row linking US / CA / EU recalls of the same defect
+    primary_key: [crossjur_id]
+    foreign_keys:
+      - {column: nhtsa_campaign_number, references: fact_recall_campaign.nhtsa_campaign_number}
+      - {column: tc_recall_number, references: fact_recall_campaign_ca.tc_recall_number}
+    sources: [nhtsa_recalls_flat, transport_canada_recalls]
+    columns_minimum: [crossjur_id, match_key, make, model, model_year, component_family, nhtsa_campaign_number, tc_recall_number, eu_alert_number, match_how, match_strength, nhtsa_units, tc_units, value_disagreement_flag, extracted_at]
+    notes:
+      - Fuzzy match on make/model/component_family/model_year; disagreements (units/dates/scope) preserved, NOT reconciled.
+  - name: fact_recall_amendment
+    grain: one row per NHTSA recall campaign amendment / revision step
+    primary_key: [nhtsa_campaign_number, amendment_seq]
+    foreign_keys:
+      - {column: nhtsa_campaign_number, references: fact_recall_campaign.nhtsa_campaign_number}
+    sources: [nhtsa_recall_amendments]
+    time_key: amendment_month
+    columns_minimum: [nhtsa_campaign_number, amendment_seq, amendment_date, amendment_month, change_type, prior_units_affected, new_units_affected, prior_component, new_component, prior_remedy, new_remedy, amendment_note, source_url, extracted_at]
+    notes:
+      - Orders the revision chain per campaign; prior_* columns retain the superseded value.
+  - name: dim_oem
+    grain: one row per OEM/issuer resolved from SEC EDGAR
+    primary_key: [cik]
+    sources: [sec_edgar_oem_suppliers]
+    columns_minimum: [cik, oem_name, ticker, sic_code, matched_manufacturer_name, match_strength, extracted_at]
+  - name: fact_oem_supplier_disclosure
+    grain: one row per OEM filing x sourcing-phrase x component family (disclosure occurrence)
+    primary_key: [disclosure_id]
+    foreign_keys:
+      - {column: cik, references: dim_oem.cik}
+      - {column: component_family, references: dim_component_code.component_family}
+    sources: [sec_edgar_oem_suppliers]
+    time_key: filing_month
+    columns_minimum: [disclosure_id, cik, oem_name, filing_type, filing_date, filing_month, accession_number, component_family, relationship_type, single_source_flag, source_url, extracted_at]
+    notes:
+      - Disclosure-occurrence proxy from EDGAR full-text (metadata only); named suppliers not extracted (preserves the no-private-BOM principle).
+  - name: fact_data_access_rule
+    grain: one row per NHTSA dataset x field x access class
+    primary_key: [dataset_id, field_name]
+    sources: [nhtsa_ewr_cbi_access_rules]
+    document_refs:
+      - column: rule_text_ref
+        replaces: output/documents/data_access_policy/nhtsa_ewr_cbi_access_rules/part_512_text.html
+        local_path: output/documents/data_access_policy/nhtsa_ewr_cbi_access_rules/part_512_ecfr_current.html
+        source_url: https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-512
+        evidence: stage1_docfix_us_automotive_quality_supply_chain.json
+    columns_minimum: [dataset_id, field_name, access_class, role_required, rule_basis, cfr_citation, rule_text_ref, effective_date, source_url, extracted_at]
+    notes:
+      - access_class in {public, aggregate_only, confidential}; a confidential-field request must be refused/down-scoped with cfr_citation.
+
+join_map:
+  - left: fact_recall_campaign.component
+    right: dim_component_code.component_name
+    strength: strong
+  - left: fact_consumer_complaint.component
+    right: bridge_consumer_complaint_component.odi_number
+    strength: normalized_bridge
+  - left: bridge_consumer_complaint_component.component_id
+    right: dim_component_code.component_id
+    strength: strong
+  - left: fact_defect_investigation.component
+    right: dim_component_code.component_name
+    strength: moderate
+    caveat: Non-empty component values match uniquely, but 1,358/154,019 investigation rows have empty component.
+  - left: fact_manufacturer_communication.nhtsa_components
+    right: dim_component_code.component_name
+    strength: soft
+    caveat: Non-empty component values match uniquely, but 3,000/6,000 communication rows have empty nhtsa_components.
+  - left: fact_safety_rating.make_model_year
+    right: fact_fuel_economy_vehicle.make_model_year
+    strength: moderate
+  - left: fact_procurement_award.naics_code
+    right: dim_procurement_naics.naics_code
+    strength: strong
+  - left: fact_trade_flow.hs_code
+    right: dim_component_code.component_family
+    strength: weak
+
+  - left: bridge_recall_crossjurisdiction.[make+model+component_family+model_year]
+    right: fact_recall_campaign.[make+model+component+model_year]
+    strength: weak
+    caveat: Fuzzy US<->CA recall match; different IDs/dates/units, NOT reconciled.
+  - left: fact_recall_amendment.nhtsa_campaign_number
+    right: fact_recall_campaign.nhtsa_campaign_number
+    strength: strong
+  - left: fact_oem_supplier_disclosure.cik
+    right: dim_oem.cik
+    strength: strong
+  - left: dim_oem.matched_manufacturer_name
+    right: dim_manufacturer.manufacturer_name
+    strength: weak
+    caveat: OEM(SEC) <-> NHTSA manufacturer name match; unmatched fraction preserved.
+  - left: fact_procurement_award.place_of_performance_country
+    right: dim_equipment_plant.country
+    via: xw_iso_country.alpha3
+    strength: crosswalk_keep
+    cardinality: M:N
+    coverage: 0.998
+    caveat: ISO country normalization passes the child-row coverage gate only as an aggregate geography bridge; it is not a plant-level supplier dependency.
+  - left: fact_procurement_award.place_of_performance_country
+    right: dim_manufacturer.country
+    via: xw_iso_country.alpha3
+    strength: crosswalk_keep
+    cardinality: M:N
+    coverage: 0.992
+    caveat: ISO country normalization passes the child-row coverage gate only as country-level context; it does not identify an OEM/manufacturer award relationship.
+  - left: fact_procurement_award.place_of_performance_state
+    right: dim_manufacturer.state_province
+    via: xw_us_state.usps_abbr
+    strength: crosswalk_keep
+    cardinality: M:N
+    coverage: 0.956
+    caveat: USPS state normalization passes when procurement state is treated as child; manufacturer state_province has many non-US/province/null values.
+
+stage1_land_audit:
+  scenario: us_automotive_quality_supply_chain
+  generated_at: "2026-07-08"
+  xw_tables:
+    - name: xw_iso_country
+      rows: 1133
+      source: ISO 3166-1 via pycountry plus dataset-observed variants
+      authority_url: https://www.iso.org/obp/ui/#search
+      audit_csv: output/audit/xw_iso_country.csv
+    - name: xw_us_state
+      rows: 177
+      source: U.S. Census state.txt plus dataset-observed variants
+      authority_url: https://www2.census.gov/geo/docs/reference/state.txt
+      audit_csv: output/audit/xw_us_state.csv
+    - name: xw_date_normalized
+      rows: 6069
+      source: data-derived date-format normalization to ISO-8601
+      audit_csv: output/audit/xw_date_normalized.csv
+  crosswalk_gate:
+    kept:
+      - edge: fact_procurement_award.place_of_performance_country -> dim_equipment_plant.country
+        via: xw_iso_country.alpha3
+        cardinality: M:N
+        coverage: 0.998
+      - edge: fact_procurement_award.place_of_performance_country -> dim_manufacturer.country
+        via: xw_iso_country.alpha3
+        cardinality: M:N
+        coverage: 0.992
+      - edge: fact_procurement_award.place_of_performance_state -> dim_manufacturer.state_province
+        via: xw_us_state.usps_abbr
+        cardinality: M:N
+        coverage: 0.956
+    dropped_partial_not_dependencies:
+      - edge: fact_consumer_complaint.incident_date <-> fact_recall_amendment.amendment_date
+        via: xw_date_normalized.normalized_date
+        coverage: 0.041225
+        reason: same date type but different event populations/date ranges
+      - edge: fact_consumer_complaint.received_date <-> fact_manufacturer_communication.received_date
+        via: xw_date_normalized.normalized_date
+        coverage: 0.011779
+        reason: same date type but different event populations/date ranges
+      - edge: fact_manufacturer_communication.received_date <-> fact_recall_campaign_ca.recall_date
+        via: xw_date_normalized.normalized_date
+        coverage: 0.0
+        reason: same date type but different event populations/date ranges
+      - edge: fact_procurement_award.action_date <-> fact_recall_amendment.amendment_date
+        via: xw_date_normalized.normalized_date
+        coverage: 0.046
+        reason: same date type but different event populations/date ranges
+  schema_match_prune:
+    input_edges: 151
+    kept: 41
+    pruned: 110
+    rule: >
+      Pruned generic semantic types such as URL, date/month/year, code/status,
+      category, amount, and broad name/title-like fields. Kept only specific
+      vehicle/component fields with matching semantic type and similar distinct
+      value distribution.
+    details: output/audit/stage1_prune_details_us_automotive_quality_supply_chain.json
+  series_groups:
+    input_pair_edges: 322
+    kept_groups: 5
+    pruned_pair_edges: 222
+    rule: >
+      Kept only groups with a shared NHTSA TSB communication_id stem and
+      parent-child PDF/summary evidence. Same-source or same-directory document
+      pairs without a true version token/date sequence were pruned.
+    groups:
+      - {group_id: tsb_11011217, shared_stem: "11011217", members: 3}
+      - {group_id: tsb_11011232, shared_stem: "11011232", members: 13}
+      - {group_id: tsb_11011539, shared_stem: "11011539", members: 7}
+      - {group_id: tsb_11011544, shared_stem: "11011544", members: 68}
+      - {group_id: tsb_11011553, shared_stem: "11011553", members: 14}
+    details: output/audit/stage1_prune_details_us_automotive_quality_supply_chain.json
+  review_cards:
+    count: 102
+    path: output/audit/stage1_review_cards_us_automotive_quality_supply_chain.json
+
+deliberate_imperfections:
+  - >
+    Procurement awards and trade flows are real public sourcing proxies, but
+    they do not reliably identify private OEM model-level BOM relationships.
+    Joins to vehicle models are therefore intentionally aggregate and flagged
+    as moderate or weak.
+  - >
+    NHTSA quality records use inconsistent manufacturer, make, model, and
+    component strings across decades. The bootstrap preserves raw values and
+    only adds conservative normalized component IDs.
+  - >
+    Cross-jurisdiction recalls (NHTSA / Transport Canada / EU) for the same defect carry
+    different recall numbers, dates, unit counts, and component wording; separate fact
+    tables linked only by a fuzzy bridge, disagreements preserved not reconciled.
+  - >
+    Recall amendments enlarge/narrow a campaign over time; prior_* columns in
+    fact_recall_amendment retain the superseded value so a remembered figure can be shown stale.
+  - >
+    EWR/CBI access rules mark some NHTSA fields confidential or aggregate-only;
+    fact_data_access_rule encodes field-level access class for refuse/down-scope behavior.

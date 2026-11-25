@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "unresolved_records",
+   "check": "numeric_tolerance",
+   "expected": 582112,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "unresolved_fraction_pct",
+   "check": "numeric_tolerance",
+   "expected": 16.750335,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "unresolved_charges_usd",
+   "check": "numeric_tolerance",
+   "expected": 12337625.22,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "unresolved_average_charge_usd",
+   "check": "numeric_tolerance",
+   "expected": 21.19459,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_src.naive_unresolved_records",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "unresolved_records",
+    "value": 540149,
+    "atol": 0
+   },
+   "fingerprint_ref": "unresolved_records",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_src.naive_unresolved_fraction_pct",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "unresolved_fraction_pct",
+    "value": 15.542845,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "unresolved_fraction_pct",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_src.naive_unresolved_charges_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "unresolved_charges_usd",
+    "value": 10849094.84,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "unresolved_charges_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_src.naive_unresolved_average_charge_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "unresolved_average_charge_usd",
+    "value": 20.085374,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "unresolved_average_charge_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "unresolved_average_charge_usd": 21.19459,
+   "unresolved_charges_usd": 12337625.22,
+   "unresolved_fraction_pct": 16.750335,
+   "unresolved_records": 582112
+  }
+ }
+}

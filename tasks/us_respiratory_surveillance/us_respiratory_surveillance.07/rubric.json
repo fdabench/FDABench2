@@ -1,0 +1,70 @@
+{
+ "task_id": "us_respiratory_surveillance.07",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Flagged records are identified by the literal period marker in fact_virology_weekly.percent_positive, and the percentage uses every row in the feed as its denominator.",
+   "fails_when": "Fails when the marker is coerced to a numeric zero before the affected population is counted."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The safe treatment retains marked records for provenance while excluding them from arithmetic positivity rates, and the numeric population is reported separately.",
+   "fails_when": "Fails when marked rows are dropped from the feed or included as zero-valued tests."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The release procedure verifies that marked rows have NULL fact_virology_weekly.total_specimens and positive_count together.",
+   "fails_when": "Fails when the punctuation marker is accepted without confirming the paired count omission."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The feed profile is reconciled against the delivered fact_virology_weekly parquet population before publication.",
+   "fails_when": "Fails when only a transformed or filtered relation is used to establish the feed denominator."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The first finding locates the suppression issue in percent_positive and the second locates paired missingness in total_specimens plus positive_count.",
+   "fails_when": "Fails when either business location is missing or the two defects are combined."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report explains that a suppression marker means the positivity value is unavailable, not that the specimen batch tested negative.",
+   "fails_when": "Fails when marked rows are described as negative tests or true zero percent positivity."
+  }
+ ]
+}

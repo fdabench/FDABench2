@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "field": "term_clearance",
+   "check": "field_equals",
+   "expected": "Cleared",
+   "critical": true
+  },
+  {
+   "field": "initial_term_headroom_months",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "extension_option_balance",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "cleared_commitment_months",
+   "check": "numeric_tolerance",
+   "expected": 36,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "framework_horizon_months",
+   "check": "numeric_tolerance",
+   "expected": 48,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g11v_uk_rev_01_p1.other_agreement.term_clearance",
+   "kind": "naive",
+   "tag": "other_agreement",
+   "naive": "Requires revision",
+   "detect": {
+    "field": "term_clearance",
+    "value": "Requires revision"
+   },
+   "context": "Apply G-Cloud 14 duration terms to the requested G-Cloud 10 call-off, holding its award eligibility fixed."
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11v_uk_rev_01_p1.other_agreement.initial_term_headroom_months",
+   "kind": "naive",
+   "tag": "other_agreement",
+   "naive": 18,
+   "detect": {
+    "field": "initial_term_headroom_months",
+    "value": 18
+   },
+   "context": "Apply G-Cloud 14 duration terms to the requested G-Cloud 10 call-off, holding its award eligibility fixed."
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11v_uk_rev_01_p1.other_agreement.extension_option_balance",
+   "kind": "naive",
+   "tag": "other_agreement",
+   "naive": -1,
+   "detect": {
+    "field": "extension_option_balance",
+    "value": -1
+   },
+   "context": "Apply G-Cloud 14 duration terms to the requested G-Cloud 10 call-off, holding its award eligibility fixed."
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11v_uk_rev_01_p1.other_agreement.cleared_commitment_months",
+   "kind": "naive",
+   "tag": "other_agreement",
+   "naive": 0,
+   "detect": {
+    "field": "cleared_commitment_months",
+    "value": 0
+   },
+   "context": "Apply G-Cloud 14 duration terms to the requested G-Cloud 10 call-off, holding its award eligibility fixed."
+  }
+ ],
+ "reference": {
+  "answer": {
+   "term_clearance": "Cleared",
+   "initial_term_headroom_months": 6,
+   "extension_option_balance": 0,
+   "cleared_commitment_months": 36,
+   "framework_horizon_months": 48
+  },
+  "program": "reference/gold.py"
+ }
+}

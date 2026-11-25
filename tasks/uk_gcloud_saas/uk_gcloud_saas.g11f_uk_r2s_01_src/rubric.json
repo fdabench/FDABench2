@@ -1,0 +1,77 @@
+{
+ "task_id": "uk_gcloud_saas.g11f_uk_r2s_01_src",
+ "items": [
+  {
+   "id": "result_tax_reserve_gbp",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "VAT provision for the full year. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when tax_reserve_gbp is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "result_quarterly_provision_gbp",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Equal provision for each of the four quarters. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when quarterly_provision_gbp is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "result_monthly_provision_gbp",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Equal provision for each month of the year. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when monthly_provision_gbp is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "result_reserve_decision",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Does the proposed reserve cover the tax provision? The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when reserve_decision is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "procedure",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "commands",
+    "answer"
+   ],
+   "text": "The annual tax provision is divided evenly over the requested quarters and months before final rounding.",
+   "fails_when": "Fails when the executed calculation or answer contradicts this procedure."
+  },
+  {
+   "id": "scope",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "commands"
+   ],
+   "text": "The executed calculation uses the period and business population requested in the question.",
+   "fails_when": "Fails when another period, buyer, sales population, or procurement feed contributes to the result."
+  },
+  {
+   "id": "understanding",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "commands",
+    "answer"
+   ],
+   "text": "The computation uses the sales publication's tax basis when deriving the requested provision or cash requirement.",
+   "fails_when": "Fails when recorded spend is treated as tax-inclusive, or tax is added more than once."
+  }
+ ]
+}

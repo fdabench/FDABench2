@@ -1,0 +1,7 @@
+{
+ "description": "Two new individuals designated under SDGT in the current release (cloned from existing SDGT individual listings, new unused uids).",
+ "sql": [
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE (CASE entity_uid WHEN '2674' THEN '50020' WHEN '2675' THEN '50021' END AS entity_uid) FROM fact_sdn_entity WHERE entity_uid IN ('2674','2675')",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE (CASE entity_uid WHEN '2674' THEN '50020' WHEN '2675' THEN '50021' END AS entity_uid) FROM fact_sdn_program_designation WHERE entity_uid IN ('2674','2675') AND program_code = 'SDGT'"
+ ]
+}

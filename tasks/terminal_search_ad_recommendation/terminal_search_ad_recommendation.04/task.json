@@ -1,0 +1,56 @@
+{
+ "task_id": "terminal_search_ad_recommendation.04",
+ "title": "Set the movie observation window",
+ "type": "analyze",
+ "persona_context": "You are the analytics lead preparing a release-history briefing from the captured MovieLens observations.",
+ "question": "For a release-history briefing, please give me the first and last calendar dates represented by the movie rating observations and identify the source clock unit used to decode them.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "earliest_date": {
+     "type": "string",
+     "desc": "Earliest movie rating date in UTC, formatted as YYYY-MM-DD.",
+     "unit": "date",
+     "rounding": "none"
+    },
+    "latest_date": {
+     "type": "string",
+     "desc": "Latest movie rating date in UTC, formatted as YYYY-MM-DD.",
+     "unit": "date",
+     "rounding": "none"
+    },
+    "timestamp_unit": {
+     "type": "string",
+     "desc": "The time unit used by the source timestamps.",
+     "unit": "unit",
+     "rounding": "none"
+    },
+    "rating_observation_rows": {
+     "type": "number",
+     "desc": "Movie rating observations covered by the date-range audit.",
+     "unit": "ratings",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 21,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

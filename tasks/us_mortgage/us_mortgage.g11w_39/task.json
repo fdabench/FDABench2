@@ -1,0 +1,48 @@
+{
+ "task_id": "us_mortgage.g11w_39",
+ "title": "Review broker channel activity",
+ "type": "analyze",
+ "persona_context": "You are an operations analyst preparing an outreach planning extract for the mortgage team.",
+ "question": "For the outreach planning extract, review the most recent origination year and summarize broker channel activity. Report the record volume, broker-sourced volume and share, along with the number of lenders and census tracts represented.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "origination_records": {
+     "type": "number",
+     "desc": "Origination records in the latest available year.",
+     "unit": "records",
+     "rounding": "integer"
+    },
+    "broker_records": {
+     "type": "number",
+     "desc": "Records attributed to the broker channel in the latest available year.",
+     "unit": "records",
+     "rounding": "integer"
+    },
+    "broker_share_percent": {
+     "type": "number",
+     "desc": "Broker-channel records as a percentage of latest-year origination records.",
+     "unit": "percent",
+     "rounding": "2dp"
+    },
+    "lender_count": {
+     "type": "number",
+     "desc": "Distinct lenders represented in the latest-year origination records.",
+     "unit": "lenders",
+     "rounding": "integer"
+    },
+    "tract_count": {
+     "type": "number",
+     "desc": "Distinct census tracts represented in the latest-year origination records.",
+     "unit": "tracts",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

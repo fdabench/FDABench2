@@ -1,0 +1,44 @@
+{
+ "task_id": "us_respiratory_surveillance.g11f_rs_r2s_01_src",
+ "title": "Calibrate the Birmingham rainfall summary",
+ "type": "analyze",
+ "question": "Our facilities team is checking the Birmingham Airport rain-gauge summary for January 2023. What were the average and median rainfall on days with measurable rain, the month's total rainfall, and the number of rainy days? We need the rainfall amounts in millimetres to compare with the maintenance log.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "wet_day_mean_mm": {
+     "type": "number",
+     "desc": "Average rainfall on a rainy day.",
+     "unit": "mm",
+     "critical": true,
+     "rounding": "6 decimal places"
+    },
+    "wet_day_median_mm": {
+     "type": "number",
+     "desc": "Median rainfall on a rainy day.",
+     "unit": "mm",
+     "critical": false,
+     "rounding": "6 decimal places"
+    },
+    "month_rainfall_mm": {
+     "type": "number",
+     "desc": "Rainfall accumulated during the month.",
+     "unit": "mm",
+     "critical": false,
+     "rounding": "6 decimal places"
+    },
+    "measurable_rain_days": {
+     "type": "number",
+     "desc": "Days with measurable rainfall.",
+     "unit": "days",
+     "critical": false,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

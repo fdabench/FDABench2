@@ -1,0 +1,148 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "release_month",
+   "expected": "2025-08",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "distinct_sdn_entities",
+   "expected": 18898,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "program_coverage_pct",
+   "expected": 73,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "nonlatin_alias_entities",
+   "expected": 977,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "finite_identifier_pct",
+   "expected": 25.6136,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "null_identifier_rows",
+   "expected": 46349,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "infinite_identifier_rows",
+   "expected": 173,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g8r_ofc-jit-01_h7.child_join",
+   "kind": "naive",
+   "tag": "grain",
+   "detect": {
+    "field": "distinct_sdn_entities",
+    "value": 155723,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g8r_ofc-jit-01_h7.program_rows",
+   "kind": "naive",
+   "tag": "many_to_many",
+   "detect": {
+    "field": "program_coverage_pct",
+    "value": 118.0654,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g8r_ofc-jit-01_h7.latin_only",
+   "kind": "naive",
+   "tag": "semantic",
+   "detect": {
+    "field": "nonlatin_alias_entities",
+    "value": 1346,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g8r_ofc-jit-01_h7.coerced_docs",
+   "kind": "naive",
+   "tag": "coercion",
+   "detect": {
+    "field": "finite_identifier_pct",
+    "value": 25.8904,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "release_month": "2025-08",
+   "distinct_sdn_entities": 18898,
+   "program_coverage_pct": 73,
+   "nonlatin_alias_entities": 977,
+   "finite_identifier_pct": 25.6136,
+   "null_identifier_rows": 46349,
+   "infinite_identifier_rows": 173
+  },
+  "fingerprints": {
+   "child_join_entity_count": {
+    "correct": 18898,
+    "naive": 155723,
+    "tol": 0,
+    "context": "entity grain"
+   },
+   "program_coverage": {
+    "correct": 100.0,
+    "naive": 118.0654,
+    "tol": 0.0001,
+    "context": "many-to-many bridge"
+   },
+   "alias_entity_coverage": {
+    "correct": 1053,
+    "naive": 1346,
+    "tol": 0,
+    "context": "source-script aliases"
+   },
+   "finite_identifier_values": {
+    "correct": 16019,
+    "naive": 16192,
+    "tol": 0,
+    "context": "typed document values"
+   },
+   "null_identifier_rows": {
+    "correct": 46349,
+    "naive": 0,
+    "tol": 0,
+    "context": "missing documents"
+   },
+   "infinite_identifier_rows": {
+    "correct": 173,
+    "naive": 0,
+    "tol": 0,
+    "context": "infinite documents"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "det": [
+  {
+   "field": "component_count",
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "expected": 4,
+   "critical": true
+  },
+  {
+   "field": "egg_components",
+   "check": "list_exact",
+   "expected": [
+    "A/Victoria/4897/2022",
+    "A/Darwin/9/2021",
+    "B/Austria/1359417/2021",
+    "B/Phuket/3073/2013"
+   ],
+   "critical": false
+  },
+  {
+   "field": "cell_recombinant_components",
+   "check": "list_exact",
+   "expected": [
+    "A/Wisconsin/67/2022",
+    "A/Darwin/6/2021",
+    "B/Austria/1359417/2021",
+    "B/Phuket/3073/2013"
+   ],
+   "critical": true
+  },
+  {
+   "field": "platform_differences",
+   "check": "list_exact",
+   "expected": [
+    {
+     "egg": "A/Victoria/4897/2022",
+     "cell_recombinant": "A/Wisconsin/67/2022"
+    },
+    {
+     "egg": "A/Darwin/9/2021",
+     "cell_recombinant": "A/Darwin/6/2021"
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "printed_page",
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "expected": 15,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "id": "naive",
+   "answer": {
+    "component_count": 3,
+    "egg_components": [
+     "A/Victoria/4897/2022",
+     "A/Thailand/8/2022",
+     "B/Austria/1359417/2021"
+    ],
+    "cell_recombinant_components": [
+     "A/Wisconsin/67/2022",
+     "A/Massachusetts/18/2022",
+     "B/Austria/1359417/2021"
+    ],
+    "printed_page": 5
+   },
+   "tag": "revision"
+  }
+ ],
+ "reference": {
+  "answer": {
+   "component_count": 4,
+   "egg_components": [
+    "A/Victoria/4897/2022",
+    "A/Darwin/9/2021",
+    "B/Austria/1359417/2021",
+    "B/Phuket/3073/2013"
+   ],
+   "cell_recombinant_components": [
+    "A/Wisconsin/67/2022",
+    "A/Darwin/6/2021",
+    "B/Austria/1359417/2021",
+    "B/Phuket/3073/2013"
+   ],
+   "platform_differences": [
+    {
+     "egg": "A/Victoria/4897/2022",
+     "cell_recombinant": "A/Wisconsin/67/2022"
+    },
+    {
+     "egg": "A/Darwin/9/2021",
+     "cell_recombinant": "A/Darwin/6/2021"
+    }
+   ],
+   "printed_page": 15
+  }
+ }
+}

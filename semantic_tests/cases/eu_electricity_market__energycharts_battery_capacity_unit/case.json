@@ -1,0 +1,22 @@
+{
+ "case_id": "eu_electricity_market__energycharts_battery_capacity_unit",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.energycharts_battery_capacity_unit",
+ "rule": "Installed-power totals are summed in GW and must exclude 'Battery storage (capacity)', which is storage energy in GWh (the total covers currently installed nameplate series only: no planned targets, and solar once at its AC rating).",
+ "quote": "Returns the installed power for a specified country in GW except for battery storage capacity, which is given in GWh.",
+ "doc_path": "output/documents/methodology/eu_data_methodology/raw/energycharts_openapi_spec.json",
+ "doc_url": "https://api.energy-charts.info/openapi.json",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "generation_installed_power"
+ ],
+ "key_cols": [
+  "country_iso2",
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The table stores battery energy capacity (GWh) in a column named installed_capacity_gw next to GW power series; the Energy-Charts spec says that series is GWh, so a GW installed-power total must exclude it. Summing it naively inflates Germany's 2025 total by about 8.5%."
+ },
+ "definition": "Energy-Charts installed-power values are in GW except that the battery-storage-capacity series is in GWh and must not be added to a GW power total."
+}

@@ -1,0 +1,84 @@
+{
+ "task_id": "us_aviation_ops.18",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The queue reconciles the weather station directory with distinct observed station identifiers before forming airport-year support keys.",
+   "fails_when": "Fails when directory rows are accepted as observed stations without checking the observation source."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The station identity exception is kept separate from the airport-year coverage decision.",
+   "fails_when": "Fails when a directory match is treated as evidence that all flight origin-years have weather."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The result preserves both matched and unmatched distinct flight origin-year combinations for release triage.",
+   "fails_when": "Fails when unsupported combinations are removed by an inner join or omitted from the queue."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The airport-year relation is deduplicated before it is compared with the distinct flight origin-year population.",
+   "fails_when": "Fails when repeated weather reports inflate the number of supported combinations."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The coverage fraction uses matched origin-year pairs over the full distinct flight-pair denominator.",
+   "fails_when": "Fails when the denominator is matched pairs, weather rows, or directory rows."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The release status reflects the temporal overlap required for a historical weather-linked review.",
+   "fails_when": "Fails when the queue approves a complete review despite unresolved airport-year support."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The review keeps the weather and flight sources at their native grains while comparing them through airport-year keys.",
+   "fails_when": "Fails when raw weather observations are joined directly to flight rows and counted as pair support."
+  }
+ ]
+}

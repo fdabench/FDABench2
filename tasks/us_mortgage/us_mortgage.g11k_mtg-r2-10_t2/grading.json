@@ -1,0 +1,89 @@
+{
+ "det": [
+  {
+   "field": "usable_rows",
+   "check": "numeric_tolerance",
+   "expected": 555312,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "mean_ltv_pct",
+   "check": "numeric_tolerance",
+   "expected": 68.133,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "above_80_rows",
+   "check": "numeric_tolerance",
+   "expected": 129379,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11k_mtg-r2-10_t2.trap.usable_rows",
+   "kind": "naive",
+   "tag": "k_dependent_encoding",
+   "detect": {
+    "field": "usable_rows",
+    "value": 562556,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11k_mtg-r2-10_t2.trap.mean_ltv_pct",
+   "kind": "naive",
+   "tag": "k_dependent_encoding",
+   "detect": {
+    "field": "mean_ltv_pct",
+    "value": 74.5883,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11k_mtg-r2-10_t2.trap.above_80_rows",
+   "kind": "naive",
+   "tag": "k_dependent_encoding",
+   "detect": {
+    "field": "above_80_rows",
+    "value": 136623,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "usable_rows": 555312,
+   "mean_ltv_pct": 68.133,
+   "above_80_rows": 129379
+  },
+  "fingerprints": {
+   "usable_rows": {
+    "correct": 555312,
+    "naive": 562556,
+    "tol": 0,
+    "context": "usable rows"
+   },
+   "mean_ltv_pct": {
+    "correct": 68.133,
+    "naive": 74.5883,
+    "tol": 0.0001,
+    "context": "mean ltv pct"
+   },
+   "above_80_rows": {
+    "correct": 129379,
+    "naive": 136623,
+    "tol": 0,
+    "context": "above 80 rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

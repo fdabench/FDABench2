@@ -1,0 +1,82 @@
+{
+ "task_id": "us_aviation_ops.14",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The validity memo grounds the initial certificate term in the registration-expiration provision of FAA Part 47, section 47.40(a).",
+   "fails_when": "The term is justified solely by observed registry dates or a data dictionary without the regulation."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Initial certificate expiry is anchored to the last day of the issue month before the seven-year term is applied.",
+   "fails_when": "The memo adds seven years directly to the issue day or substitutes a calendar-year end."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Current-valid classification comes from expiration_date compared with the registry snapshot date, rather than the age of registration_date.",
+   "fails_when": "A rolling registration-date window determines current status, even if its numeric share looks plausible."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "An aircraft whose recorded expiration falls on the snapshot day remains in the current-valid cohort.",
+   "fails_when": "A strict greater-than comparison sends equal-date certificates into the expired cohort."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Both registry fractions retain null-expiration records in the full registry denominator and place those records in the not-current remainder.",
+   "fails_when": "Undated certificates are dropped before division or automatically treated as current."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The evidence note separates certificates with a known past expiration from undated records that cannot be certified current, even though both contribute to the requested remainder.",
+   "fails_when": "Every member of the expired_share remainder is asserted to have a known elapsed expiration date."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The current-valid share and the remainder exhaust the same mounted registry population within rounding precision.",
+   "fails_when": "The memo mixes snapshot populations or its two fractions leave an unexplained gap or overlap."
+  }
+ ]
+}

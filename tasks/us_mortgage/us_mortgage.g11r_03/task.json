@@ -1,0 +1,58 @@
+{
+ "task_id": "us_mortgage.g11r_03",
+ "title": "Profile tract community coverage for 2022",
+ "type": "analyze",
+ "persona_context": "You are a mortgage analytics analyst preparing a filing-year review for management.",
+ "question": "For the 2022 community-lending dashboard, reconcile the mortgage application population to community profiles at tract level. Report matched row and application counts, unmatched applications, and the coverage percentage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "matched_rows": {
+     "type": "number",
+     "desc": "Application rows matched to a community profile in the selected population.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "matched_applications": {
+     "type": "number",
+     "desc": "Distinct application records represented by a matched tract profile.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "unmatched_applications": {
+     "type": "number",
+     "desc": "Application records in the selected population with no matched tract profile.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "coverage_rate_pct": {
+     "type": "number",
+     "desc": "Matched application coverage as a percentage of the selected application population.",
+     "unit": "percent",
+     "rounding": "three decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

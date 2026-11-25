@@ -1,0 +1,55 @@
+{
+ "task_id": "ipeds.g11k_ip-r2-02_t1",
+ "title": "Texas graduate emergency-aid envelope",
+ "type": "analyze",
+ "persona_context": "You advise the Graduate Student Support Office on emergency-aid funding.",
+ "question": "The Graduate Student Support Office is sizing an emergency-aid envelope for Texas institutions. Using the 2024 IPEDS annual enrollment extract and institution directory, estimate the cost of offering $75 to each graduate student. Report the graduate headcount, its breakdown between men and women, and the total funding required.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "graduate_students": {
+     "type": "number",
+     "desc": "Graduate students covered by the Texas emergency-aid proposal.",
+     "unit": "students",
+     "critical": true
+    },
+    "men": {
+     "type": "number",
+     "desc": "Men represented in the graduate enrollment covered by the proposal.",
+     "unit": "students",
+     "critical": false
+    },
+    "women": {
+     "type": "number",
+     "desc": "Women represented in the graduate enrollment covered by the proposal.",
+     "unit": "students",
+     "critical": false
+    },
+    "aid_budget_usd": {
+     "type": "number",
+     "desc": "Total dollars needed to fund the proposed emergency aid.",
+     "unit": "USD",
+     "critical": true
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  },
+  "efficiency": {
+   "max_tool_calls": 8
+  },
+  "capped": {
+   "max_tool_calls": 10
+  }
+ }
+}

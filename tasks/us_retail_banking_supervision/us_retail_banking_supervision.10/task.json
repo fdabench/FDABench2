@@ -1,0 +1,70 @@
+{
+ "task_id": "us_retail_banking_supervision.10",
+ "title": "Select the historical Regulation B rule",
+ "type": "semantic",
+ "persona_context": "You advise counsel on the rule text that governed a fair-lending case.",
+ "question": "Counsel is reviewing a Regulation B lending case dated 2018-12-31. Identify the rule version in force on that date, then provide its effective date and numbered-section inventory.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "effective_snapshot_date": {
+     "type": "string",
+     "desc": "ISO effective date of the latest Regulation B snapshot on or before 2018-12-31.",
+     "unit": "date",
+     "rounding": "ISO date"
+    },
+    "section_count": {
+     "type": "number",
+     "desc": "Number of numbered sections in the selected rule version.",
+     "unit": "sections",
+     "rounding": "integer"
+    },
+    "section_ids": {
+     "type": "list",
+     "desc": "Ascending identifiers for every numbered section in the selected rule version, each included once.",
+     "unit": "sections",
+     "rounding": ""
+    },
+    "eligible_snapshot_count": {
+     "type": "number",
+     "desc": "Number of Regulation B snapshots eligible on or before the case date.",
+     "unit": "snapshots",
+     "rounding": "integer"
+    },
+    "historical_snapshot_year": {
+     "type": "number",
+     "desc": "Calendar year of the selected effective snapshot.",
+     "unit": "year",
+     "rounding": "integer"
+    },
+    "effective_reference_rows": {
+     "type": "number",
+     "desc": "Regulation B reference rows remaining after applying the selected effective snapshot.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 13,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 8,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 8
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

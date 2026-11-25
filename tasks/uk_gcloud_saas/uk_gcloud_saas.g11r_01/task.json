@@ -1,0 +1,68 @@
+{
+ "task_id": "uk_gcloud_saas.g11r_01",
+ "title": "R2 target for the SME sales review",
+ "type": "analyze",
+ "persona_context": "You are a commercial analytics lead preparing a review-ready historical G-Cloud buyer-mix measure for the board pack.",
+ "question": "The commercial planning team needs a board-ready G-Cloud 8 buyer mix for July through September 2017. Reconcile Central Government and Wider Public Sector sales, compare value concentration with activity, and prepare the sector mix for the SME sales briefing.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "sales_lines": {
+     "type": "number",
+     "desc": "All sales lines in the requested framework-period slice."
+    },
+    "sector_count": {
+     "type": "number",
+     "desc": "Distinct sector labels present in the slice."
+    },
+    "central_lines": {
+     "type": "number",
+     "desc": "Sales activity attributed to Central Government, measured in sales lines."
+    },
+    "central_sales_gbp": {
+     "type": "number",
+     "desc": "Central Government evidenced spend in GBP to two decimals."
+    },
+    "wider_sales_gbp": {
+     "type": "number",
+     "desc": "Wider Public Sector evidenced spend in GBP to two decimals."
+    },
+    "all_sales_gbp": {
+     "type": "number",
+     "desc": "Total evidenced spend for the selected period in GBP to two decimals."
+    },
+    "central_value_share_pct": {
+     "type": "number",
+     "desc": "Central Government share of evidenced spend, percent to four decimals."
+    },
+    "central_line_share_pct": {
+     "type": "number",
+     "desc": "Central Government share of activity, percent to four decimals."
+    },
+    "central_plus_wider_share_pct": {
+     "type": "number",
+     "desc": "Central and Wider Public Sector share of evidenced spend, percent to four decimals."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

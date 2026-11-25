@@ -1,0 +1,203 @@
+{
+ "card_id": "us_aviation_ops__weather_blank_precip",
+ "space": "us_aviation_ops",
+ "key_cols": [
+  "airport_icao"
+ ],
+ "metric": {
+  "name": "Share of hours with precipitation",
+  "description": "For one airport (or for all airports pooled, in the row labeled 'ALL'), the fraction of hourly weather observations in fact_weather_hourly during which precipitation was recorded in hourly_precipitation_inches: either a trace amount (the code 'T') or any measured amount strictly greater than 0. A value of 0.10 means precipitation (including trace) was recorded in 10% of that airport's hourly rows. Blank, zero, and unparseable readings are treated as dry hours and still count in the denominator. The value is a raw fraction between 0 and 1, not a percentage.",
+  "unit": "fraction of hours (0-1, not a percentage)",
+  "grain": [
+   {
+    "column": "airport_icao",
+    "meaning": "One row per distinct airport_icao in fact_weather_hourly (GROUP BY airport_icao). One extra row carrying the literal value 'ALL' is appended via UNION ALL; its value recomputes the same numerator and denominator over every row of the table regardless of airport, i.e. a pooled rate across all airports, not an average of the per-airport values."
+   }
+  ],
+  "tables": [
+   "fact_weather_hourly"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "A trace reading counts as a precipitation hour. hourly_precipitation_inches is trimmed of surrounding whitespace and, if the result is exactly the uppercase letter 'T' (NOAA LCD code for a trace amount: precipitation occurred but was too small to measure), the hour is classified 1 and enters the numerator. The match is case-sensitive; a lowercase 't' does not match and falls through to the dry-hour branch.",
+   "misreading": "An analyst who does not know the NOAA code would read 'T' as garbage text and either drop those hours or count them as dry, undercounting precipitation hours (trace is frequent with drizzle and light snow).",
+   "sites": [
+    "s1",
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Any positive measured amount counts. If the trimmed value casts to a number strictly greater than 0 (for example '0.01', '1.5'), the hour is classified 1. A recorded 0, '0.00', or a negative number is a dry hour and is classified 0.",
+   "misreading": "Counting every hour with a non-null numeric reading as a precipitation hour, including 0.00 (which in NOAA LCD explicitly means no precipitation), thereby inflating the metric; or imposing a threshold other than strictly greater than 0.",
+   "sites": [
+    "s2",
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Blank and unparseable readings are dry hours that stay in the denominator; no row is ever filtered out. A whitespace-only or empty value is converted to NULL (NULLIF applied after trim), and any value that TRY_CAST cannot read as a number (for example the NOAA flags 'M' for missing and 's' for suspect, or an amount carrying a suffix such as '1.2s') yields NULL; NULL fails the greater-than-0 test, so the CASE falls through to the ELSE branch and the hour is classified 0, remaining in the COUNT(*) denominator.",
+   "misreading": "A typical data-cleaning step would drop rows where hourly_precipitation_inches is NULL, blank, or non-numeric before computing the rate, shrinking the denominator and overstating the share of wet hours; the certified metric keeps every hourly row.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The value is a ratio of hours, not an amount: numerator = SUM of the 0/1 precipitation-hour flags, denominator = COUNT(*) of all hourly rows in the group, each row of fact_weather_hourly counted exactly once (no deduplication, no time-window, airport, or data-quality filter). The numerator is cast to DOUBLE before dividing, so the result is a true fraction (e.g. 0.25): never integer-truncated and never multiplied by 100.",
+   "misreading": "Computing the average precipitation amount per hour instead of the share of hours, reporting a percentage (multiplying by 100), or dividing only by the hours that have a readable precipitation value.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The metric is broken out per airport: rows are grouped by fact_weather_hourly.airport_icao, and one additional row labeled 'ALL' recomputes the same numerator and denominator over all airports' rows combined. The 'ALL' value is a pooled rate over all hours, not the unweighted average of the per-airport values.",
+   "misreading": "Reconstructing the 'ALL' row as the mean of the per-airport shares, which gives a small airport the same weight as a large one instead of pooling their hours; or omitting the 'ALL' row entirely.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "CASE WHEN precip_raw = 'T' THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "CASE WHEN TRY_CAST(precip_raw AS DOUBLE) > 0 THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "precip_raw = 'T'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "TRY_CAST(precip_raw AS DOUBLE) > 0",
+   "ops": [
+    "flip_bound"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "SUM(is_precip_hour)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "TRY_CAST(precip_raw AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m14"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_weather_hourly.airport_icao",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

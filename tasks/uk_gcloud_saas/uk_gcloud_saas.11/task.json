@@ -1,0 +1,67 @@
+{
+ "task_id": "uk_gcloud_saas.11",
+ "title": "Reconcile a quarterly SME attribution",
+ "type": "analyze",
+ "question": "The sales lead is challenging the SME share in the July–September 2017 G-Cloud 8 review. Reconcile the award-time and refreshed supplier classifications, and quantify the value and activity views for the board note. Include any data-quality context needed to defend the published figure.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "sales_lines": {
+     "type": "number",
+     "desc": "All spend lines in the G-Cloud 8 July–September 2017 slice."
+    },
+    "award_time_sme_lines": {
+     "type": "number",
+     "desc": "Lines whose SME status at award is Micro, Small, Medium or SME (Unclassified)."
+    },
+    "award_time_sme_sales_gbp": {
+     "type": "number",
+     "desc": "Award-time SME evidenced spend in GBP to two decimals."
+    },
+    "current_sme_sales_gbp": {
+     "type": "number",
+     "desc": "Evidenced spend labelled SME by current_sme_status in GBP to two decimals."
+    },
+    "all_sales_gbp": {
+     "type": "number",
+     "desc": "Total evidenced spend for the slice in GBP to two decimals."
+    },
+    "value_share_pct": {
+     "type": "number",
+     "desc": "Award-time SME sales divided by all slice sales, percent to four decimals."
+    },
+    "line_share_pct": {
+     "type": "number",
+     "desc": "Award-time SME lines divided by all slice lines, percent to four decimals."
+    },
+    "status_shift_gbp": {
+     "type": "number",
+     "desc": "Current-status SME sales minus award-time SME sales in GBP to two decimals."
+    },
+    "repeated_business_groups": {
+     "type": "number",
+     "desc": "Supplier/customer/month/framework groups containing more than one line."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

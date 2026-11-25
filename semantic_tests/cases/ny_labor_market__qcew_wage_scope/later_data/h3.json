@@ -1,0 +1,6 @@
+{
+ "description": "Extra private-ownership statewide records for 2024 Q1 (own_code 5, a NAICS sector) are appended, cloned from the published 2024 Q2 records; these are not total-covered rows and must not change the certified figure.",
+ "sql": [
+  "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE ('1' AS qtr) FROM fact_qcew_quarterly_ny WHERE area_fips='36000' AND own_code='5' AND industry_code='10' AND year=2024 AND qtr='2' LIMIT 1"
+ ]
+}

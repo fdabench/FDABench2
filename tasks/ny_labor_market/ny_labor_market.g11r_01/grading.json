@@ -1,0 +1,84 @@
+{
+ "det": [
+  {
+   "field": "selected_ownership_view",
+   "check": "field_equals",
+   "expected": "Total covered",
+   "critical": true
+  },
+  {
+   "field": "selected_wage_total",
+   "check": "numeric_tolerance",
+   "expected": 213349069512,
+   "critical": true,
+   "atol": 0.5
+  },
+  {
+   "field": "all_views_sum",
+   "check": "numeric_tolerance",
+   "expected": 460099178415,
+   "critical": false,
+   "atol": 0.5
+  },
+  {
+   "field": "all_views_excess_pct",
+   "check": "numeric_tolerance",
+   "expected": 115.6556,
+   "critical": false,
+   "atol": 5e-05
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11r_01.trap.ownership_sum",
+   "ku_id": "ny_labor_market.qcew_ownership_levels_not_additive",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "selected_wage_total",
+    "value": 460099178415,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11r_01.trap.private_only",
+   "ku_id": "ny_labor_market.qcew_ownership_levels_not_additive",
+   "kind": "naive",
+   "tag": "wrong_scope",
+   "detect": {
+    "field": "selected_wage_total",
+    "value": 179948030121,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 1.0,
+  "criteria": [
+   {
+    "id": "explanation",
+    "weight": 1.0,
+    "desc": "The note explains why the ownership views overlap and why their combined wages are only a comparison.",
+    "anchors": {
+     "1.0": "The note explains why the ownership views overlap and why their combined wages are only a comparison.",
+     "0.0": "The note treats ownership levels as disjoint components or leaves their overlap unexplained."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "all_views_excess_pct": 115.6556,
+   "all_views_sum": 460099178415,
+   "selected_ownership_view": "Total covered",
+   "selected_wage_total": 213349069512
+  },
+  "cross_check": "agree:DuckDB fact table and direct 2024 parquet ownership slice",
+  "program": "reference/gold.py"
+ }
+}

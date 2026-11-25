@@ -1,0 +1,90 @@
+{
+ "task_id": "us_power_sector.g8f_pw-r1-04_far",
+ "title": "Reconcile PacifiCorp fuel intensity",
+ "type": "report",
+ "persona_context": "You are the utility-planning analyst preparing a capacity portfolio handoff for a regulatory review.",
+ "question": "The planning desk is preparing PacifiCorp’s 2019 portfolio handoff. Reconcile the utility’s fuel records with retained generation capacity, summarize the matched portfolio, and identify the plant with the highest fuel intensity before regulatory sign-off.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "utility_name": {
+     "type": "string",
+     "desc": "Utility directory name for the audited filing identifier.",
+     "unit": "text",
+     "rounding": "none"
+    },
+    "utility_id_pudl": {
+     "type": "number",
+     "desc": "Directory identity linked to the filing utility.",
+     "unit": "id",
+     "rounding": "integer"
+    },
+    "fuel_rows": {
+     "type": "number",
+     "desc": "Rows in the matching FERC fuel table for the utility-year.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "fuel_plant_count": {
+     "type": "number",
+     "desc": "Distinct plants represented in the matching fuel table.",
+     "unit": "plants",
+     "rounding": "integer"
+    },
+    "matched_fuel_plant_count": {
+     "type": "number",
+     "desc": "Fuel-table plants with a retained capacity identity.",
+     "unit": "plants",
+     "rounding": "integer"
+    },
+    "unmatched_fuel_plant_count": {
+     "type": "number",
+     "desc": "Fuel-table plants without a retained capacity identity.",
+     "unit": "plants",
+     "rounding": "integer"
+    },
+    "fuel_mmbtu_total": {
+     "type": "number",
+     "desc": "Fuel heat total for the matching utility-year.",
+     "unit": "MMBtu",
+     "rounding": "1 decimal"
+    },
+    "fuel_matched_retained_capacity_mw": {
+     "type": "number",
+     "desc": "Retained capacity for plants that match the fuel table.",
+     "unit": "MW",
+     "rounding": "3 decimals"
+    },
+    "fuel_intensity_mmbtu_per_mw": {
+     "type": "number",
+     "desc": "Fuel heat divided by matched retained capacity.",
+     "unit": "MMBtu per MW",
+     "rounding": "3 decimals"
+    },
+    "highest_intensity_plant_id": {
+     "type": "number",
+     "desc": "Plant identity with the highest fuel-to-retained-capacity ratio.",
+     "unit": "plant",
+     "rounding": "integer"
+    },
+    "highest_intensity_mmbtu_per_mw": {
+     "type": "number",
+     "desc": "Highest plant fuel-to-retained-capacity ratio.",
+     "unit": "MMBtu per MW",
+     "rounding": "3 decimals"
+    },
+    "highest_intensity_fuel_mmbtu": {
+     "type": "number",
+     "desc": "Fuel heat for the highest-intensity plant.",
+     "unit": "MMBtu",
+     "rounding": "1 decimal"
+    }
+   }
+  }
+ }
+}

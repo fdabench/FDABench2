@@ -1,0 +1,107 @@
+{
+ "det": [
+  {
+   "id": "scheduled_flights",
+   "field": "scheduled_flights",
+   "check": "numeric_tolerance",
+   "expected": 530299,
+   "critical": true,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "id": "cancelled_flights",
+   "field": "cancelled_flights",
+   "check": "numeric_tolerance",
+   "expected": 19683,
+   "critical": true,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "id": "cancellation_pct",
+   "field": "cancellation_pct",
+   "check": "numeric_tolerance",
+   "expected": 3.71168,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "departure_delay_minutes",
+   "field": "departure_delay_minutes",
+   "check": "numeric_tolerance",
+   "expected": 9583990,
+   "critical": false,
+   "atol": 0.5,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11s_av_rev_01_c.trap.other_roster_scheduled_flights",
+   "kind": "naive",
+   "tag": "other_reporting_roster",
+   "field": "scheduled_flights",
+   "naive": 547271,
+   "detect": {
+    "field": "scheduled_flights",
+    "value": 547271,
+    "atol": 0.5
+   },
+   "description": "Carry the earlier required-carrier roster into the current brief."
+  },
+  {
+   "trap_id": "us_aviation_ops.g11s_av_rev_01_c.trap.other_roster_cancelled_flights",
+   "kind": "naive",
+   "tag": "other_reporting_roster",
+   "field": "cancelled_flights",
+   "naive": 20389,
+   "detect": {
+    "field": "cancelled_flights",
+    "value": 20389,
+    "atol": 0.5
+   },
+   "description": "Carry the earlier required-carrier roster into the current brief."
+  },
+  {
+   "trap_id": "us_aviation_ops.g11s_av_rev_01_c.trap.other_roster_cancellation_pct",
+   "kind": "naive",
+   "tag": "other_reporting_roster",
+   "field": "cancellation_pct",
+   "naive": 3.725577,
+   "detect": {
+    "field": "cancellation_pct",
+    "value": 3.725577,
+    "atol": 1e-06
+   },
+   "description": "Carry the earlier required-carrier roster into the current brief."
+  },
+  {
+   "trap_id": "us_aviation_ops.g11s_av_rev_01_c.trap.other_roster_departure_delay_minutes",
+   "kind": "naive",
+   "tag": "other_reporting_roster",
+   "field": "departure_delay_minutes",
+   "naive": 9925675,
+   "detect": {
+    "field": "departure_delay_minutes",
+    "value": 9925675,
+    "atol": 0.5
+   },
+   "description": "Carry the earlier required-carrier roster into the current brief."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "scheduled_flights": 530299,
+   "cancelled_flights": 19683,
+   "cancellation_pct": 3.71168,
+   "departure_delay_minutes": 9583990
+  },
+  "program": "reference/gold.py"
+ }
+}

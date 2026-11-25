@@ -1,0 +1,43 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "id": "opening_quarter_mean",
+   "field": "opening_quarter_mean",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "closing_quarter_mean",
+   "field": "closing_quarter_mean",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "quarter_change_points",
+   "field": "quarter_change_points",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "price_pressure_direction",
+   "field": "price_pressure_direction",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1
+ }
+}

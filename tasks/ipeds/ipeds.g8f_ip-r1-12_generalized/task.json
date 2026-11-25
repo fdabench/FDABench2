@@ -1,0 +1,103 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-12_generalized",
+ "title": "Private national jurisdiction coverage reconciliation",
+ "type": "semantic",
+ "persona_context": "You reconcile the private-college coverage appendix for an annual IPEDS outcomes publication.",
+ "question": "The private outcomes desk is reconciling its national coverage note with the annual benchmark. Re-run the existing coverage review for the combined private-institution population in the current College Scorecard snapshot. Retain the national summary and a jurisdiction appendix in ascending release-code order so the editor can reconcile represented codes and missing outcomes.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "institution_rows": {
+     "type": "number",
+     "unit": "institutions",
+     "desc": "All institution rows retained in the national snapshot."
+    },
+    "distinct_state": {
+     "type": "number",
+     "unit": "state codes",
+     "desc": "Distinct state or jurisdiction codes."
+    },
+    "numeric_earnings": {
+     "type": "number",
+     "unit": "institutions",
+     "desc": "Rows with parseable ten-year earnings."
+    },
+    "unavailable_earnings": {
+     "type": "number",
+     "unit": "institutions",
+     "desc": "Rows with unavailable or unparseable ten-year earnings."
+    },
+    "earnings_q1": {
+     "type": "number",
+     "unit": "dollars",
+     "desc": "First quartile of parseable earnings."
+    },
+    "earnings_q3": {
+     "type": "number",
+     "unit": "dollars",
+     "desc": "Third quartile of parseable earnings."
+    },
+    "state_coverage": {
+     "type": "list",
+     "desc": "A jurisdiction-by-jurisdiction appendix showing population, usable earnings, unavailable outcomes, and median earnings for each represented code in ascending order. Each item carries the keys earnings_summary, institution_rows, numeric_earnings, state, unavailable_earnings.",
+     "item_fields": {
+      "earnings_summary": {
+       "type": "number",
+       "desc": "Earnings summary of the item."
+      },
+      "institution_rows": {
+       "type": "number",
+       "desc": "Institution rows of the item."
+      },
+      "numeric_earnings": {
+       "type": "number",
+       "desc": "Numeric earnings of the item."
+      },
+      "state": {
+       "type": "string",
+       "desc": "State of the item."
+      },
+      "unavailable_earnings": {
+       "type": "number",
+       "desc": "Unavailable earnings of the item."
+      }
+     }
+    },
+    "earnings_summary": {
+     "type": "number",
+     "unit": "dollars",
+     "desc": "Summary value for ten-year earnings across the requested population."
+    },
+    "population_rows": {
+     "type": "number",
+     "unit": "institutions",
+     "desc": "Rows represented in the jurisdiction appendix population."
+    },
+    "population_numeric": {
+     "type": "number",
+     "unit": "institutions",
+     "desc": "Rows in the jurisdiction appendix population with parseable ten-year earnings."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 16
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

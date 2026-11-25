@@ -1,0 +1,6 @@
+{
+ "description": "2024 originations whose loan feature profile has no business-purpose code reported (NULL flag): 10 cloned rows re-pointed to an existing loan_feature_id with NULL business_or_commercial_purpose. Not consumer-qualified, so gold is unchanged while naive grows.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(CAST(application_id AS BIGINT) + 3200000 AS VARCHAR) AS application_id, (SELECT MIN(loan_feature_id) FROM dim_loan_features WHERE business_or_commercial_purpose IS NULL) AS loan_feature_id) FROM fact_hmda_applications WHERE activity_year = '2024' AND action_taken = '1' ORDER BY CAST(application_id AS BIGINT) DESC LIMIT 10"
+ ]
+}

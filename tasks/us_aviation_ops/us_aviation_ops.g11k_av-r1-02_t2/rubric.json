@@ -1,0 +1,85 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r1-02_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Flights whose recorded arrival delay exceeds the escalation threshold. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Total arrival-delay minutes beyond the allowance across qualifying flights. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct scheduled flight dates represented by the qualifying flights. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct scheduled destination airports represented by the qualifying flights. The submitted value agrees with the reference calculation.",
+   "fails_when": "The value is missing or differs from the reference beyond its numerical tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The final-arrival measure switches to DivArrDelay for diverted flights.",
+   "fails_when": "ArrDelay is used for diverted flights or those flights disappear from the calculation."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Only minutes above the requested allowance are accumulated for qualifying flights.",
+   "fails_when": "The full delay is summed or the threshold is applied to departure delay."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Cases are individual flights in the requested reporting carrier and month.",
+   "fails_when": "Airport summaries or other periods replace the requested flight population."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Dates and destination teams are counted distinctly within the escalation population.",
+   "fails_when": "Landing diversion airports replace scheduled destinations or duplicate rows inflate either count."
+  }
+ ]
+}

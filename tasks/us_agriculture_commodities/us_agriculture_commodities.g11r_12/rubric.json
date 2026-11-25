@@ -1,0 +1,65 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11r_12",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst reports release_count accurately for the requested business review.",
+   "fails_when": "The reported release_count is missing or incorrect.",
+   "id": "r1"
+  },
+  {
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst reports row_count accurately for the requested business review.",
+   "fails_when": "The reported row_count is missing or incorrect.",
+   "id": "r2"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst reports combination_review_count accurately for the requested business review.",
+   "fails_when": "The reported combination_review_count is missing or incorrect.",
+   "id": "r3"
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst distinguishes releases from source rows and repeated keys.",
+   "fails_when": "The reported measures are conflated or not separately identified."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The history summary is complete and internally consistent.",
+   "fails_when": "The answer is not parseable JSON or omits a requested measure."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer clearly states all three counts for the selected history.",
+   "fails_when": "Any of the three requested counts is absent."
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Ten existing impressions each get one extra non-clicked news-category candidate (a real catalog news id not yet in that impression); these rows carry non-empty prior-click history but no current click.",
+ "sql": [
+  "INSERT INTO content_interaction_mind_news_rec SELECT s.* REPLACE ((SELECT MAX(news_id) FROM content_interaction_mind_news_rec c WHERE c.click IS NULL AND c.cat = 'news' AND c.news_id NOT IN (SELECT news_id FROM content_interaction_mind_news_rec x WHERE x.imp_id = s.imp_id)) AS news_id, '0' AS click) FROM (SELECT * FROM content_interaction_mind_news_rec WHERE cat = 'news' AND click = '0' AND news_his IS NOT NULL AND news_his <> '' QUALIFY row_number() OVER (PARTITION BY imp_id ORDER BY news_id) = 1 ORDER BY imp_id LIMIT 10) s"
+ ]
+}

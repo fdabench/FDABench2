@@ -1,0 +1,21 @@
+{
+ "case_id": "terminal_search_ad_recommendation__esci_small_version",
+ "space": "terminal_search_ad_recommendation",
+ "def_id": "terminal_search_ad_recommendation.doc.esci_small_version",
+ "rule": "ESCI Task 1 ranking work uses only the reduced dataset, i.e. examples flagged small_version = 1, not the full examples table.",
+ "quote": "df_task_1 = df_examples_products[df_examples_products[\"small_version\"] == 1]",
+ "doc_path": "output/documents/search_query/amazon_query_product/esci_github_readme.md",
+ "db": "${DATA_ROOT}/terminal_search_ad_recommendation/output/duckdb/terminal_search_ad_recommendation.duckdb",
+ "tables": [
+  "search_query_amazon_query_product"
+ ],
+ "key_cols": [
+  "product_locale",
+  "split"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The examples table mixes the reduced Task 1 subset and the larger Task 2/3 dataset in one table; any Task 1 ranking count, depth or label mix computed over the whole table is wrong (2.6M vs 1.1M rows), and the flag is easy to overlook."
+ },
+ "definition": "For ESCI Task 1 ranking, use the reduced small_version subset rather than the full examples table."
+}

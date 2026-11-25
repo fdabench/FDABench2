@@ -1,0 +1,62 @@
+{
+ "task_id": "uk_gcloud_saas.g11s_uk_rev_01_n2",
+ "title": "Review a cloud support renewal package",
+ "type": "analyze",
+ "persona_context": "You support a local authority's procurement team with call-off duration decisions.",
+ "question": "For the council's cloud support approval meeting on 2 June 2025, we plan to award a G-Cloud further competition that day. The package starts with 24 months and includes two successive 12-month extension options in the award terms. Please give the duration decision, the total commitment we can clear, and the room remaining in the initial commitment and extension options.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "term_clearance": {
+     "type": "enum",
+     "allowed_values": [
+      "Cleared",
+      "Requires revision"
+     ],
+     "critical": true,
+     "desc": "The duration decision for the approval record."
+    },
+    "initial_term_headroom_months": {
+     "type": "number",
+     "critical": true,
+     "unit": "months",
+     "tolerance": 0.01,
+     "desc": "How much room remains in the initial commitment, in months; a shortfall is negative."
+    },
+    "extension_option_balance": {
+     "type": "number",
+     "unit": "options",
+     "tolerance": 0.01,
+     "desc": "How many further extension options the package can accommodate; a shortfall is negative."
+    },
+    "cleared_commitment_months": {
+     "type": "number",
+     "critical": true,
+     "unit": "months",
+     "tolerance": 0.01,
+     "desc": "The total commitment cleared for the package, in months, recorded as zero if approval is withheld."
+    }
+   }
+  }
+ },
+ "split": "work",
+ "line": "g11s",
+ "control": false,
+ "inputs": [],
+ "revision_event": "UK-REV-01",
+ "revision_role": "N",
+ "period": "new",
+ "term_request": {
+  "award_date": "2025-06-02",
+  "initial_months": 24,
+  "extension_months": [
+   12,
+   12
+  ]
+ }
+}

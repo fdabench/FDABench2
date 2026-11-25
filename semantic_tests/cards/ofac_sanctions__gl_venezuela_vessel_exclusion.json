@@ -1,0 +1,241 @@
+{
+ "card_id": "ofac_sanctions__gl_venezuela_vessel_exclusion",
+ "space": "ofac_sanctions",
+ "key_cols": [
+  "entity_type"
+ ],
+ "metric": {
+  "name": "GL 48A covered SDN designees by entity type",
+  "description": "Number of distinct entities designated under OFAC SDN program VENEZUELA-EO13850 (the Venezuela program addressed by General License 48A) that remain covered by the license, i.e. excluding blocked vessels per GL 48A (b)(4). Each row's value is the count of unique entities of one entity type; the row with entity_type = 'ALL' is the total unique entities across all types. If the covered population is empty, only the 'ALL' row is returned, with value 0.",
+  "unit": "count of entities (returned as a DOUBLE floating-point number)",
+  "grain": [
+   {
+    "column": "entity_type",
+    "meaning": "One row per entity type present in the covered population, plus one extra row carrying the literal value 'ALL' (uppercase) with the overall distinct-entity count. entity_type is fact_sdn_entity.entity_type normalized (trimmed, lowercased; NULL or whitespace-only becomes 'unknown'), taken from the fact_sdn_entity record whose snapshot_date equals the designation's snapshot_date. The 'vessel' type never appears because those entities are excluded; 'unknown' appears when the type is missing or blank."
+   }
+  ],
+  "tables": [
+   "fact_sdn_entity",
+   "fact_sdn_program_designation"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Scope: only designations whose program code equals VENEZUELA-EO13850 are counted. fact_sdn_program_designation.program_code is compared exactly and case-sensitively after trimming surrounding whitespace, and rows with a NULL program_code are removed before matching (a NULL code can never match). Designations under any other program code are out of scope.",
+   "misreading": "An analyst would count all SDN designees regardless of program, or filter on a program name such as 'VENEZUELA' instead of the exact code VENEZUELA-EO13850, or match the untrimmed code and miss records with stray spaces, and would not realize NULL program codes are explicitly dropped.",
+   "sites": [
+    "s3",
+    "s7",
+    "s11"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Blocked vessels are removed from the license-covered population because GL 48A (b)(4) does not authorize any transaction involving a blocked vessel: every entity whose normalized entity_type equals 'vessel' is excluded before counting. The test is applied per entity-type pair, so an entity recorded as 'vessel' in one snapshot but as another type in a different snapshot still counts under the other type. Entities whose type is missing or blank become 'unknown' and are kept.",
+   "misreading": "An analyst would include vessels in the covered population and overstate GL 48A coverage, or exclude vessels with a raw case-sensitive test like entity_type = 'vessel' and thereby keep records stored as 'Vessel' or 'VESSEL '.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Entity type is normalized before any comparison or grouping: fact_sdn_entity.entity_type is trimmed and converted to lowercase, and NULL or whitespace-only values are replaced with 'unknown'. This normalized value is what the vessel exclusion tests and what the output rows are labeled with.",
+   "misreading": "An analyst would group on the raw entity_type, producing separate rows for 'Individual' and 'individual ', mixed-case labels, no 'unknown' bucket, or dropped entities with a NULL type.",
+   "sites": [
+    "s9",
+    "s10"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Snapshot alignment: a designation counts only if the entity also has a record in fact_sdn_entity with the same entity_uid and the same snapshot_date (entity_uid compared as text, both sides cast to VARCHAR; snapshot_date compared as a date after casting to DATE). The entity's type is read from that same-snapshot entity record, not from the entity's latest or earliest snapshot. Designations with no same-snapshot entity record are dropped entirely (inner join).",
+   "misreading": "An analyst would join on entity_uid only, or left-join from designations, pulling the entity type from a mismatched snapshot vintage and counting designees whose entity record is missing for that snapshot.",
+   "sites": [
+    "s4",
+    "s5",
+    "s6"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Counting semantics: each value is a distinct count of entity_uid, i.e. unique entities, never designation records. Duplicates are collapsed at every stage: designations are deduplicated on entity_uid + trimmed program_code + snapshot_date, and the covered population is deduplicated on entity_uid + entity_type. Consequently, an entity whose entity_type differs across snapshots (or across duplicate entity rows) is counted once in each of those entity_type rows but only once in the 'ALL' row, so the per-type rows can sum to more than the 'ALL' total.",
+   "misreading": "An analyst would count designation or entity rows, inflating the metric when an entity has repeated records, or assume each entity falls into exactly one type row and that the per-type values always add up exactly to the 'ALL' value.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "COUNT(DISTINCT entity_uid)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m00",
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m02",
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT program_code IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m11"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "e.entity_uid = d.entity_uid",
+   "ops": [
+    "drop_join_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m04",
+    "m13"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "e.snapshot_date = d.snapshot_date",
+   "ops": [
+    "drop_join_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m14"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "JOIN stg_entity AS e ON e.entity_uid = d.entity_uid AND e.snapshot_date = d.snap",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "d.program_code = 'VENEZUELA-EO13850'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m07",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "entity_type <> 'vessel'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "COALESCE(NULLIF(LOWER(TRIM(entity_type)), ''), 'unknown')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s10",
+   "fragment": "fact_sdn_entity.entity_type",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "fact_sdn_program_designation.program_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

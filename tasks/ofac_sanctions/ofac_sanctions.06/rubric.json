@@ -1,0 +1,68 @@
+{
+ "task_id": "ofac_sanctions.06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports total candidate-feed rows at candidate-row grain.",
+   "fails_when": "fails when rows are deduplicated or omitted."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports OFAC-confirmed, exact-strength, and unmatched row counts.",
+   "fails_when": "fails when any required count is missing or uses a different denominator."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Breaks down candidate evidence by authority and evidence strength.",
+   "fails_when": "fails when authority or strength dimensions are not analyzed."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Separately identifies whether candidates were confirmed against the OFAC population.",
+   "fails_when": "fails when confirmation status is merged into evidence strength."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Treats candidate feed rows as review evidence rather than authoritative identifiers.",
+   "fails_when": "fails when candidate rows are presented as definitive sanctions identities."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "States the denominator used for the unconfirmed-candidate measure.",
+   "fails_when": "fails when the unconfirmed denominator is unstated or inconsistent."
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "task_id": "us_mortgage.g11k_mtg-r1-09_t1",
+ "title": "Review annual collateral leverage",
+ "type": "analyze",
+ "persona_context": "Credit Risk Portfolio Analytics",
+ "question": "Credit Risk Portfolio Analytics needs the 2023 leverage snapshot for a pricing review. Report the usable observation count, mean loan-to-value percentage, and usable observations above 80 percent.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "usable_rows": {
+     "type": "number",
+     "desc": "Rows with a usable loan-to-value observation.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "mean_ltv_pct": {
+     "type": "number",
+     "desc": "Mean usable loan-to-value observation.",
+     "unit": "percent",
+     "rounding": "four decimals"
+    },
+    "above_80_rows": {
+     "type": "number",
+     "desc": "Usable observations above 80 percent.",
+     "unit": "applications",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

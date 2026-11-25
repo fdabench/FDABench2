@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving JFK and LaGuardia pickups for 2024-07 (cloned rows, pickup/dropoff shifted by 7 minutes).",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (tpep_pickup_datetime + INTERVAL 7 MINUTE AS tpep_pickup_datetime, tpep_dropoff_datetime + INTERVAL 7 MINUTE AS tpep_dropoff_datetime) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2024-07' AND pulocationid IN (132, 138) AND airport_fee = 1.75 LIMIT 15"
+ ]
+}

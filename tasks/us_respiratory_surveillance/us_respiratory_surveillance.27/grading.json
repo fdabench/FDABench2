@@ -1,0 +1,161 @@
+{
+ "det": [
+  {
+   "id": "station_count",
+   "field": "station_count",
+   "check": "numeric_tolerance",
+   "expected": 51,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "represented_entity_count",
+   "field": "represented_entity_count",
+   "check": "numeric_tolerance",
+   "expected": 51,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "station_dimension_rows",
+   "field": "station_dimension_rows",
+   "check": "numeric_tolerance",
+   "expected": 51,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "daily_weather_rows",
+   "field": "daily_weather_rows",
+   "check": "numeric_tolerance",
+   "expected": 61726,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "max_stations_per_entity",
+   "field": "max_stations_per_entity",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "interpretation_code",
+   "field": "interpretation_code",
+   "check": "field_equals",
+   "expected": "Representative station series",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.station_day_rows_as_stations_control",
+   "ku_id": "us_respiratory_surveillance.weather_one_station_per_state",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "station_count",
+    "value": 61726,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.trap.all_dimension_entities_as_station_coverage_control",
+   "ku_id": "us_respiratory_surveillance.weather_one_station_per_state",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "station_count",
+    "value": 63,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "proxy_scope",
+    "weight": 0.5,
+    "desc": "submission/interpretation.md states that each represented state or territory entity is proxied by one weather station.",
+    "anchors": {
+     "1.0": "The sentence explicitly says one station per represented state or territory entity.",
+     "0.5": "It conveys one-per-entity coverage but omits either the represented-entity scope or the one-station detail.",
+     "0.0": "It does not describe the entity-to-station coverage rule."
+    }
+   },
+   {
+    "id": "not_state_average",
+    "weight": 0.5,
+    "desc": "submission/interpretation.md explicitly limits the series to station proxies and rejects interpreting it as a spatial statewide average.",
+    "anchors": {
+     "1.0": "The sentence clearly says the station series is not a spatial statewide average (or equivalent geographic caveat).",
+     "0.5": "It signals limited geographic representativeness without clearly rejecting a statewide average interpretation.",
+     "0.0": "It calls the station series a statewide average or gives no representativeness caveat."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "daily_weather_rows": 61726,
+   "interpretation_code": "Representative station series",
+   "max_stations_per_entity": 1,
+   "represented_entity_count": 51,
+   "station_count": 51,
+   "station_dimension_rows": 51
+  },
+  "cross_check": "agree:direct distinct station count and grouped entity census",
+  "fingerprints": {
+   "all_state_dimension_rows": {
+    "context": "state dimension rows",
+    "correct": 63,
+    "naive": null,
+    "tol": 0
+   },
+   "daily_weather_rows": {
+    "context": "daily weather rows",
+    "correct": 61726,
+    "naive": null,
+    "tol": 0
+   },
+   "distinct_stations": {
+    "context": "stations",
+    "correct": 51,
+    "naive": 61726,
+    "tol": 0
+   },
+   "entity_station_pairs": {
+    "context": "entity-station pairs",
+    "correct": 51,
+    "naive": null,
+    "tol": 0
+   },
+   "max_stations_per_entity": {
+    "context": "stations per entity",
+    "correct": 1,
+    "naive": null,
+    "tol": 0
+   },
+   "represented_entities": {
+    "context": "entities",
+    "correct": 51,
+    "naive": 63,
+    "tol": 0
+   },
+   "station_dimension_rows": {
+    "context": "station dimension rows",
+    "correct": 51,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

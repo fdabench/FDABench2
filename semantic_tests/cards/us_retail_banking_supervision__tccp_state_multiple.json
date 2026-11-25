@@ -1,0 +1,111 @@
+{
+ "card_id": "us_retail_banking_supervision__tccp_state_multiple",
+ "space": "us_retail_banking_supervision",
+ "key_cols": [
+  "report_date",
+  "top25_issuer",
+  "institution_name"
+ ],
+ "metric": {
+  "name": "State-level card plan offerings",
+  "description": "Number of state or territory offerings that one institution has across its card products on one report date, read from the 'State (Multiple)' field of the terms survey. Each non-blank entry in a product's semicolon-separated multi-state list is one offering. Products whose multi-state field is missing contribute nothing. The value is a count per report date and institution, summed over all of that institution's products.",
+  "unit": "count of state offerings (integer, stored as BIGINT)",
+  "grain": [
+   {
+    "column": "report_date",
+    "meaning": "'Report Date' with leading and trailing spaces removed. Kept as text in the source form, not parsed as a date."
+   },
+   {
+    "column": "top25_issuer",
+    "meaning": "'Issued by Top 25 Institution' with leading and trailing spaces removed. Kept as text."
+   },
+   {
+    "column": "institution_name",
+    "meaning": "'Institution Name' with leading and trailing spaces removed. Kept as text, case unchanged."
+   }
+  ],
+  "tables": [
+   "fact_cc_terms_survey"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only survey rows where 'State (Multiple)' holds a value are considered. Rows where that field is missing (no value at all) are excluded and add nothing. A row where the field holds an empty string or only spaces is not missing, so it passes this step, but it then adds nothing through rule r2.",
+   "misreading": "The analyst counts every survey row as one offering, including single-state products that have no multi-state list, or counts products instead of the states they list.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t12"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Each offering is one entry of 'State (Multiple)' separated by a semicolon. The field is split on ';', and leading and trailing spaces are removed from each piece. Each piece that is non-empty after trimming counts as one offering. Empty pieces, from double semicolons, leading or trailing semicolons, or whitespace-only pieces, are dropped. Pieces are not checked against a list of valid state codes, so any non-blank entry counts, including territories or unrecognized text. Repeated entries are not removed: 'CA;CA' counts as 2. The entry is upper-cased for display but that does not change the count, so 'ca' and 'CA' each count once.",
+   "misreading": "The analyst splits on commas or spaces, counts the raw number of list items including blank pieces, removes duplicate states, or counts only entries that match a valid US state code.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The value is the sum over all of an institution's products on a report date. 'Product Name' is trimmed but is not a grouping key and does not affect the count. An institution with two products that each list two states has a value of 4 for that report date. Output has one row per combination of report date, issuer and institution that has at least one counted offering. Combinations with no counted offering have no row. They are missing, not zero.",
+   "misreading": "The analyst reports one row per product, counts distinct products or distinct states instead of list entries, or fills missing report date and institution combinations with 0.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The three output keys are grouped as text after trimming. Two rows are in the same group only if their trimmed text is identical, and case is not normalized. Rows with a missing key are not dropped. All rows with a missing key value form one group, which appears as its own output row.",
+   "misreading": "The analyst matches institutions case-insensitively, drops rows with missing keys, or parses report_date as a date and reorders or reformats it.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT state_multiple IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t12"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "TRIM(u.tok) <> ''",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 16,
+  "tests_run": 16
+ }
+}

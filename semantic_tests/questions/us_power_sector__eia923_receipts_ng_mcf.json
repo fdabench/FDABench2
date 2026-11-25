@@ -1,0 +1,54 @@
+{
+ "case": "us_power_sector__eia923_receipts_ng_mcf",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In 2023, how many distinct plants in Texas (Plant State 'TX') received at least 25,000,000 cubic feet of natural gas across the year in EIA-923 fuel receipts?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT plant_id_eia\n    FROM fact_eia923_fuel_receipts\n    WHERE report_year = 2023\n      AND \"Plant State\" = 'TX'\n      AND energy_source_code = 'NG'\n    GROUP BY plant_id_eia\n    HAVING SUM(TRY_CAST(QUANTITY AS DOUBLE)) * 1000 >= 25000000\n)",
+   "gold_base": 118.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT plant_id_eia\n    FROM fact_eia923_fuel_receipts\n    WHERE report_year = 2023\n      AND \"Plant State\" = 'TX'\n      AND energy_source_code = 'NG'\n    GROUP BY plant_id_eia\n    HAVING SUM(TRY_CAST(QUANTITY AS DOUBLE)) >= 25000000\n)",
+   "naive_reason": "The analyst sums the raw QUANTITY column directly and compares it to 25,000,000 cubic feet, overlooking that EIA-923 natural gas receipt quantities are reported in thousands of cubic feet (Mcf) and must be multiplied by 1,000 to convert to cubic feet.",
+   "naive_base": 34.0,
+   "heldout": {
+    "description": "Late-arriving 2023 natural gas receipt filing for Decker Creek in Texas with 30,000 Mcf (30,000,000 cubic feet).",
+    "sql": [
+     "INSERT INTO fact_eia923_fuel_receipts SELECT * REPLACE ('2023' AS report_year_src, 2023 AS report_year, 2023 AS year, '30000' AS QUANTITY) FROM fact_eia923_fuel_receipts WHERE report_year = 2022 AND \"Plant State\" = 'TX' AND plant_id_eia = '3548' AND energy_source_code = 'NG' LIMIT 1"
+    ]
+   },
+   "gold_held": 119.0,
+   "naive_held": 34.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For Alabama (state code 'AL') in 2023, what was the ratio of total natural gas fuel receipts in cubic feet (from EIA-923 fuel receipts) to the total summer capacity in MW of operable generators whose primary energy source (Energy Source 1) is natural gas ('NG') in that state?",
+   "gold": "SELECT (r.total_cf / g.total_summer_mw)\nFROM (\n    SELECT SUM(TRY_CAST(QUANTITY AS DOUBLE)) * 1000.0 AS total_cf\n    FROM fact_eia923_fuel_receipts\n    WHERE report_year = 2023\n      AND \"Plant State\" = 'AL'\n      AND energy_source_code = 'NG'\n) r\nCROSS JOIN (\n    SELECT SUM(TRY_CAST(\"Summer Capacity (MW)\" AS DOUBLE)) AS total_summer_mw\n    FROM dim_generator_yearly_operable\n    WHERE report_year = 2023\n      AND State = 'AL'\n      AND \"Energy Source 1\" = 'NG'\n) g",
+   "gold_base": 26191069.765452184,
+   "naive": "SELECT (r.total_qty / g.total_summer_mw)\nFROM (\n    SELECT SUM(TRY_CAST(QUANTITY AS DOUBLE)) AS total_qty\n    FROM fact_eia923_fuel_receipts\n    WHERE report_year = 2023\n      AND \"Plant State\" = 'AL'\n      AND energy_source_code = 'NG'\n) r\nCROSS JOIN (\n    SELECT SUM(TRY_CAST(\"Summer Capacity (MW)\" AS DOUBLE)) AS total_summer_mw\n    FROM dim_generator_yearly_operable\n    WHERE report_year = 2023\n      AND State = 'AL'\n      AND \"Energy Source 1\" = 'NG'\n) g",
+   "naive_reason": "The analyst takes the raw QUANTITY sum as cubic feet without multiplying by 1,000 to convert from thousands of cubic feet (Mcf) to cubic feet, making the resulting ratio 1,000 times too small.",
+   "naive_base": 26191.069765452183,
+   "heldout": {
+    "description": "Supplemental December 2023 natural gas receipt record for the Barry plant in Alabama.",
+    "sql": [
+     "INSERT INTO fact_eia923_fuel_receipts SELECT * REPLACE (12 AS report_month, '500000' AS QUANTITY) FROM fact_eia923_fuel_receipts WHERE report_year = 2023 AND \"Plant State\" = 'AL' AND plant_id_eia = '3' AND energy_source_code = 'NG' LIMIT 1"
+    ]
+   },
+   "gold_held": 26221625.76237214,
+   "naive_held": 26221.62576237214
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In 2023, what was the total quantity of coal receipts (FUEL_GROUP 'Coal', reported in short tons) delivered to plants in Alabama (Plant State 'AL') in EIA-923 fuel receipts?",
+   "gold": "SELECT SUM(TRY_CAST(QUANTITY AS DOUBLE))\nFROM fact_eia923_fuel_receipts\nWHERE report_year = 2023\n  AND \"Plant State\" = 'AL'\n  AND FUEL_GROUP = 'Coal'",
+   "gold_base": 13184791.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

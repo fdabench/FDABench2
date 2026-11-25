@@ -1,0 +1,101 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_33",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The median and minimum reportable-trader counts agree with the Q1 Chicago wheat reports.",
+   "fails_when": "a mean substitutes for the median, a closing count substitutes for the minimum, or either count is otherwise incorrect."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The peak open-interest amount and report date refer to the same maximum observation.",
+   "fails_when": "weekly open interest is summed, the wrong maximum is selected, or the date comes from the trader-count peak."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The open-interest percentage change uses the first and final Q1 reports and agrees at the requested precision.",
+   "fails_when": "a different interval, reversed change, or closing-value denominator is used."
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The selected records cover Chicago soft red winter wheat futures only during January through March 2026.",
+   "fails_when": "another wheat market, combined futures and options, or another date range enters the report."
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The calculation uses total reportable traders and total open interest as separate market measures for each report.",
+   "fails_when": "a trader-category subset is substituted for the market total or trader counts are confused with position counts."
+  },
+  {
+   "id": "p3",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The supporting query or note exposes the report observations needed to reproduce the median, minimum, maximum, and endpoint comparison.",
+   "fails_when": "the calculations cannot be traced to the report dates and their values."
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The explanation distinguishes outstanding futures contracts from the number of reportable traders.",
+   "fails_when": "trader counts are presented as contracts or open interest is described as trading volume."
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The source note presents the quarter as a set of CFTC position snapshots available for a September historical review.",
+   "fails_when": "the figures are represented as September observations or the minimum is described as the number of unique traders over the entire quarter."
+  }
+ ]
+}

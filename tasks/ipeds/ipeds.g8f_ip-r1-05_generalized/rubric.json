@@ -1,0 +1,70 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-05_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The retained slice includes AWLEVEL values one, twelve, thirteen, fourteen, and fifteen from the 2024 C_A partition.",
+   "fails_when": "fails when either of the two additional levels is excluded."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Filtering is applied to the AWLEVEL column before calculating rows, institutions, dimensions, and level counts.",
+   "fails_when": "fails when the filter is applied after an institution-level aggregation."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reporting rows and maximum cells per institution preserve multiple C_A rows for a UNITID.",
+   "fails_when": "fails when repeated institutional rows are collapsed."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The AWLEVEL counts are returned as five labeled rows in the requested level order.",
+   "fails_when": "fails when levels are sorted lexically, omitted, or merged."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer indicates whether each institution appears only once in the retained reporting cells.",
+   "fails_when": "Fails when the answer assesses complete reporting-cell uniqueness instead of institution-identifier uniqueness."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Distinct CIPCODE and MAJORNUM coverage is measured within the filtered 2024 C_A rows.",
+   "fails_when": "fails when coverage is computed from the unfiltered partition or a collapsed institution table."
+  }
+ ]
+}

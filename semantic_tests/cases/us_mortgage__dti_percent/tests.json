@@ -1,0 +1,100 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_hmda_applications",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_hmda_applications\" VALUES ('100601095367', '2', '74', '7990', '408753', '68', '13', '2021', '1', '1', '135000.0', '59.091', '2.75', '-0.012', '3478.9', '1784.0', '0.001', NULL, '360.0', NULL, NULL, '79.0', '20%-<30%', '1', '1', '1', '10')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_hmda_applications",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_hmda_applications\" VALUES ('100601095367', '2', '74', '7990', '408753', '68', '13', '2021', '1', '1', '135000.0', '59.091', '2.75', '-0.012', '3478.9', '1784.0', '689.0', NULL, '360.0', NULL, NULL, '79.0', '20%-<30%', '1', '1', '1', '10')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_hmda_applications",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_hmda_applications\" VALUES ('100734422154', '2', '495', '5090', '235902', '95', '2', '2021', '1', '0', '155000.0', '43.662', '2.5', '-0.226', '5737.1', '3802.5', '2712.5', NULL, '360.0', NULL, NULL, '59.0', '42', '1', '1', '1', '10')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    42.467355474467794,
+    42.467354932397086
+   ],
+   "2021": [
+    42.277489809476165,
+    42.277488671546614
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_hmda_applications",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_hmda_applications\" VALUES ('100734422154', '4', '495', '5090', '235902', '95', '2', '2023', '1', '0', '155000.0', '43.662', '2.5', '-0.226', '5737.1', '3802.5', '2712.5', NULL, '360.0', NULL, NULL, '59.0', '42', '1', '1', '1', '10')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    42.467355474467794,
+    42.467354932397086
+   ],
+   "2023": [
+    42.75389276996886,
+    42.75388642465765
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "invariance",
+  "table": "fact_hmda_applications",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_hmda_applications\" VALUES ('100601095367', '2', '74', '7990', '408753', '68', '13', '2021', '1', '1', '135000.0', '59.091', '2.75', '-689.0', '3478.9', '1784.0', '689.0', NULL, '360.0', NULL, NULL, '79.0', '20%-<30%', '1', '1', '1', '10')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t05",
+  "kind": "invariance",
+  "table": "fact_hmda_applications",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_hmda_applications\" VALUES ('100601095367', '2', '74', '7990', '408753', '68', '13', '2021', '1', '1', '135000.0', '59.091', '2.75', '-0.012', '3478.9', '0.0', '689.0', NULL, '360.0', NULL, NULL, '79.0', '20%-<30%', '1', '1', '1', '10')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t06",
+  "kind": "invariance",
+  "table": "fact_hmda_applications",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_hmda_applications\" VALUES ('100601095367', '2', '74', '7990', '408753', '68', '13', '2021', '1', '1', '135000.0', '59.091', '2.75', '-0.012', '0.0', '1784.0', '689.0', NULL, '360.0', NULL, NULL, '79.0', '20%-<30%', '1', '1', '1', '10')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t07",
+  "kind": "invariance",
+  "table": "fact_hmda_applications",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_hmda_applications\" VALUES ('100601095367', '2', '74', '7990', '408753', '68', '13', '2021', '1', '1', '135000.0', '59.091', '2.75', '-0.012', '3478.9', '1784.0', '128440000.0', NULL, '360.0', NULL, NULL, '79.0', '20%-<30%', '1', '1', '1', '10')"
+  ],
+  "expected_diff": {}
+ }
+]

@@ -1,0 +1,190 @@
+{
+ "det": [
+  {
+   "id": "area_change_class",
+   "field": "area_change_class",
+   "expected": "decreasing",
+   "critical": false,
+   "check": "field_equals"
+  },
+  {
+   "id": "area_ili_percent",
+   "field": "area_ili_percent",
+   "expected": 3.493647,
+   "critical": true,
+   "check": "numeric_tolerance",
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "contributing_states",
+   "field": "contributing_states",
+   "expected": 49,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "population_denominator",
+   "field": "population_denominator",
+   "expected": 332741558,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "previous_area_percent",
+   "field": "previous_area_percent",
+   "expected": 3.837007,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "id": "state_change_counts",
+   "field": "state_change_counts",
+   "expected": [
+    {
+     "classification": "decreasing",
+     "states": 36
+    },
+    {
+     "classification": "increasing",
+     "states": 4
+    },
+    {
+     "classification": "stable",
+     "states": 9
+    }
+   ],
+   "critical": true,
+   "check": "list_exact"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-06_near.all_revisions",
+   "ku_id": "us_respiratory_surveillance.doc.ili_population_weighted",
+   "kind": "naive",
+   "tag": "all_revisions",
+   "detect": {
+    "field": "area_ili_percent",
+    "value": 3.492655,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-06_near.any_nonzero_change",
+   "ku_id": "us_respiratory_surveillance.doc.ili_population_weighted",
+   "kind": "naive",
+   "tag": "any_nonzero_change",
+   "detect": {
+    "field": "state_change_counts",
+    "value": [
+     {
+      "classification": "decreasing",
+      "states": 42
+     },
+     {
+      "classification": "increasing",
+      "states": 7
+     },
+     {
+      "classification": "stable",
+      "states": 0
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-06_near.equal_state_weights",
+   "ku_id": "us_respiratory_surveillance.doc.ili_population_weighted",
+   "kind": "naive",
+   "tag": "equal_state_weights",
+   "detect": {
+    "field": "area_ili_percent",
+    "value": 3.321943,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "area_change_class": "decreasing",
+   "area_ili_percent": 3.493647,
+   "contributing_states": 49,
+   "population_denominator": 332741558,
+   "previous_area_percent": 3.837007,
+   "state_change_counts": [
+    {
+     "classification": "decreasing",
+     "states": 36
+    },
+    {
+     "classification": "increasing",
+     "states": 4
+    },
+    {
+     "classification": "stable",
+     "states": 9
+    }
+   ]
+  },
+  "fingerprints": {
+   "all_revisions": {
+    "correct": 3.493647,
+    "field": "area_ili_percent",
+    "naive": 3.492655,
+    "tol": 1e-06
+   },
+   "any_nonzero_change": {
+    "correct": [
+     {
+      "classification": "decreasing",
+      "states": 36
+     },
+     {
+      "classification": "increasing",
+      "states": 4
+     },
+     {
+      "classification": "stable",
+      "states": 9
+     }
+    ],
+    "field": "state_change_counts",
+    "naive": [
+     {
+      "classification": "decreasing",
+      "states": 42
+     },
+     {
+      "classification": "increasing",
+      "states": 7
+     },
+     {
+      "classification": "stable",
+      "states": 0
+     }
+    ],
+    "tol": 0
+   },
+   "equal_state_weights": {
+    "correct": 3.493647,
+    "field": "area_ili_percent",
+    "naive": 3.321943,
+    "tol": 1e-06
+   }
+  },
+  "cross_check": "Runtime warehouse calculation; scoped factory and independent reconciliation recorded in acceptance report.",
+  "program": "reference/gold.py"
+ }
+}

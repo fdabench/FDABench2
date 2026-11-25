@@ -1,0 +1,98 @@
+{
+ "task_id": "us_retail_banking_supervision.g8f_bk-r2-08_exposure",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The coverage profile uses CFPB complaint records received in the requested interval; an unfiltered extract is acceptable when its received-date coverage is verified to lie within that interval.",
+   "fails_when": "The commands or report use a different population, filter on a different date concept, or provide no basis for the received-date scope."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The total complaint count matches the requested population before filtering for usable dispute responses.",
+   "fails_when": "The total differs from the source complaint count, including when complaints with unavailable dispute responses are removed."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The reported N/A, Yes, No, and null counts each match their respective Consumer disputed? categories in the selected complaints.",
+   "fails_when": "Any category count is missing or incorrect, or N/A and null responses are merged into another category."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The usable-response population includes substantive Yes and No responses and treats N/A and null entries as unavailable for a dispute KPI denominator.",
+   "fails_when": "Unavailable responses are treated as usable observations or as evidence that a consumer did not dispute the response."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The reported eligible-response count agrees with the combined source counts for Yes and No.",
+   "fails_when": "The eligible-response count is missing or differs from the sum of the substantive response categories."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The rate calculation divides the usable-response population by all complaints in the same received-date population.",
+   "fails_when": "The calculation divides by only populated response cells, uses Yes alone as the numerator, or combines numerator and denominator from different populations."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The eligible rate matches the usable-response share of all selected complaints, expressed as a fraction within the grading tolerance.",
+   "fails_when": "The rate is missing, expressed as a percentage instead of a fraction, or differs from the source-derived coverage share, including through the missing_validation trap."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The release decision is consistent with whether the observed substantive responses provide a denominator for a dispute KPI.",
+   "fails_when": "The decision is missing or contradicts the observed denominator availability, including presenting unavailable dispute information as a publishable absence of disputes."
+  }
+ ]
+}

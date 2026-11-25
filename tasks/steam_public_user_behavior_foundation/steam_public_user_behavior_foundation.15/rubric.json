@@ -1,0 +1,71 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.15",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "States whether review rows and ownership bounds measure the same quantity and grain.",
+   "fails_when": "Fails when the response omits this requirement: States whether review rows and ownership bounds measure the same quantity and grain, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Selects the sampled title with the widest ownership span.",
+   "fails_when": "Fails when the response omits this requirement: Selects the sampled title with the widest ownership span, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the high-minus-low ownership span as an integer.",
+   "fails_when": "Fails when the response omits this requirement: Reports the high-minus-low ownership span as an integer, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reconciles sampled app IDs with the catalog before comparing titles.",
+   "fails_when": "Fails when the response omits this requirement: Reconciles sampled app IDs with the catalog before comparing titles, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Applies the specified lexical tie break on title text.",
+   "fails_when": "Fails when the response omits this requirement: Applies the specified lexical tie break on title text, or reports a value or method inconsistent with the requested slice."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Cites both review and ownership source slices supporting the conclusion.",
+   "fails_when": "Fails when the response omits this requirement: Cites both review and ownership source slices supporting the conclusion, or reports a value or method inconsistent with the requested slice."
+  }
+ ]
+}

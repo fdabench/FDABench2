@@ -1,0 +1,6 @@
+{
+ "description": "OFAC publishes new non-SDN consolidated-list individuals (Palestinian Legislative Council list): 5 rows cloned from existing NS-PLC individuals with new non-colliding UIDs. Naive union grows; SDN blocking population must not change.",
+ "sql": [
+  "INSERT INTO fact_consolidated_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 90000 AS VARCHAR) AS entity_uid, primary_name || ' (NEW LISTING)' AS primary_name) FROM fact_consolidated_entity WHERE entity_type = 'individual' AND list_code = 'NON-SDN_PALESTINIAN_LEGISLATIVE_COUNCIL' ORDER BY entity_uid LIMIT 5"
+ ]
+}

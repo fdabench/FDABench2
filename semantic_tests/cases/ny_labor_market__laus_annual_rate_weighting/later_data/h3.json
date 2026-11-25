@@ -1,0 +1,6 @@
+{
+ "description": "A re-delivered December 2020 file repeats the monthly unemployment-rate rows (series 003) for the five New York City counties (Bronx, Kings, New York, Queens, Richmond).",
+ "sql": [
+  "INSERT INTO fact_laus_monthly_ny SELECT * FROM fact_laus_monthly_ny WHERE trim(series_id) IN ('LAUCN360050000000003', 'LAUCN360470000000003', 'LAUCN360610000000003', 'LAUCN360810000000003', 'LAUCN360850000000003') AND year = 2020 AND period = 'M12'"
+ ]
+}

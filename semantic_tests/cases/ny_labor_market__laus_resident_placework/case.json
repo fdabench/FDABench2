@@ -1,0 +1,23 @@
+{
+ "case_id": "ny_labor_market__laus_resident_placework",
+ "space": "ny_labor_market",
+ "def_id": "ny_labor_market.doc.laus_resident_placework",
+ "rule": "County employment is the LAUS residence-based count of employed residents (series measure 05), not QCEW payroll jobs at establishments located in the county.",
+ "quote": "Because employment estimates from these sources are based on the location of the establishment, these",
+ "doc_path": "output/documents/methodology/bls_handbook/hom_laus.pdf",
+ "db": "${DATA_ROOT}/ny_labor_market/output/duckdb/ny_labor_market.duckdb",
+ "tables": [
+  "fact_laus_monthly_ny",
+  "xw_laus_series_area",
+  "xw_ny_county_fips"
+ ],
+ "key_cols": [
+  "county_name",
+  "report_month"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Both LAUS (residence-based) and QCEW (place-of-work) county employment tables sit side by side in the warehouse; an analyst asked for 'employment in the county' can easily take establishment payroll jobs, which for Manhattan are ~2.7x the employed-resident count because of commuting and multiple jobholding. The documented LAUS concept decides which figure is the certified county employment."
+ },
+ "definition": "LAUS employment is residence-based and adjusts establishment (place-of-work) employment for commuting and multiple-job concepts."
+}

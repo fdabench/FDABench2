@@ -1,0 +1,45 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_01_src",
+ "title": "Denied applicant income profile",
+ "type": "analyze",
+ "question": "The underwriting team is revisiting its 2022 denial profile. Among denied HMDA applications with positive reported income, what was the typical annual income in dollars, and where did the middle half of the distribution sit? Include the number of applications supporting the profile.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "denied_income_observations": {
+     "type": "number",
+     "desc": "Applications supporting the income profile.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": false
+    },
+    "median_annual_income_usd": {
+     "type": "number",
+     "desc": "Median annual income of the applicants in the profile.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": true
+    },
+    "lower_quartile_income_usd": {
+     "type": "number",
+     "desc": "Annual income at the lower quartile of the profile.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    },
+    "upper_quartile_income_usd": {
+     "type": "number",
+     "desc": "Annual income at the upper quartile of the profile.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    }
+   }
+  }
+ }
+}

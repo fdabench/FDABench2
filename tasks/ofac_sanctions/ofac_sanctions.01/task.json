@@ -1,0 +1,66 @@
+{
+ "task_id": "ofac_sanctions.01",
+ "title": "Map the current SDN population",
+ "type": "query",
+ "persona_context": "You are orienting a new compliance analyst to the current OFAC SDN snapshot and need a defensible entity-level denominator.",
+ "question": "I am orienting a new analyst to the current SDN snapshot. Give me the distinct entity population and the count represented by each entity type so we have a defensible starting denominator.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "entity_total": {
+     "type": "number",
+     "desc": "Distinct current SDN entities in the 2026-04-30 snapshot.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "type_breakdown": {
+     "type": "list",
+     "desc": "One object for each published entity category present in the current SDN snapshot, with the type label and count. Published type labels include aircraft, individual, vessel, and entity; order by descending count and then type. Each item carries the keys count, type.",
+     "unit": "entities",
+     "rounding": "integer",
+     "item_fields": {
+      "count": {
+       "type": "number",
+       "desc": "Count of the item."
+      },
+      "type": {
+       "type": "string",
+       "desc": "Type of the item."
+      }
+     }
+    },
+    "entity_type_count": {
+     "type": "number",
+     "desc": "Number of published entity categories represented in the snapshot.",
+     "unit": "categories",
+     "rounding": "integer"
+    },
+    "largest_type_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the population represented by the largest published entity category.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 11,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 9,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 9
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

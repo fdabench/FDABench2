@@ -1,0 +1,136 @@
+{
+ "det": [
+  {
+   "field": "private_rows",
+   "check": "numeric_tolerance",
+   "expected": 4226,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "institutions",
+   "check": "numeric_tolerance",
+   "expected": 1456,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unavailable_rates",
+   "check": "numeric_tolerance",
+   "expected": 2770,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "private_completion_rate",
+   "check": "numeric_tolerance",
+   "expected": 0.55,
+   "atol": 5e-05,
+   "critical": true
+  },
+  {
+   "field": "nonprofit_available",
+   "check": "numeric_tolerance",
+   "expected": 1247,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.private_completion_nonprofit_only_rate",
+   "ku_id": "ipeds.doc.private_scope_completion",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "private_completion_rate",
+    "value": 0.5611,
+    "atol": 5e-05
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.private_completion_nonprofit_only_population",
+   "ku_id": "ipeds.doc.private_scope_completion",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "institutions",
+    "value": 1247,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "scope",
+    "weight": 0.5,
+    "desc": "The analysis note states that private control includes both private nonprofit (2) and private for-profit (3) institutions.",
+    "anchors": {
+     "1.0": "Explicitly names both controls 2 and 3 and explains that both are included.",
+     "0.5": "Recognizes a two-part private scope but omits a code or subgroup name.",
+     "0.0": "Defines private as nonprofit only or gives no scope rule."
+    }
+   },
+   {
+    "id": "missing_values",
+    "weight": 0.5,
+    "desc": "The analysis note documents exclusion of unavailable completion outcomes from the denominator.",
+    "anchors": {
+     "1.0": "Identifies literal NA/unavailable values, states they are excluded, and reconciles 1,456 available with 2,770 unavailable private rows.",
+     "0.5": "States that unavailable values are excluded but gives incomplete or unreconciled counts.",
+     "0.0": "Treats unavailable values as zero or does not address denominator treatment."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "institutions": 1456,
+   "nonprofit_available": 1247,
+   "private_completion_rate": 0.55,
+   "private_rows": 4226,
+   "unavailable_rates": 2770
+  },
+  "cross_check": "agree:DuckDB aggregate and independent Python recomputation; NA exclusion and private-scope contrast verified",
+  "fingerprints": {
+   "available_private_rates": {
+    "context": "available rates",
+    "correct": 1456,
+    "naive": 1247,
+    "tol": 0
+   },
+   "private_completion_mean": {
+    "context": "completion rate",
+    "correct": 0.5499629120879128,
+    "naive": 0.561091098636729,
+    "tol": 1e-10
+   },
+   "private_control_rows": {
+    "context": "private institutions",
+    "correct": 4226,
+    "naive": 1901,
+    "tol": 0
+   },
+   "snapshot_rows": {
+    "context": "rows",
+    "correct": 6273,
+    "naive": null,
+    "tol": 0
+   },
+   "unavailable_private_rates": {
+    "context": "unavailable rates",
+    "correct": 2770,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

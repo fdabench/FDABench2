@@ -1,0 +1,103 @@
+{
+ "det": [
+  {
+   "field": "dual_operation_aircraft",
+   "check": "numeric_tolerance",
+   "expected": 759,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "dual_operation_models",
+   "check": "numeric_tolerance",
+   "expected": 85,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "median_build_year",
+   "check": "numeric_tolerance",
+   "expected": 1970.0,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "field": "share_of_standard_pct",
+   "check": "numeric_tolerance",
+   "expected": 10.8537,
+   "critical": true,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11f_av_r2s_02_src.naive_dual_operation_aircraft",
+   "kind": "naive",
+   "tag": "combined_operations",
+   "detect": {
+    "field": "dual_operation_aircraft",
+    "value": 754,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11f_av_r2s_02_src.naive_dual_operation_models",
+   "kind": "naive",
+   "tag": "combined_operations",
+   "detect": {
+    "field": "dual_operation_models",
+    "value": 83,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11f_av_r2s_02_src.naive_share_of_standard_pct",
+   "kind": "naive",
+   "tag": "combined_operations",
+   "detect": {
+    "field": "share_of_standard_pct",
+    "value": 10.7822,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "dual_operation_aircraft": 759,
+   "dual_operation_models": 85,
+   "median_build_year": 1970.0,
+   "share_of_standard_pct": 10.8537
+  },
+  "fingerprints": {
+   "dual_operation_aircraft": {
+    "context": "Alaska aircraft approved for both requested operations under standard certification.",
+    "correct": 759,
+    "naive": 754,
+    "tol": 0
+   },
+   "dual_operation_models": {
+    "context": "Distinct aircraft model codes represented in the Alaska group.",
+    "correct": 85,
+    "naive": 83,
+    "tol": 0
+   },
+   "median_build_year": {
+    "context": "Median known manufacture year within the Alaska group.",
+    "correct": 1970.0,
+    "naive": 1970.0,
+    "tol": 0.01
+   },
+   "share_of_standard_pct": {
+    "context": "Percentage of Alaska standard-certified aircraft represented by the group.",
+    "correct": 10.8537,
+    "naive": 10.7822,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

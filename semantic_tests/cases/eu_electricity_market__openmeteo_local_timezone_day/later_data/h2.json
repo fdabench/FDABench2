@@ -1,0 +1,6 @@
+{
+ "description": "Late corrected re-delivery for the UTC hours 2025-07-03T22:00Z and 23:00Z (Berlin 2025-07-04 00:00-01:59 CEST). The revised readings repeat the preceding hour's value (2025-07-03T21:00Z, 19.2 °C), a slightly warmer evening. These hours belong to Berlin day 4 July but UTC date 3 July, so only the UTC-day reading of 3 July moves.",
+ "sql": [
+  "INSERT INTO openmeteo_de SELECT * REPLACE ((SELECT temperature_2m FROM openmeteo_de WHERE ts_utc = '2025-07-03T21:00:00Z' LIMIT 1) AS temperature_2m) FROM openmeteo_de WHERE weather_station_id = 'DE-CAP' AND ts_utc IN ('2025-07-03T22:00:00Z', '2025-07-03T23:00:00Z')"
+ ]
+}

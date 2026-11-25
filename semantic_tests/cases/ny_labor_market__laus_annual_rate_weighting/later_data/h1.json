@@ -1,0 +1,6 @@
+{
+ "description": "The county extract is re-delivered for Richmond County's April and May 2020 monthly unemployment-rate rows (series 003), creating duplicate rate observations. The level-based annual rate does not read rate rows; an average over rate rows is pulled towards the two spring peaks.",
+ "sql": [
+  "INSERT INTO fact_laus_monthly_ny SELECT * FROM fact_laus_monthly_ny WHERE trim(series_id) = 'LAUCN360850000000003' AND year = 2020 AND period IN ('M04', 'M05')"
+ ]
+}

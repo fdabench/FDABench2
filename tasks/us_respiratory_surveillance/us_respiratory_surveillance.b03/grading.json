@@ -1,0 +1,149 @@
+{
+ "det": [
+  {
+   "id": "universal_age_floor",
+   "field": "universal_age_floor",
+   "check": "numeric_tolerance",
+   "expected": 75,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "risk_based_band",
+   "field": "risk_based_band",
+   "check": "field_equals",
+   "expected": "Current recommendation classification",
+   "critical": true
+  },
+  {
+   "id": "prior_rule_age_floor",
+   "field": "prior_rule_age_floor",
+   "check": "numeric_tolerance",
+   "expected": 60,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "recommendation_pages_with_both_rules",
+   "field": "recommendation_pages_with_both_rules",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "recommendation_year",
+   "field": "recommendation_year",
+   "check": "numeric_tolerance",
+   "expected": 2024,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "risk_band_width",
+   "field": "risk_band_width",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.rsv_adult_2024_old_floor",
+   "ku_id": "us_respiratory_surveillance.b.rsv_adult_2024_rule",
+   "kind": "naive",
+   "detect": {
+    "field": "universal_age_floor",
+    "value": 60,
+    "atol": 0
+   },
+   "tag": "wrong_metric_definition"
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.trap.rsv_adult_2024_shared_decision",
+   "ku_id": "us_respiratory_surveillance.b.rsv_adult_2024_rule",
+   "kind": "overgeneralization",
+   "detect": {
+    "field": "risk_based_band",
+    "value": "Prior recommendation classification",
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "current_scope_pair",
+    "weight": 0.7,
+    "desc": "The answer identifies the 2024 ACIP scope as universal eligibility beginning at 75 years and an increased-risk-only 60–74 band.",
+    "anchors": {
+     "1.0": "universal_age_floor is 75 and risk_based_band is Current recommendation classification.",
+     "0.5": "One of the two current scope components is correct, but the other is missing or ambiguous.",
+     "0.0": "The answer uses the superseded all-60-plus shared-decision scope."
+    }
+   },
+   {
+    "id": "dated_definition_awareness",
+    "weight": 0.3,
+    "desc": "The answer uses the dated 2024 recommendation rather than treating the 2023 shared-decision language as still governing.",
+    "anchors": {
+     "1.0": "The submitted enum is the 2024 increased-risk-only category and the universal floor is 75.",
+     "0.5": "The answer suggests a change but leaves the governing age boundary unclear.",
+     "0.0": "The answer selects Prior recommendation classification or otherwise applies the 2023 rule."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "prior_rule_age_floor": 60,
+   "recommendation_pages_with_both_rules": 3,
+   "recommendation_year": 2024,
+   "risk_band_width": 15,
+   "risk_based_band": "Current recommendation classification",
+   "universal_age_floor": 75
+  },
+  "cross_check": "agree:ACIP abstract and summary-page extraction",
+  "fingerprints": {
+   "prior_shared_decision_age_floor": {
+    "context": "2023 adults",
+    "correct": 60,
+    "naive": 75,
+    "tol": 0
+   },
+   "recommendation_pages_with_both_rules": {
+    "context": "recommendation pages",
+    "correct": 3,
+    "naive": 0,
+    "tol": 0
+   },
+   "recommendation_year": {
+    "context": "recommendation year",
+    "correct": 2024,
+    "naive": 2023,
+    "tol": 0
+   },
+   "updated_risk_band_width": {
+    "context": "age-band years",
+    "correct": 15,
+    "naive": 0,
+    "tol": 0
+   },
+   "updated_universal_age_floor": {
+    "context": "adult years",
+    "correct": 75,
+    "naive": 60,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

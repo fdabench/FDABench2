@@ -1,0 +1,42 @@
+{
+ "task_id": "us_retail_banking_supervision.g11t_bk_rev_02_k",
+ "title": "Archived escrow planning exhibit",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst preparing asset-size screening exhibits for regulatory planning.",
+ "question": "At the May 25, 2025 audit meeting, we need to reproduce the national FDIC asset-size screening exhibit for the insured-depository HPML escrow exemption used at the September 12, 2024 committee meeting. Please recover the institution count and combined assets and deposits in dollars, together with the ceiling used for that archived exhibit.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "screened_institutions": {
+     "type": "number",
+     "desc": "Number of FDIC institutions passing the requested asset-size screen.",
+     "unit": "institutions",
+     "critical": true
+    },
+    "screened_assets_usd": {
+     "type": "number",
+     "desc": "Combined assets of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": false
+    },
+    "screened_deposits_usd": {
+     "type": "number",
+     "desc": "Combined deposits of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": true
+    },
+    "asset_ceiling_usd": {
+     "type": "number",
+     "desc": "Asset ceiling used for the committee screening exhibit.",
+     "unit": "USD",
+     "critical": false
+    }
+   }
+  }
+ }
+}

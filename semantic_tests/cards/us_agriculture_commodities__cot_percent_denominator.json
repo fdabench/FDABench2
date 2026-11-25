@@ -1,0 +1,295 @@
+{
+ "card_id": "us_agriculture_commodities__cot_percent_denominator",
+ "space": "us_agriculture_commodities",
+ "key_cols": [
+  "report_date",
+  "market"
+ ],
+ "metric": {
+  "name": "Managed-money long positions as percent of total open interest (CFTC disaggregated COT, futures-only)",
+  "description": "For one market on one weekly CFTC report date, the share of that market's TOTAL open interest held as long futures positions by managed-money traders, expressed as a percent: sum of M_Money_Positions_Long_All divided by sum of Open_Interest_All over the included futures-only rows, times 100. The metric reads a single table, cftc_cot_weekly_disagg (columns used: Report_Date_as_YYYY-MM-DD, Market_and_Exchange_Names, FutOnly_or_Combined, Open_Interest_All, M_Money_Positions_Long_All, Tot_Rept_Positions_Long_All, Tot_Rept_Positions_Short_All), with no joins; the output column 'value' holds the percent.",
+  "unit": "percent (ratio multiplied by 100, not a 0-1 fraction)",
+  "grain": [
+   {
+    "column": "report_date",
+    "meaning": "Grouping key copied verbatim (no trim, no cast) from cftc_cot_weekly_disagg.Report_Date_as_YYYY-MM-DD, the weekly CFTC report date. 'ALL' labels rows aggregated across all report dates (only the single grand-total row)."
+   },
+   {
+    "column": "market",
+    "meaning": "Grouping key = TRIM(Market_and_Exchange_Names), the market-and-exchange name with surrounding whitespace removed. 'ALL' labels rows aggregated across all markets. The output therefore holds three levels in one table: one row per (report_date, market), one row per report_date with market = 'ALL' (all markets that week), and one grand-total row with report_date = 'ALL' and market = 'ALL'."
+   }
+  ],
+  "tables": [
+   "cftc_cot_weekly_disagg"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The percent is taken against TOTAL open interest, per the CFTC futures-only convention: value = sum(M_Money_Positions_Long_All) / sum(Open_Interest_All) * 100. The denominator is always Open_Interest_All, never reportable positions (Tot_Rept_Positions_Long_All or Tot_Rept_Positions_Short_All), even though managed-money positions are a subset of reportable positions; this makes the value smaller than a reportable-based share. The *100 yields a percent (e.g. 12.5), not a 0-1 fraction.",
+   "misreading": "Divide by reportable long positions (Tot_Rept_Positions_Long_All) or by total reportable positions because managed money is a reportable category, obtaining a noticeably larger share; or omit the *100 and report a fraction.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only futures-only report rows are used: keep rows where TRIM(FutOnly_or_Combined) = 'FutOnly' (exact literal, compared after trimming). The source publishes each market-week in two versions, 'FutOnly' and 'Combined' (futures plus options), so without this filter every market-week would be counted twice.",
+   "misreading": "Include both the 'FutOnly' and 'Combined' rows (or use the combined report entirely), double counting positions and open interest; or filter on a variant spelling such as 'Futures Only' and end up with an empty result.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "A market-week enters the calculation only if its parsed Open_Interest_All is strictly greater than 0. Rows with zero, missing (NULL), or unparseable open interest are excluded from both numerator and denominator, guaranteeing a positive base for the division at every aggregation level.",
+   "misreading": "Keep rows with zero or blank open interest and hit divide-by-zero or NULL results, or fill missing open interest with 0 and distort the sums.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A market-week must also satisfy Tot_Rept_Positions_Long_All + Tot_Rept_Positions_Short_All > 0 to be included. This is only a data-quality guard that removes market-weeks where no reportable positions were published; it is not the metric's denominator. If either reportable column is NULL (unparseable), the comparison is not true and the row is dropped entirely.",
+   "misreading": "Mistake Tot_Rept_Positions_Long_All / Tot_Rept_Positions_Short_All for the percent base and divide by them, or drop this guard as irrelevant and admit rows whose open interest may be stale or meaningless.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The four quantity columns (Open_Interest_All, M_Money_Positions_Long_All, Tot_Rept_Positions_Long_All, Tot_Rept_Positions_Short_All) are stored as text; each is trimmed of leading/trailing whitespace and converted to BIGINT with TRY_CAST, so blank or non-integer values (e.g. 'NA' or formatted numbers) become NULL instead of raising an error. Downstream NULL behavior: a NULL in Open_Interest_All or in either reportable column makes the row fail the >0 guards and the row is dropped; a NULL M_Money_Positions_Long_All in a row that passes the guards is skipped by SUM while that row's open interest still counts in the denominator. Market_and_Exchange_Names and FutOnly_or_Combined are trimmed but stay text; Report_Date_as_YYYY-MM-DD is used exactly as stored.",
+   "misreading": "Assume the columns are already numeric and sum raw text or auto-converted values (blanks become 0, corrupting both sums), or use a strict CAST that aborts on the first bad value, or replace unparseable numerators with 0 instead of NULL and understate the percent.",
+   "sites": [
+    "s5",
+    "s6",
+    "s7",
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The output is one table with three aggregation levels built with grouping sets over the filtered rows: a row per (report_date, market); a row per report_date with market = 'ALL' (all markets in that week summed); and a single grand-total row with report_date = 'ALL' and market = 'ALL'. 'ALL' is a literal label written by COALESCE whenever the grouping key is absent from the group; it is not a market or date that exists in the source. Consequently the output must never be summed or averaged across its own rows (each market-week appears once at its own level, again at the date level, and again in the grand total). report_date groups use the raw stored value; a genuine NULL market or date occurring in the data would also be labeled 'ALL' and merged into the aggregate rows.",
+   "misreading": "Treat 'ALL' as an actual market or date from the feed and double or triple count by aggregating the output, or expect only per-market detail rows and miss the per-date and grand-total rows, or deliver the three levels as separate unlabeled outputs.",
+   "sites": [
+    "s9",
+    "s10"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The percent is a ratio of sums computed within each output level: first SUM(m_money_long_all) and SUM(open_interest_all) over the group's rows (BIGINT sums, every surviving row contributing once with no deduplication), both cast to DOUBLE, then divided and multiplied by 100. This is an open-interest-weighted share (large markets dominate the date-level and grand-total rows), not an average of per-market percents, and the DOUBLE cast ensures true floating-point division with no integer truncation.",
+   "misreading": "Calculate the percent per market-week and then average those percents across markets (unweighted mean), which differs whenever markets differ in size, or perform integer division on the raw BIGINT sums and get a truncated value.",
+   "sites": [
+    "s11",
+    "s12"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "m_money_long / total_open_interest * 100",
+   "ops": [
+    "drop_unit_constant"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "report_type = 'FutOnly'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m01",
+    "m21"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "open_interest_all > 0",
+   "ops": [
+    "drop_conjunct",
+    "flip_bound"
+   ],
+   "mids": [
+    "m02",
+    "m22"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "tot_rept_long_all + tot_rept_short_all > 0",
+   "ops": [
+    "drop_conjunct",
+    "flip_bound"
+   ],
+   "mids": [
+    "m03",
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "TRY_CAST(TRIM(Open_Interest_All) AS BIGINT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "TRY_CAST(TRIM(M_Money_Positions_Long_All) AS BIGINT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "TRY_CAST(TRIM(Tot_Rept_Positions_Long_All) AS BIGINT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "TRY_CAST(TRIM(Tot_Rept_Positions_Short_All) AS BIGINT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "COALESCE(report_date, 'ALL')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "COALESCE(market, 'ALL')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s11",
+   "fragment": "SUM(m_money_long_all)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s12",
+   "fragment": "SUM(open_interest_all)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m16",
+    "m17",
+    "m18",
+    "m19",
+    "m20"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

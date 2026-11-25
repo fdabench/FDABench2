@@ -1,0 +1,45 @@
+{
+ "task_id": "ofac_sanctions.g9s_04",
+ "title": "Count multilingual aliases at entity grain",
+ "type": "analyze",
+ "persona_context": "You are preparing a recurring multilingual screening coverage note.",
+ "question": "The review team is adding non-Latin spellings to its screening queue. Count the source rows and the underlying SDN entities they represent, report how many scripts appear, and record the reporting choice used when one party has multiple name forms.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "nonlatin_alias_rows": {
+     "type": "number",
+     "desc": "Alias rows whose script is not Latin.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "nonlatin_entities": {
+     "type": "number",
+     "desc": "Distinct entities with a non-Latin alias.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "nonlatin_script_count": {
+     "type": "number",
+     "desc": "Distinct non-Latin script labels.",
+     "unit": "scripts",
+     "rounding": "integer"
+    },
+    "counting_rule": {
+     "type": "string",
+     "desc": "Business reporting choice for parties with multiple name forms.",
+     "allowed_values": [
+      "Party-level view",
+      "Alias-level view",
+      "Omitted-name view"
+     ]
+    }
+   }
+  }
+ }
+}

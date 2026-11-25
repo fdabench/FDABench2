@@ -1,0 +1,149 @@
+{
+ "card_id": "us_agriculture_commodities__cot_trader_count",
+ "space": "us_agriculture_commodities",
+ "key_cols": [
+  "cftc_contract_market_code",
+  "report_year"
+ ],
+ "metric": {
+  "name": "avg_weekly_reportable_traders_per_cftc_market_year",
+  "description": "One value is the average number of reportable traders per weekly report for one CFTC contract market in one calendar year, based on the Disaggregated Commitments of Traders futures-only reports ('All' crop years). Each retained weekly report contributes its published market total Traders_Tot_All, and the value is the unweighted mean of those weekly totals over the calendar year. It is built from the single table cftc_cot_weekly_disagg with no joins: the market code and the report format are trimmed, the report date text is cast to a date, and the text trader total is leniently cast to an integer; rows that are not futures-only or whose total is NULL are dropped before averaging.",
+  "unit": "traders (mean count of reportable traders per weekly report)",
+  "grain": [
+   {
+    "column": "cftc_contract_market_code",
+    "meaning": "CFTC contract market code that identifies one regulated market; taken from the same-named column of cftc_cot_weekly_disagg with leading/trailing whitespace trimmed; one output row exists per market code and year."
+   },
+   {
+    "column": "report_year",
+    "meaning": "Calendar year of the report, rendered as a 4-digit string (e.g. '2023'); obtained by trimming the text column Report_Date_as_YYYY-MM-DD, casting it to a date, and taking the year part of that date; all retained reports of the market whose report date falls in that year are averaged into one row."
+   }
+  ],
+  "tables": [
+   "cftc_cot_weekly_disagg"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only futures-only reports are counted: a source row is kept only if the trimmed value of FutOnly_or_Combined equals the literal 'FutOnly' (exact case). The combined futures-and-options reports ('Combined') published for the same market and week are excluded.",
+   "misreading": "An analyst might include the combined futures-plus-options reports as well (or average both formats together), adding traders who hold only options and double-counting market-weeks that are published in both formats, which inflates or distorts the average.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The weekly trader count for a market is the published total column Traders_Tot_All (the 'All' crop-years total) exactly as published. That published total already counts each reportable trader once, even when the trader appears in several long/short/spreading categories or trader groups; the market total is never recomputed by summing the per-category trader counts (producer/merchant, swap dealer, money manager, other reportable).",
+   "misreading": "An analyst might rebuild the market total by adding the long, short and spreading trader counts across the trader groups, which overcounts every trader that holds positions in more than one category.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "A market-week enters the average only if its total is present and numeric: the text column Traders_Tot_All is trimmed of surrounding whitespace and parsed leniently into a 64-bit integer, where a blank or non-numeric value becomes NULL instead of an error; every row whose resulting total is NULL (missing or unparseable) is dropped before averaging.",
+   "misreading": "An analyst might treat blank or unparseable totals as zero (dragging the average down), keep the NULL rows and shrink the denominator, or assume the column is already numeric and skip the trimming and lenient conversion.",
+   "sites": [
+    "s2",
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The yearly value is the unweighted arithmetic mean of the retained weekly totals for that market and calendar year, returned as a double: each retained report row counts once (no deduplication beyond the filters, no weighting), and the denominator is the number of retained weekly reports of that market in that year, not the number of calendar weeks; weeks without a retained report are not treated as zero.",
+   "misreading": "An analyst might divide the yearly sum of trader counts by 52 or 53 calendar weeks (implicitly counting missing weeks as zero), weight weeks by volume or open interest, or report the year-end trader count instead of the mean of all weekly reports.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "report_format = 'FutOnly'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT traders_tot_all IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRY_CAST(TRIM(Traders_Tot_All) AS BIGINT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(reportable_traders)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

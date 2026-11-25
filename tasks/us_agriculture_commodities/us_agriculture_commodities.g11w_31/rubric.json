@@ -1,0 +1,101 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_31",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The average and closing managed-money net positions agree with the Q4 Chicago corn records within the stated precision.",
+   "fails_when": "either reported net position is incorrect, including substitution of gross exposure."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The first-to-final net change and the count of net long reports correctly describe corn positioning over the quarter.",
+   "fails_when": "the change has the wrong sign or endpoints, or the count includes reports without a positive net position."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The peak date identifies the corn report with the highest signed managed-money net position.",
+   "fails_when": "the selected report instead maximizes gross exposure or the absolute size of a short position."
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The calculation uses the Chicago corn futures-only market and the archived reports from October through December 2025.",
+   "fails_when": "another market, another date window, or combined futures and options enter the calculation."
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Managed-money long and short positions are reconciled within each report before calculating the quarterly net measures.",
+   "fails_when": "long and short positions are added for net exposure or paired across different reports."
+  },
+  {
+   "id": "p3",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The supporting calculation makes the first, final, and peak observations and the report count traceable to the queried records.",
+   "fails_when": "the supporting report or commands do not permit checking those observations."
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The explanation interprets signed net positions as directional exposure and distinguishes them from gross positions.",
+   "fails_when": "positive and negative net positions are described interchangeably or gross exposure is labeled as directional net exposure."
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The source note identifies the CFTC managed-money category and treats the observations as position snapshots.",
+   "fails_when": "the figures are presented as trading volume or attributed to a different trader category."
+  }
+ ]
+}

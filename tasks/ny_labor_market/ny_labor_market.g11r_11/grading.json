@@ -1,0 +1,78 @@
+{
+ "det": [
+  {
+   "id": "indicator_code",
+   "check": "field_equals",
+   "field": "indicator_code",
+   "expected": "ASFDISA",
+   "critical": true
+  },
+  {
+   "id": "total_rows",
+   "check": "numeric_tolerance",
+   "field": "total_rows",
+   "expected": 99,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "published_readings",
+   "check": "numeric_tolerance",
+   "field": "published_readings",
+   "expected": 23,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "unavailable_periods",
+   "check": "numeric_tolerance",
+   "field": "unavailable_periods",
+   "expected": 76,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "published_average",
+   "check": "numeric_tolerance",
+   "field": "published_average",
+   "expected": -2.648,
+   "atol": 0.001,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11r_11.trap.zero_fill",
+   "kind": "naive",
+   "tag": "zero_imputation",
+   "detect": {
+    "field": "published_average",
+    "value": -0.616,
+    "atol": 0.001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "indicator_code": "ASFDISA",
+   "total_rows": 99,
+   "published_readings": 23,
+   "unavailable_periods": 76,
+   "published_average": -2.648
+  },
+  "fingerprints": {
+   "published_average": {
+    "correct": -2.648,
+    "naive": -0.616,
+    "tol": 0.001,
+    "context": "index points"
+   }
+  },
+  "cross_check": "Coverage audit compared numeric readings with unavailable periods.",
+  "program": "reference/gold.py"
+ }
+}

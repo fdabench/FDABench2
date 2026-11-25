@@ -1,0 +1,37 @@
+{
+ "task_id": "us_agriculture_commodities.g11f_agr_r2s_03_src",
+ "title": "PSD family reconciliation",
+ "type": "query",
+ "question": "The data stewardship team is reconciling the code-based and name-based commodity-family assignments in the 2022 PSD production extract. Which product needs review, how is it assigned by each route, and how much production is affected in thousand metric tons across the available country records?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "product_under_review": {
+     "type": "string",
+     "desc": "Product requiring classification review.",
+     "critical": true
+    },
+    "code_route_family": {
+     "type": "string",
+     "desc": "Commodity family assigned through the product code.",
+     "critical": false
+    },
+    "name_route_family": {
+     "type": "string",
+     "desc": "Commodity family assigned through the product name.",
+     "critical": false
+    },
+    "affected_production_kt": {
+     "type": "number",
+     "desc": "Production covered by the review, in thousand metric tons.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

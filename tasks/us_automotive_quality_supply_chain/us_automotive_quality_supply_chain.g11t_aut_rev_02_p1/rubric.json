@@ -1,0 +1,91 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11t_aut_rev_02_p1",
+ "items": [
+  {
+   "id": "result_1",
+   "type": "result",
+   "field": "menu_choices",
+   "critical": false,
+   "text": "Correctly answers: How many choices belong in the requested body-class menu?",
+   "fails_when": "The answer is missing or differs from the reference beyond the permitted tolerance.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "result_2",
+   "type": "result",
+   "field": "parenthetical_choices",
+   "critical": true,
+   "text": "Correctly answers: How many menu choices contain a note in round parentheses?",
+   "fails_when": "The answer is missing or differs from the reference beyond the permitted tolerance.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "result_3",
+   "type": "result",
+   "field": "bracketed_choices",
+   "critical": false,
+   "text": "Correctly answers: How many menu choices contain a note in square brackets?",
+   "fails_when": "The answer is missing or differs from the reference beyond the permitted tolerance.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "result_4",
+   "type": "result",
+   "field": "parenthetical_share_pct",
+   "critical": false,
+   "text": "Correctly answers: What percentage of all menu choices contain a note in round parentheses?",
+   "fails_when": "The answer is missing or differs from the reference beyond the permitted tolerance.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "result_5",
+   "type": "result",
+   "field": "rear_pair_label",
+   "critical": false,
+   "text": "Correctly answers: What wording belongs on the choice for a three-wheeled motorcycle with two rear wheels?",
+   "fails_when": "The answer is missing or differs from the reference beyond the permitted tolerance.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "effective_wording",
+   "type": "process",
+   "critical": true,
+   "text": "Uses Body Class wording effective for the requested review date.",
+   "fails_when": "Applies the opposite side of the documented label replacement to this review.",
+   "evidence": [
+    "trajectory"
+   ]
+  },
+  {
+   "id": "catalog_scope",
+   "type": "process",
+   "critical": false,
+   "text": "Counts distinct choices across the full Body Class menu, counting a choice once in each applicable punctuation group.",
+   "fails_when": "Counts vehicles, punctuation pairs, a motorcycle-only subset, or repeated rows instead of menu choices.",
+   "evidence": [
+    "trajectory"
+   ]
+  },
+  {
+   "id": "business_interpretation",
+   "type": "foundation",
+   "critical": false,
+   "text": "Interprets punctuation counts as properties of displayed menu wording and bases the percentage on all choices.",
+   "fails_when": "Treats copy-review counts as vehicle prevalence or uses only qualified choices as the percentage denominator.",
+   "evidence": [
+    "answer",
+    "trajectory"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "det": [
+  {
+   "field": "directly_comparable",
+   "check": "field_equals",
+   "expected": false,
+   "critical": true
+  },
+  {
+   "field": "widest_owner_range_title",
+   "check": "field_equals",
+   "expected": "Apex Legends™",
+   "critical": true
+  },
+  {
+   "field": "widest_owner_range_span",
+   "check": "numeric_tolerance",
+   "expected": 100000000,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "widest_owner_range_span",
+   "check": "numeric_tolerance",
+   "expected": 100000000,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_3"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.owner_ranges_as_reviews",
+   "ku_id": "steam_public_user_behavior_foundation.review_sample_cap",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "directly_comparable",
+    "value": true,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.review_count_range_as_owner_range",
+   "ku_id": "steam_public_user_behavior_foundation.review_sample_cap",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "widest_owner_range_span",
+    "value": 1,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.title_join_drops_drift",
+   "ku_id": "steam_public_user_behavior_foundation.review_signal_join_key",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "widest_owner_range_title",
+    "value": "Dota 2",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "source_semantics",
+    "weight": 0.5,
+    "desc": "The report states that the review capture is a recent/capped review-record sample and SteamSpy is an independent owner estimator, so the populations are not directly comparable.",
+    "anchors": {
+     "1.0": "Both source roles, different quantities, and directly-comparable=false are explicit.",
+     "0.5": "Recognizes the sources differ but omits either the capped/recent or estimator qualifier.",
+     "0.0": "Treats owner estimates as review totals or says the populations are directly comparable."
+    }
+   },
+   {
+    "id": "entity_and_provenance",
+    "weight": 0.5,
+    "desc": "The report identifies app-id alignment as the entity mapping, notes title-label drift, and gives the owner-bound subtraction and tie-break provenance for the selected result.",
+    "anchors": {
+     "1.0": "App-id key, name drift, high-minus-low calculation, and lexicographic tie-break are all anchored.",
+     "0.5": "Provides the calculation and result provenance but omits one mapping or tie-break detail.",
+     "0.0": "Uses title text as the sole join or provides no checkable provenance."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "directly_comparable": false,
+   "widest_owner_range_title": "Apex Legends™",
+   "widest_owner_range_span": 100000000
+  },
+  "cross_check": "agree:app-id pairing and independent owner-bound max/tie aggregate",
+  "program": "reference/gold.py"
+ }
+}

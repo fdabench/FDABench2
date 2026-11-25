@@ -1,0 +1,174 @@
+{
+ "card_id": "nyc_urban_mobility__yellow_congestion_surcharge_scope",
+ "space": "nyc_urban_mobility",
+ "key_cols": [
+  "report_year_month"
+ ],
+ "metric": {
+  "name": "Yellow-taxi NYS congestion surcharge collected per reporting month",
+  "description": "One value = the net US dollars of New York State congestion surcharge collected on yellow-taxi trips during that reporting month. It sums the congestion_surcharge amounts of every raw yellow-cab trip event row tagged with that report_year_month (rows with a NULL surcharge excluded), keeping negative refund/adjustment amounts signed, so the value is the net collected. The separate MTA Congestion Relief Zone toll (cbd_congestion_fee) is intentionally excluded, and only yellow-taxi trips are in scope (no green or for-hire vehicle data).",
+  "unit": "US dollars (signed; negative refunds reduce the total)",
+  "grain": [
+   {
+    "column": "report_year_month",
+    "meaning": "The reporting-month key stored on each raw yellow-taxi trip event row; it is copied as delivered and used directly as the grouping key (never re-derived from trip timestamps). One output row per distinct report_year_month, whose value is the signed sum of that month's retained congestion_surcharge amounts."
+   }
+  ],
+  "tables": [
+   "output/datasets/trip_event/raw/yellow/*.parquet — raw yellow-taxi trip event files (single source, no joins; columns read: report_year_month, congestion_surcharge, cbd_congestion_fee)"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The measured quantity is only the New York State congestion surcharge: the raw column congestion_surcharge, cast to a double-precision number before summing. The MTA Congestion Relief Zone toll, carried in the column cbd_congestion_fee and populated from January 2025 onward, is a distinct charge: it is read into the pipeline for lineage only and must never be added to, netted against, or substituted for congestion_surcharge.",
+   "misreading": "An analyst who sees two similarly named congestion charges from 2025-01 onward would plausibly add cbd_congestion_fee to congestion_surcharge (or switch to cbd_congestion_fee as the 'congestion' measure), inflating the metric after the Congestion Relief Zone launch or double-counting congestion revenue.",
+   "sites": [
+    "s3",
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A trip row contributes to the sum only if its congestion_surcharge is not NULL. Missing values are dropped row-by-row, not filled with $0.00; genuine $0.00 amounts stay in the data (they add nothing but are not removed). A month is never discarded because some of its rows have NULL surcharge — only those rows are excluded.",
+   "misreading": "An analyst would plausibly fill missing congestion_surcharge with $0.00 so that every trip row counts, masking periods where the surcharge was not yet recorded, or would drop entire months that contain NULL surcharges, removing legitimately reported months from the output.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Within each report_year_month, the value is the plain sum of the retained congestion_surcharge amounts, taken with their sign. Negative amounts (refund or adjustment rows) are kept as-is and subtract, so the value is the net amount collected in the month — no absolute value, no dropping of negative rows, no clamping of negatives to zero.",
+   "misreading": "An analyst who does not know refunds are meant to stay in would filter out rows with negative congestion_surcharge or take absolute values, reporting a gross figure that overstates surcharge collections in months containing refunds.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The output has one row per distinct report_year_month, the reporting-month key already present on each raw trip event row. That key is used exactly as delivered as the grouping key; the month is never re-derived from pickup or dropoff timestamps, and no other dimension (vendor, rate code, borough, etc.) splits the grain.",
+   "misreading": "An analyst would plausibly rebuild the month from the trip's pickup datetime, which can move trips near month boundaries into a different month than the certified report_year_month and produce totals that do not tie to the published monthly report.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(nys_congestion_surcharge)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT nys_congestion_surcharge IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "output/datasets/trip_event/raw/yellow/*.parquet.cbd_congestion_fee",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "output/datasets/trip_event/raw/yellow/*.parquet.congestion_surcharge",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "output/datasets/trip_event/raw/yellow/*.parquet.report_year_month",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 5,
+  "tests_run": 5
+ }
+}

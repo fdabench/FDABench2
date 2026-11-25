@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "field": "buy_side_contracts",
+   "check": "numeric_tolerance",
+   "expected": 504675,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "buy_side_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 33.197214,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "sell_side_contracts",
+   "check": "numeric_tolerance",
+   "expected": 149320,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "two_sided_contracts",
+   "check": "numeric_tolerance",
+   "expected": 653995,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_01_src.naive.buy_side_contracts",
+   "event_id": "AGR-R2S-01",
+   "kind": "naive",
+   "tag": "omit_spreading_legs",
+   "detect": {
+    "field": "buy_side_contracts",
+    "value": 382122,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_01_src.naive.buy_side_share_pct",
+   "event_id": "AGR-R2S-01",
+   "kind": "naive",
+   "tag": "omit_spreading_legs",
+   "detect": {
+    "field": "buy_side_share_pct",
+    "value": 25.135752,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_01_src.naive.sell_side_contracts",
+   "event_id": "AGR-R2S-01",
+   "kind": "naive",
+   "tag": "omit_spreading_legs",
+   "detect": {
+    "field": "sell_side_contracts",
+    "value": 26767,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_01_src.naive.two_sided_contracts",
+   "event_id": "AGR-R2S-01",
+   "kind": "naive",
+   "tag": "omit_spreading_legs",
+   "detect": {
+    "field": "two_sided_contracts",
+    "value": 408889,
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "buy_side_contracts": 504675,
+   "buy_side_share_pct": 33.197214,
+   "sell_side_contracts": 149320,
+   "two_sided_contracts": 653995
+  },
+  "program": "reference/gold.py"
+ }
+}

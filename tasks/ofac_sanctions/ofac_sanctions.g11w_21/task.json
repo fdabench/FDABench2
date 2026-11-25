@@ -1,0 +1,64 @@
+{
+ "task_id": "ofac_sanctions.g11w_21",
+ "title": "August monthly SDN screening control",
+ "type": "report",
+ "persona_context": "You manage recurring sanctions screening controls for Treasury operations and legal reviewers.",
+ "question": "Treasury and legal reviewers are preparing the August 2025 SDN screening control. Please summarize the sanctioned-entity population, coverage of program designations and non-Latin aliases, and the quality of identity-document values, including missing and infinite entries.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "release_month": {
+     "type": "string",
+     "unit": "month",
+     "desc": "Monthly release period covered by this control report.",
+     "allowed_values": [
+      "2025-06",
+      "2025-07",
+      "2025-08"
+     ]
+    },
+    "distinct_sdn_entities": {
+     "type": "number",
+     "unit": "entities",
+     "rounding": "integer",
+     "desc": "Distinct sanctioned entities in the release population."
+    },
+    "program_coverage_pct": {
+     "type": "number",
+     "unit": "percent",
+     "rounding": "4 decimal places",
+     "desc": "Percent of sanctioned entities represented in the program designation bridge."
+    },
+    "nonlatin_alias_entities": {
+     "type": "number",
+     "unit": "entities",
+     "rounding": "integer",
+     "desc": "Distinct sanctioned entities with an alias retained in a non-Latin script."
+    },
+    "finite_identifier_pct": {
+     "type": "number",
+     "unit": "percent",
+     "rounding": "4 decimal places",
+     "desc": "Percent of identity-document rows containing a finite numeric value."
+    },
+    "null_identifier_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Identity-document rows whose stored value is missing."
+    },
+    "infinite_identifier_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Identity-document rows whose stored value is infinite."
+    }
+   }
+  }
+ }
+}

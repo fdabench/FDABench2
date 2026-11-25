@@ -1,0 +1,137 @@
+{
+ "det": [
+  {
+   "field": "impression_rows",
+   "check": "numeric_tolerance",
+   "expected": 20207,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "current_clicks",
+   "check": "numeric_tolerance",
+   "expected": 967,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "click_through_rate",
+   "check": "numeric_tolerance",
+   "expected": 0.04785,
+   "critical": true,
+   "atol": 5e-06
+  },
+  {
+   "field": "exposed_users",
+   "check": "numeric_tolerance",
+   "expected": 4108,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "clicked_users",
+   "check": "numeric_tolerance",
+   "expected": 836,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "clicking_user_share",
+   "check": "numeric_tolerance",
+   "expected": 0.20351,
+   "critical": true,
+   "atol": 5e-06
+  },
+  {
+   "field": "repeat_click_users",
+   "check": "numeric_tolerance",
+   "expected": 95,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.16.a9f_impression_scope",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "fingerprint_ref": "impression_scope",
+   "detect": {
+    "field": "impression_rows",
+    "value": 39575,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.16.a9f_ctr_denominator",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "fingerprint_ref": "ctr_denominator",
+   "detect": {
+    "field": "click_through_rate",
+    "value": 0.02443,
+    "atol": 5e-06
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.16.a9f_history_contamination",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "fingerprint_ref": "history_contamination",
+   "detect": {
+    "field": "current_clicks",
+    "value": 503145,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.16.a9f_reach_denominator",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "fingerprint_ref": "reach_denominator",
+   "detect": {
+    "field": "clicking_user_share",
+    "value": 0.04137,
+    "atol": 5e-06
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.16.a9f_clicked_users",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "fingerprint_ref": "clicked_users",
+   "detect": {
+    "field": "clicked_users",
+    "value": 967,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.16.a9f_request_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "fingerprint_ref": "request_grain",
+   "detect": {
+    "field": "impression_rows",
+    "value": 4390,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "impression_rows": 20207,
+   "current_clicks": 967,
+   "click_through_rate": 0.04785,
+   "exposed_users": 4108,
+   "clicked_users": 836,
+   "clicking_user_share": 0.20351,
+   "repeat_click_users": 95
+  },
+  "program": "reference/gold.py"
+ }
+}

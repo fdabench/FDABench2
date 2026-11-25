@@ -1,0 +1,46 @@
+{
+ "task_id": "uk_gcloud_saas.g11f_uk_r2s_02_t1",
+ "title": "Large-award review capacity",
+ "type": "query",
+ "question": "Risk wants to size a review queue for Contracts Finder awards published in 2020 with disclosed values above GBP 10 million. How many awards would enter the queue, and what share of all advertised awards is that? Give the average and largest disclosed value in the queue so we can judge the scale of the reviews.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "large_awards": {
+     "type": "integer",
+     "description": "Awards entering the large-award review queue.",
+     "unit": "notices",
+     "rounding": "integer",
+     "critical": true,
+     "desc": "Large awards for the scope stated in the request."
+    },
+    "large_award_share_pct": {
+     "type": "number",
+     "description": "Review queue as a percentage of all advertised awards in the year.",
+     "unit": "percent",
+     "rounding": "2 decimals",
+     "desc": "Large award share percent for the scope stated in the request."
+    },
+    "mean_large_award_gbp": {
+     "type": "number",
+     "description": "Average disclosed value among awards entering the review queue.",
+     "unit": "GBP",
+     "rounding": "2 decimals",
+     "desc": "Mean large award gbp for the scope stated in the request."
+    },
+    "largest_award_gbp": {
+     "type": "number",
+     "description": "Largest disclosed value among awards entering the review queue.",
+     "unit": "GBP",
+     "rounding": "2 decimals",
+     "desc": "Largest award gbp for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

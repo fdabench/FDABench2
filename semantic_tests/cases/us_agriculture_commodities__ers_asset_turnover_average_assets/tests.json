@@ -1,0 +1,32 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_farm_income_annual",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_farm_income_annual\" SET \"Amount\" = 33599410.9 WHERE CAST(\"Year\" AS VARCHAR) IS NOT DISTINCT FROM '2025' AND CAST(\"State\" AS VARCHAR) IS NOT DISTINCT FROM 'US' AND CAST(\"artificialKey\" AS VARCHAR) IS NOT DISTINCT FROM 'GPAUSGPTLVAP' AND CAST(\"VariableDescriptionPart1\" AS VARCHAR) IS NOT DISTINCT FROM 'Government payments' AND CAST(\"VariableDescriptionPart2\" AS VARCHAR) IS NOT DISTINCT FROM 'Total' AND CAST(\"unit_desc\" AS VARCHAR) IS NOT DISTINCT FROM '$1,000     ' AND CAST(\"PublicationDate\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"Source\" AS VARCHAR) IS NOT DISTINCT FROM 'Source: USDA, Economic Research Service, Farm Income and Wealth Statistics' AND CAST(\"ChainType_GDP_Deflator\" AS VARCHAR) IS NOT DISTINCT FROM '98.130'"
+  ],
+  "expected_diff": {
+   "2025": [
+    0.14563730664933858,
+    0.14634604790566766
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_farm_income_annual",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_farm_income_annual\" SET \"Amount\" = 48778869.7 WHERE CAST(\"Year\" AS VARCHAR) IS NOT DISTINCT FROM '2026' AND CAST(\"State\" AS VARCHAR) IS NOT DISTINCT FROM 'US' AND CAST(\"artificialKey\" AS VARCHAR) IS NOT DISTINCT FROM 'GPAUSGPTLVAP' AND CAST(\"VariableDescriptionPart1\" AS VARCHAR) IS NOT DISTINCT FROM 'Government payments' AND CAST(\"VariableDescriptionPart2\" AS VARCHAR) IS NOT DISTINCT FROM 'Total' AND CAST(\"unit_desc\" AS VARCHAR) IS NOT DISTINCT FROM '$1,000     ' AND CAST(\"PublicationDate\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"Source\" AS VARCHAR) IS NOT DISTINCT FROM 'Source: USDA, Economic Research Service, Farm Income and Wealth Statistics' AND CAST(\"ChainType_GDP_Deflator\" AS VARCHAR) IS NOT DISTINCT FROM '100.000'"
+  ],
+  "expected_diff": {
+   "2026": [
+    0.1410910797593869,
+    0.14208251655303453
+   ]
+  }
+ }
+]

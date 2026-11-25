@@ -1,0 +1,43 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "id": "high_pressure_months",
+   "field": "high_pressure_months",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "annual_pressure_mean",
+   "field": "annual_pressure_mean",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "strongest_pressure_month",
+   "field": "strongest_pressure_month",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "id": "strongest_pressure_reading",
+   "field": "strongest_pressure_reading",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1
+ }
+}

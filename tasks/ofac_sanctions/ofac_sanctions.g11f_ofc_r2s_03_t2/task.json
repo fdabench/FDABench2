@@ -1,0 +1,48 @@
+{
+ "task_id": "ofac_sanctions.g11f_ofc_r2s_03_t2",
+ "title": "Compare typical and largest fourth-quarter assessments",
+ "type": "query",
+ "persona_context": "You support sanctions research and operational planning.",
+ "question": "For the October through December 2022 enforcement cohort, the risk analyst wants the median OFAC monetary assessment and the largest assessment across all published cases. What percentage of the largest amount does the median represent, and how many cases enter the comparison?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "median_assessment_usd": {
+     "type": "number",
+     "desc": "Median OFAC assessment across the quarterly cohort.",
+     "unit": "USD",
+     "tolerance": 0.01,
+     "rounding": "two decimal places",
+     "critical": true
+    },
+    "largest_assessment_usd": {
+     "type": "number",
+     "desc": "Largest OFAC assessment in the quarterly cohort.",
+     "unit": "USD",
+     "tolerance": 0.01,
+     "rounding": "two decimal places"
+    },
+    "median_to_max_pct": {
+     "type": "number",
+     "desc": "Median assessment as a percentage of the largest assessment.",
+     "unit": "percent",
+     "tolerance": 1e-06,
+     "rounding": "six decimal places",
+     "critical": true
+    },
+    "ranked_cases": {
+     "type": "number",
+     "desc": "Cases entering the quarterly comparison.",
+     "unit": "cases",
+     "tolerance": 0,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

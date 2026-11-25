@@ -1,0 +1,6 @@
+{
+ "description": "Three additional Top-25 unsecured plans that disclose only the single percentage option (clones of existing plans). Product names reused, as plans are re-reported in the survey.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * FROM fact_cc_terms_survey WHERE \"Issued by Top 25 Institution\" = 'True' AND \"Secured Card\" = 'No' AND \"Foreign Transaction Fees Types\" = '2. If fee is percentage of transaction amount, what is it?' ORDER BY \"Institution Name\" DESC, \"Product Name\" LIMIT 3"
+ ]
+}

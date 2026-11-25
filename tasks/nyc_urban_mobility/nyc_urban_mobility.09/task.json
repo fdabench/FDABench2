@@ -1,0 +1,61 @@
+{
+ "task_id": "nyc_urban_mobility.09",
+ "title": "Count green street-hail trips",
+ "type": "query",
+ "question": "Curb management needs a defensible 2024 green-taxi street-hail volume for a service report. Count the relevant street-hail trips, reconcile hail, dispatch, and unclassified rows, and include a short methodology note for the service report.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_rows": {
+     "type": "number",
+     "desc": "All green trip rows in the delivered January–December 2024 reporting set.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "classified_trip_rows": {
+     "type": "number",
+     "desc": "2024 green rows with a non-null trip classification.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "street_hail_trips": {
+     "type": "number",
+     "desc": "2024 green rows counted for the requested street-hail measure.",
+     "unit": "trips",
+     "rounding": "integer"
+    },
+    "dispatch_trips": {
+     "type": "number",
+     "desc": "2024 green rows classified as dispatch under the TLC trip definition.",
+     "unit": "trips",
+     "rounding": "integer"
+    },
+    "unclassified_rows": {
+     "type": "number",
+     "desc": "2024 green rows with no trip classification.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 21,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

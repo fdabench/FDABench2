@@ -1,0 +1,21 @@
+{
+ "case_id": "steam_public_user_behavior_foundation__review_positive_flag",
+ "space": "steam_public_user_behavior_foundation",
+ "def_id": "steam_public_user_behavior_foundation.doc.review_positive_flag",
+ "rule": "A Steam review counts as positive only when its voted_up recommendation flag is true; the votes_up helpful-vote count is not the recommendation label.",
+ "quote": "means it was a positive recommendation",
+ "doc_path": "output/documents/reference_docs/reviews_api_doc.html",
+ "doc_url": "https://partner.steamgames.com/doc/store/getreviews",
+ "db": "${DATA_ROOT}/steam_public_user_behavior_foundation/output/duckdb/steam_public_user_behavior_foundation.duckdb",
+ "tables": [
+  "fact_steam_review"
+ ],
+ "key_cols": [
+  "steam_appid"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Positive-review counts and rates drive review-score reporting; the table carries both voted_up (recommendation) and votes_up (helpful votes), and an analyst who picks the similarly named votes_up gets 958+710 instead of 13548 positives."
+ },
+ "definition": "A Steam review is positive when its voted_up flag is true; helpfulness votes_up is not the recommendation label."
+}

@@ -1,0 +1,6 @@
+{
+ "description": "A new free-to-play title released in 2015 is added (cloned from Rainbow Six Siege: is_free=True, no price).",
+ "sql": [
+  "INSERT INTO dim_game SELECT * REPLACE ('9900002' AS steam_appid, 'Rainbow Six Siege X' AS name, detailed_description || '?v=9900002' AS detailed_description, short_description || '?v=9900002' AS short_description, capsule_image || '?v=9900002' AS capsule_image, capsule_imagev5 || '?v=9900002' AS capsule_imagev5, background || '?v=9900002' AS background, background_raw || '?v=9900002' AS background_raw, supported_languages || ' ' AS supported_languages, CAST(TRY_CAST(recommendations_total AS BIGINT) + 2 AS VARCHAR) AS recommendations_total, 'https://store.steampowered.com/app/9900002/' AS source_url, 'Jun 2, 2015' AS release_date) FROM dim_game WHERE steam_appid = '359550' LIMIT 1"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "New 2014 Toyota records arrive with published GHG scores: 4 cloned 2013 Toyota rows re-labelled model year 2014 with new ids and score 8.",
+ "sql": [
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33005' AS fuel_vehicle_id, '2014' AS model_year, '8' AS greenhouse_gas_score, replace(replace(replace(raw_record_json, '\"id\": \"33429\"', '\"id\": \"33005\"'), '\"year\": \"2013\"', '\"year\": \"2014\"'), '\"ghgScore\": \"6\"', '\"ghgScore\": \"8\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33429'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33006' AS fuel_vehicle_id, '2014' AS model_year, '8' AS greenhouse_gas_score, replace(replace(replace(raw_record_json, '\"id\": \"33428\"', '\"id\": \"33006\"'), '\"year\": \"2013\"', '\"year\": \"2014\"'), '\"ghgScore\": \"6\"', '\"ghgScore\": \"8\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33428'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33007' AS fuel_vehicle_id, '2014' AS model_year, '8' AS greenhouse_gas_score, replace(replace(replace(raw_record_json, '\"id\": \"33425\"', '\"id\": \"33007\"'), '\"year\": \"2013\"', '\"year\": \"2014\"'), '\"ghgScore\": \"7\"', '\"ghgScore\": \"8\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33425'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33008' AS fuel_vehicle_id, '2014' AS model_year, '8' AS greenhouse_gas_score, replace(replace(replace(raw_record_json, '\"id\": \"33397\"', '\"id\": \"33008\"'), '\"year\": \"2013\"', '\"year\": \"2014\"'), '\"ghgScore\": \"10\"', '\"ghgScore\": \"8\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33397'"
+ ]
+}

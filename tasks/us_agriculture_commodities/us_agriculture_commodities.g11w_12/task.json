@@ -1,0 +1,38 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_12",
+ "title": "Weekly planting and emergence comparison",
+ "type": "query",
+ "persona_context": "US agriculture commodities planning analyst preparing a fieldwork snapshot.",
+ "question": "The field operations team is translating the Iowa corn report for 19 May 2024 into an acreage workload. Use the June 2024 planted-acreage estimate as a common planning base. Estimate the areas already emerged, planted but awaiting emergence, and still awaiting planting, and include the acreage base so regional managers can reconcile the workload.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "planning_acres": {
+     "type": "number",
+     "desc": "June estimate of Iowa corn planted acreage used for workload planning.",
+     "rounding": "nearest whole acre"
+    },
+    "emerged_acres": {
+     "type": "number",
+     "desc": "Estimated area already emerged on the reporting date, in acres.",
+     "rounding": "nearest whole acre"
+    },
+    "awaiting_emergence_acres": {
+     "type": "number",
+     "desc": "Estimated area planted but not yet emerged on the reporting date, in acres.",
+     "rounding": "nearest whole acre"
+    },
+    "awaiting_planting_acres": {
+     "type": "number",
+     "desc": "Estimated area still awaiting planting on the reporting date, in acres.",
+     "rounding": "nearest whole acre"
+    }
+   }
+  }
+ }
+}

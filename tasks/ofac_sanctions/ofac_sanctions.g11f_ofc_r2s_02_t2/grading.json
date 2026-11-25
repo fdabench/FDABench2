@@ -1,0 +1,36 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "busiest_quarter",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "peak_bulletins",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "quietest_bulletins",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "seasonal_spread",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1.0
+ }
+}

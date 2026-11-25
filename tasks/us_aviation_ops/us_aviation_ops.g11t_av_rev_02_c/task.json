@@ -1,0 +1,64 @@
+{
+ "task_id": "us_aviation_ops.g11t_av_rev_02_c",
+ "title": "Document the basis of the consumer-affairs plan",
+ "type": "audit",
+ "persona_context": "An aviation consumer-affairs analyst preparing workload budgets.",
+ "question": "For the March 20, 2025 methodology review, replay the standing intake sample under the ATCR headline measure in force for our plan. Estimate contact volume and analyst hours across the industry and for U.S. airlines. Budget 15 analyst minutes per contact. Identify the intake categories contributing to those planning totals.",
+ "inputs": [
+  {
+   "path": "output/documents/regulation/dot_atcr_monthly/raw/atcr-2023-01.pdf",
+   "description": "Standing intake sample: the consumer summary's current-month column."
+  },
+  {
+   "path": "output/documents/regulation/dot_atcr_monthly/raw",
+   "description": "Retained DOT publications."
+  }
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "industry_contacts": {
+     "type": "number",
+     "desc": "Contact volume represented by the planning measure for the industry.",
+     "unit": "contacts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "industry_hours": {
+     "type": "number",
+     "desc": "Analyst time budgeted for the industry in the requested plan.",
+     "unit": "hours",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "us_contacts": {
+     "type": "number",
+     "desc": "Contact volume represented by the planning measure for U.S. airlines.",
+     "unit": "contacts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "us_hours": {
+     "type": "number",
+     "desc": "Analyst time budgeted for U.S. airlines in the requested plan.",
+     "unit": "hours",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "intake_categories": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "desc": "Intake categories contributing to the planning volume.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

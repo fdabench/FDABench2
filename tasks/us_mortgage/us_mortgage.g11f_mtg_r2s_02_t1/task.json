@@ -1,0 +1,45 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_02_t1",
+ "title": "Joint borrower denial review",
+ "type": "analyze",
+ "question": "The Fair Lending committee wants a 2023 joint-borrower denial measure from HMDA. Among joint applications that ended in origination or denial, how many decisions and denials were there, what was the denial percentage, and how much requested principal was denied?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "joint_decision_count": {
+     "type": "number",
+     "desc": "Joint applications receiving one of the requested credit outcomes.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": true
+    },
+    "joint_denial_count": {
+     "type": "number",
+     "desc": "Joint applications receiving a denial.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": false
+    },
+    "joint_denial_rate_pct": {
+     "type": "number",
+     "desc": "Denials as a percentage of joint credit decisions.",
+     "unit": "percent",
+     "rounding": "four decimals",
+     "critical": false
+    },
+    "joint_denied_amount_usd": {
+     "type": "number",
+     "desc": "Requested principal associated with denied joint applications.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    }
+   }
+  }
+ }
+}

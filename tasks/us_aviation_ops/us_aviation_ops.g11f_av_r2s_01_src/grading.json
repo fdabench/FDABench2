@@ -1,0 +1,91 @@
+{
+ "det": [
+  {
+   "field": "archive_end_utc",
+   "check": "field_equals",
+   "expected": "2024-02-01T04:59:00Z",
+   "critical": false
+  },
+  {
+   "field": "archive_start_utc",
+   "check": "field_equals",
+   "expected": "2024-01-01T05:52:00Z",
+   "critical": true
+  },
+  {
+   "field": "elapsed_coverage_hours",
+   "check": "numeric_tolerance",
+   "expected": 743.1167,
+   "critical": false,
+   "atol": 0.0001
+  },
+  {
+   "field": "reconciled_observations",
+   "check": "numeric_tolerance",
+   "expected": 1198,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11f_av_r2s_01_src.naive_archive_end_utc",
+   "kind": "naive",
+   "tag": "clock_interpretation",
+   "detect": {
+    "field": "archive_end_utc",
+    "value": "2024-01-31T23:59:00Z",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11f_av_r2s_01_src.naive_archive_start_utc",
+   "kind": "naive",
+   "tag": "clock_interpretation",
+   "detect": {
+    "field": "archive_start_utc",
+    "value": "2024-01-01T00:52:00Z",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "archive_end_utc": "2024-02-01T04:59:00Z",
+   "archive_start_utc": "2024-01-01T05:52:00Z",
+   "elapsed_coverage_hours": 743.1167,
+   "reconciled_observations": 1198
+  },
+  "fingerprints": {
+   "archive_end_utc": {
+    "context": "Last reconciled observation, expressed as an ISO timestamp in UTC.",
+    "correct": "2024-02-01T04:59:00Z",
+    "naive": "2024-01-31T23:59:00Z",
+    "tol": 0
+   },
+   "archive_start_utc": {
+    "context": "First reconciled observation, expressed as an ISO timestamp in UTC.",
+    "correct": "2024-01-01T05:52:00Z",
+    "naive": "2024-01-01T00:52:00Z",
+    "tol": 0
+   },
+   "elapsed_coverage_hours": {
+    "context": "Elapsed time between the first and last reconciled observations.",
+    "correct": 743.1167,
+    "naive": 743.1167,
+    "tol": 0.0001
+   },
+   "reconciled_observations": {
+    "context": "Number of hourly-table observations reconciled with the January Atlanta archive.",
+    "correct": 1198,
+    "naive": 1198,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

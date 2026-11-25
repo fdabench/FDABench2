@@ -1,0 +1,1 @@
+The NOAA LCD files contain METAR (FM-15), SPECI (FM-16), daily, and monthly reports. FM-15 is used as the explicit hourly policy; all FM-15 events are retained, so 57 repeated station-hour keys remain visible and are reported rather than silently discarded. The source spans 2023-01 through 2025-08, with the 2023 and 2025 year partitions used as the cross-year semantic checks.

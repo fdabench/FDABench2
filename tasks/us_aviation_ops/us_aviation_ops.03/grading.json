@@ -1,0 +1,111 @@
+{
+ "det": [
+  {
+   "field": "diverted_flights",
+   "check": "numeric_tolerance",
+   "expected": 53309,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "final_arrival_delay_available",
+   "check": "numeric_tolerance",
+   "expected": 48361,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "ordinary_arrival_delay_available",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "mean_final_arrival_delay",
+   "check": "numeric_tolerance",
+   "expected": 295.62,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "mean_signed_departure_delay",
+   "check": "numeric_tolerance",
+   "expected": 33.02,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "field": "arrival_concept",
+   "check": "field_equals",
+   "expected": "Final arrival delay",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.ordinary_arrival_substitution",
+   "ku_id": "us_aviation_ops.diverted_arrdelay_null",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "final_arrival_delay_available",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.ordinary_arrival_filter",
+   "ku_id": "us_aviation_ops.diverted_arrdelay_null",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "arrival_concept",
+    "value": "Ordinary arrival delay",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "diverted_flights": 53309,
+   "final_arrival_delay_available": 48361,
+   "ordinary_arrival_delay_available": 0,
+   "mean_final_arrival_delay": 295.62,
+   "mean_signed_departure_delay": 33.02,
+   "arrival_concept": "Final arrival delay"
+  },
+  "cross_check": "agree:independent source reconciliation",
+  "fingerprints": {
+   "final_arrival_delay_available": {
+    "correct": 48361,
+    "naive": 0,
+    "tol": 0,
+    "context": "Final arrival delay versus ordinary arrival"
+   },
+   "ordinary_arrival_delay_available": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "ordinary arrival on diverted rows"
+   },
+   "mean_final_arrival_delay": {
+    "correct": 295.6207688,
+    "naive": null,
+    "tol": 1e-06,
+    "context": "final-arrival delay mean"
+   },
+   "mean_signed_departure_delay": {
+    "correct": 33.018177,
+    "naive": null,
+    "tol": 1e-06,
+    "context": "signed departure check"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

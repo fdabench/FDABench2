@@ -1,0 +1,138 @@
+{
+ "det": [
+  {
+   "field": "clean_funny_total",
+   "check": "numeric_tolerance",
+   "expected": 162989,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "excluded_rows",
+   "check": "numeric_tolerance",
+   "expected": 54,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "findings_match",
+   "field": "findings",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "magnitude",
+    "evidence"
+   ],
+   "magnitude_field": "magnitude",
+   "magnitude_rtol": 0.0,
+   "min_recall": 1.0,
+   "min_precision": 1.0,
+   "critical": true
+  },
+  {
+   "field": "clean_funny_total",
+   "check": "numeric_tolerance",
+   "expected": 162989,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_1"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.zenodo_funny_include_sentinels",
+   "ku_id": "steam_public_user_behavior_foundation.zenodo_funny_sentinel",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "clean_funny_total",
+    "value": 231928396906,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.zenodo_funny_no_artifact_count",
+   "ku_id": "steam_public_user_behavior_foundation.zenodo_funny_sentinel",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "excluded_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "clean_funny_total": 162989,
+   "excluded_rows": 54,
+   "findings": [
+    {
+     "defect_kind": "unsigned_32_bit_wraparound_sentinel",
+     "location": "fact_zenodo_historical_steam_review.funny",
+     "magnitude": 54,
+     "evidence": "54 funny values in the inclusive 4294967000-4294967295 artifact band",
+     "naive_total": 231928396906,
+     "clean_total": 162989,
+     "excess_votes": 231928233917,
+     "expected_treatment": "treat_artifact_band_as_missing_before_sum"
+    }
+   ]
+  },
+  "cross_check": "agree:SQL sentinel partition and ordered Python text-value recomputation",
+  "fingerprints": {
+   "artifact_excess_votes": {
+    "context": "funny vote excess",
+    "correct": 231928233917,
+    "naive": 0,
+    "tol": 0
+   },
+   "artifact_funny_rows": {
+    "context": "funny artifact rows",
+    "correct": 54,
+    "naive": 0,
+    "tol": 0
+   },
+   "clean_funny_total": {
+    "context": "clean funny votes",
+    "correct": 162989,
+    "naive": 231928396906,
+    "tol": 0
+   },
+   "unclean_funny_total": {
+    "context": "unclean funny votes",
+    "correct": 231928396906,
+    "naive": 162989,
+    "tol": 0
+   },
+   "funny_partition_rows": {
+    "context": "funny row partition",
+    "correct": 434891,
+    "naive": null,
+    "tol": 0
+   },
+   "historical_review_rows": {
+    "context": "historical review rows",
+    "correct": 434891,
+    "naive": null,
+    "tol": 0
+   },
+   "largest_legitimate_funny": {
+    "context": "legitimate funny votes",
+    "correct": 7472,
+    "naive": null,
+    "tol": 0
+   },
+   "legitimate_funny_rows": {
+    "context": "legitimate funny rows",
+    "correct": 434837,
+    "naive": 434891,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

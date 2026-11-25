@@ -1,0 +1,51 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "signed_mean",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 1e-06
+  },
+  {
+   "field": "adjusted_mean",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 1e-06
+  },
+  {
+   "field": "signed_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0
+  },
+  {
+   "field": "adjusted_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0
+  },
+  {
+   "field": "signed_early_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "missing_delay_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

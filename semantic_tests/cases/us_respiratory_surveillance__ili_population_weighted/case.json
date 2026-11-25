@@ -1,0 +1,22 @@
+{
+ "case_id": "us_respiratory_surveillance__ili_population_weighted",
+ "space": "us_respiratory_surveillance",
+ "def_id": "us_respiratory_surveillance.doc.ili_population_weighted",
+ "rule": "The national weekly ILI percentage is the state-population-weighted average of state ILI percentages (latest issue, total ages), not an unweighted mean of states.",
+ "quote": "The national percentage of patient visits to healthcare providers for ILI reported each week is calculated by combining state-specific data weighted by state population.",
+ "doc_path": "output/documents/methodology/respiratory_data_methodology/raw/ilinet_overview.html",
+ "db": "${DATA_ROOT}/us_respiratory_surveillance/output/duckdb/us_respiratory_surveillance.duckdb",
+ "tables": [
+  "fact_ili_weekly",
+  "dim_acs_population_yearly"
+ ],
+ "key_cols": [
+  "mmwr_year",
+  "mmwr_week"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The CDC methodology fixes how state ILINet percentages combine into the national figure; an analyst who averages states equally gets 6.085 instead of 6.775 for 2024 week 52, so the rule changes computed answers and is easy to break."
+ },
+ "definition": "CDC's national ILINet ILI percentage is a state-population-weighted combination of state percentages, not an unweighted mean."
+}

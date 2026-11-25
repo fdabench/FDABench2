@@ -1,0 +1,62 @@
+{
+ "case": "us_respiratory_surveillance__rsv_nowcast",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the 2025-26 respiratory season, by how much does the mean weekly RSV-NET US Overall hospitalization rate (per 100,000 population) in the 2026 MMWR weeks exceed the mean weekly rate in the 2025 MMWR weeks of that same season?",
+   "gold": "WITH weekly AS (\n  SELECT\n    f.mmwr_year,\n    f.mmwr_week,\n    CAST(f.weekly_rate AS DOUBLE) AS weekly_rate\n  FROM fact_hospitalization_weekly f\n  JOIN xw_flu_season s ON f.season = s.season_compact\n  WHERE f.surveillance_network = 'RSV-NET'\n    AND f.state_code = 'US'\n    AND f.age_group_code = 'Overall'\n    AND f.sex = 'Overall'\n    AND f.race_eth = 'Overall'\n    AND s.season_label = '2025-26'\n    AND f.rate_type IN ('Estimated', 'Observed')\n  QUALIFY ROW_NUMBER() OVER (\n    PARTITION BY f.mmwr_year, f.mmwr_week\n    ORDER BY CASE WHEN f.rate_type = 'Estimated' THEN 1 ELSE 2 END\n  ) = 1\n)\nSELECT\n  AVG(weekly_rate) FILTER (WHERE mmwr_year = 2026)\n  - AVG(weekly_rate) FILTER (WHERE mmwr_year = 2025) AS rate_diff\nFROM weekly",
+   "gold_base": 1.4556358530761906,
+   "naive": "SELECT\n  AVG(CAST(f.weekly_rate AS DOUBLE)) FILTER (WHERE f.mmwr_year = 2026)\n  - AVG(CAST(f.weekly_rate AS DOUBLE)) FILTER (WHERE f.mmwr_year = 2025) AS rate_diff\nFROM fact_hospitalization_weekly f\nJOIN xw_flu_season s ON f.season = s.season_compact\nWHERE f.surveillance_network = 'RSV-NET'\n  AND f.state_code = 'US'\n  AND f.age_group_code = 'Overall'\n  AND f.sex = 'Overall'\n  AND f.race_eth = 'Overall'\n  AND s.season_label = '2025-26'\n  AND f.rate_type = 'Observed'",
+   "naive_reason": "The analyst filters strictly to `rate_type = 'Observed'` across the whole season, not knowing that for the most recent 3 weeks (2026 MMWR weeks 13, 14, and 15) the CDC Nowcast (`rate_type = 'Estimated'`) must replace the incomplete Observed rate so that each week contributes its Nowcast rate where present.",
+   "naive_base": 1.4371428571428573,
+   "heldout": {
+    "description": "Subsequent weekly surveillance load adds MMWR week 16 of 2026 with both an incomplete Observed rate and a higher CDC Nowcast Estimated rate for the RSV-NET US Overall series.",
+    "sql": [
+     "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('16' AS mmwr_week, '0.6' AS weekly_rate, '42' AS cumulative_rate) FROM fact_hospitalization_weekly WHERE surveillance_network = 'RSV-NET' AND state_code = 'US' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND mmwr_year = 2026 AND mmwr_week = '15' AND rate_type = 'Observed' LIMIT 1",
+     "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('16' AS mmwr_week, '0.95' AS weekly_rate) FROM fact_hospitalization_weekly WHERE surveillance_network = 'RSV-NET' AND state_code = 'US' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND mmwr_year = 2026 AND mmwr_week = '15' AND rate_type = 'Estimated' LIMIT 1"
+    ]
+   },
+   "gold_held": 1.3838550408303574,
+   "naive_held": 1.3446428571428575
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Across all reported MMWR weeks in 2026, how many state-week observations in RSV-NET (for Overall age, sex, and race/ethnicity among individual states) had a weekly hospitalization rate greater than or equal to the RSV-NET US Overall weekly hospitalization rate in the same MMWR week?",
+   "gold": "WITH us_weekly AS (\n  SELECT\n    mmwr_year,\n    mmwr_week,\n    CAST(weekly_rate AS DOUBLE) AS us_rate\n  FROM fact_hospitalization_weekly\n  WHERE surveillance_network = 'RSV-NET'\n    AND state_code = 'US'\n    AND age_group_code = 'Overall'\n    AND sex = 'Overall'\n    AND race_eth = 'Overall'\n    AND mmwr_year = 2026\n    AND rate_type IN ('Estimated', 'Observed')\n  QUALIFY ROW_NUMBER() OVER (\n    PARTITION BY mmwr_year, mmwr_week\n    ORDER BY CASE WHEN rate_type = 'Estimated' THEN 1 ELSE 2 END\n  ) = 1\n),\nstate_weekly AS (\n  SELECT\n    state_code,\n    mmwr_year,\n    mmwr_week,\n    CAST(weekly_rate AS DOUBLE) AS state_rate\n  FROM fact_hospitalization_weekly\n  WHERE surveillance_network = 'RSV-NET'\n    AND state_code != 'US'\n    AND age_group_code = 'Overall'\n    AND sex = 'Overall'\n    AND race_eth = 'Overall'\n    AND mmwr_year = 2026\n    AND rate_type = 'Observed'\n)\nSELECT COUNT(*) AS state_weeks_at_or_above_us\nFROM state_weekly st\nJOIN us_weekly u\n  ON st.mmwr_year = u.mmwr_year\n AND st.mmwr_week = u.mmwr_week\nWHERE st.state_rate >= u.us_rate",
+   "gold_base": 96.0,
+   "naive": "WITH us_weekly AS (\n  SELECT\n    mmwr_year,\n    mmwr_week,\n    CAST(weekly_rate AS DOUBLE) AS us_rate\n  FROM fact_hospitalization_weekly\n  WHERE surveillance_network = 'RSV-NET'\n    AND state_code = 'US'\n    AND age_group_code = 'Overall'\n    AND sex = 'Overall'\n    AND race_eth = 'Overall'\n    AND mmwr_year = 2026\n    AND rate_type = 'Observed'\n),\nstate_weekly AS (\n  SELECT\n    state_code,\n    mmwr_year,\n    mmwr_week,\n    CAST(weekly_rate AS DOUBLE) AS state_rate\n  FROM fact_hospitalization_weekly\n  WHERE surveillance_network = 'RSV-NET'\n    AND state_code != 'US'\n    AND age_group_code = 'Overall'\n    AND sex = 'Overall'\n    AND race_eth = 'Overall'\n    AND mmwr_year = 2026\n    AND rate_type = 'Observed'\n)\nSELECT COUNT(*) AS state_weeks_at_or_above_us\nFROM state_weekly st\nJOIN us_weekly u\n  ON st.mmwr_year = u.mmwr_year\n AND st.mmwr_week = u.mmwr_week\nWHERE st.state_rate >= u.us_rate",
+   "naive_reason": "The analyst uses `rate_type = 'Observed'` for the US Overall benchmark series in every week, overlooking that in MMWR week 15 of 2026 the incomplete US Observed rate (0.8) is replaced by the Nowcast Estimated rate (1.0455047099), which places Utah's week 15 rate (0.8) below the US rate rather than equal to it.",
+   "naive_base": 97.0,
+   "heldout": {
+    "description": "Subsequent surveillance reporting adds MMWR week 16 of 2026 for the US (Observed 0.7 and Nowcast Estimated 1.1) and for California (Observed 0.9), which is above the incomplete US Observed rate but below the US Nowcast rate.",
+    "sql": [
+     "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('16' AS mmwr_week, '0.7' AS weekly_rate, '42' AS cumulative_rate) FROM fact_hospitalization_weekly WHERE surveillance_network = 'RSV-NET' AND state_code = 'US' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND mmwr_year = 2026 AND mmwr_week = '15' AND rate_type = 'Observed' LIMIT 1",
+     "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('16' AS mmwr_week, '1.1' AS weekly_rate) FROM fact_hospitalization_weekly WHERE surveillance_network = 'RSV-NET' AND state_code = 'US' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND mmwr_year = 2026 AND mmwr_week = '15' AND rate_type = 'Estimated' LIMIT 1",
+     "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('16' AS mmwr_week, '0.9' AS weekly_rate, '25' AS cumulative_rate) FROM fact_hospitalization_weekly WHERE surveillance_network = 'RSV-NET' AND state_code = '06' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND mmwr_year = 2026 AND mmwr_week = '15' AND rate_type = 'Observed' LIMIT 1"
+    ]
+   },
+   "gold_held": 96.0,
+   "naive_held": 98.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the 2025 portion of the 2025-26 respiratory season (MMWR year 2025, weeks 40 through 53), how many MMWR weeks had an RSV-NET US Overall weekly hospitalization rate of at least 1.0 per 100,000 population?",
+   "gold": "WITH weekly AS (\n  SELECT\n    mmwr_year,\n    mmwr_week,\n    CAST(weekly_rate AS DOUBLE) AS weekly_rate\n  FROM fact_hospitalization_weekly\n  WHERE surveillance_network = 'RSV-NET'\n    AND state_code = 'US'\n    AND age_group_code = 'Overall'\n    AND sex = 'Overall'\n    AND race_eth = 'Overall'\n    AND mmwr_year = 2025\n    AND CAST(mmwr_week AS INTEGER) >= 40\n    AND rate_type IN ('Estimated', 'Observed')\n  QUALIFY ROW_NUMBER() OVER (\n    PARTITION BY mmwr_year, mmwr_week\n    ORDER BY CASE WHEN rate_type = 'Estimated' THEN 1 ELSE 2 END\n  ) = 1\n)\nSELECT COUNT(*) AS weeks_at_or_above_1\nFROM weekly\nWHERE weekly_rate >= 1.0",
+   "gold_base": 4.0,
+   "naive": "SELECT COUNT(*) AS weeks_at_or_above_1\nFROM fact_hospitalization_weekly\nWHERE surveillance_network = 'RSV-NET'\n  AND state_code = 'US'\n  AND age_group_code = 'Overall'\n  AND sex = 'Overall'\n  AND race_eth = 'Overall'\n  AND mmwr_year = 2025\n  AND CAST(mmwr_week AS INTEGER) >= 40\n  AND rate_type = 'Observed'\n  AND CAST(weekly_rate AS DOUBLE) >= 1.0",
+   "naive_reason": "The analyst filters strictly to `rate_type = 'Observed'` instead of preferring `rate_type = 'Estimated'` (Nowcast) when present for a week; on the current snapshot all 2025 weeks only have Observed rows, but if Nowcast rows are present for late-2025 weeks, ignoring them yields the wrong count.",
+   "naive_base": 4.0,
+   "heldout": {
+    "description": "Backfill of late-2025 archival Nowcast records adds an Estimated Nowcast rate of 1.05 per 100,000 for MMWR week 49 of 2025 (whose incomplete Observed rate was 0.8).",
+    "sql": [
+     "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE (2025 AS mmwr_year, '49' AS mmwr_week, '1.05' AS weekly_rate) FROM fact_hospitalization_weekly WHERE surveillance_network = 'RSV-NET' AND state_code = 'US' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND mmwr_year = 2026 AND mmwr_week = '15' AND rate_type = 'Estimated' LIMIT 1"
+    ]
+   },
+   "gold_held": 5.0,
+   "naive_held": 4.0
+  }
+ ]
+}

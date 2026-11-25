@@ -1,0 +1,70 @@
+{
+ "task_id": "ipeds.g8f_ip-r2-02_exposure",
+ "title": "EFFY schema drift exposure",
+ "type": "audit",
+ "persona_context": "You are an IPEDS data steward supporting institutional research and quality reporting.",
+ "question": "An institutional research pipeline is comparing two annual enrollment extracts for reader support. Report each extract’s ordered columns and row total, identify columns unique to each extract and shared by both, and state whether they call for separate reader handling.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "early_columns": {
+     "type": "list",
+     "desc": "Ordered column names in the earlier annual enrollment extract."
+    },
+    "recent_columns": {
+     "type": "list",
+     "desc": "Ordered column names in the later annual enrollment extract."
+    },
+    "common_columns": {
+     "type": "list",
+     "desc": "Columns present in both annual enrollment extracts, in the earlier extract’s source order."
+    },
+    "schema_verdict": {
+     "type": "string",
+     "desc": "Conclusion on whether the two extracts can use the same reader handling.",
+     "allowed_values": [
+      "Separate reader handling",
+      "Same reader handling"
+     ]
+    },
+    "early_rows": {
+     "type": "number",
+     "desc": "Count of data rows in the earlier annual enrollment extract."
+    },
+    "recent_rows": {
+     "type": "number",
+     "desc": "Count of data rows in the later annual enrollment extract."
+    },
+    "earlier_only_columns": {
+     "type": "list",
+     "desc": "Columns present only in the earlier annual enrollment extract, in its source order."
+    },
+    "later_only_columns": {
+     "type": "list",
+     "desc": "Columns present only in the later annual enrollment extract, in its source order."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10,
+   "basis": "P75 of 6 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 6,
+   "basis": "0.75 x median(6 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 6
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "det": [
+  {
+   "field": "above_budget_heat_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 133429725.988,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "above_budget_heat_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 34.298917,
+   "critical": true,
+   "atol": 1e-05,
+   "rtol": 0
+  },
+  {
+   "field": "above_budget_price_dollars_per_mmbtu",
+   "check": "numeric_tolerance",
+   "expected": 2.258769,
+   "critical": false,
+   "atol": 1e-05,
+   "rtol": 0
+  },
+  {
+   "field": "planning_status",
+   "check": "field_equals",
+   "expected": "Within the planning limit",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_01_t2.above_budget_heat_mmbtu",
+   "kind": "naive",
+   "tag": "raw_price_as_dollars",
+   "detect": {
+    "field": "above_budget_heat_mmbtu",
+    "value": 389020230.001,
+    "atol": 0.01,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_01_t2.above_budget_heat_share_pct",
+   "kind": "naive",
+   "tag": "raw_price_as_dollars",
+   "detect": {
+    "field": "above_budget_heat_share_pct",
+    "value": 100.0,
+    "atol": 1e-05,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_01_t2.above_budget_price_dollars_per_mmbtu",
+   "kind": "naive",
+   "tag": "raw_price_as_dollars",
+   "detect": {
+    "field": "above_budget_price_dollars_per_mmbtu",
+    "value": 183.90547,
+    "atol": 1e-05,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_01_t2.planning_status",
+   "kind": "naive",
+   "tag": "raw_price_as_dollars",
+   "detect": {
+    "field": "planning_status",
+    "value": "Above the planning limit"
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "above_budget_heat_mmbtu": 133429725.988,
+   "above_budget_heat_share_pct": 34.298917,
+   "above_budget_price_dollars_per_mmbtu": 2.258769,
+   "planning_status": "Within the planning limit"
+  }
+ }
+}

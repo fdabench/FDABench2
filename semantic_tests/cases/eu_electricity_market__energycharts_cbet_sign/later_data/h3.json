@@ -1,0 +1,6 @@
+{
+ "description": "A supplementary feed adds 50 extra DE-PL export readings at existing 2026 hours (values taken from same-hour DE-AT export readings and booked under Poland).",
+ "sql": [
+  "INSERT INTO energycharts_de_3 SELECT DISTINCT * REPLACE ('PL' AS country_to_iso2, 'Poland' AS partner_label_raw) FROM energycharts_de_3 WHERE country_from_iso2 = 'DE' AND country_to_iso2 = 'AT' AND year = 2026 AND net_flow_mw < 0 ORDER BY net_flow_mw, ts_utc LIMIT 50"
+ ]
+}

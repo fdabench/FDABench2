@@ -1,0 +1,85 @@
+{
+ "det": [
+  {
+   "field": "source_rows",
+   "check": "numeric_tolerance",
+   "expected": 162814,
+   "critical": false
+  },
+  {
+   "field": "nonnull_depdom_rows",
+   "check": "numeric_tolerance",
+   "expected": 162814,
+   "critical": false
+  },
+  {
+   "field": "stored_depdom_sum",
+   "check": "numeric_tolerance",
+   "expected": 538534322461.0,
+   "critical": false
+  },
+  {
+   "field": "domestic_deposits_usd",
+   "check": "numeric_tolerance",
+   "expected": 538534322461000.0,
+   "critical": true
+  },
+  {
+   "field": "zero_depdom_rows",
+   "check": "numeric_tolerance",
+   "expected": 1752,
+   "critical": true
+  },
+  {
+   "field": "null_depdom_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false
+  },
+  {
+   "field": "unit_rule",
+   "check": "field_equals",
+   "expected": "Values stated in thousands of dollars",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.05.trap_1",
+   "kind": "naive",
+   "tag": "treating stored thousands as dollars",
+   "detect": {
+    "field": "domestic_deposits_usd",
+    "value": 538534322461.0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.05.trap_2",
+   "kind": "naive",
+   "tag": "discarding numeric zeroes as missing",
+   "detect": {
+    "field": "zero_depdom_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "source_rows": 162814,
+   "nonnull_depdom_rows": 162814,
+   "stored_depdom_sum": 538534322461.0,
+   "domestic_deposits_usd": 538534322461000.0,
+   "zero_depdom_rows": 1752,
+   "null_depdom_rows": 0,
+   "unit_rule": "Values stated in thousands of dollars"
+  },
+  "cross_check": "agree:stored sum and documented thousand-dollar conversion",
+  "program": "reference/gold.py"
+ }
+}

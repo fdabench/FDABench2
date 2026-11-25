@@ -1,0 +1,71 @@
+{
+ "task_id": "terminal_search_ad_recommendation.13",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The branch allocation matches the proportional purchase-intent coverage quotas after whole-placement apportionment.",
+   "fails_when": "Any branch is missing, duplicated, assigned the wrong placement count, or outside the purchase-intent family."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The largest recipient, its allocation, and its decimal share agree with the branch allocation table.",
+   "fails_when": "The recipient is not the maximum allocation with alphabetical tie-breaking, or its count or share disagrees with the table."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The coverage population excludes audience identifiers referenced as parents before calculating branch weights.",
+   "fails_when": "Commands or the planning note count internal roll-up nodes as selectable audience categories, or provide no evidence of distinguishing them."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The allocation floors proportional quotas and awards remaining placements in descending fractional-remainder order with alphabetical ties.",
+   "fails_when": "Independent rounding is used, the remainder order is wrong, or the commands and note do not document apportionment."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The submitted placements sum to the requested pilot budget and the branch records are alphabetically ordered.",
+   "fails_when": "The placement sum differs from the pilot budget or the records are out of alphabetical order."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The planning note explains that allocation weights describe taxonomy coverage rather than measured audience demand or campaign performance.",
+   "fails_when": "The note omits the coverage interpretation or presents category availability as evidence of demand or performance."
+  }
+ ]
+}

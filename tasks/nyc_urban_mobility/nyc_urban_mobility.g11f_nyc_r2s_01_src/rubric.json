@@ -1,0 +1,75 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_01_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The tariff classification recognizes the dictionary encoding for an unknown rate.",
+   "fails_when": "An unknown rate is accepted as a documented tariff or the missing tariff group is understated."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The requested audit, credit eligibility, or standard-tariff denominator uses identified tariff categories.",
+   "fails_when": "An unknown rate is accepted as a documented tariff or the missing tariff group is understated."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The computation uses the requested filing and business population.",
+   "fails_when": "Another filing, pickup location, payment population, or tariff population is substituted."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Rides without an identified tariff.",
+   "fails_when": "The submitted unresolved_records is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Percentage of the filing without an identified tariff.",
+   "fails_when": "The submitted unresolved_fraction_pct is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Passenger charges attached to rides without an identified tariff.",
+   "fails_when": "The submitted unresolved_charges_usd is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Average passenger charge for those rides.",
+   "fails_when": "The submitted unresolved_average_charge_usd is absent or differs from the runtime reference beyond the declared tolerance."
+  }
+ ]
+}

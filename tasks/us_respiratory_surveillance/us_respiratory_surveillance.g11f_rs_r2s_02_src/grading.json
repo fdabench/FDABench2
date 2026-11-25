@@ -1,0 +1,104 @@
+{
+ "det": [
+  {
+   "field": "city_deaths",
+   "check": "numeric_tolerance",
+   "expected": 14507,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "rest_of_state_deaths",
+   "check": "numeric_tolerance",
+   "expected": 28658,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "city_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 33.608247,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "statewide_to_rest_ratio",
+   "check": "numeric_tolerance",
+   "expected": 1.506211,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_02_src.city_deaths",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Using the New York jurisdiction row as if its geographical coverage were statewide",
+   "detect": {
+    "field": "city_deaths",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_02_src.city_share_pct",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Using the New York jurisdiction row as if its geographical coverage were statewide",
+   "detect": {
+    "field": "city_share_pct",
+    "value": 0.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_02_src.statewide_to_rest_ratio",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Using the New York jurisdiction row as if its geographical coverage were statewide",
+   "detect": {
+    "field": "statewide_to_rest_ratio",
+    "value": 1.0,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "city_deaths": 14507,
+   "rest_of_state_deaths": 28658,
+   "city_share_pct": 33.608247,
+   "statewide_to_rest_ratio": 1.506211
+  },
+  "fingerprints": {
+   "city_deaths": {
+    "correct": 14507,
+    "naive": 0,
+    "tol": 0,
+    "context": "Using the New York jurisdiction row as if its geographical coverage were statewide"
+   },
+   "city_share_pct": {
+    "correct": 33.608247,
+    "naive": 0.0,
+    "tol": 1e-06,
+    "context": "Using the New York jurisdiction row as if its geographical coverage were statewide"
+   },
+   "statewide_to_rest_ratio": {
+    "correct": 1.506211,
+    "naive": 1.0,
+    "tol": 1e-06,
+    "context": "Using the New York jurisdiction row as if its geographical coverage were statewide"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

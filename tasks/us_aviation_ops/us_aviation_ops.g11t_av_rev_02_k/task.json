@@ -1,0 +1,56 @@
+{
+ "task_id": "us_aviation_ops.g11t_av_rev_02_k",
+ "title": "Reconstruct the archived consumer-affairs staffing exhibit",
+ "type": "audit",
+ "persona_context": "An aviation consumer-affairs analyst preparing workload budgets.",
+ "question": "For the April 20, 2025 audit, please reconstruct the staffing exhibit as it stood at our May 15, 2023 consumer-affairs meeting. Replay the standing intake sample under the ATCR headline measure used for that plan. What contact volume and analyst hours did it represent across the industry and for U.S. airlines? Budget 15 analyst minutes per contact.",
+ "inputs": [
+  {
+   "path": "output/documents/regulation/dot_atcr_monthly/raw/atcr-2023-01.pdf",
+   "description": "Standing intake sample: the consumer summary's current-month column."
+  },
+  {
+   "path": "output/documents/regulation/dot_atcr_monthly/raw",
+   "description": "Retained DOT publications."
+  }
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "industry_contacts": {
+     "type": "number",
+     "desc": "Contact volume represented by the planning measure for the industry.",
+     "unit": "contacts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "industry_hours": {
+     "type": "number",
+     "desc": "Analyst time budgeted for the industry in the requested plan.",
+     "unit": "hours",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "us_contacts": {
+     "type": "number",
+     "desc": "Contact volume represented by the planning measure for U.S. airlines.",
+     "unit": "contacts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "us_hours": {
+     "type": "number",
+     "desc": "Analyst time budgeted for U.S. airlines in the requested plan.",
+     "unit": "hours",
+     "rounding": "6 decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

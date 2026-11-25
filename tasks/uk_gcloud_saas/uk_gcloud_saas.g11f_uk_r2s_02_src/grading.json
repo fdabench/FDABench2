@@ -1,0 +1,81 @@
+{
+ "det": [
+  {
+   "field": "records_received",
+   "check": "numeric_tolerance",
+   "expected": 1247,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "separate_awards",
+   "check": "numeric_tolerance",
+   "expected": 1202,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "import_disclosed_value_gbp",
+   "check": "numeric_tolerance",
+   "expected": 1417081781.18,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "value_clarification_queue",
+   "check": "numeric_tolerance",
+   "expected": 48,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_02_src.naive.separate_awards",
+   "tag": "Notice grain",
+   "kind": "naive",
+   "description": "Quarterly extraction rows are mistaken for separate award notices.",
+   "detect": {
+    "field": "separate_awards",
+    "value": 1247,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_02_src.naive.import_disclosed_value_gbp",
+   "tag": "Notice grain",
+   "kind": "naive",
+   "description": "Quarterly extraction rows are mistaken for separate award notices.",
+   "detect": {
+    "field": "import_disclosed_value_gbp",
+    "value": 1458044278.98,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_02_src.naive.value_clarification_queue",
+   "tag": "Notice grain",
+   "kind": "naive",
+   "description": "Quarterly extraction rows are mistaken for separate award notices.",
+   "detect": {
+    "field": "value_clarification_queue",
+    "value": 49,
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "records_received": 1247,
+   "separate_awards": 1202,
+   "import_disclosed_value_gbp": 1417081781.18,
+   "value_clarification_queue": 48
+  },
+  "program": "reference/gold.py"
+ }
+}

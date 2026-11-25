@@ -1,0 +1,6 @@
+{
+ "description": "A new paid 2015 title with unavailable store price is ingested (cloned from GTA V Legacy: is_free=False, price_final NULL).",
+ "sql": [
+  "INSERT INTO dim_game SELECT * REPLACE ('9900001' AS steam_appid, 'Grand Theft Auto V Enhanced' AS name, detailed_description || '?v=9900001' AS detailed_description, short_description || '?v=9900001' AS short_description, capsule_image || '?v=9900001' AS capsule_image, capsule_imagev5 || '?v=9900001' AS capsule_imagev5, background || '?v=9900001' AS background, background_raw || '?v=9900001' AS background_raw, supported_languages || ' ' AS supported_languages, CAST(TRY_CAST(recommendations_total AS BIGINT) + 1 AS VARCHAR) AS recommendations_total, 'https://store.steampowered.com/app/9900001/' AS source_url, 'May 5, 2015' AS release_date) FROM dim_game WHERE steam_appid = '271590' LIMIT 1"
+ ]
+}

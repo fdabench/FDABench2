@@ -1,0 +1,47 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "state",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "field": "week",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "field": "commodity",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "field": "statistic",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  },
+  {
+   "field": "measure",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "unit",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1
+ }
+}

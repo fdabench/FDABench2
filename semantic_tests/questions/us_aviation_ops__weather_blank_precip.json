@@ -1,0 +1,55 @@
+{
+ "case": "us_aviation_ops__weather_blank_precip",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across all 2024 hourly weather reports, how many airports in our weather dataset had a full-year precipitation-frequency rate strictly greater than 0.14 (14%)?",
+   "gold": "SELECT COUNT(*)\nFROM (\n  SELECT airport_icao\n  FROM fact_weather_hourly\n  WHERE year = 2024\n  GROUP BY airport_icao\n  HAVING COUNT(*) FILTER (\n    WHERE hourly_precipitation_inches IS NOT NULL \n      AND hourly_precipitation_inches != '0.00'\n  ) * 1.0 / COUNT(*) > 0.14\n) t",
+   "gold_base": 9.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n  SELECT airport_icao\n  FROM fact_weather_hourly\n  WHERE year = 2024\n    AND TRY_CAST(hourly_precipitation_inches AS DOUBLE) IS NOT NULL\n  GROUP BY airport_icao\n  HAVING COUNT(*) FILTER (\n    WHERE TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0\n  ) * 1.0 / COUNT(*) > 0.14\n) t",
+   "naive_reason": "A naive analyst casts hourly_precipitation_inches to DOUBLE and filters out NULL cast results, which drops blank/null dry hours from the denominator and ignores trace ('T') and 's'-suffixed observations as precipitation hours.",
+   "naive_base": 2.0,
+   "heldout": {
+    "description": "Late-arriving 2024 hourly weather reports with trace precipitation are loaded for airport KBWI.",
+    "sql": [
+     "INSERT INTO fact_weather_hourly SELECT * REPLACE ( 'T' AS hourly_precipitation_inches ) FROM fact_weather_hourly WHERE airport_icao = 'KBWI' LIMIT 50"
+    ]
+   },
+   "gold_held": 9.0,
+   "naive_held": 2.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Restricting strictly to FM-15 routine weather reports on 2024-01-09 (UTC date), what is the combined precipitation-frequency rate (as a decimal between 0 and 1) across Hartsfield-Jackson Atlanta (KATL) and LaGuardia (KLGA)?",
+   "gold": "SELECT \n  COUNT(*) FILTER (\n    WHERE hourly_precipitation_inches IS NOT NULL \n      AND hourly_precipitation_inches != '0.00'\n  ) * 1.0 / COUNT(*)\nFROM fact_weather_hourly\nWHERE report_type = 'FM-15'\n  AND substr(observation_datetime_utc, 1, 10) = '2024-01-09'\n  AND airport_icao IN ('KATL', 'KLGA')",
+   "gold_base": 0.5416666666666666,
+   "naive": "SELECT \n  COUNT(*) FILTER (\n    WHERE TRY_CAST(hourly_precipitation_inches AS DOUBLE) > 0\n  ) * 1.0 / COUNT(TRY_CAST(hourly_precipitation_inches AS DOUBLE))\nFROM fact_weather_hourly\nWHERE report_type = 'FM-15'\n  AND substr(observation_datetime_utc, 1, 10) = '2024-01-09'\n  AND airport_icao IN ('KATL', 'KLGA')",
+   "naive_reason": "The naive query ignores trace ('T') amounts and excludes blank/null precipitation records from the denominator by only counting rows that cast to DOUBLE; on 2024-01-09 FM-15 reports for KATL and KLGA happen to have only '0.00' and clean positive numeric values.",
+   "naive_base": 0.5416666666666666,
+   "heldout": {
+    "description": "Late-filed FM-15 hourly reports for 2024-01-09 at KATL and KLGA arrive containing trace precipitation ('T') and blank/null dry observations.",
+    "sql": [
+     "INSERT INTO fact_weather_hourly SELECT * REPLACE ( 'T' AS hourly_precipitation_inches ) FROM fact_weather_hourly WHERE report_type = 'FM-15' AND substr(observation_datetime_utc, 1, 10) = '2024-01-09' AND airport_icao = 'KATL' LIMIT 3",
+     "INSERT INTO fact_weather_hourly SELECT * REPLACE ( NULL AS hourly_precipitation_inches ) FROM fact_weather_hourly WHERE report_type = 'FM-15' AND substr(observation_datetime_utc, 1, 10) = '2024-01-09' AND airport_icao = 'KLGA' LIMIT 5"
+    ]
+   },
+   "gold_held": 0.5178571428571429,
+   "naive_held": 0.5416666666666666
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In FM-15 weather reports on 2024-01-09 (UTC date), what was the total accumulated measurable precipitation in inches across Hartsfield-Jackson Atlanta (KATL) and Boston Logan (KBOS) combined?",
+   "gold": "SELECT SUM(TRY_CAST(hourly_precipitation_inches AS DOUBLE))\nFROM fact_weather_hourly\nWHERE report_type = 'FM-15'\n  AND substr(observation_datetime_utc, 1, 10) = '2024-01-09'\n  AND airport_icao IN ('KATL', 'KBOS')",
+   "gold_base": 3.45,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

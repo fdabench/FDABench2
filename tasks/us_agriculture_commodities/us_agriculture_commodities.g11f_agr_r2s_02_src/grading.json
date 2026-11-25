@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "field": "home_consumption_musd",
+   "check": "numeric_tolerance",
+   "expected": 15.466,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "inventory_adjustment_musd",
+   "check": "numeric_tolerance",
+   "expected": -1144.963,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "inventory_to_cash_pct",
+   "check": "numeric_tolerance",
+   "expected": -2.554825,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "noncash_addition_musd",
+   "check": "numeric_tolerance",
+   "expected": -1129.497,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_02_src.naive.home_consumption_musd",
+   "event_id": "AGR-R2S-02",
+   "kind": "naive",
+   "tag": "pool_ers_measure_labels",
+   "detect": {
+    "field": "home_consumption_musd",
+    "value": 43686.219,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_02_src.naive.inventory_adjustment_musd",
+   "event_id": "AGR-R2S-02",
+   "kind": "naive",
+   "tag": "pool_ers_measure_labels",
+   "detect": {
+    "field": "inventory_adjustment_musd",
+    "value": 43686.219,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_02_src.naive.inventory_to_cash_pct",
+   "event_id": "AGR-R2S-02",
+   "kind": "naive",
+   "tag": "pool_ers_measure_labels",
+   "detect": {
+    "field": "inventory_to_cash_pct",
+    "value": 100,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11f_agr_r2s_02_src.naive.noncash_addition_musd",
+   "event_id": "AGR-R2S-02",
+   "kind": "naive",
+   "tag": "pool_ers_measure_labels",
+   "detect": {
+    "field": "noncash_addition_musd",
+    "value": 87372.438,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "home_consumption_musd": 15.466,
+   "inventory_adjustment_musd": -1144.963,
+   "inventory_to_cash_pct": -2.554825,
+   "noncash_addition_musd": -1129.497
+  },
+  "program": "reference/gold.py"
+ }
+}

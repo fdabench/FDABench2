@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "dim_aircraft_registry",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"dim_aircraft_registry\" VALUES ('276CM', '29-0445', '5870225', '17042', 2006, '4', 'TWO FLY GUYS LLC', 'RI', '2024-05-14', '2006-06-16', '1N', '4', '1', 'V', '50536404', '2031-05-31', 'tp_206046331', '00256819', '2026-07-08', 'https://registry.faa.gov/database/ReleasableAircraft.zip')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    0.9745918707975012,
+    0.9745919515746504
+   ],
+   "RI": [
+    0.9917582417582418,
+    0.9917808219178083
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "dim_aircraft_registry",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"dim_aircraft_registry\" VALUES ('276CM', '29-0445', '5870225', '17042', 2006, '4', 'TWO FLY GUYS LLC', 'DC', '2024-05-14', '2006-06-16', '1N', '4', '1', 'V', '50536404', '2031-05-31', 'tp_206046331', '00256819', '2026-07-08', 'https://registry.faa.gov/database/ReleasableAircraft.zip')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    0.9745918707975012,
+    0.9745919515746504
+   ],
+   "DC": [
+    0.991869918699187,
+    0.9918918918918919
+   ]
+  }
+ }
+]

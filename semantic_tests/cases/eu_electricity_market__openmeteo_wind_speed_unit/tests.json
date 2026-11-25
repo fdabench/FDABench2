@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "openmeteo_de",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"openmeteo_de\" SET \"wind_speed_10m\" = 10.0 WHERE CAST(\"weather_station_id\" AS VARCHAR) IS NOT DISTINCT FROM 'DE-CAP' AND CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"ts_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2023-05-29T07:00:00Z' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "2023": [
+    3.8166414141414147,
+    3.8166792929292934
+   ],
+   "ALL": [
+    3.4596692095836414,
+    3.4596787138415497
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "openmeteo_de",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"openmeteo_de\" SET \"wind_speed_10m\" = 3.4 WHERE CAST(\"weather_station_id\" AS VARCHAR) IS NOT DISTINCT FROM 'DE-CAP' AND CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'DE' AND CAST(\"ts_utc\" AS VARCHAR) IS NOT DISTINCT FROM '2023-06-18T07:00:00Z' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "2023": [
+    3.8166414141414147,
+    3.8166540404040408
+   ],
+   "ALL": [
+    3.4596692095836414,
+    3.4596723776696106
+   ]
+  }
+ }
+]

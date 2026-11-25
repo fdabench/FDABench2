@@ -1,0 +1,144 @@
+{
+ "card_id": "us_retail_banking_supervision__tccp_services_multiselect",
+ "space": "us_retail_banking_supervision",
+ "key_cols": [
+  "availability",
+  "top25_issuer"
+ ],
+ "metric": {
+  "name": "Credit card products offering Access to Free Credit Scores (TCCP)",
+  "description": "Number of surveyed credit card products whose listed services include 'Access to Free Credit Scores', within the group set by the row's availability and top-25 issuer values. 'ALL' marks a total over that dimension. One value means how many surveyed products in that group offer free credit scores.",
+  "unit": "count of products (whole number, returned as a DOUBLE)",
+  "grain": [
+   {
+    "column": "availability",
+    "meaning": "Trimmed text of the source column 'Availability of Credit Card Plan'. It is 'ALL' when the source is NULL, and also on rows that total across all availability values."
+   },
+   {
+    "column": "top25_issuer",
+    "meaning": "Trimmed text of the source column 'Issued by Top 25 Institution'. It is 'ALL' when the source is NULL, and also on rows that total across all issuers."
+   }
+  ],
+  "tables": [
+   "fact_cc_terms_survey"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Each row of fact_cc_terms_survey is one surveyed credit card product. Every row is included. No row is excluded for missing availability, missing issuer, or missing Services, and no products are deduplicated. The value is the number of rows in the group whose free-score flag is true. It is a count, not a sum or a percentage, and it is 0 when no product in the group qualifies, never NULL. Row order and the internal row numbering are not used.",
+   "misreading": "The analyst drops rows with missing availability or issuer, counts distinct products or distinct names, sums a numeric field, or divides by the number of products to report a share.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A product offers free credit scores when its 'Services' text, split on the semicolon character into options, contains at least one option that equals exactly 'Access to Free Credit Scores' after surrounding spaces are trimmed. The match is case-sensitive and must be a full match. Services is multi-select, so the option can appear anywhere in the list, not only as the sole service. A NULL Services value counts as an empty list, so the product does not qualify.",
+   "misreading": "The analyst counts only products where this is the sole service, uses a substring or case-insensitive search, splits on commas, or treats NULL Services as unknown and removes the row.",
+   "sites": [
+    "s3",
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Availability and issuer values are trimmed of surrounding spaces before use. A source NULL in either column is reported as the text 'ALL'. In the output, 'ALL' also marks the total row for that dimension, so a real NULL issuer and the all-issuer total cannot be told apart by the label alone. A value made only of spaces becomes an empty text value, not 'ALL'.",
+   "misreading": "The analyst reads 'ALL' as a real category named ALL, assumes 'ALL' always means a total, or treats the empty text left by a whitespace-only value as NULL.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The output has four grouping levels: each availability and issuer combination; each availability value across all issuers; each issuer value across all availabilities; and one grand total across everything. Each level counts each product once within its own groups, so values at different levels must not be added together. The grand total is the row where both columns are 'ALL', but that label pair can also come from a source row where both values are NULL.",
+   "misreading": "The analyst adds all output rows to get a total, which counts products several times, or treats the availability-level row as the overall total.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "COALESCE(availability, 'ALL')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "COALESCE(top25_issuer, 'ALL')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "COUNT(*) FILTER(WHERE offers_free_score)",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "COALESCE(services_raw, '')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

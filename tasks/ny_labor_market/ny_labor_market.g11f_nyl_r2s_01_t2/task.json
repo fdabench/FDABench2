@@ -1,0 +1,41 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_01_t2",
+ "title": "Escalation workload",
+ "type": "compute",
+ "question": "Our benefits operations lead wants to review report weeks in April through June 2020 when New York's ETA 539 trigger caseload exceeded 500,000. When did that first happen, how many weeks qualified and what share of the quarter's reports was that? Also give the final report's excess over the threshold.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "first_escalation_week": {
+     "type": "string",
+     "desc": "First qualifying report week ending date.",
+     "critical": false,
+     "unit": "date"
+    },
+    "escalation_weeks": {
+     "type": "number",
+     "desc": "Number of reports qualifying for escalation.",
+     "critical": true,
+     "unit": "weeks"
+    },
+    "escalation_share_pct": {
+     "type": "number",
+     "desc": "Share of the quarter's reports qualifying for escalation.",
+     "critical": false,
+     "unit": "percent"
+    },
+    "closing_excess": {
+     "type": "number",
+     "desc": "Final report's caseload above the escalation threshold.",
+     "critical": true,
+     "unit": "claims"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "description": "Two new Ohio institutions file Q4 2025 call reports (cloned from existing OH filers, assigned unused CERTs 60001/60002). Naive (raw thousands) and gold (dollars) totals move by amounts differing by 1000x.",
+ "sql": [
+  "INSERT INTO fact_fdic_financials_quarterly SELECT * REPLACE ('60001' AS CERT) FROM fact_fdic_financials_quarterly WHERE REPDTE = '20251231' AND STALP = 'OH' ORDER BY CERT LIMIT 1",
+  "INSERT INTO fact_fdic_financials_quarterly SELECT * REPLACE ('60002' AS CERT) FROM fact_fdic_financials_quarterly WHERE REPDTE = '20251231' AND STALP = 'OH' ORDER BY CERT LIMIT 1 OFFSET 5"
+ ]
+}

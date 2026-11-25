@@ -1,0 +1,75 @@
+{
+ "task_id": "nyc_urban_mobility.g11k_nyc-r1-04_t1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The pickup crosswalk is a partial lookup, while rides remain the coverage population.",
+   "fails_when": "The crosswalk is treated as a complete inventory of valid rides."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Coverage is calculated from a left join of the filing to the pickup crosswalk.",
+   "fails_when": "An inner join removes valid rides without a station assignment."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The computation uses the requested filing and entity before applying the business calculation.",
+   "fails_when": "The computation pools other months or substitutes another entity."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports rides represented in the coverage review.",
+   "fails_when": "The submitted reviewed_rides is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports percentage of reviewed rides whose pickup can be assigned a weather station.",
+   "fails_when": "The submitted weather_reach_pct is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports rides for which pickup weather assignment is unavailable.",
+   "fails_when": "The submitted unavailable_rides is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports recorded passenger charges on rides for which pickup weather assignment is unavailable.",
+   "fails_when": "The submitted unavailable_revenue_usd is missing or differs from the runtime reference beyond its declared tolerance."
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "A new annotation batch adds 40 Exact judgments for US train queries (cloned from existing E rows, new example_ids).",
+ "sql": [
+  "INSERT INTO search_query_amazon_query_product SELECT * REPLACE (CAST(CAST(example_id AS BIGINT) + 3000000 AS VARCHAR) AS example_id) FROM search_query_amazon_query_product WHERE esci_label = 'E' AND product_locale = 'us' AND split = 'train' ORDER BY CAST(example_id AS BIGINT) LIMIT 40"
+ ]
+}

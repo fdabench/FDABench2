@@ -1,0 +1,47 @@
+{
+ "task_id": "us_mortgage.g11r_06",
+ "title": "Partition 2022 staging records",
+ "type": "analyze",
+ "persona_context": "You are a mortgage analytics manager preparing an auditable business review.",
+ "question": "For the 2022 filing year in the origination staging feed, quantify rows carrying a tract-year context, rows carrying enterprise and filing-year context, rows with neither marker, and the total staging rows so reporting can reconcile this period.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "tract_context_rows": {
+     "type": "number",
+     "desc": "Rows with tract context in the origination staging population filed in 2022.",
+     "critical": true,
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "enterprise_context_rows": {
+     "type": "number",
+     "desc": "Rows with enterprise and filing-year context in the origination staging population filed in 2022.",
+     "critical": true,
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unmarked_rows": {
+     "type": "number",
+     "desc": "Rows with neither context in the origination staging population filed in 2022.",
+     "critical": true,
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "staging_rows": {
+     "type": "number",
+     "desc": "Total rows in the origination staging population filed in 2022.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

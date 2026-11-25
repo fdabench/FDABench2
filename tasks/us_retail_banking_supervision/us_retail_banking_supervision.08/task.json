@@ -1,0 +1,91 @@
+{
+ "task_id": "us_retail_banking_supervision.08",
+ "title": "Validate FDIC metric nulls and zeroes",
+ "type": "quality",
+ "question": "Before finance signs the quarterly KPI pack, prepare a data-quality summary for net income, return on equity, and staffing in the FDIC information. Cover unavailable values, reported zeroes, numeric coverage, and the denominator recommendation for downstream rates.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/fdic_metric_quality.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "source_rows": {
+     "type": "integer",
+     "desc": "Records in the quarterly bank financial information.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "numeric_denominators": {
+     "type": "object",
+     "desc": "Reported-value counts for net income, return on equity, and staffing.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "denominator_rule": {
+     "type": "string",
+     "desc": "Recommended treatment of unavailable observations when forming a denominator.",
+     "unit": "classification",
+     "rounding": "none",
+     "allowed_values": [
+      "Observed-value denominator",
+      "Zero-included denominator"
+     ]
+    },
+    "measure_one_unavailable_rows": {
+     "type": "integer",
+     "desc": "Records with unavailable net income.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "measure_one_zero_rows": {
+     "type": "integer",
+     "desc": "Records reporting zero net income.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "measure_two_unavailable_rows": {
+     "type": "integer",
+     "desc": "Records with unavailable return on equity.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "measure_two_zero_rows": {
+     "type": "integer",
+     "desc": "Records reporting zero return on equity.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "measure_three_unavailable_rows": {
+     "type": "integer",
+     "desc": "Records with unavailable staffing levels.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "measure_three_zero_rows": {
+     "type": "integer",
+     "desc": "Records reporting zero staffing.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 16,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

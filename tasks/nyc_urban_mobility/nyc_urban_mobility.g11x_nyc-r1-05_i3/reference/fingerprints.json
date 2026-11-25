@@ -1,0 +1,70 @@
+{
+  "category_count": {
+    "context": "payment outcomes after retaining code zero",
+    "correct": 5,
+    "naive": 4,
+    "tol": 0
+  },
+  "flex_fare_trips": {
+    "context": "payment code mapping",
+    "correct": 132175,
+    "naive": 0,
+    "tol": 0
+  },
+  "non_credit_trips": {
+    "context": "separate non-credit outcomes",
+    "correct": 101603,
+    "naive": 233778,
+    "tol": 0
+  },
+  "payment_outcomes": {
+    "context": "source payment-code order",
+    "correct": [
+      {
+        "outcome": "Flex Fare",
+        "trip_count": 132175
+      },
+      {
+        "outcome": "Credit card",
+        "trip_count": 600616
+      },
+      {
+        "outcome": "Cash",
+        "trip_count": 86528
+      },
+      {
+        "outcome": "No charge",
+        "trip_count": 9280
+      },
+      {
+        "outcome": "Dispute",
+        "trip_count": 5795
+      }
+    ],
+    "naive": [
+      {
+        "outcome": "Credit card",
+        "trip_count": 600616
+      },
+      {
+        "outcome": "Cash",
+        "trip_count": 86528
+      },
+      {
+        "outcome": "No charge",
+        "trip_count": 9280
+      },
+      {
+        "outcome": "Dispute",
+        "trip_count": 5795
+      }
+    ],
+    "tol": 0
+  },
+  "total_trips": {
+    "context": "complete yellow file/vendor slice",
+    "correct": 834394,
+    "naive": 702219,
+    "tol": 0
+  }
+}

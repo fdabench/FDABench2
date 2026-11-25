@@ -1,0 +1,36 @@
+{
+ "case": "us_power_sector__eia923_fuel_mmbtu_units",
+ "questions": [
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What was the average annual total fuel consumption per plant in 2024 across Tennessee Valley Authority plants located in Mississippi?",
+   "gold": "SELECT\n  SUM(CAST(f.total_fuel_consumption_mmbtu AS DOUBLE)) / COUNT(DISTINCT f.plant_id_eia) AS avg_plant_fuel_consumption\nFROM fact_eia923_fuel_consumption f\nJOIN dim_plant_yearly p\n  ON f.plant_id_eia = p.\"Plant Code\"\n AND f.report_year = p.report_year\nWHERE p.\"Utility Name\" = 'Tennessee Valley Authority'\n  AND p.\"State\" = 'MS'\n  AND f.report_year = 2024",
+   "gold_base": 23890335.333333332,
+   "naive": "SELECT\n  SUM(CAST(f.fuel_consumed_units AS DOUBLE)) / COUNT(DISTINCT f.plant_id_eia) AS avg_plant_fuel_consumption\nFROM fact_eia923_fuel_consumption f\nJOIN dim_plant_yearly p\n  ON f.plant_id_eia = p.\"Plant Code\"\n AND f.report_year = p.report_year\nWHERE p.\"Utility Name\" = 'Tennessee Valley Authority'\n  AND p.\"State\" = 'MS'\n  AND f.report_year = 2024",
+   "naive_reason": "The analyst averages the sum of `fuel_consumed_units` instead of `total_fuel_consumption_mmbtu`. In the current 2024 data for Tennessee Valley Authority's 6 Mississippi plants, distillate fuel oil consumption is 0 barrels and every active natural gas row happens to report an average heat content of exactly 1 MMBtu/Mcf, so summing physical units accidentally yields the same number as summing MMBtu.",
+   "naive_base": 23890335.333333332,
+   "heldout": {
+    "description": "Late 2024 EIA-923 filings arrive reporting distillate fuel oil consumption in barrels at Tennessee Valley Authority's Meridian plant in Mississippi.",
+    "sql": [
+     "INSERT INTO fact_eia923_fuel_consumption SELECT * REPLACE ('250' AS fuel_consumed_units, '5.75' AS fuel_mmbtu_per_unit, '1438' AS total_fuel_consumption_mmbtu, '1438' AS elec_fuel_consumption_mmbtu, '250' AS fuel_consumed_for_electricity_units) FROM fact_eia923_fuel_consumption WHERE plant_id_eia = '7719' AND report_year = 2024 AND energy_source_code = 'DFO' LIMIT 2"
+    ]
+   },
+   "gold_held": 23890814.666666668,
+   "naive_held": 23890418.666666668
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "How many physical units (short tons) of subbituminous coal (energy source code SUB) were consumed across all plants in North Dakota in 2023?",
+   "gold": "SELECT\n  SUM(CAST(fuel_consumed_units AS DOUBLE)) AS total_short_tons\nFROM fact_eia923_fuel_consumption\nWHERE report_year = 2023\n  AND \"Plant State\" = 'ND'\n  AND energy_source_code = 'SUB'",
+   "gold_base": 283665.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

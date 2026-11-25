@@ -1,0 +1,111 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "supported_rides",
+   "expected": 153556,
+   "atol": 0.5,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "supported_miles",
+   "expected": 2398042.22,
+   "atol": 0.005,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "supported_charges_usd",
+   "expected": 11819983.42,
+   "atol": 0.005,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "charge_per_ride_usd",
+   "expected": 76.975067,
+   "atol": 5e-07,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r2-04_t2.naive_supported_rides",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "supported_rides",
+    "value": 226869,
+    "atol": 0.1
+   },
+   "fingerprint_ref": "supported_rides",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r2-04_t2.naive_supported_miles",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "supported_miles",
+    "value": 3558612.36,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "supported_miles",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r2-04_t2.naive_supported_charges_usd",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "supported_charges_usd",
+    "value": 17480507.14,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "supported_charges_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r2-04_t2.naive_charge_per_ride_usd",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "charge_per_ride_usd",
+    "value": 77.051105,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "charge_per_ride_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "supported_rides": 153556,
+   "supported_miles": 2398042.22,
+   "supported_charges_usd": 11819983.42,
+   "charge_per_ride_usd": 76.975067
+  },
+  "program": "reference/gold.py"
+ }
+}

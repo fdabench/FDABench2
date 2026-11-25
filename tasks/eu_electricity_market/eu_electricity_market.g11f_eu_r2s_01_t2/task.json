@@ -1,0 +1,47 @@
+{
+ "task_id": "eu_electricity_market.g11f_eu_r2s_01_t2",
+ "title": "Dutch and Italian storage comparison",
+ "type": "analyze",
+ "question": "The storage strategy team is comparing the Netherlands and Italy in 2023 using Eurostat’s natural-gas balances. Which market added more gas to inventory? Show the Netherlands’ addition minus Italy’s in GWh, the ratio of the larger addition to the smaller, and their combined net addition.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "larger_addition_market": {
+     "type": "enum",
+     "desc": "The market with the larger net addition to inventory.",
+     "critical": true,
+     "allowed_values": [
+      "Netherlands",
+      "Italy"
+     ]
+    },
+    "netherlands_minus_italy_gwh": {
+     "type": "number",
+     "desc": "The difference between the Dutch and Italian inventory additions.",
+     "critical": false,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "larger_to_smaller_ratio": {
+     "type": "number",
+     "desc": "The larger inventory addition relative to the smaller.",
+     "critical": false,
+     "unit": "ratio",
+     "rounding": "6 decimals"
+    },
+    "combined_addition_gwh": {
+     "type": "number",
+     "desc": "The combined net addition to the two markets’ inventories.",
+     "critical": false,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "task_id": "us_mortgage.g11q_mtg_rev_01_n2",
+ "title": "Profile Suffolk in the current LMI release",
+ "type": "analyze",
+ "persona_context": "You are a mortgage portfolio analyst preparing a county outreach allocation brief.",
+ "question": "The county outreach lead needs a current Suffolk profile for the 2025 allocation brief. Report the resident total, distinct tract coverage, average residents per tract, and the number of tracts below the $50,000 income planning threshold so the team can size local review capacity.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "tract_count": {
+     "type": "number",
+     "desc": "Distinct Suffolk tracts in the current release.",
+     "unit": "tracts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "resident_population": {
+     "type": "number",
+     "desc": "Residents represented in Suffolk in the current release.",
+     "unit": "residents",
+     "rounding": "integer",
+     "critical": true
+    },
+    "average_residents_per_tract": {
+     "type": "number",
+     "desc": "Average residents per Suffolk tract.",
+     "unit": "residents per tract",
+     "rounding": "4 decimal places"
+    },
+    "low_income_tracts": {
+     "type": "number",
+     "desc": "Suffolk tracts below the $50,000 income planning threshold.",
+     "unit": "tracts",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

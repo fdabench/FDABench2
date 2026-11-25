@@ -1,0 +1,21 @@
+{
+ "case_id": "us_power_sector__eia923_receipts_ng_mcf",
+ "space": "us_power_sector",
+ "def_id": "us_power_sector.doc.eia923_receipts_ng_mcf",
+ "rule": "EIA-923 natural-gas receipt quantities are reported in thousands of cubic feet (Mcf), so cubic-foot volumes equal QUANTITY times 1,000.",
+ "quote": "Natural gas and hydrogen: thousands of cubic feet (Mcf)",
+ "doc_path": "output/documents/regulation/eia_form_instructions/raw/eia923_instructions_2024.pdf",
+ "db": "${DATA_ROOT}/us_power_sector/output/duckdb/us_power_sector.duckdb",
+ "tables": [
+  "fact_eia923_fuel_receipts"
+ ],
+ "key_cols": [
+  "year",
+  "plant_state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "QUANTITY has no unit suffix and mixes units across fuels (tons, barrels, Mcf); an analyst asked for cubic feet who does not consult the EIA-923 instructions will report Mcf as cubic feet and be off by a factor of 1,000."
+ },
+ "definition": "EIA-923 natural-gas receipt quantities are reported in thousands of cubic feet (Mcf), not individual cubic feet."
+}

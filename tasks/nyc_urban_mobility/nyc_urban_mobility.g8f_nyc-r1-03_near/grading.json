@@ -1,0 +1,237 @@
+{
+ "det": [
+  {
+   "field": "accessible_share_pct",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 10.256115,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "accessible_trip_rows",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 509236,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "accessible_without_request_rows",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 490962,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "mean_driver_pay",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 20.433561,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "requested_trip_rows",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 18274,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "total_trip_rows",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 4965194,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "wav_cells",
+   "critical": true,
+   "check": "field_equals",
+   "expected": [
+    {
+     "trip_count": 4455958,
+     "wav_match_flag": "N",
+     "wav_request_flag": "N"
+    },
+    {
+     "trip_count": 490962,
+     "wav_match_flag": "Y",
+     "wav_request_flag": "N"
+    },
+    {
+     "trip_count": 18274,
+     "wav_match_flag": "Y",
+     "wav_request_flag": "Y"
+    }
+   ]
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-03_near.naive_accessible_share_pct",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "accessible_share_pct",
+    "value": 0.368042,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "accessible_share_pct",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-03_near.naive_accessible_trip_rows",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "accessible_trip_rows",
+    "value": 18274,
+    "atol": 0
+   },
+   "fingerprint_ref": "accessible_trip_rows",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-03_near.naive_accessible_without_request_rows",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "accessible_without_request_rows",
+    "value": 0,
+    "atol": 0
+   },
+   "fingerprint_ref": "accessible_without_request_rows",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-03_near.naive_mean_driver_pay",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "mean_driver_pay",
+    "value": 0.0,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "mean_driver_pay",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-03_near.naive_requested_trip_rows",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "requested_trip_rows",
+    "value": 509236,
+    "atol": 0
+   },
+   "fingerprint_ref": "requested_trip_rows",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-03_near.naive_total_trip_rows",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "total_trip_rows",
+    "value": 509236,
+    "atol": 0
+   },
+   "fingerprint_ref": "total_trip_rows",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "accessible_share_pct": 10.256115,
+   "accessible_trip_rows": 509236,
+   "accessible_without_request_rows": 490962,
+   "mean_driver_pay": 20.433561,
+   "requested_trip_rows": 18274,
+   "total_trip_rows": 4965194,
+   "wav_cells": [
+    {
+     "trip_count": 4455958,
+     "wav_match_flag": "N",
+     "wav_request_flag": "N"
+    },
+    {
+     "trip_count": 490962,
+     "wav_match_flag": "Y",
+     "wav_request_flag": "N"
+    },
+    {
+     "trip_count": 18274,
+     "wav_match_flag": "Y",
+     "wav_request_flag": "Y"
+    }
+   ]
+  },
+  "cross_check": "agree:independent reconciliation",
+  "fingerprints": {
+   "accessible_share_pct": {
+    "context": "percent",
+    "correct": 10.256115,
+    "naive": 0.368042,
+    "tol": 1e-06
+   },
+   "accessible_trip_rows": {
+    "context": "completed accessible trips",
+    "correct": 509236,
+    "naive": 18274,
+    "tol": 0
+   },
+   "accessible_without_request_rows": {
+    "context": "request/delivery contingency",
+    "correct": 490962,
+    "naive": 0,
+    "tol": 0
+   },
+   "mean_driver_pay": {
+    "context": "net driver compensation",
+    "correct": 20.433561,
+    "naive": 0.0,
+    "tol": 1e-06
+   },
+   "requested_trip_rows": {
+    "context": "advance requests",
+    "correct": 18274,
+    "naive": 509236,
+    "tol": 0
+   },
+   "total_trip_rows": {
+    "context": "all selected trips",
+    "correct": 4965194,
+    "naive": 509236,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

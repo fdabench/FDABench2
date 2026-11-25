@@ -1,0 +1,21 @@
+{
+ "case_id": "ofac_sanctions__consolidated_list_scope",
+ "space": "ofac_sanctions",
+ "def_id": "ofac_sanctions.doc.consolidated_list_scope",
+ "rule": "The Consolidated Sanctions List population includes every non-SDN list family in the consolidated files (SSI, PLC, CMIC, menu-based and the generic CONSOLIDATED code), not only rows with list_code 'CONSOLIDATED'.",
+ "quote": "Included in the Consolidated Sanctions List Data Files:",
+ "doc_path": "output/documents/methodology/ofac_sdn_data_spec/raw/consolidated_list_data_format.html",
+ "doc_url": "https://web.archive.org/web/20230401200929id_/https://ofac.treasury.gov/consolidated-sanctions-list-non-sdn-lists",
+ "db": "${DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb",
+ "tables": [
+  "fact_consolidated_entity"
+ ],
+ "key_cols": [
+  "entity_type"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The consolidated table mixes several named non-SDN list families under different list_code values, one of which is literally 'CONSOLIDATED'; an analyst sizing the consolidated-list population can easily filter to that code and undercount by ~63%, which changes compliance screening denominators."
+ },
+ "definition": "The Consolidated Sanctions List data files encompass the named non-SDN list families rather than only rows labeled CONSOLIDATED."
+}

@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "field": "latest_release_date",
+   "check": "exact",
+   "expected": "2026-04-01",
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "release_count",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "latest_release_rows",
+   "check": "numeric_tolerance",
+   "expected": 12,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "latest_release_total",
+   "check": "numeric_tolerance",
+   "expected": 162166.2,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "first_release_total",
+   "check": "numeric_tolerance",
+   "expected": 161716.2,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_17.trap.all_snapshots",
+   "kind": "naive",
+   "tag": "all_release_snapshots",
+   "detect": {
+    "field": "latest_release_total",
+    "value": 972097.2
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "latest_release_date": "2026-04-01",
+   "release_count": 6,
+   "latest_release_rows": 12,
+   "latest_release_total": 162166.2,
+   "first_release_total": 161716.2
+  },
+  "fingerprints": {
+   "latest_release_date": {
+    "correct": "2026-04-01",
+    "naive": null,
+    "tol": 0
+   },
+   "release_count": {
+    "correct": 6,
+    "naive": null,
+    "tol": 0
+   },
+   "latest_release_rows": {
+    "correct": 12,
+    "naive": null,
+    "tol": 0
+   },
+   "latest_release_total": {
+    "correct": 162166.2,
+    "naive": 972097.2,
+    "tol": 0
+   },
+   "first_release_total": {
+    "correct": 161716.2,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

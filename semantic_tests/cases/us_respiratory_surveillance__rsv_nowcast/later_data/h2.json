@@ -1,0 +1,6 @@
+{
+ "description": "A US Overall Observed rate for MMWR 2026 week 16 is loaded before any Nowcast is produced for it (cloned from week 12 with rate 1.4, a value already in the column). With no Estimated row, both gold and the Observed-only analysis add it once.",
+ "sql": [
+  "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('16' AS mmwr_week, '1.4' AS weekly_rate) FROM fact_hospitalization_weekly WHERE source_id = 'cdc_resp_net_rsv' AND state_code = 'US' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND rate_type = 'Observed' AND mmwr_year = 2026 AND mmwr_week = '12' LIMIT 1"
+ ]
+}

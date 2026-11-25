@@ -1,0 +1,50 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_13",
+ "title": "National drought severity snapshot",
+ "type": "analyze",
+ "persona_context": "US agriculture commodities analytics desk analyst preparing a weekly risk briefing.",
+ "question": "Please audit the national drought snapshot for the agricultural desk on 7 January 2025. Quantify jurisdictions covered and summarize drought-share readings by reported severity level for the weekly briefing.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "jurisdiction_count": {
+     "type": "integer",
+     "desc": "Number of state, district, and territory jurisdictions represented in the snapshot.",
+     "unit": "jurisdictions"
+    },
+    "snapshot_date": {
+     "type": "string",
+     "desc": "Date of the drought map snapshot used for this briefing."
+    },
+    "average_level_one_share": {
+     "type": "number",
+     "desc": "Average reported share at severity level one, in percentage points.",
+     "unit": "percentage points",
+     "rounding": "2 decimal places"
+    },
+    "average_level_two_share": {
+     "type": "number",
+     "desc": "Average reported share at severity level two, in percentage points.",
+     "unit": "percentage points",
+     "rounding": "2 decimal places"
+    },
+    "average_level_four_share": {
+     "type": "number",
+     "desc": "Average reported share at severity level four, in percentage points.",
+     "unit": "percentage points",
+     "rounding": "2 decimal places"
+    },
+    "peak_level_one_share": {
+     "type": "number",
+     "desc": "Highest reported share at severity level one for the snapshot, in percentage points.",
+     "unit": "percentage points",
+     "rounding": "2 decimal places"
+    }
+   }
+  }
+ }
+}

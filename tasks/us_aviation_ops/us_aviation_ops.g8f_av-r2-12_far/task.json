@@ -1,0 +1,87 @@
+{
+ "task_id": "us_aviation_ops.g8f_av-r2-12_far",
+ "title": "Airport-linked arrival exception report",
+ "type": "report",
+ "persona_context": "You are an airline performance analyst preparing an airport-linked arrival exception report.",
+ "question": "The airline performance team is deciding whether its 2024 irregular-arrival exception brief is publishable. Reconcile the 2024 arrival delays with timing-field coverage and the airport reference, show the punctual and late populations with their mean, and explain which arrival measure the brief uses.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "flight_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of all 2024 BTS flight rows, measured in rows and reported as an integer."
+    },
+    "arrival_delay_observed_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of 2024 flight rows with an observed arrival delay, measured in rows and reported as an integer."
+    },
+    "punctual_arrival_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of 2024 flight rows in the punctual population, measured in rows and reported as an integer."
+    },
+    "late_arrival_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of 2024 flight rows in the late population, measured in rows and reported as an integer."
+    },
+    "arrival_delay_mean_minutes": {
+     "type": "number",
+     "unit": "minutes",
+     "rounding": "4 decimals",
+     "desc": "Mean observed arrival delay among 2024 flight rows with an observation, measured in minutes and reported to 4 decimal places."
+    },
+    "arrival_timestamp_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of 2024 flight rows containing an arrival timestamp, measured in rows and reported as an integer."
+    },
+    "scheduled_arrival_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Count of 2024 flight rows containing a scheduled arrival time, measured in rows and reported as an integer."
+    },
+    "airport_context_rows": {
+     "type": "number",
+     "unit": "airports",
+     "rounding": "integer",
+     "desc": "Count of rows in the airport context associated with this report, measured in airports and reported as an integer."
+    },
+    "arrival_basis": {
+     "type": "string",
+     "unit": "classification",
+     "rounding": "none",
+     "desc": "Arrival measure used for the report; choose one of the listed options.",
+     "allowed_values": [
+      "Gate-based arrival",
+      "Touchdown-based arrival"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 29
+  },
+  "efficiency": {
+   "max_tool_calls": 21
+  },
+  "capped": {
+   "max_tool_calls": 21
+  }
+ }
+}

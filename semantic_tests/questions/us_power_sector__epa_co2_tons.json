@@ -1,0 +1,41 @@
+{
+ "case": "us_power_sector__epa_co2_tons",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In Delaware (state 'DE') during reporting year 2024, how many distinct plants (by EIA plant ID) in CEMS hourly emissions reported more than 220,000 tons of total CO2 emissions?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT plant_id_eia\n    FROM fact_cems_hourly_emissions\n    WHERE state = 'DE' AND year = 2024\n    GROUP BY plant_id_eia\n    HAVING SUM(co2_mass_tons) > 220000\n)",
+   "gold_base": 4.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT plant_id_eia\n    FROM fact_cems_hourly_emissions\n    WHERE state = 'DE' AND year = 2024\n    GROUP BY plant_id_eia\n    HAVING SUM(co2_mass_tons) * 0.90718474 > 220000\n)",
+   "naive_reason": "An analyst who does not know the business rule assumes standard carbon accounting reports CO2 totals in metric tonnes and converts CEMS `co2_mass_tons` from US short tons to metric tonnes (multiplying by 0.90718474), which causes Indian River Generating Station (229,804 short tons vs. 208,475 metric tonnes) to fall below the 220,000 threshold.",
+   "naive_base": 3.0,
+   "heldout": {
+    "description": "Late CEMS hourly emissions filings arrive for Delaware plants in 2024.",
+    "sql": [
+     "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE (600.0 AS co2_mass_tons, operating_datetime_utc + INTERVAL '1000 days' AS operating_datetime_utc) FROM fact_cems_hourly_emissions WHERE state = 'DE' AND year = 2024 AND plant_id_eia = 52193 AND co2_mass_tons IS NOT NULL LIMIT 100"
+    ]
+   },
+   "gold_held": 5.0,
+   "naive_held": 3.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For Delaware (state 'DE') in CEMS hourly emissions, what was the year-over-year change in total CO2 emissions (in tons) from 2023 to 2024 (i.e., 2024 total minus 2023 total)?",
+   "gold": "SELECT\n    SUM(CASE WHEN year = 2024 THEN co2_mass_tons ELSE 0 END)\n    - SUM(CASE WHEN year = 2023 THEN co2_mass_tons ELSE 0 END) AS yoy_co2_change\nFROM fact_cems_hourly_emissions\nWHERE state = 'DE' AND year IN (2023, 2024)",
+   "gold_base": 229347.69600000745,
+   "naive": "SELECT\n    (SUM(CASE WHEN year = 2024 THEN co2_mass_tons ELSE 0 END)\n    - SUM(CASE WHEN year = 2023 THEN co2_mass_tons ELSE 0 END)) * 0.90718474 AS yoy_co2_change\nFROM fact_cems_hourly_emissions\nWHERE state = 'DE' AND year IN (2023, 2024)",
+   "naive_reason": "Without knowing that CEMS CO2 totals are reported directly in US short tons as filed under EPA Part 75 without conversion, an analyst converts the US short ton figures to metric tonnes using the 0.90718474 conversion factor.",
+   "naive_base": 208060.72996536453,
+   "heldout": {
+    "description": "Additional 2024 hourly CEMS records are loaded for Delaware.",
+    "sql": [
+     "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE (operating_datetime_utc + INTERVAL '1000 days' AS operating_datetime_utc) FROM fact_cems_hourly_emissions WHERE state = 'DE' AND year = 2024 AND co2_mass_tons IS NOT NULL LIMIT 10"
+    ]
+   },
+   "gold_held": 229439.484000006,
+   "naive_held": 208143.99863827665
+  }
+ ]
+}

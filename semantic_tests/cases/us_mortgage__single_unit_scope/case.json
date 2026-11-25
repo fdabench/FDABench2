@@ -1,0 +1,21 @@
+{
+ "case_id": "us_mortgage__single_unit_scope",
+ "space": "us_mortgage",
+ "def_id": "us_mortgage.doc.single_unit_scope",
+ "rule": "The one-unit property segment includes only applications whose property has total_units = '1'; two-, three- and four-unit properties are separate categories and are excluded.",
+ "quote": "The number of individual dwelling units related to the property securing the covered loan or, in the case of an application, proposed to secure the covered loan",
+ "doc_path": "output/documents/methodology/mortgage_data_methodology/raw/hmda_lar_data_fields.html",
+ "db": "${DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",
+ "tables": [
+  "fact_hmda_applications",
+  "dim_property"
+ ],
+ "key_cols": [
+  "activity_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "HMDA codes total_units as distinct categories (1, 2, 3, 4, 5-24, ...); the one-unit segment is code 1 only. Analysts commonly apply the 1-4-unit single-family convention, inflating counts by ~12%, which changes every one-unit segment metric."
+ },
+ "definition": "The one-unit property segment is total_units = 1; HMDA reports 2–4 units as distinct multifamily categories."
+}

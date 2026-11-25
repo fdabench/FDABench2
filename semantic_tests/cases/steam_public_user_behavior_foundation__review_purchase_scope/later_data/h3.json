@@ -1,0 +1,7 @@
+{
+ "description": "Late capture adds 20 May-2026 reviews for Counter-Strike 2 (730) re-attributed as non-Steam purchases received for free, plus 5 paid reviews for 1938090; new review ids.",
+ "sql": [
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(recommendationid AS BIGINT) + 3 AS VARCHAR) AS recommendationid, 'False' AS steam_purchase, 'True' AS received_for_free) FROM fact_steam_review t0 WHERE CAST(CAST(t0.recommendationid AS BIGINT) + 3 AS VARCHAR) NOT IN (SELECT recommendationid FROM fact_steam_review) AND steam_appid = '730' AND review_created_month = '2026-05' ORDER BY recommendationid LIMIT 20",
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(recommendationid AS BIGINT) + 3 AS VARCHAR) AS recommendationid) FROM fact_steam_review t0 WHERE CAST(CAST(t0.recommendationid AS BIGINT) + 3 AS VARCHAR) NOT IN (SELECT recommendationid FROM fact_steam_review) AND steam_appid = '1938090' AND review_created_month = '2026-05' AND steam_purchase = 'True' ORDER BY recommendationid LIMIT 5"
+ ]
+}

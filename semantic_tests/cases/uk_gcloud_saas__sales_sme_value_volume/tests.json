@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_gcloud_sales_pre2019",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_gcloud_sales_pre2019\" VALUES ('2016-02', '2016-02-01', 'FIVIUM LTD', 'Department for Business, Innovation & Skills', 'g-cloud-6', 'G-Cloud 6', 'Central Government', 'Software as a Service', 20893.33, '£20,893.33', 'Micro', 'TBC', 'Feb-16', 'output/datasets/_collected/fact_gcloud_sales_pre2019/raw/fact_gcloud_sales_pre2019.csv')"
+  ],
+  "expected_diff": {
+   "2016": [
+    0.4880343534560841,
+    0.4880221886879975
+   ],
+   "ALL": [
+    0.4518510258757249,
+    0.4518487093402004
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_gcloud_sales_pre2019",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_gcloud_sales_pre2019\" VALUES ('2016-02', '2016-02-01', 'FIVIUM LTD', 'Department for Business, Innovation & Skills', 'g-cloud-6', 'G-Cloud 6', 'Central Government', 'Software as a Service', 20893.33, '£20,893.33', 'Micro', 'Large', 'Feb-16', 'output/datasets/_collected/fact_gcloud_sales_pre2019/raw/fact_gcloud_sales_pre2019.csv')"
+  ],
+  "expected_diff": {
+   "2016": [
+    0.4880343534560841,
+    0.4880221886879975
+   ],
+   "ALL": [
+    0.4518510258757249,
+    0.4518487093402004
+   ]
+  }
+ }
+]

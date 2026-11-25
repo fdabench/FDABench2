@@ -1,0 +1,47 @@
+{
+ "task_id": "us_mortgage.g11r_05",
+ "title": "Partition 2021 staging records",
+ "type": "analyze",
+ "persona_context": "You are a mortgage analytics manager preparing an auditable business review.",
+ "question": "For the origination staging feed's population of records filed in 2021, quantify rows with tract context, rows with enterprise and filing-year context, rows with neither context, and the total rows so the 2021 reconciliation is complete.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "tract_context_rows": {
+     "type": "number",
+     "desc": "Rows with tract context in the origination staging population filed in 2021.",
+     "critical": true,
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "enterprise_context_rows": {
+     "type": "number",
+     "desc": "Rows with enterprise and filing-year context in the origination staging population filed in 2021.",
+     "critical": true,
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unmarked_rows": {
+     "type": "number",
+     "desc": "Rows with neither context in the origination staging population filed in 2021.",
+     "critical": true,
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "staging_rows": {
+     "type": "number",
+     "desc": "Total rows in the origination staging population filed in 2021.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

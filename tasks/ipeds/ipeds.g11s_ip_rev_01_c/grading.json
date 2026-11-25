@@ -1,0 +1,122 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "r1_institutions",
+   "expected": 187,
+   "critical": true,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "r2_institutions",
+   "expected": 139,
+   "critical": true,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "public_r1",
+   "expected": 135,
+   "critical": false,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "private_nonprofit_r1",
+   "expected": 52,
+   "critical": false,
+   "atol": 0.1,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.g11s_ip_rev_01_c.other_classification.r1_institutions",
+   "kind": "naive",
+   "tag": "classification_baseline",
+   "detect": {
+    "field": "r1_institutions",
+    "value": 146,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ipeds.g11s_ip_rev_01_c.other_classification.r2_institutions",
+   "kind": "naive",
+   "tag": "classification_baseline",
+   "detect": {
+    "field": "r2_institutions",
+    "value": 133,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ipeds.g11s_ip_rev_01_c.other_classification.public_r1",
+   "kind": "naive",
+   "tag": "classification_baseline",
+   "detect": {
+    "field": "public_r1",
+    "value": 107,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ipeds.g11s_ip_rev_01_c.other_classification.private_nonprofit_r1",
+   "kind": "naive",
+   "tag": "classification_baseline",
+   "detect": {
+    "field": "private_nonprofit_r1",
+    "value": 39,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "r1_institutions": 187,
+   "r2_institutions": 139,
+   "public_r1": 135,
+   "private_nonprofit_r1": 52
+  },
+  "fingerprints": {
+   "r1_institutions": {
+    "field": "r1_institutions",
+    "correct": 187,
+    "naive": 146,
+    "tol": 0.1,
+    "context": "Carnegie research census under the other classification baseline"
+   },
+   "r2_institutions": {
+    "field": "r2_institutions",
+    "correct": 139,
+    "naive": 133,
+    "tol": 0.1,
+    "context": "Carnegie research census under the other classification baseline"
+   },
+   "public_r1": {
+    "field": "public_r1",
+    "correct": 135,
+    "naive": 107,
+    "tol": 0.1,
+    "context": "Carnegie research census under the other classification baseline"
+   },
+   "private_nonprofit_r1": {
+    "field": "private_nonprofit_r1",
+    "correct": 52,
+    "naive": 39,
+    "tol": 0.1,
+    "context": "Carnegie research census under the other classification baseline"
+   }
+  },
+  "cross_check": "Both classification baselines are computed at runtime over the same directory rows; category codes and control codes are decoded from the directory dictionary.",
+  "program": "reference/gold.py"
+ }
+}

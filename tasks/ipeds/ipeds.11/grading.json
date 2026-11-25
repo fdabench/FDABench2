@@ -1,0 +1,142 @@
+{
+ "det": [
+  {
+   "field": "jurisdiction_scope",
+   "check": "list_exact",
+   "expected": [
+    "50 states",
+    "District of Columbia",
+    "Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)"
+   ],
+   "critical": true
+  },
+  {
+   "field": "scope_complete",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "covered_jurisdiction_codes",
+   "check": "numeric_tolerance",
+   "expected": 59,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "other_jurisdiction_count",
+   "check": "numeric_tolerance",
+   "expected": 8,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "scope_group_count",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "dim_state_duplicate_rows",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.state_only_national_scope",
+   "ku_id": "ipeds.doc.state_scope_cost",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "jurisdiction_scope",
+    "value": [
+     "50 states",
+     "District of Columbia"
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "scope_statement",
+    "weight": 0.6,
+    "desc": "The methods note states the complete national jurisdiction scope using the three labels in jurisdiction_scope.",
+    "anchors": {
+     "1.0": "Explicitly names 50 states, District of Columbia, and Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI), and says all three are included.",
+     "0.5": "Names the states and DC and acknowledges additional jurisdictions but does not identify the eight-jurisdiction group exactly.",
+     "0.0": "Lists only states/DC or gives no checkable population scope."
+    }
+   },
+   {
+    "id": "methodology_rationale",
+    "weight": 0.4,
+    "desc": "The methods note explains why the scope is complete and distinguishes covered jurisdictions from the service-school pseudo-region.",
+    "anchors": {
+     "1.0": "Explains the 50+DC+other partition and states that U.S. Service schools is a BEA pseudo-region, not an additional jurisdiction group.",
+     "0.5": "Provides a general completeness rationale but omits the pseudo-region distinction or the partition arithmetic.",
+     "0.0": "Provides no rationale or treats the pseudo-region as a fourth jurisdiction."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "covered_jurisdiction_codes": 59,
+   "dim_state_duplicate_rows": 6,
+   "jurisdiction_scope": [
+    "50 states",
+    "District of Columbia",
+    "Other U.S. jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI)"
+   ],
+   "other_jurisdiction_count": 8,
+   "scope_complete": true,
+   "scope_group_count": 3
+  },
+  "cross_check": "agree:distinct state-code crosswalk and independent Python FIPS classification",
+  "fingerprints": {
+   "covered_jurisdiction_codes": {
+    "context": "jurisdictions",
+    "correct": 59,
+    "naive": 51,
+    "tol": 0
+   },
+   "dim_state_duplicate_rows": {
+    "context": "duplicate rows",
+    "correct": 6,
+    "naive": null,
+    "tol": 0
+   },
+   "other_jurisdiction_count": {
+    "context": "jurisdictions",
+    "correct": 8,
+    "naive": 0,
+    "tol": 0
+   },
+   "scope_group_count": {
+    "context": "groups",
+    "correct": 3,
+    "naive": 2,
+    "tol": 0
+   },
+   "state_jurisdiction_count": {
+    "context": "jurisdictions",
+    "correct": 50,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

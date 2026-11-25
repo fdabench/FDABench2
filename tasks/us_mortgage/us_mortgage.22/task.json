@@ -1,0 +1,55 @@
+{
+ "task_id": "us_mortgage.22",
+ "title": "Report complaint entities",
+ "type": "report",
+ "persona_context": "You are a customer-care analyst reconciling mortgage complaint volume for a 2015–2026 management report.",
+ "question": "Customer care is reconciling the mortgage complaint dashboard for 2015–2026. Provide the case volume the management report should use and briefly explain how that number is defined.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/complaint_volume_report.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "complaint_entities": {
+     "type": "number",
+     "desc": "Distinct identified mortgage complaint cases in the 2015–2026 reporting period.",
+     "unit": "complaints",
+     "rounding": "integer"
+    },
+    "dated_intake_rows": {
+     "type": "number",
+     "desc": "Complaint intake records received during the reporting period, before case reconciliation.",
+     "rounding": "integer"
+    },
+    "repeated_case_rows": {
+     "type": "number",
+     "desc": "Additional dated intake records attached to cases already represented in the reporting period.",
+     "rounding": "integer"
+    },
+    "unassigned_date_rows": {
+     "type": "number",
+     "desc": "Records in the complaint feed that cannot be assigned to the reporting period because the receipt date is unavailable.",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 44,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

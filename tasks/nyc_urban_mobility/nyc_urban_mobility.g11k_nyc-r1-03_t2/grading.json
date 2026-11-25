@@ -1,0 +1,111 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "earnings_usd",
+   "expected": 117243681.92,
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "earnings_per_ride_usd",
+   "expected": 20.718861,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "gratuity_share_pct",
+   "expected": 5.878232,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "bonus_budget_usd",
+   "expected": 5517591.33,
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-03_t2.naive_earnings_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "earnings_usd",
+    "value": 147552522.78,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "earnings_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-03_t2.naive_earnings_per_ride_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "earnings_per_ride_usd",
+    "value": 26.074925,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "earnings_per_ride_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-03_t2.naive_gratuity_share_pct",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "gratuity_share_pct",
+    "value": 4.670781,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "gratuity_share_pct",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11k_nyc-r1-03_t2.naive_bonus_budget_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "bonus_budget_usd",
+    "value": 7033033.37,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "bonus_budget_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "earnings_usd": 117243681.92,
+   "earnings_per_ride_usd": 20.718861,
+   "gratuity_share_pct": 5.878232,
+   "bonus_budget_usd": 5517591.33
+  },
+  "program": "reference/gold.py"
+ }
+}

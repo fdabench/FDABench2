@@ -1,0 +1,62 @@
+{
+ "task_id": "us_respiratory_surveillance.04",
+ "title": "Reconcile RSV-NET participation and facts",
+ "type": "audit",
+ "persona_context": "You are the surveillance data auditor validating a state-coverage request for program managers.",
+ "question": "A manager wants jurisdiction coverage for RSV hospitalization in tomorrow’s briefing. Reconcile the available coverage evidence, then decide whether Wyoming has reportable coverage and explain the basis for that status.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "wyoming_status": {
+     "type": "string",
+     "desc": "Wyoming coverage classification based on both participation and observed RSV facts.",
+     "unit": "status",
+     "rounding": "none"
+    },
+    "wyoming_participation": {
+     "type": "number",
+     "desc": "Wyoming participation indicator read from the state directory.",
+     "unit": "indicator",
+     "rounding": "integer"
+    },
+    "wyoming_fact_rows": {
+     "type": "number",
+     "desc": "RSV-NET hospitalization rows for Wyoming.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "flagged_entities": {
+     "type": "number",
+     "desc": "Distinct jurisdictions marked as participants in available coverage evidence.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "fact_entities": {
+     "type": "number",
+     "desc": "Distinct jurisdictions with RSV hospitalization observations.",
+     "unit": "entities",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 25,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

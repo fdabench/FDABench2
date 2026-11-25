@@ -1,0 +1,6 @@
+{
+ "description": "8 new Dota 2 reviewers cloned from real Dota 2 authors with new ids; lifetime playtime raised to an existing high value. Does not touch CS2 (q1) but shifts the all-games metric and per-game Dota 2 naive figure.",
+ "sql": [
+  "INSERT INTO dim_review_author_public SELECT * EXCLUDE (rn) REPLACE (CAST((SELECT MAX(CAST(author_steamid AS BIGINT)) FROM dim_review_author_public) + 200 + rn AS VARCHAR) AS author_steamid, CAST((SELECT MAX(CAST(first_seen_recommendationid AS BIGINT)) FROM dim_review_author_public) + 200 + rn AS VARCHAR) AS first_seen_recommendationid, '1693781' AS playtime_forever) FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY author_steamid) AS rn FROM dim_review_author_public WHERE source_appid_first_seen = '570' ORDER BY author_steamid LIMIT 8)"
+ ]
+}

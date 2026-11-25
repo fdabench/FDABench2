@@ -1,0 +1,7 @@
+{
+ "description": "20 additional Terraria reviews from May 2026 (not Early Access) are ingested with new recommendation ids. Total review volume grows, which shifts the Early Access share, but Valheim's Early Access count is unchanged.",
+ "sql": [
+  "INSERT INTO fact_review_purchase_signal SELECT * REPLACE (CAST(CAST(s.recommendationid AS BIGINT) - 2 AS VARCHAR) AS recommendationid) FROM fact_review_purchase_signal s WHERE s.steam_appid = '105600' AND s.review_created_month = '2026-05' AND s.written_during_early_access = 'False' AND NOT EXISTS (SELECT 1 FROM fact_steam_review e WHERE e.recommendationid = CAST(CAST(s.recommendationid AS BIGINT) - 2 AS VARCHAR)) ORDER BY s.recommendationid ASC LIMIT 20",
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(s.recommendationid AS BIGINT) - 2 AS VARCHAR) AS recommendationid) FROM fact_steam_review s WHERE s.steam_appid = '105600' AND s.review_created_month = '2026-05' AND s.written_during_early_access = 'False' AND NOT EXISTS (SELECT 1 FROM fact_steam_review e WHERE e.recommendationid = CAST(CAST(s.recommendationid AS BIGINT) - 2 AS VARCHAR)) ORDER BY s.recommendationid ASC LIMIT 20"
+ ]
+}

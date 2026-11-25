@@ -1,0 +1,6 @@
+{
+ "description": "A re-delivered not-seasonally-adjusted layoffs file carries a revised January 2024 NSA level (130) for New York; the seasonally adjusted series is unchanged.",
+ "sql": [
+  "INSERT INTO fact_jolts_state_monthly_ny SELECT * REPLACE (130.0 AS value, 'jt.data.4.TotalSeparations' AS src_file) FROM fact_jolts_state_monthly_ny WHERE rtrim(series_id) = 'JTU000000360000000LDL' AND report_month = '2024-01' LIMIT 1"
+ ]
+}

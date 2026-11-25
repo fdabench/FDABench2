@@ -1,0 +1,7 @@
+{
+ "description": "Store-page scrape adds the In-App Purchases category (id 35) to paid titles Terraria (105600) and Stardew Valley (413150), which carry no content descriptors. Naive count rises; the rating-content count must not.",
+ "sql": [
+  "INSERT INTO bridge_game_category SELECT * REPLACE ('105600' AS steam_appid) FROM bridge_game_category WHERE steam_appid = '252490' AND category_id = '35' LIMIT 1",
+  "INSERT INTO bridge_game_category SELECT * REPLACE ('413150' AS steam_appid) FROM bridge_game_category WHERE steam_appid = '252490' AND category_id = '35' LIMIT 1"
+ ]
+}

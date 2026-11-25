@@ -1,0 +1,45 @@
+# ny_labor_market — 表清单(自动生成自 duckdb,当前真值)
+
+| table | rows | cols |
+|---|--:|--:|
+| dim_ces_series_ny | 979 | 13 |
+| dim_document | 4 | 6 |
+| dim_fred_series | 23 | 2 |
+| dim_geography_ny | 139 | 6 |
+| dim_jolts_series_ny | 21 | 13 |
+| dim_naics | 2569 | 7 |
+| dim_oews_area | 583 | 4 |
+| dim_oews_datatype | 17 | 2 |
+| dim_oews_industry | 444 | 5 |
+| dim_oews_occupation | 1105 | 6 |
+| dim_program_code | 11 | 5 |
+| dim_time_event | 110 | 5 |
+| dim_time_month | 100 | 6 |
+| dim_time_quarter | 31 | 4 |
+| dim_time_week | 433 | 5 |
+| fact_beige_book_paragraph | 1143 | 11 |
+| fact_ces_monthly | 95942 | 7 |
+| fact_ces_monthly_ny | 95942 | 7 |
+| fact_empire_state_survey | 9108 | 4 |
+| fact_empire_state_survey_ny | 100 | 94 |
+| fact_eta5159_monthly | 99 | 11 |
+| fact_eta5159_monthly_ny | 99 | 100 |
+| fact_fred_observation | 98 | 4 |
+| fact_fred_observation_ny | 7305 | 4 |
+| fact_jolts_state_monthly | 1980 | 7 |
+| fact_jolts_state_monthly_ny | 1980 | 7 |
+| fact_laus_monthly | 24304 | 10 |
+| fact_laus_monthly_ny | 26656 | 8 |
+| fact_nys_qcew_quarterly | 18324052 | 13 |
+| fact_oews_occupation_wage_ny | 1 | 4 |
+| fact_qcew_quarterly_ny | 2763246 | 42 |
+| fact_state_official_release | 48 | 9 |
+| fact_suppression_rule | 6 | 7 |
+| fact_ui_weekly_claims | 430 | 10 |
+| fact_ui_weekly_claims_ny | 433 | 31 |
+| xw_area_type_codes | 8 | 5 |
+| xw_ces_industry_naics | 310 | 8 |
+| xw_laus_series_area | 272 | 5 |
+| xw_ny_county_fips | 62 | 6 |
+| xw_qcew_ownership | 6 | 4 |
+| xw_us_state_fips | 53 | 4 |

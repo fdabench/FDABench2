@@ -1,0 +1,94 @@
+{
+ "task_id": "eu_electricity_market.02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "France generation is collapsed on the combined ts_utc and production_type_code key before annual energy is accumulated.",
+   "fails_when": "Physical copies are summed separately, or timestamps alone are used to collapse different technologies."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Before retaining one value per France production observation, the analysis compares generation_mw values within duplicate timestamp-and-technology groups.",
+   "fails_when": "MAX or arbitrary row selection is used without establishing that copies of the same observation agree."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The reported excess-row count reconciles energycharts_fr physical records to its distinct timestamp-and-production-type observations in the headline year.",
+   "fails_when": "The excess counts all physical records or subtracts distinct hours without also distinguishing production types."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The annual France energy calculation keeps the production categories represented in energycharts_fr, including any signed consumption observations, within the same total.",
+   "fails_when": "The calculation restricts the result to a preferred fuel or changes signed consumption values to positive magnitudes."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analyst compares the amount in france_2024_generation_note.json with the sum over uncollapsed France records to locate the headline discrepancy.",
+   "fails_when": "The note is assumed to be an independent validated total without comparing it to the physical-row sum."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Conversion of France's hourly generation_mw observations into annual MWh uses the hourly interval rather than treating each repeated record as another interval.",
+   "fails_when": "An additional annual-hours multiplier or a quarter-hour multiplier is applied to the deduplicated hourly sum."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The headline decision follows the comparison with corrected energy, and the accompanying inflation factor places the desk-note amount above the corrected amount in the ratio.",
+   "fails_when": "The decision contradicts the reported discrepancy or the ratio divides corrected energy by the headline."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Only France observations from the headline's calendar year enter the duplicate reconciliation, with the archive's other years excluded from both counts and energy.",
+   "fails_when": "The annual energy is filtered to the headline year but duplicate counts come from the whole archive, or vice versa."
+  }
+ ]
+}

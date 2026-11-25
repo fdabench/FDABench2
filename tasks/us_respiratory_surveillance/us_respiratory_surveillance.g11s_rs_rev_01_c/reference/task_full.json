@@ -1,0 +1,56 @@
+{
+ "task_id": "us_respiratory_surveillance.g11s_rs_rev_01_c",
+ "title": "Review the influenza briefing recommendation",
+ "type": "audit",
+ "persona_context": "You support a U.S. clinic communications team preparing influenza materials.",
+ "question": "Our clinical communications lead is signing off the September 2024 influenza briefing. Please review the ACIP recommendation in effect for that briefing and identify the supporting document. Summarize the egg-based and cell or recombinant strain rosters, including how many components each formulation contains and how many are influenza B.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "components_per_formulation": {
+     "type": "number",
+     "desc": "How many strain components each formulation contains.",
+     "unit": "components",
+     "rounding": "integer",
+     "critical": true
+    },
+    "b_components_per_formulation": {
+     "type": "number",
+     "desc": "How many influenza B components each formulation contains.",
+     "unit": "components",
+     "rounding": "integer",
+     "critical": true
+    },
+    "egg_components": {
+     "type": "list",
+     "desc": "The egg-based strain roster, in the order presented by ACIP.",
+     "critical": false
+    },
+    "cell_recombinant_components": {
+     "type": "list",
+     "desc": "The cell or recombinant strain roster, in the order presented by ACIP.",
+     "critical": false
+    },
+    "source_document": {
+     "type": "string",
+     "desc": "The relative path of the ACIP document supporting the briefing."
+    }
+   }
+  }
+ },
+ "position": null,
+ "split": "work",
+ "control": false,
+ "inputs": [],
+ "line": "g11s",
+ "revision_event": "RS-REV-01",
+ "revision_role": "C",
+ "period": "new"
+}

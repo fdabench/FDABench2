@@ -1,0 +1,70 @@
+{
+ "task_id": "us_retail_banking_supervision.g8f_bk-r2-01_far",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The institution selection applies the historical asset-at-or-below threshold when constructing the September twenty twenty-one Minnesota and Wisconsin cut.",
+   "fails_when": "Fails when Minnesota and Wisconsin institutions are retained without applying the Federal Register threshold that was effective for the September 2021 snapshot."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The state breakdown keeps Minnesota and Wisconsin as separate rows with institution counts and domestic deposits in thousands of dollars.",
+   "fails_when": "Fails when the answer merges Minnesota and Wisconsin or reports domestic deposits in dollars rather than the financial table's thousands scale."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis uses the asset field from fact_fdic_financials_quarterly for the September twenty twenty-one institution snapshot.",
+   "fails_when": "Fails when the September 2021 cut uses another asset column or a current-period asset value instead of fact_fdic_financials_quarterly.asset."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow reads Federal Register notice 2019-27522 to establish the Regulation C exemption effective from the start of twenty twenty.",
+   "fails_when": "Fails when the historical inclusion rule is justified with a later notice or without reading Federal Register 2019-27522's effective date."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Every selected institution is reconciled to dim_bank_institution by FDIC certificate before the state totals are reported.",
+   "fails_when": "Fails when certificate matches to dim_bank_institution are skipped or replaced with an institution-name join."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The inclusion basis is stated as an asset threshold rule rather than as a post-selection count filter.",
+   "fails_when": "Fails when the final institution count is described as the selection criterion rather than the result of the asset threshold."
+  }
+ ]
+}

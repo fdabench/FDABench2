@@ -1,0 +1,58 @@
+{
+ "task_id": "us_retail_banking_supervision.02",
+ "title": "Bridge the credit-reporting taxonomy change",
+ "type": "semantic",
+ "question": "Policy counsel needs a defensible trend across a product-name change in the complaint feed. Prepare a crosswalk of the product labels and their observed date windows, and report the family total for the trend.",
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/complaint_taxonomy_crosswalk.json",
+    "submission/methods.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "legacy_rows": {
+     "type": "integer",
+     "desc": "Complaint rows carrying the earlier credit-reporting label.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "successor_rows": {
+     "type": "integer",
+     "desc": "Complaint rows carrying the later credit-reporting label.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "overlap_days": {
+     "type": "integer",
+     "desc": "Calendar days in the overlap of the two labels’ observed date windows.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "combined_family_rows": {
+     "type": "integer",
+     "desc": "Complaint population for the reporting family.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 15,
+   "basis": "P75 of 6 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 8,
+   "basis": "0.75 x median(6 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 8
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

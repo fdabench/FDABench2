@@ -1,0 +1,71 @@
+{
+ "task_id": "us_retail_banking_supervision.06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The complaint totals reconcile matched and unmatched rows to the complete cfpb_complaints population.",
+   "fails_when": "Fails when an inner join removes complaints before the denominator is calculated."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The unmatched partition separates blank State values, military or territory codes, and other nonblank residual codes.",
+   "fails_when": "Fails when any residual class is merged into another or omitted."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The geography mapping uses dim_geography_state as a left-side reference after normalizing the complaint State text.",
+   "fails_when": "Fails when the procedure uses an inner join or treats every nonblank code as recognized."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The work records a conservation check showing residual classes sum to the unmatched complaint count.",
+   "fails_when": "Fails when the residual categories are reported independently without a reconciliation."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The publication rule leaves unmatched complaint records available for denominator review.",
+   "fails_when": "Fails when unmatched rows are described as deletions from the published population."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Blank State, military codes, and other codes are interpreted as different data-quality causes.",
+   "fails_when": "Fails when all unresolved geography is labeled simply as missing state data."
+  }
+ ]
+}

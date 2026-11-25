@@ -1,0 +1,74 @@
+{
+ "case": "uk_gcloud_saas__sales_sme_value_volume",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across the 10 pre-2019 G-Cloud frameworks (g-cloud-1 through g-cloud-10), how many frameworks achieved an SME share of G-Cloud sales strictly greater than 0.45 (45%)?",
+   "gold": "WITH framework_shares AS (\n  SELECT\n    framework,\n    SUM(CASE WHEN sme_status_at_time IN ('Micro', 'Small', 'Medium') THEN evidenced_spend ELSE 0 END) / SUM(evidenced_spend) AS sme_share\n  FROM fact_gcloud_sales_pre2019\n  GROUP BY framework\n)\nSELECT COUNT(*)\nFROM framework_shares\nWHERE sme_share > 0.45",
+   "gold_base": 7.0,
+   "naive": "WITH framework_shares AS (\n  SELECT\n    framework,\n    COUNT(CASE WHEN current_sme_status IN ('Micro', 'Small', 'Medium') THEN 1 END) * 1.0 / COUNT(*) AS sme_share\n  FROM fact_gcloud_sales_pre2019\n  GROUP BY framework\n)\nSELECT COUNT(*)\nFROM framework_shares\nWHERE sme_share > 0.45",
+   "naive_reason": "Without knowing the rule, an analyst may compute the SME share as the proportion of spend lines (row count) rather than evidenced spend value, or filter on current SME status (`current_sme_status`) instead of SME status at the time of award (`sme_status_at_time`). By spend lines all 10 frameworks exceed 45% (and by `current_sme_status` value only 6 do), whereas under the official rule 7 frameworks exceed 45%.",
+   "naive_base": 10.0,
+   "heldout": {
+    "description": "Late pre-2019 G-Cloud 7 spend adjustments arrive for a large enterprise supplier, bringing G-Cloud 7's SME share by evidenced spend at time of award below 45% while its share of spend lines remains above 45%.",
+    "sql": [
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('2018-12' AS return_month_iso, DATE '2018-12-01' AS return_month_start, 'Dec-18' AS return_month, 'g-cloud-7' AS framework) FROM fact_gcloud_sales_pre2019 WHERE evidenced_spend_raw = '£25,745,879.70' LIMIT 1",
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('2018-12' AS return_month_iso, DATE '2018-12-01' AS return_month_start, 'Dec-18' AS return_month, 'g-cloud-7' AS framework) FROM fact_gcloud_sales_pre2019 WHERE evidenced_spend_raw = '£25,745,879.70' LIMIT 1"
+    ]
+   },
+   "gold_held": 6.0,
+   "naive_held": 10.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "What is the difference between the SME share of G-Cloud sales in the Health sector and the SME share of G-Cloud sales in the Central Government sector (Health minus Central Government, expressed as a decimal proportion between 0 and 1) across all pre-2019 G-Cloud sales?",
+   "gold": "SELECT\n  SUM(CASE WHEN sector = 'Health' AND sme_status_at_time IN ('Micro', 'Small', 'Medium') THEN evidenced_spend ELSE 0 END)\n    / SUM(CASE WHEN sector = 'Health' THEN evidenced_spend END)\n  - SUM(CASE WHEN sector = 'Central Government' AND sme_status_at_time IN ('Micro', 'Small', 'Medium') THEN evidenced_spend ELSE 0 END)\n    / SUM(CASE WHEN sector = 'Central Government' THEN evidenced_spend END) AS sme_share_diff\nFROM fact_gcloud_sales_pre2019",
+   "gold_base": 0.2138880585251593,
+   "naive": "SELECT\n  COUNT(CASE WHEN sector = 'Health' AND sme_status_at_time IN ('Micro', 'Small', 'Medium') THEN 1 END) * 1.0\n    / COUNT(CASE WHEN sector = 'Health' THEN 1 END)\n  - COUNT(CASE WHEN sector = 'Central Government' AND sme_status_at_time IN ('Micro', 'Small', 'Medium') THEN 1 END) * 1.0\n    / COUNT(CASE WHEN sector = 'Central Government' THEN 1 END) AS sme_share_diff\nFROM fact_gcloud_sales_pre2019",
+   "naive_reason": "A naive analyst calculates SME share as the fraction of sales records (spend lines) awarded to SMEs rather than weighting by `evidenced_spend` (or uses `current_sme_status` instead of `sme_status_at_time`).",
+   "naive_base": 0.1977977682443458,
+   "heldout": {
+    "description": "Additional pre-2019 Health sector sales records are loaded for an SME supplier that later grew into a Large enterprise.",
+    "sql": [
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('2018-12' AS return_month_iso, DATE '2018-12-01' AS return_month_start, 'Dec-18' AS return_month, 'Large' AS current_sme_status, 'Medium' AS sme_status_at_time) FROM fact_gcloud_sales_pre2019 WHERE evidenced_spend_raw = '£4,138,199.00' LIMIT 1"
+    ]
+   },
+   "gold_held": 0.2201660948840773,
+   "naive_held": 0.19781877750271903
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Among customers in the Not for Profit sector with G-Cloud 10 sales (`g-cloud-10`), how many distinct customers (`customer_name`) had an SME share of G-Cloud sales strictly greater than 0.5 (50%) on G-Cloud 10?",
+   "gold": "WITH customer_shares AS (\n  SELECT\n    customer_name,\n    SUM(CASE WHEN sme_status_at_time IN ('Micro', 'Small', 'Medium') THEN evidenced_spend ELSE 0 END) / SUM(evidenced_spend) AS sme_share\n  FROM fact_gcloud_sales_pre2019\n  WHERE framework = 'g-cloud-10'\n    AND sector = 'Not for Profit'\n  GROUP BY customer_name\n)\nSELECT COUNT(*)\nFROM customer_shares\nWHERE sme_share > 0.5",
+   "gold_base": 13.0,
+   "naive": "WITH customer_shares AS (\n  SELECT\n    customer_name,\n    COUNT(CASE WHEN current_sme_status IN ('Micro', 'Small', 'Medium') THEN 1 END) * 1.0 / COUNT(*) AS sme_share\n  FROM fact_gcloud_sales_pre2019\n  WHERE framework = 'g-cloud-10'\n    AND sector = 'Not for Profit'\n  GROUP BY customer_name\n)\nSELECT COUNT(*)\nFROM customer_shares\nWHERE sme_share > 0.5",
+   "naive_reason": "The naive query uses `current_sme_status` instead of `sme_status_at_time` and computes the share of spend lines rather than share of `evidenced_spend`. In the current data for G-Cloud 10 Not for Profit customers, `current_sme_status` and `sme_status_at_time` are identical for all rows and every customer with SME sales either has 100% SME lines or 50% SME lines (which is not strictly greater than 0.5), so both queries return 13 today.",
+   "naive_base": 13.0,
+   "heldout": {
+    "description": "Late G-Cloud 10 returns arrive for Not for Profit customers, including a high-value SME award for Notting Hill Genesis Housing Association (bringing its evidenced spend SME share above 50% while its line share is 2/3, with the supplier now classified as Large) and a small SME award for Royal Parks Foundation The.",
+    "sql": [
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('2018-12' AS return_month_iso, DATE '2018-12-01' AS return_month_start, 'Dec-18' AS return_month, 100000.0 AS evidenced_spend, '£100,000.00' AS evidenced_spend_raw, 'Large' AS current_sme_status, 'Small' AS sme_status_at_time) FROM fact_gcloud_sales_pre2019 WHERE framework = 'g-cloud-10' AND sector = 'Not for Profit' AND customer_name = 'Notting Hill Genesis Housing Association' AND sme_status_at_time = 'Small' LIMIT 1",
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('2018-12' AS return_month_iso, DATE '2018-12-01' AS return_month_start, 'Dec-18' AS return_month, 50000.0 AS evidenced_spend, '£50,000.00' AS evidenced_spend_raw, 'Large' AS current_sme_status, 'Medium' AS sme_status_at_time) FROM fact_gcloud_sales_pre2019 WHERE framework = 'g-cloud-10' AND sector = 'Not for Profit' AND customer_name = 'Royal Parks Foundation The' LIMIT 1"
+    ]
+   },
+   "gold_held": 15.0,
+   "naive_held": 13.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the pre-2019 G-Cloud sales table, what proportion of total spend lines (rows) in the Central Government sector are for suppliers whose current SME status is Large (expressed as a decimal between 0 and 1)?",
+   "gold": "SELECT\n  COUNT(CASE WHEN current_sme_status = 'Large' THEN 1 END) * 1.0 / COUNT(*) AS large_line_share\nFROM fact_gcloud_sales_pre2019\nWHERE sector = 'Central Government'",
+   "gold_base": 0.3756815212003785,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

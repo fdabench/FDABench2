@@ -1,0 +1,107 @@
+{
+ "det": [
+  {
+   "field": "lower_bound_deaths",
+   "check": "numeric_tolerance",
+   "expected": 779,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "blank_meaning",
+   "check": "field_equals",
+   "expected": "SUPPRESSED_1_TO_9_DEATHS",
+   "critical": true
+  },
+  {
+   "field": "audit_expected_mortality_grid_rows",
+   "check": "numeric_tolerance",
+   "expected": 172,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_lower_bound_covid_deaths",
+   "check": "numeric_tolerance",
+   "expected": 779,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_mortality_entities",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_mortality_table_rows",
+   "check": "numeric_tolerance",
+   "expected": 172,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_mortality_weeks",
+   "check": "numeric_tolerance",
+   "expected": 43,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_observed_covid_deaths",
+   "check": "numeric_tolerance",
+   "expected": 700,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "audit_suppressed_mortality_cells",
+   "check": "numeric_tolerance",
+   "expected": 79,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.mortality_blank_as_zero",
+   "ku_id": "us_respiratory_surveillance.doc.mortality_suppression",
+   "kind": "naive",
+   "detect": {
+    "field": "lower_bound_deaths",
+    "value": 700,
+    "atol": 0
+   },
+   "tag": "unit_mismatch"
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.trap.mortality_blank_zero_enum",
+   "ku_id": "us_respiratory_surveillance.doc.mortality_suppression",
+   "kind": "naive",
+   "detect": {
+    "field": "blank_meaning",
+    "value": "BLANK_AS_ZERO",
+    "atol": 0
+   },
+   "tag": "unit_mismatch"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "audit_expected_mortality_grid_rows": 172,
+   "audit_lower_bound_covid_deaths": 779,
+   "audit_mortality_entities": 1,
+   "audit_mortality_table_rows": 172,
+   "audit_mortality_weeks": 43,
+   "audit_observed_covid_deaths": 700,
+   "audit_suppressed_mortality_cells": 79,
+   "blank_meaning": "SUPPRESSED_1_TO_9_DEATHS",
+   "lower_bound_deaths": 779
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "task_id": "nyc_urban_mobility.01",
+ "title": "Separate yellow payment outcomes",
+ "type": "query",
+ "persona_context": "You are preparing a payment-mix brief for a New York City taxi-program analyst.",
+ "question": "Finance is reconciling the 2024 yellow-taxi payment mix before a city mobility brief goes out. Report the TLC-defined payment outcomes, reconcile their counts, and flag the non-credit total while keeping each outcome visible.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "total_trips": {
+     "type": "number",
+     "desc": "All yellow trip records in the 2024 pickup-time population.",
+     "unit": "trips",
+     "rounding": "integer"
+    },
+    "category_count": {
+     "type": "number",
+     "desc": "Number of observed payment outcomes retained in the summary.",
+     "unit": "outcomes",
+     "rounding": "integer"
+    },
+    "payment_outcomes": {
+     "type": "list",
+     "desc": "Exactly six objects in the TLC payment-code order, each with outcome and integer trip_count keys; include every observed outcome. Each item carries the keys outcome, trip_count.",
+     "unit": "trips",
+     "rounding": "integer",
+     "item_fields": {
+      "outcome": {
+       "type": "string",
+       "desc": "Outcome of the item."
+      },
+      "trip_count": {
+       "type": "number",
+       "desc": "Trip count of the item."
+      }
+     }
+    },
+    "non_credit_trips": {
+     "type": "number",
+     "desc": "Trips settled as cash, no charge, dispute, or voided trip.",
+     "unit": "trips",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 20,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 20
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

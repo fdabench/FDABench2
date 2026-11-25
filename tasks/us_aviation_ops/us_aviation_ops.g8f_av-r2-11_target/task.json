@@ -1,0 +1,68 @@
+{
+ "task_id": "us_aviation_ops.g8f_av-r2-11_target",
+ "title": "2024 weather-linked operations coverage decision",
+ "type": "audit",
+ "persona_context": "You are an aviation operations analyst preparing a weather-linkage audit.",
+ "question": "For the 2024 weather-linkage audit, assess whether the weather record adequately supports the BTS flight history. Summarize the years represented in each source, note any flight years without weather support, report overall observation and station-hour coverage, and give the business assessment for the audit.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "weather_years": {
+     "type": "list",
+     "desc": "Calendar years represented by the weather observations used in the 2024 weather-linkage audit, with one year per array element in ascending order."
+    },
+    "flight_years": {
+     "type": "list",
+     "desc": "Calendar years represented by BTS flights in the 2024 weather-linkage audit, with one year per array element in ascending order."
+    },
+    "uncovered_flight_years": {
+     "type": "list",
+     "desc": "BTS flight calendar years with no weather observations represented for that year in the 2024 weather-linkage audit, with one year per array element in ascending order."
+    },
+    "weather_row_count": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "The total number of weather-observation rows in the weather data used for the 2024 weather-linkage audit, measured in rows."
+    },
+    "distinct_station_hour_count": {
+     "type": "number",
+     "unit": "station-hours",
+     "rounding": "integer",
+     "desc": "The number of distinct station-and-UTC-hour pairs among the weather-observation rows used for the 2024 weather-linkage audit, measured in station-hours."
+    },
+    "year_coverage_fraction": {
+     "type": "number",
+     "unit": "fraction",
+     "rounding": "10 decimals",
+     "desc": "Share of the flight years represented by weather observations in this audit, reported to 10 decimal places."
+    },
+    "verdict": {
+     "type": "string",
+     "unit": "classification",
+     "rounding": "none",
+     "desc": "Business assessment of whether weather coverage is complete for the flight-year review."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 38,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 28,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 28
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

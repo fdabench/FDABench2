@@ -1,0 +1,46 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11k_tsa-r1-05_t2",
+ "title": "Size afternoon travel promotion capacity",
+ "type": "analyze",
+ "persona_context": "You support Travel Merchandising in choosing promotion capacity.",
+ "question": "Travel Merchandising is considering an afternoon and evening promotion. Using captured MIND travel activity from noon until midnight, size the available impressions and reader reach, show the clicks they generated, and tell us what share of travel exposure falls in that window.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "daypart_impressions": {
+     "type": "number",
+     "desc": "Travel-news impressions from noon up to midnight.",
+     "unit": "impressions",
+     "rounding": "integer",
+     "critical": true
+    },
+    "daypart_clicks": {
+     "type": "number",
+     "desc": "Clicks on travel-news impressions from noon up to midnight.",
+     "unit": "clicks",
+     "rounding": "integer",
+     "critical": false
+    },
+    "daypart_readers": {
+     "type": "number",
+     "desc": "Distinct readers shown travel news from noon up to midnight.",
+     "unit": "readers",
+     "rounding": "integer",
+     "critical": false
+    },
+    "daypart_exposure_share": {
+     "type": "number",
+     "desc": "Fraction of all captured travel-news impressions occurring from noon up to midnight.",
+     "unit": "fraction",
+     "rounding": "6 decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

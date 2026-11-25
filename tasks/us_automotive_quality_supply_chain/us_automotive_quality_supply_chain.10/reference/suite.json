@@ -1,0 +1,12 @@
+{
+  "cases": [
+    {"case_id": "build_all_smoke", "description": "The repaired views can be created and expose the expected source population.", "query": "SELECT COUNT(*) AS rows FROM fact_defect_investigation", "expected": 154019, "assertion": "rows_equals"},
+    {"case_id": "source_rows", "description": "Only FLAT_INV investigation source rows remain.", "query": "SELECT COUNT(*) FROM fact_defect_investigation WHERE source_file LIKE '%FLAT_INV.txt'", "expected": 154019, "assertion": "scalar_equals"},
+    {"case_id": "source_ids", "description": "Investigation identifiers remain unique at source grain.", "query": "SELECT COUNT(DISTINCT investigation_row_id) FROM fact_defect_investigation", "expected": 154019, "assertion": "scalar_equals"},
+    {"case_id": "campaign_link_rows", "description": "The source population has the expected non-empty CAMPNO row count before deduplication.", "query": "SELECT COUNT(*) FROM fact_defect_investigation WHERE NULLIF(trim(recall_campaign_number),'') IS NOT NULL", "expected": 125484, "assertion": "scalar_equals"},
+    {"case_id": "campaign_links_distinct", "description": "The campaign-link view has one row per campaign identifier.", "query": "SELECT COUNT(*) FROM investigation_campaign_link", "expected": 2791, "assertion": "scalar_equals"},
+    {"case_id": "campaign_link_key_unique", "description": "Campaign-link keys are unique.", "query": "SELECT COUNT(*)-COUNT(DISTINCT campaign_number) FROM investigation_campaign_link", "expected": 0, "assertion": "scalar_equals"},
+    {"case_id": "blank_campaign_partition", "description": "Rows without a campaign identifier are retained in the investigation view but excluded from links.", "query": "SELECT COUNT(*) FROM fact_defect_investigation WHERE NULLIF(trim(recall_campaign_number),'') IS NULL", "expected": 28535, "assertion": "scalar_equals"},
+    {"case_id": "investigation_type_partitions", "description": "Investigation-type row counts are unchanged by source filtering.", "query": "SELECT investigation_type, COUNT(*) AS rows FROM fact_defect_investigation GROUP BY 1 ORDER BY 1", "expected": {"AQ": 2022, "C8": 151, "C9": 18, "DP": 12529, "EA": 90738, "EQ": 5300, "ID": 26, "PE": 38891, "RP": 45, "RQ": 3880, "SQ": 409, "TA": 10}, "assertion": "mapping_equals"}
+  ]
+}

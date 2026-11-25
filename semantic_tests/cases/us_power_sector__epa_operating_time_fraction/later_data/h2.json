@@ -1,0 +1,6 @@
+{
+ "description": "Plant 3612 (TX) adds peaker unit CT04 in 2023 reporting 40 partial hours with operating_time_hours = 0.25.",
+ "sql": [
+  "INSERT INTO fact_cems_hourly_emissions SELECT * REPLACE ('CT04' AS emissions_unit_id_epa, 0.25 AS operating_time_hours) FROM fact_cems_hourly_emissions WHERE year = 2023 AND state = 'TX' AND plant_id_epa = 3612 AND emissions_unit_id_epa = 'CT02' AND operating_time_hours > 0 ORDER BY operating_datetime_utc LIMIT 40"
+ ]
+}

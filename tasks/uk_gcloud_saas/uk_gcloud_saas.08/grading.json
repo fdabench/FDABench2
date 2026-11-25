@@ -1,0 +1,246 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "chronology",
+   "expected": [
+    {
+     "date": "2020-09-28",
+     "notice": "gcloud_12_go_live"
+    },
+    {
+     "date": "2021-04-23",
+     "notice": "gcloud_12_extension"
+    },
+    {
+     "date": "2022-08-26",
+     "notice": "gcloud_13_launch_delay"
+    },
+    {
+     "date": "2024-02-19",
+     "notice": "gcloud_14_application_timetable"
+    },
+    {
+     "date": "2024-11-11",
+     "notice": "gcloud_14_go_live"
+    },
+    {
+     "date": null,
+     "notice": "gcloud_10_start"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "transition_notice_count",
+   "expected": 6,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "launch_discrepancies",
+   "expected": [
+    {
+     "announced_live": "2024-11-11",
+     "days": 13,
+     "framework": "g-cloud-14",
+     "register_start": "2024-10-29"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "overlap_days",
+   "expected": 20,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "register_overlap_pairs",
+   "expected": [
+    {
+     "days": 1,
+     "first": "g-cloud-10",
+     "second": "g-cloud-11"
+    },
+    {
+     "days": 19,
+     "first": "g-cloud-12",
+     "second": "g-cloud-13"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "undated_notices",
+   "expected": 1,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "framework_periods",
+   "expected": [
+    {
+     "end": "2019-07",
+     "framework": "g-cloud-10",
+     "start": "2018-07"
+    },
+    {
+     "end": "2020-09",
+     "framework": "g-cloud-11",
+     "start": "2019-07"
+    },
+    {
+     "end": "2022-11-27",
+     "framework": "g-cloud-12",
+     "start": "2020-09-28"
+    },
+    {
+     "end": "2024-10-28",
+     "framework": "g-cloud-13",
+     "start": "2022-11-09"
+    },
+    {
+     "end": "2026-10-28",
+     "framework": "g-cloud-14",
+     "start": "2024-10-29"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "history_adjustment_rows",
+   "expected": 6,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.08.transition_notice_count",
+   "tag": "transition_notice_count",
+   "kind": "naive",
+   "description": "Concatenate duplicate event extracts",
+   "detect": {
+    "field": "transition_notice_count",
+    "value": 12,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.08.launch_discrepancies",
+   "tag": "launch_discrepancies",
+   "kind": "naive",
+   "description": "Register start accepted as launch announcement",
+   "detect": {
+    "field": "launch_discrepancies",
+    "value": [],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.08.overlap_days",
+   "tag": "overlap_days",
+   "kind": "naive",
+   "description": "Exclusive-end interpretation",
+   "detect": {
+    "field": "overlap_days",
+    "value": 18,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "chronology": [
+    {
+     "date": "2020-09-28",
+     "notice": "gcloud_12_go_live"
+    },
+    {
+     "date": "2021-04-23",
+     "notice": "gcloud_12_extension"
+    },
+    {
+     "date": "2022-08-26",
+     "notice": "gcloud_13_launch_delay"
+    },
+    {
+     "date": "2024-02-19",
+     "notice": "gcloud_14_application_timetable"
+    },
+    {
+     "date": "2024-11-11",
+     "notice": "gcloud_14_go_live"
+    },
+    {
+     "date": null,
+     "notice": "gcloud_10_start"
+    }
+   ],
+   "transition_notice_count": 6,
+   "framework_periods": [
+    {
+     "end": "2019-07",
+     "framework": "g-cloud-10",
+     "start": "2018-07"
+    },
+    {
+     "end": "2020-09",
+     "framework": "g-cloud-11",
+     "start": "2019-07"
+    },
+    {
+     "end": "2022-11-27",
+     "framework": "g-cloud-12",
+     "start": "2020-09-28"
+    },
+    {
+     "end": "2024-10-28",
+     "framework": "g-cloud-13",
+     "start": "2022-11-09"
+    },
+    {
+     "end": "2026-10-28",
+     "framework": "g-cloud-14",
+     "start": "2024-10-29"
+    }
+   ],
+   "launch_discrepancies": [
+    {
+     "announced_live": "2024-11-11",
+     "days": 13,
+     "framework": "g-cloud-14",
+     "register_start": "2024-10-29"
+    }
+   ],
+   "overlap_days": 20,
+   "register_overlap_pairs": [
+    {
+     "days": 1,
+     "first": "g-cloud-10",
+     "second": "g-cloud-11"
+    },
+    {
+     "days": 19,
+     "first": "g-cloud-12",
+     "second": "g-cloud-13"
+    }
+   ],
+   "history_adjustment_rows": 6,
+   "undated_notices": 1
+  },
+  "script": "reference/gold.py"
+ }
+}

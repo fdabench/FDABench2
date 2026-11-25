@@ -1,0 +1,56 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.04",
+ "title": "Summarize deal availability",
+ "type": "query",
+ "persona_context": "You are a Steam marketplace insights analyst preparing a current merchandising coverage snapshot.",
+ "question": "For the current sampled catalog, quantify commercial coverage across stores. Report how many titles have at least one live offer and the largest number of simultaneous offers on a single title.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "titles_with_deals": {
+     "type": "number",
+     "desc": "Distinct sampled catalog titles represented by at least one current deal row.",
+     "unit": "titles",
+     "rounding": "integer"
+    },
+    "max_offers_per_title": {
+     "type": "number",
+     "desc": "Maximum count of distinct store offer rows for one title in the current snapshot.",
+     "unit": "offers",
+     "rounding": "integer"
+    },
+    "deal_rows": {
+     "type": "number",
+     "desc": "Total current offer records in the snapshot.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unmatched_catalog_titles": {
+     "type": "number",
+     "desc": "Offer records whose title is absent from the sampled catalog.",
+     "unit": "titles",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 13,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 9,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 9
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

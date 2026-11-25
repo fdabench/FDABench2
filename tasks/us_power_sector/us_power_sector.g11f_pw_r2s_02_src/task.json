@@ -1,0 +1,49 @@
+{
+ "task_id": "us_power_sector.g11f_pw_r2s_02_src",
+ "title": "Michigan renewal calendar span",
+ "type": "analysis",
+ "question": "Procurement is setting up the renewal calendar for Michigan’s December 2022 subbituminous coal contract purchases. At the end of that December, what were the shortest and longest remaining terms in whole months, how wide was the gap between them, and how many different expiration months appeared in those purchases?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "shortest_remaining_months": {
+     "type": "number",
+     "description": "Shortest remaining term measured from the reporting month.",
+     "critical": true,
+     "unit": "months",
+     "rounding": "integer",
+     "desc": "Shortest remaining months for the scope stated in the request."
+    },
+    "longest_remaining_months": {
+     "type": "number",
+     "description": "Longest remaining term measured from the reporting month.",
+     "critical": false,
+     "unit": "months",
+     "rounding": "integer",
+     "desc": "Longest remaining months for the scope stated in the request."
+    },
+    "renewal_span_months": {
+     "type": "number",
+     "description": "Gap between the longest and shortest remaining terms.",
+     "critical": true,
+     "unit": "months",
+     "rounding": "integer",
+     "desc": "Renewal span months for the scope stated in the request."
+    },
+    "distinct_expiration_months": {
+     "type": "number",
+     "description": "Number of different calendar months in which the purchases’ contracts expire.",
+     "critical": false,
+     "unit": "count",
+     "rounding": "integer",
+     "desc": "Distinct expiration months for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_01_src",
+ "title": "Tariff completeness audit",
+ "type": "analysis",
+ "question": "Finance is auditing the January 2025 yellow-taxi filing before using it for tariff analysis. How many rides lack an identified tariff, what percentage of the filing do they represent, and what are their total and average passenger charges?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "unresolved_records": {
+     "type": "integer",
+     "desc": "Rides without an identified tariff.",
+     "critical": true,
+     "unit": "rides"
+    },
+    "unresolved_fraction_pct": {
+     "type": "number",
+     "desc": "Percentage of the filing without an identified tariff.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals"
+    },
+    "unresolved_charges_usd": {
+     "type": "number",
+     "desc": "Passenger charges attached to rides without an identified tariff.",
+     "critical": false,
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "unresolved_average_charge_usd": {
+     "type": "number",
+     "desc": "Average passenger charge for those rides.",
+     "critical": false,
+     "unit": "USD per ride",
+     "rounding": "6 decimals"
+    }
+   }
+  }
+ }
+}

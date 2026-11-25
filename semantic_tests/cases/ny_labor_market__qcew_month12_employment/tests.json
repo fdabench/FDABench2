@@ -1,0 +1,128 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('Micropolitan Statistical Area', 'New York State', 2011, '2', '00', '2', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Total Private and Government')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('State', 'Out of State Locations', 2011, '2', '00', '2', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Total Private and Government')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('State', 'New York State', 2011, '2', '00', '2', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Private')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "invariance",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('Metropolitan Division', 'New York State', 2011, '2', '00', '2', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Total Private and Government')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t04",
+  "kind": "invariance",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('State', 'Locations Statewide', 2011, '2', '00', '2', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Total Private and Government')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t05",
+  "kind": "invariance",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('State', 'New York State', 2011, '2', '00', '3', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Total Private and Government')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t06",
+  "kind": "invariance",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('State', 'New York State', 2011, '2', '00', '2', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Total Government')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t07",
+  "kind": "invariance",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('State', 'New York State', 2011, '2', '00', '5', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Total Private and Government')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t08",
+  "kind": "shift",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('State', 'New York State', 2011, '2', '1', '2', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Total Private and Government')"
+  ],
+  "expected_diff": {
+   "2011|4|1": [
+    null,
+    8439333.0
+   ],
+   "2011|5|1": [
+    null,
+    8497448.0
+   ],
+   "2011|6|1": [
+    null,
+    8574543.0
+   ]
+  }
+ },
+ {
+  "tid": "t09",
+  "kind": "shift",
+  "table": "fact_nys_qcew_quarterly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_nys_qcew_quarterly\" VALUES ('State', 'New York State', 2011, '2', '336110', '2', 'NAICS 00: Total, All Industries\t', '581646', '8439333', '8497448', '8574543', '120688601754', 'Total Private and Government')"
+  ],
+  "expected_diff": {
+   "2011|4|336110": [
+    null,
+    8439333.0
+   ],
+   "2011|5|336110": [
+    null,
+    8497448.0
+   ],
+   "2011|6|336110": [
+    null,
+    8574543.0
+   ]
+  }
+ }
+]

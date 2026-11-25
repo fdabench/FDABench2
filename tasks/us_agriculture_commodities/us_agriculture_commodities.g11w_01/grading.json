@@ -1,0 +1,51 @@
+{
+ "det": [
+  {
+   "field": "commodity",
+   "check": "exact",
+   "expected": "CORN",
+   "critical": false
+  },
+  {
+   "field": "completed_production_bushels",
+   "check": "exact",
+   "expected": 15340520000,
+   "critical": true
+  },
+  {
+   "field": "report_year",
+   "check": "exact",
+   "expected": 2023,
+   "critical": false
+  },
+  {
+   "field": "snapshot_count",
+   "check": "exact",
+   "expected": 5,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11w_01.trap.mixed_frequency",
+   "ku_id": "us_agriculture_commodities.nass_mixed_frequency",
+   "kind": "naive",
+   "tag": "include_forecasts",
+   "detect": {
+    "field": "completed_production_bushels",
+    "value": 75883923000,
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "commodity": "CORN",
+   "completed_production_bushels": 15340520000,
+   "report_year": 2023,
+   "snapshot_count": 5
+  },
+  "program": "reference/gold.py"
+ }
+}

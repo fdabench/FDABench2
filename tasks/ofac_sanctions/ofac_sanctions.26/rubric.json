@@ -1,0 +1,86 @@
+{
+ "task_id": "ofac_sanctions.26",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "The program workload contains the catalog allocation for every program represented by eligible licenses.",
+   "fails_when": "Any program is missing or its license count differs from the reference allocation.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "text": "Total review minutes equal the sum of the program review allocations.",
+   "fails_when": "Total minutes differ from the runtime reference or the allocations do not sum to the total.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "The largest program and percentage describe license concentration in the represented catalog.",
+   "fails_when": "The selected program or its four-decimal license share differs from the reference.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "text": "Review time is assigned once per catalog license even when it has multiple qualifying lifecycle records.",
+   "fails_when": "Commands budget separate reviews for repeated event rows belonging to the same license.",
+   "evidence": [
+    "commands"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "text": "Eligibility includes lifecycle records through the April cutoff and undated records.",
+   "fails_when": "The query includes later dated events or drops licenses represented only by undated eligible records.",
+   "evidence": [
+    "commands"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "text": "Each license is allocated to its catalog program.",
+   "fails_when": "Event program contexts replace the catalog program assignment or allocate the same license to several staffing groups.",
+   "evidence": [
+    "commands"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "text": "The allocation identifies programs by their catalog codes in alphabetical order.",
+   "fails_when": "Program entries cannot be matched to catalog codes or are out of alphabetical order.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "text": "The answer gives review time in minutes under the fifteen-minute allowance.",
+   "fails_when": "It reports hours as minutes or uses another allowance for the submitted time totals.",
+   "evidence": [
+    "answer",
+    "commands"
+   ]
+  }
+ ]
+}

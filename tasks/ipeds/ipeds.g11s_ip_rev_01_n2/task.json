@@ -1,0 +1,39 @@
+{
+ "task_id": "ipeds.g11s_ip_rev_01_n2",
+ "title": "Midwestern research partnership review",
+ "type": "analyze",
+ "persona_context": "You support institutional research and university planning.",
+ "question": "For the October 2025 partnership review, the Great Lakes and Plains team needs a combined research-peer census. How many R1 and R2 institutions can they approach, and how does the R1 pool split between public and private nonprofit institutions? Please include a brief calculation note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "r1_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "How many institutions belong to the requested R1 peer pool."
+    },
+    "r2_institutions": {
+     "type": "number",
+     "critical": true,
+     "desc": "How many institutions belong to the requested R2 peer pool."
+    },
+    "public_r1": {
+     "type": "number",
+     "desc": "How many institutions in that R1 pool are public."
+    },
+    "private_nonprofit_r1": {
+     "type": "number",
+     "desc": "How many institutions in that R1 pool are private nonprofit."
+    }
+   }
+  }
+ }
+}

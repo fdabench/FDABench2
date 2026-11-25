@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving 2017 ratings: 20 existing 2016 rating rows re-logged for the same users/movies with a 2017 timestamp (an existing 2017 timestamp value). Gold q1 rises by 20; the millisecond reading still puts everything in 1970.",
+ "sql": [
+  "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ((SELECT max(timestamp) FROM content_interaction_movielens_small WHERE rating IS NOT NULL AND CAST(timestamp AS BIGINT) BETWEEN 1483228800 AND 1514764799) AS timestamp) FROM content_interaction_movielens_small WHERE rating IS NOT NULL AND timestamp IS NOT NULL AND CAST(timestamp AS BIGINT) BETWEEN 1451606400 AND 1483228799 ORDER BY userId, movieId LIMIT 20"
+ ]
+}

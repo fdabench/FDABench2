@@ -1,0 +1,22 @@
+{
+ "case_id": "terminal_search_ad_recommendation__mind_user_population",
+ "space": "terminal_search_ad_recommendation",
+ "def_id": "terminal_search_ad_recommendation.doc.mind_user_population",
+ "rule": "User-population metrics on MIND-small count distinct user_id over behavior-log rows (user_id present), not the number of impression rows.",
+ "quote": "The MIND-small version of the dataset is made by randomly sampling 50,000 users and their behavior logs from the MIND dataset.",
+ "doc_path": "output/documents/content_interaction/mind_news_rec/reczoo_mind_small_x1_card.html",
+ "doc_url": "https://huggingface.co/datasets/reczoo/MIND_small_x1",
+ "db": "${DATA_ROOT}/terminal_search_ad_recommendation/output/duckdb/terminal_search_ad_recommendation.duckdb",
+ "tables": [
+  "content_interaction_mind_news_rec"
+ ],
+ "key_cols": [
+  "cat",
+  "hour"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The table is a behavior log where each user contributes many impression/candidate rows (265k rows, 4,948 users); reach and population figures must deduplicate on user_id, and an analyst who counts rows inflates audience size by ~40x."
+ },
+ "definition": "MIND-small is a user sample, so user-population metrics use distinct user_id rather than impression-row count."
+}

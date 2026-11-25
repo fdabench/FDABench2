@@ -1,0 +1,6 @@
+{
+ "description": "A PayPal Cuba violation row arrives with an unpopulated transaction value (empty string, as in other cases); it must be ignored by parsing, not treated as zero or as a value.",
+ "sql": [
+  "INSERT INTO fact_enforcement_violation SELECT * REPLACE (7 AS violation_seq, '' AS violation_value_usd) FROM fact_enforcement_violation WHERE case_id = '43720f7278a9daa3' AND program_code = 'CUBA' LIMIT 1"
+ ]
+}

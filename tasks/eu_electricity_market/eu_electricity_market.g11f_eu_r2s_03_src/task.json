@@ -1,0 +1,47 @@
+{
+ "task_id": "eu_electricity_market.g11f_eu_r2s_03_src",
+ "title": "Italian domestic energy reconciliation",
+ "type": "analyze",
+ "question": "The Italian market controller is reconciling the 2023 domestic energy book with Eurostat’s gross inland consumption headline. Please provide the book’s total inland fuel volume across energy products, the gap to the headline, its share of the headline, and an assessment for the reconciliation note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "domestic_book_gwh": {
+     "type": "number",
+     "desc": "Energy volume belonging to the domestic book.",
+     "critical": true,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "headline_gap_gwh": {
+     "type": "number",
+     "desc": "The headline volume minus the domestic book volume.",
+     "critical": false,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "domestic_fraction_pct": {
+     "type": "number",
+     "desc": "The domestic book as a percentage of the headline.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals"
+    },
+    "headline_assessment": {
+     "type": "enum",
+     "desc": "How the headline compares with the domestic book.",
+     "critical": false,
+     "allowed_values": [
+      "Overstates domestic book",
+      "Matches domestic book"
+     ]
+    }
+   }
+  }
+ }
+}

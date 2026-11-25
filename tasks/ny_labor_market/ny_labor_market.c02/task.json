@@ -1,0 +1,53 @@
+{
+ "task_id": "ny_labor_market.c02",
+ "title": "Recompute the annual county unemployment rate",
+ "type": "analyze",
+ "persona_context": "You are a New York labor-market analytics lead preparing a recurring, auditable production brief.",
+ "question": "Please reconcile New York County’s 2020 annual unemployment rate for the briefing. Include the annual unemployed and labor-force totals, the simple monthly-rate mean, the signed difference between the two rates, and an explanation of the production method.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "annual_unemployment_rate": {
+     "type": "number",
+     "desc": "Annual county unemployment rate from the official level-based formula.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    },
+    "monthly_rate_mean": {
+     "type": "number",
+     "desc": "Unweighted mean of the twelve published monthly rates for comparison.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    },
+    "rate_gap_pp": {
+     "type": "number",
+     "desc": "Signed difference of the annual rate relative to the monthly comparison.",
+     "unit": "percentage points",
+     "rounding": "4 decimal places"
+    },
+    "annual_method": {
+     "type": "string",
+     "desc": "Method selected for the production annual rate.",
+     "allowed_values": null
+    },
+    "annual_unemployed": {
+     "type": "number",
+     "desc": "Sum of monthly unemployed persons used for the annual rate.",
+     "unit": "people",
+     "rounding": "integer"
+    },
+    "annual_labor_force": {
+     "type": "number",
+     "desc": "Sum of monthly civilian labor-force levels used for the annual rate.",
+     "unit": "people",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

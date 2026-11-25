@@ -1,0 +1,80 @@
+{
+ "task_id": "ny_labor_market.g11r_10",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The summary counts numeric ASFDISA months separately from unavailable months.",
+   "fails_when": "Fails when unavailable periods are counted as observed readings."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The observed mean excludes unavailable ASFDISA periods, while the zero-filled mean is shown only as a contrast.",
+   "fails_when": "Fails when zero imputation becomes the reported survey mean."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The treatment label says structural missing periods are excluded and flagged.",
+   "fails_when": "Fails when the label treats missing months as no change."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The calculation selects the ASFDISA indicator across its complete survey history before computing either mean.",
+   "fails_when": "Fails when another indicator or a partial date range is substituted."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report checks the indicator values for nulls rather than coercing all cells to numbers.",
+   "fails_when": "Fails when null or unavailable markers are parsed as numeric zero."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation distinguishes an unavailable survey response from an observed negative index.",
+   "fails_when": "Fails when a missing response is described as a measured zero."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Both means state their denominator treatment so the effect of missing months is auditable.",
+   "fails_when": "Fails when the denominator change is hidden."
+  }
+ ]
+}

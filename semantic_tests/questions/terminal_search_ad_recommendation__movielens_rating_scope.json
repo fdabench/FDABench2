@@ -1,0 +1,72 @@
+{
+ "case": "terminal_search_ad_recommendation__movielens_rating_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the MovieLens dataset, what is the difference in average rating between the movie 'Fight Club (1999)' and the movie 'Pulp Fiction (1994)' (calculated as Fight Club minus Pulp Fiction)?",
+   "gold": "WITH movie_ids AS (\n    SELECT\n        movieId,\n        MAX(title) AS movie_title\n    FROM content_interaction_movielens_small\n    GROUP BY movieId\n    HAVING MAX(title) IN ('Fight Club (1999)', 'Pulp Fiction (1994)')\n),\nmovie_ratings AS (\n    SELECT\n        m.movie_title,\n        AVG(CAST(c.rating AS DOUBLE)) AS avg_rating\n    FROM content_interaction_movielens_small c\n    JOIN movie_ids m ON c.movieId = m.movieId\n    WHERE c.rating IS NOT NULL\n    GROUP BY m.movie_title\n)\nSELECT\n    MAX(CASE WHEN movie_title = 'Fight Club (1999)' THEN avg_rating END) -\n    MAX(CASE WHEN movie_title = 'Pulp Fiction (1994)' THEN avg_rating END) AS rating_diff\nFROM movie_ratings",
+   "gold_base": 0.07586737590771886,
+   "naive": "WITH movie_ids AS (\n    SELECT\n        movieId,\n        MAX(title) AS movie_title\n    FROM content_interaction_movielens_small\n    GROUP BY movieId\n    HAVING MAX(title) IN ('Fight Club (1999)', 'Pulp Fiction (1994)')\n),\nmovie_ratings AS (\n    SELECT\n        m.movie_title,\n        AVG(COALESCE(CAST(c.rating AS DOUBLE), 0.0)) AS avg_rating\n    FROM content_interaction_movielens_small c\n    JOIN movie_ids m ON c.movieId = m.movieId\n    GROUP BY m.movie_title\n)\nSELECT\n    MAX(CASE WHEN movie_title = 'Fight Club (1999)' THEN avg_rating END) -\n    MAX(CASE WHEN movie_title = 'Pulp Fiction (1994)' THEN avg_rating END) AS rating_diff\nFROM movie_ratings",
+   "naive_reason": "The analyst does not realize that `content_interaction_movielens_small` is a unioned table containing non-rating rows (tag, link, and movie-metadata rows) with null `rating` values, and coerces null ratings to 0.0 instead of excluding non-rating records.",
+   "naive_base": 0.7700431997616564,
+   "heldout": {
+    "description": "Additional user tag rows arrive in the next load for 'Fight Club (1999)' (movieId '2959').",
+    "sql": [
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('2959' AS movieId, '1537700001' AS timestamp) FROM content_interaction_movielens_small WHERE tag IS NOT NULL LIMIT 10"
+    ]
+   },
+   "gold_held": 0.07586737590771886,
+   "naive_held": 0.6503377407300945
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the MovieLens dataset, how many users have an average rating of 4.0 or higher?",
+   "gold": "SELECT\n    COUNT(*) AS high_rating_user_count\nFROM (\n    SELECT\n        userId\n    FROM content_interaction_movielens_small\n    WHERE userId IS NOT NULL\n      AND rating IS NOT NULL\n    GROUP BY userId\n    HAVING AVG(CAST(rating AS DOUBLE)) >= 4.0\n) t",
+   "gold_base": 153.0,
+   "naive": "SELECT\n    COUNT(*) AS high_rating_user_count\nFROM (\n    SELECT\n        userId\n    FROM content_interaction_movielens_small\n    WHERE userId IS NOT NULL\n    GROUP BY userId\n    HAVING AVG(COALESCE(CAST(rating AS DOUBLE), 0.0)) >= 4.0\n) t",
+   "naive_reason": "The analyst groups all user records where `userId` is present without filtering to ratings-file records (`rating IS NOT NULL`), treating tag rows (where `rating` is null) as zero-star ratings via `COALESCE`.",
+   "naive_base": 141.0,
+   "heldout": {
+    "description": "New user tag rows arrive for user '1', who has an average rating above 4.0 and previously had no tag records.",
+    "sql": [
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('1' AS userId, '1537700002' AS timestamp) FROM content_interaction_movielens_small WHERE tag IS NOT NULL LIMIT 50"
+    ]
+   },
+   "gold_held": 153.0,
+   "naive_held": 140.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the MovieLens dataset, what is the difference in average rating between user '414' and user '448' (calculated as user '414' minus user '448')?",
+   "gold": "SELECT\n    AVG(CAST(rating AS DOUBLE)) FILTER (WHERE userId = '414') -\n    AVG(CAST(rating AS DOUBLE)) FILTER (WHERE userId = '448') AS user_rating_diff\nFROM content_interaction_movielens_small\nWHERE userId IN ('414', '448')\n  AND rating IS NOT NULL",
+   "gold_base": 0.5445857605538356,
+   "naive": "SELECT\n    AVG(COALESCE(CAST(rating AS DOUBLE), 0.0)) FILTER (WHERE userId = '414') -\n    AVG(COALESCE(CAST(rating AS DOUBLE), 0.0)) FILTER (WHERE userId = '448') AS user_rating_diff\nFROM content_interaction_movielens_small\nWHERE userId IN ('414', '448')",
+   "naive_reason": "The analyst includes all rows for users '414' and '448' and replaces null ratings with 0.0 instead of restricting the calculation to ratings-file rows (`rating IS NOT NULL`); because neither user has any tag rows in the current snapshot, both queries return the same value today.",
+   "naive_base": 0.5445857605538356,
+   "heldout": {
+    "description": "A batch of tag records logged by user '414' is loaded into the table.",
+    "sql": [
+     "INSERT INTO content_interaction_movielens_small SELECT * REPLACE ('414' AS userId, '1537700003' AS timestamp) FROM content_interaction_movielens_small WHERE tag IS NOT NULL LIMIT 100"
+    ]
+   },
+   "gold_held": 0.5445857605538356,
+   "naive_held": 0.4233578475735271
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the MovieLens dataset, what is the ratio of tag records to rating records for the movie 'Pulp Fiction (1994)'?",
+   "gold": "WITH target_movie AS (\n    SELECT movieId\n    FROM content_interaction_movielens_small\n    WHERE title = 'Pulp Fiction (1994)'\n)\nSELECT\n    CAST(COUNT(*) FILTER (WHERE c.tag IS NOT NULL) AS DOUBLE) /\n    CAST(COUNT(*) FILTER (WHERE c.rating IS NOT NULL) AS DOUBLE) AS tag_to_rating_ratio\nFROM content_interaction_movielens_small c\nJOIN target_movie t ON c.movieId = t.movieId",
+   "gold_base": 0.5895765472312704,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "New Hyundai 2025 complaints that report a crash (cloned from existing crash='True' Hyundai rows into 2025, new non-colliding ODI numbers). They must not enter the no-crash count.",
+ "sql": [
+  "INSERT INTO fact_consumer_complaint SELECT * REPLACE (CAST(CAST(odi_number AS BIGINT) + 7 AS VARCHAR) AS odi_number, replace(raw_record_json, '\"odiNumber\": ' || odi_number, '\"odiNumber\": ' || CAST(CAST(odi_number AS BIGINT) + 7 AS VARCHAR)) AS raw_record_json) FROM fact_consumer_complaint WHERE make = 'Hyundai' AND received_month LIKE '2025-%' AND crash = 'True' AND CAST(CAST(odi_number AS BIGINT) + 7 AS VARCHAR) NOT IN (SELECT odi_number FROM fact_consumer_complaint WHERE odi_number IS NOT NULL) ORDER BY odi_number LIMIT 4"
+ ]
+}

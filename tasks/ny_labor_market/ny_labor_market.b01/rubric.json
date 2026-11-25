@@ -1,0 +1,82 @@
+{
+ "task_id": "ny_labor_market.b01",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The employment point is taken from the first monthly QCEW cell for the New York State total-industry, total-private-and-government row.",
+   "fails_when": "Fails when the first cell is replaced by a quarterly average or a different ownership or industry slice."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow cites the BLS QCEW handbook rule that monthly employment covers the pay period containing the twelfth day.",
+   "fails_when": "Fails when the timing explanation uses a month-end headcount or treats the row label as permission to average."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The comparison mean is computed from all three monthly employment cells and is kept separate from the first-month point.",
+   "fails_when": "Fails when the comparator is computed from fewer cells or presented as the monthly observation."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The end-to-start change is defined as the third monthly cell minus the first monthly cell, with its sign preserved.",
+   "fails_when": "Fails when the subtraction is reversed or the last-month level is reported as the change."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The percentage change uses the first-month employment as its denominator rather than the comparison mean.",
+   "fails_when": "Fails when the percentage denominator is the quarterly mean or the ending level."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The source query filters the state QCEW relation to total industry and combined private-and-government ownership before reading monthly cells.",
+   "fails_when": "Fails when county rows, a component industry, or a single ownership class is mixed into the calculation."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The timing label describes a pay-period observation and distinguishes it from a calendar-month-end headcount.",
+   "fails_when": "Fails when the label claims the value is a quarterly average or a month-end snapshot."
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "task_id": "eu_electricity_market.g11f_eu_r2s_01_src",
+ "title": "Austrian storage closing position",
+ "type": "analyze",
+ "question": "The storage controller needs a 2023 closing position for our Austrian gas model. It opened with 20,000 GWh and has 30,000 GWh of capacity; apply Austria’s annual natural-gas stock movement from Eurostat. What inventory remains at year end, how much did it move, how much capacity is free, and did inventory rise or fall?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "closing_inventory_gwh": {
+     "type": "number",
+     "desc": "Gas remaining at the end of the year.",
+     "critical": true,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "inventory_movement_gwh": {
+     "type": "number",
+     "desc": "The signed change in our inventory over the year.",
+     "critical": false,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "unused_storage_gwh": {
+     "type": "number",
+     "desc": "Storage capacity available at year end.",
+     "critical": false,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "inventory_direction": {
+     "type": "enum",
+     "desc": "Whether our inventory increased, decreased or stayed unchanged.",
+     "critical": false,
+     "allowed_values": [
+      "Increase",
+      "Decrease",
+      "Unchanged"
+     ]
+    }
+   }
+  }
+ }
+}

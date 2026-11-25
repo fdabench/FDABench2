@@ -1,0 +1,22 @@
+{
+ "case_id": "eu_electricity_market__energycharts_cbet_sign",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.energycharts_cbet_sign",
+ "rule": "Energy-Charts cross-border trading values are signed from Germany's view: positive values are imports into Germany and negative values are exports, so German net imports are the plain signed sum of the hourly readings over real partner countries (exact duplicate rows counted once), never sign-reversed.",
+ "quote": "Positive values indicate an import of electricity, whereas negative values show electricity exports.",
+ "doc_path": "output/documents/methodology/eu_data_methodology/raw/energycharts_openapi_spec.json",
+ "doc_url": "https://api.energy-charts.info/openapi.json",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "energycharts_de_3"
+ ],
+ "key_cols": [
+  "year",
+  "partner_iso2"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The direction of the sign is fixed only in the API documentation. The from/to columns invite the opposite source-to-destination reading, which flips every net-import or net-export figure and every partner ranking an analyst reports."
+ },
+ "definition": "Energy-Charts cross-border electricity trading uses positive values for imports and negative values for exports."
+}

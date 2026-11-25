@@ -1,0 +1,91 @@
+{
+ "task_id": "us_respiratory_surveillance.21",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The first-quarter chart is reconstructed from fact_pi_mortality_weekly_natl after establishing that the retired state release cannot supply observations for the chart year.",
+   "fails_when": "The legacy pipeline's latest-available-year fallback supplies an earlier state release to the current-year chart, or absent state rows become zero deaths."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The dashboard handoff describes a countrywide pediatric death share and does not claim that the national release recovers missing state-specific observations.",
+   "fails_when": "National pediatric totals are allocated to individual states or presented as a repaired state-level series."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Joining the mortality year and week to dim_mmwr_week assigns January through March observations by week_end, with each week contributing intact to one month.",
+   "fails_when": "The chart groups MMWR week numbers into approximate months or splits the death counts at calendar-month boundaries."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The first-quarter interval treats empty COVID deaths as confidentiality-suppressed counts using the limits in nchs_pi_mortality_methodology.html, while preserving explicitly recorded zeroes.",
+   "fails_when": "Null mortality cells are zero-filled, explicit zeroes are expanded into suppression intervals, or the interval limits are guessed without the NCHS basis."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The pediatric numerator and all-cause denominator are taken from the COVID Age Group margin for ages zero through seventeen, without adding the sex or race margins.",
+   "fails_when": "The numerator includes another pathogen, the all-cause total covers all ages, or overlapping demographic margins enter the same pediatric share."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The quarter's death-share endpoints divide the accumulated pediatric count bounds by the accumulated all-cause deaths for those same weeks.",
+   "fails_when": "The quarterly chart averages the weekly or monthly percentages, giving small and large all-cause denominators equal influence."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The first-quarter caveat separates confidentiality uncertainty in received death certificates from subsequent registration delays and revisions described by NCHS.",
+   "fails_when": "The upper endpoint is described as a limit on the eventual complete death toll or the band is called a sampling confidence interval."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Both endpoints of each monthly pediatric share use the full all-cause denominator even when that week's COVID count is suppressed.",
+   "fails_when": "Weeks with empty COVID deaths are removed from either the denominator or the chart before the monthly intervals are calculated."
+  }
+ ]
+}

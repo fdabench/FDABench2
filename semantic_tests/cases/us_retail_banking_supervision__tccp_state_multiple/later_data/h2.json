@@ -1,0 +1,6 @@
+{
+ "description": "TD Bank adds a narrower regional plan offered only in the states of an existing 4-state footprint (CT; MA; NH; RI). Gold q1 rises by 4, naive by 1.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Rewards' AS \"Product Name\", 'CT; MA; NH; RI' AS \"State (Multiple)\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Td Bank, National Association' AND \"Product Name\" = 'TD Double Up' LIMIT 1"
+ ]
+}

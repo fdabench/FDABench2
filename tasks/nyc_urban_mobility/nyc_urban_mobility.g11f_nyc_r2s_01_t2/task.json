@@ -1,0 +1,45 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t2",
+ "title": "Standard tariff rollout decision",
+ "type": "analysis",
+ "question": "Product will proceed with its standard-tariff feature if standard fares account for at least 94% of rides with an identified tariff. Using the March 2025 yellow-taxi filing, give the size of that comparison group, the number and percentage on the standard tariff, and a proceed-or-hold decision.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "classified_trips": {
+     "type": "integer",
+     "desc": "Rides available for the tariff comparison.",
+     "critical": true,
+     "unit": "rides"
+    },
+    "standard_trips": {
+     "type": "integer",
+     "desc": "Rides on the standard tariff.",
+     "critical": false,
+     "unit": "rides"
+    },
+    "standard_share_pct": {
+     "type": "number",
+     "desc": "Standard-tariff percentage of the comparison group.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals"
+    },
+    "rollout_decision": {
+     "type": "enum",
+     "desc": "Decision on the proposed feature rollout.",
+     "critical": false,
+     "allowed_values": [
+      "Proceed",
+      "Hold"
+     ]
+    }
+   }
+  }
+ }
+}

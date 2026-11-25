@@ -1,0 +1,74 @@
+{
+ "task_id": "us_mortgage.24",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "Deal-summary, loan-month, and transition row counts form a disjoint reconciliation of the full portfolio inventory.",
+   "fails_when": "A row enters more than one category, is omitted, or the counts fail to reconcile."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The summary loan count sums the declared loan counts only for deal-summary records.",
+   "fails_when": "The reported total incorporates transition loan counts or counts inventory rows as loans."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The reported summary balance sums unpaid principal balances from deal-summary records, in dollars.",
+   "fails_when": "It substitutes loan-month balances, averages summary balances, or changes their units."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The classification tests populated transition-state fields before using loan identifiers or deal names to assign grain.",
+   "fails_when": "A transition row is classified as a deal summary because it has a deal name."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The inventory calculation counts loan-month records separately from summary loan counts.",
+   "fails_when": "It treats an aggregated loan count as the number of monthly observation rows."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The submitted reconciliation recognizes transition records as a separate grain from both deal summaries and loan-month observations.",
+   "fails_when": "The method assumes the portfolio feed has a single grain or omits the transition category."
+  }
+ ]
+}

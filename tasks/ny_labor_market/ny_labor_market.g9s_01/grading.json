@@ -1,0 +1,98 @@
+{
+ "det": [
+  {
+   "id": "qcew_compensation",
+   "field": "qcew_compensation",
+   "check": "numeric_tolerance",
+   "expected": 258671817977,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "taxable_share_pct",
+   "field": "taxable_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 26.3285,
+   "critical": false,
+   "atol": 0.0001
+  },
+  {
+   "id": "taxable_wages",
+   "field": "taxable_wages",
+   "check": "numeric_tolerance",
+   "expected": 68104399880,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "wages_outside_taxable_base",
+   "check": "numeric_tolerance",
+   "field": "wages_outside_taxable_base",
+   "expected": 190567418097,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g9s_01.qcew_compensation_naive",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "qcew_compensation",
+    "value": 68104399880,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g9s_01.taxable_share_pct_naive",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "taxable_share_pct",
+    "value": 379.8166,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "qcew_compensation": 258671817977,
+   "taxable_share_pct": 26.3285,
+   "taxable_wages": 68104399880,
+   "wages_outside_taxable_base": 190567418097
+  },
+  "cross_check": "Unique state record; Python ratio agrees with SQL ratio",
+  "fingerprints": {
+   "compensation_scope_usd": {
+    "context": "US dollars",
+    "correct": 258671817977,
+    "naive": 68104399880,
+    "tol": 0
+   },
+   "taxable_share_pct": {
+    "context": "percent",
+    "correct": 26.3285,
+    "naive": 379.8166,
+    "tol": 0.0001
+   },
+   "taxable_wages": {
+    "context": "US dollars",
+    "correct": 68104399880,
+    "naive": 258671817977,
+    "tol": 0
+   },
+   "wages_outside_taxable_base": {
+    "context": "US dollars",
+    "correct": 190567418097,
+    "naive": -190567418097,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

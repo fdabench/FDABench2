@@ -1,0 +1,83 @@
+{
+ "task_id": "nyc_urban_mobility.g11x_nyc-r1-05_i3",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The 2025-03 yellow VendorID 1 summary keeps every observed payment outcome as its own ordered entry with a trip count.",
+   "fails_when": "Fails when an observed outcome is omitted, merged, or reordered away from the source sequence."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The listed outcome counts reconcile to the complete trip total, and the non-credit figure reconciles to the relevant outcome rows.",
+   "fails_when": "Fails when the total or non-credit figure cannot be reproduced from the listed counts."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The payment summary preserves Flex Fare activity as its own outcome and keeps it distinct from a missing code.",
+   "fails_when": "Fails when payment code zero is discarded, relabeled as missing, or folded into another outcome."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow selects the 2025-03 yellow file and requested vendor before grouping the payment outcomes.",
+   "fails_when": "Fails when another month, vendor, or source population supplies the counts."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Each trip record contributes one observation to its payment outcome, independent of passenger totals or fare amounts.",
+   "fails_when": "Fails when a monetary or passenger measure replaces trip-record counts."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The non-credit total includes the cash, no-charge, dispute, and unknown outcomes while leaving Flex Fare and credit card separate.",
+   "fails_when": "Fails when the residual total includes Flex Fare, omits an outcome, or uses a carried value."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The labels describe payment outcomes from the yellow-trip source, while fare-rate fields do not redefine those labels.",
+   "fails_when": "Fails when a rate code, fare amount, or another unrelated field names the payment outcomes."
+  }
+ ]
+}

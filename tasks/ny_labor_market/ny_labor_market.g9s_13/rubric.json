@@ -1,0 +1,80 @@
+{
+ "task_id": "ny_labor_market.g9s_13",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The statewide headline uses the Total Private and Government ownership row as one reported total rather than adding ownership alternatives.",
+   "fails_when": "Fails when private, government, and total rows are combined as disjoint wage components."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported excess from combining alternatives is the component sum minus the selected headline.",
+   "fails_when": "Fails when the reconciliation subtracts the component sum from the headline."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer labels the ownership treatment as the Total-covered view.",
+   "fails_when": "Fails when it labels the result as combined ownership views or the Private-only view."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The analysis filters the New York State, NAICS 00, first-quarter 2024 rows before comparing ownership values.",
+   "fails_when": "Fails when another geography, quarter, or industry is used."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report checks the QCEW ownership crosswalk or metadata to distinguish reporting levels.",
+   "fails_when": "Fails when ownership labels are interpreted solely as additive categories."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation recognizes that total-covered wages already include the relevant private and government coverage.",
+   "fails_when": "Fails when the total-covered row is described as a separate extra component."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "All wage outputs retain dollar units and the derived difference is signed.",
+   "fails_when": "Fails when values are scaled to thousands or the difference is absolute-valued."
+  }
+ ]
+}

@@ -1,0 +1,421 @@
+{
+ "det": [
+  {
+   "field": "borough_day",
+   "check": "field_equals",
+   "expected": [
+    {
+     "borough": "Bronx",
+     "day_type": "weekday",
+     "ridership_total": 5107839.0,
+     "station_count": 65,
+     "station_hour_rows": 35607,
+     "transfers_total": 311748.0
+    },
+    {
+     "borough": "Bronx",
+     "day_type": "weekend",
+     "ridership_total": 802910.0,
+     "station_count": 65,
+     "station_hour_rows": 11528,
+     "transfers_total": 38744.0
+    },
+    {
+     "borough": "Brooklyn",
+     "day_type": "weekday",
+     "ridership_total": 14758342.0,
+     "station_count": 137,
+     "station_hour_rows": 74654,
+     "transfers_total": 689503.0
+    },
+    {
+     "borough": "Brooklyn",
+     "day_type": "weekend",
+     "ridership_total": 2830512.0,
+     "station_count": 137,
+     "station_hour_rows": 25930,
+     "transfers_total": 102835.0
+    },
+    {
+     "borough": "Manhattan",
+     "day_type": "weekday",
+     "ridership_total": 35910926.0,
+     "station_count": 110,
+     "station_hour_rows": 60146,
+     "transfers_total": 823916.0
+    },
+    {
+     "borough": "Manhattan",
+     "day_type": "weekend",
+     "ridership_total": 6512447.0,
+     "station_count": 110,
+     "station_hour_rows": 20933,
+     "transfers_total": 148273.0
+    },
+    {
+     "borough": "Queens",
+     "day_type": "weekday",
+     "ridership_total": 10013748.0,
+     "station_count": 68,
+     "station_hour_rows": 37107,
+     "transfers_total": 1135296.0
+    },
+    {
+     "borough": "Queens",
+     "day_type": "weekend",
+     "ridership_total": 1583768.0,
+     "station_count": 68,
+     "station_hour_rows": 11317,
+     "transfers_total": 156618.0
+    },
+    {
+     "borough": "Staten Island",
+     "day_type": "weekday",
+     "ridership_total": 154172.0,
+     "station_count": 2,
+     "station_hour_rows": 1042,
+     "transfers_total": 39006.0
+    },
+    {
+     "borough": "Staten Island",
+     "day_type": "weekend",
+     "ridership_total": 15638.0,
+     "station_count": 2,
+     "station_hour_rows": 374,
+     "transfers_total": 3608.0
+    },
+    {
+     "borough": "Unknown",
+     "day_type": "weekday",
+     "ridership_total": 4275707.0,
+     "station_count": 46,
+     "station_hour_rows": 24835,
+     "transfers_total": 150232.0
+    },
+    {
+     "borough": "Unknown",
+     "day_type": "weekend",
+     "ridership_total": 822897.0,
+     "station_count": 46,
+     "station_hour_rows": 8428,
+     "transfers_total": 22310.0
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "top_stations",
+   "check": "field_equals",
+   "expected": [
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 2613733.0,
+     "station_complex": "Grand Central-42 St (S,4,5,6,7)",
+     "station_complex_id": "610",
+     "transfers_total": 23058.0
+    },
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 1677092.0,
+     "station_complex": "34 St-Herald Sq (B,D,F,M,N,Q,R,W)",
+     "station_complex_id": "607",
+     "transfers_total": 23718.0
+    },
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 1484235.0,
+     "station_complex": "34 St-Penn Station (A,C,E)",
+     "station_complex_id": "164",
+     "transfers_total": 10390.0
+    },
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 1227586.0,
+     "station_complex": "59 St-Columbus Circle (A,B,C,D,1)",
+     "station_complex_id": "614",
+     "transfers_total": 26458.0
+    },
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 1208981.0,
+     "station_complex": "34 St-Penn Station (1,2,3)",
+     "station_complex_id": "318",
+     "transfers_total": 16206.0
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "raw_rows",
+   "check": "numeric_tolerance",
+   "expected": 324512,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "observation_keys",
+   "check": "numeric_tolerance",
+   "expected": 311901,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "review_extra_rows",
+   "check": "numeric_tolerance",
+   "expected": 12611,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "reconciled_station_count",
+   "check": "numeric_tolerance",
+   "expected": 428,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "reconciled_ridership_total",
+   "check": "numeric_tolerance",
+   "expected": 82788906.0,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "reconciled_transfers_total",
+   "check": "numeric_tolerance",
+   "expected": 3622089.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "dedup_method",
+   "check": "field_equals",
+   "expected": "sorted_first_station_coords",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r2-03_target.raw_duplicate_borough_totals",
+   "ku_id": "nyc_urban_mobility.nyc-r2-03",
+   "kind": "naive",
+   "tag": "raw_duplicate_borough_totals",
+   "detect": {
+    "field": "borough_day",
+    "value": [
+     {
+      "borough": "Bronx",
+      "day_type": "weekday",
+      "station_hour_rows": 35607,
+      "ridership_total": 5107839.0,
+      "transfers_total": 311748.0,
+      "station_count": 65
+     },
+     {
+      "borough": "Bronx",
+      "day_type": "weekend",
+      "station_hour_rows": 11528,
+      "ridership_total": 802910.0,
+      "transfers_total": 38744.0,
+      "station_count": 65
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r2-03_target.raw_ridership_sum",
+   "ku_id": "nyc_urban_mobility.nyc-r2-03",
+   "kind": "naive",
+   "tag": "raw_ridership_sum",
+   "detect": {
+    "field": "reconciled_ridership_total",
+    "value": 92887763.0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r2-03_target.station_id_only_ranking",
+   "ku_id": "nyc_urban_mobility.nyc-r2-03",
+   "kind": "naive",
+   "tag": "station_id_only_ranking",
+   "detect": {
+    "field": "top_stations",
+    "value": [
+     {
+      "station_complex_id": "610"
+     }
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "borough_day": [
+    {
+     "borough": "Bronx",
+     "day_type": "weekday",
+     "ridership_total": 5107839.0,
+     "station_count": 65,
+     "station_hour_rows": 35607,
+     "transfers_total": 311748.0
+    },
+    {
+     "borough": "Bronx",
+     "day_type": "weekend",
+     "ridership_total": 802910.0,
+     "station_count": 65,
+     "station_hour_rows": 11528,
+     "transfers_total": 38744.0
+    },
+    {
+     "borough": "Brooklyn",
+     "day_type": "weekday",
+     "ridership_total": 14758342.0,
+     "station_count": 137,
+     "station_hour_rows": 74654,
+     "transfers_total": 689503.0
+    },
+    {
+     "borough": "Brooklyn",
+     "day_type": "weekend",
+     "ridership_total": 2830512.0,
+     "station_count": 137,
+     "station_hour_rows": 25930,
+     "transfers_total": 102835.0
+    },
+    {
+     "borough": "Manhattan",
+     "day_type": "weekday",
+     "ridership_total": 35910926.0,
+     "station_count": 110,
+     "station_hour_rows": 60146,
+     "transfers_total": 823916.0
+    },
+    {
+     "borough": "Manhattan",
+     "day_type": "weekend",
+     "ridership_total": 6512447.0,
+     "station_count": 110,
+     "station_hour_rows": 20933,
+     "transfers_total": 148273.0
+    },
+    {
+     "borough": "Queens",
+     "day_type": "weekday",
+     "ridership_total": 10013748.0,
+     "station_count": 68,
+     "station_hour_rows": 37107,
+     "transfers_total": 1135296.0
+    },
+    {
+     "borough": "Queens",
+     "day_type": "weekend",
+     "ridership_total": 1583768.0,
+     "station_count": 68,
+     "station_hour_rows": 11317,
+     "transfers_total": 156618.0
+    },
+    {
+     "borough": "Staten Island",
+     "day_type": "weekday",
+     "ridership_total": 154172.0,
+     "station_count": 2,
+     "station_hour_rows": 1042,
+     "transfers_total": 39006.0
+    },
+    {
+     "borough": "Staten Island",
+     "day_type": "weekend",
+     "ridership_total": 15638.0,
+     "station_count": 2,
+     "station_hour_rows": 374,
+     "transfers_total": 3608.0
+    },
+    {
+     "borough": "Unknown",
+     "day_type": "weekday",
+     "ridership_total": 4275707.0,
+     "station_count": 46,
+     "station_hour_rows": 24835,
+     "transfers_total": 150232.0
+    },
+    {
+     "borough": "Unknown",
+     "day_type": "weekend",
+     "ridership_total": 822897.0,
+     "station_count": 46,
+     "station_hour_rows": 8428,
+     "transfers_total": 22310.0
+    }
+   ],
+   "dedup_method": "sorted_first_station_coords",
+   "reconciled_ridership_total": 82788906.0,
+   "reconciled_station_count": 428,
+   "reconciled_transfers_total": 3622089.0,
+   "review_extra_rows": 12611,
+   "raw_rows": 324512,
+   "observation_keys": 311901,
+   "top_stations": [
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 2613733.0,
+     "station_complex": "Grand Central-42 St (S,4,5,6,7)",
+     "station_complex_id": "610",
+     "transfers_total": 23058.0
+    },
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 1677092.0,
+     "station_complex": "34 St-Herald Sq (B,D,F,M,N,Q,R,W)",
+     "station_complex_id": "607",
+     "transfers_total": 23718.0
+    },
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 1484235.0,
+     "station_complex": "34 St-Penn Station (A,C,E)",
+     "station_complex_id": "164",
+     "transfers_total": 10390.0
+    },
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 1227586.0,
+     "station_complex": "59 St-Columbus Circle (A,B,C,D,1)",
+     "station_complex_id": "614",
+     "transfers_total": 26458.0
+    },
+    {
+     "borough": "Manhattan",
+     "retained_hours": 744,
+     "ridership_total": 1208981.0,
+     "station_complex": "34 St-Penn Station (1,2,3)",
+     "station_complex_id": "318",
+     "transfers_total": 16206.0
+    }
+   ]
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

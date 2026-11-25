@@ -1,0 +1,45 @@
+{
+ "task_id": "us_agriculture_commodities.g11k_agr-r1-07_t1",
+ "title": "Soybean service release",
+ "type": "query",
+ "persona_context": "You support Agronomy Service Scheduling with a concise allocation decision.",
+ "question": "Agronomy Service Scheduling will release a $3,500 soybean service package in each state where planting is at least four-fifths complete in the NASS week ending May 25, 2025. Report the number of states represented, how many qualify, the total authorization, and whether the $40,000 service budget covers it.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_states": {
+     "type": "integer",
+     "desc": "Number of states represented in the requested NASS report.",
+     "critical": false,
+     "unit": "states"
+    },
+    "approved_states": {
+     "type": "integer",
+     "desc": "Number of states qualifying for the proposed authorization.",
+     "critical": true,
+     "unit": "states"
+    },
+    "authorization_usd": {
+     "type": "integer",
+     "desc": "Total funding to authorize for the qualifying states.",
+     "critical": true,
+     "unit": "USD"
+    },
+    "budget_decision": {
+     "type": "string",
+     "desc": "Whether the proposed spending fits the available budget.",
+     "critical": false,
+     "allowed_values": [
+      "Within budget",
+      "Additional funding needed"
+     ]
+    }
+   }
+  }
+ }
+}

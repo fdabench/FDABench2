@@ -1,0 +1,78 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-01_generalized",
+ "title": "Texas year-end ILI publication reconciliation",
+ "type": "query",
+ "persona_context": "You are a CDC respiratory-surveillance analyst preparing an auditable review.",
+ "question": "Texas's year-end ILI worksheet shows far more visits than the current briefing. Resolve the discrepancy for MMWR week 53 of 2025 and prepare the figures the briefing should carry now. Keep an accounting of the publication history, and show how the reported ILI percentage changed from the initial release within each native age group. Explain why the worksheet and briefing totals differ.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "latest_issue": {
+     "type": "string",
+     "desc": "Publication issue identifier supporting the current Texas week-level briefing."
+    },
+    "all_issue_rows": {
+     "type": "number",
+     "desc": "Number of stored outpatient records in the Texas reporting-week publication history.",
+     "unit": "rows"
+    },
+    "latest_issue_rows": {
+     "type": "number",
+     "desc": "Number of records supporting the current publication issue for that reporting week.",
+     "unit": "rows"
+    },
+    "ili_visits": {
+     "type": "number",
+     "desc": "ILI visits in the current Texas reporting-week extract.",
+     "unit": "visits"
+    },
+    "patient_visits": {
+     "type": "number",
+     "desc": "Patient visits in the current Texas reporting-week extract.",
+     "unit": "visits"
+    },
+    "by_age": {
+     "type": "list",
+     "desc": "Age-group objects in native-label order, carrying the initial percentage, current percentage, and percentage-point change. Each item carries the keys age_label, change_pp, first_ili_percent, latest_ili_percent.",
+     "item_fields": {
+      "age_label": {
+       "type": "string",
+       "desc": "Age label of the item."
+      },
+      "change_pp": {
+       "type": "number",
+       "desc": "Change pp of the item."
+      },
+      "first_ili_percent": {
+       "type": "number",
+       "desc": "First ili percent of the item."
+      },
+      "latest_ili_percent": {
+       "type": "number",
+       "desc": "Latest ili percent of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 26,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

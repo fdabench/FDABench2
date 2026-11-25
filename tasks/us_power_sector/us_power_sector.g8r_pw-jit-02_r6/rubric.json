@@ -1,0 +1,82 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_r6",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Wisconsin September 2025 reconciliation filters fact_eia923_fuel_consumption by Plant State, plant_id_eia, report_year, year, and report_month before any heat totals are computed.",
+   "fails_when": "Fails when either year column, the Wisconsin state, the plant, or the September month is omitted from the filter."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "A literal period in the Wisconsin fuel fields is counted as a sentinel row and excluded from numeric aggregation rather than silently converted.",
+   "fails_when": "Fails when the KER period value is treated as zero without a separate sentinel count or the row is dropped from source coverage."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported Wisconsin total heat, electricity-use heat, and non-electric difference all describe the same matched plant-month population.",
+   "fails_when": "Fails when any operand comes from a national total, a different month, or physical-unit quantities."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow groups numeric total_fuel_consumption_mmbtu by energy_source_code and excludes the KER sentinel from source heat.",
+   "fails_when": "Fails when source grouping includes nonnumeric text, uses the electricity field, or runs before the plant-month filter."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The leading-source output keeps exactly three Wisconsin energy-source groups and orders them by descending source heat with code ascending as the tie-break.",
+   "fails_when": "Fails when fewer or more than three groups are returned or ordering follows source labels, input order, or an unstable tie rule."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Shares in the Wisconsin source mix use the numeric total heat of the matched September plant-month as their denominator.",
+   "fails_when": "Fails when shares use a national-month total, source-only denominator, or a denominator that includes the period sentinel."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer distinguishes source-row coverage and sentinel counts from MMBtu measures when documenting the Wisconsin ledger reconciliation.",
+   "fails_when": "Fails when a row count is reported as heat or MMBtu is replaced by a physical quantity without conversion."
+  }
+ ]
+}

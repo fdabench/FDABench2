@@ -1,0 +1,56 @@
+{
+ "task_id": "ofac_sanctions.19",
+ "title": "Size the screening name index",
+ "type": "audit",
+ "persona_context": "You support the sanctions-screening operations team with release acceptance evidence.",
+ "question": "Screening Engineering needs a storage sign-off for the 30 April 2026 SDN alias index. Assess whether the proposed alias storage capacity is adequate, quantify the payload and largest name record, and identify any records needing attention. Include a short memo with the sizing evidence for release approval.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/alias_storage_audit.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "payload_bytes": {
+     "type": "number",
+     "desc": "Total storage occupied by the names in the alias index.",
+     "unit": "bytes",
+     "rounding": "integer"
+    },
+    "maximum_name_bytes": {
+     "type": "number",
+     "desc": "Storage required by the longest alias name.",
+     "unit": "bytes",
+     "rounding": "integer"
+    },
+    "overflow_records": {
+     "type": "number",
+     "desc": "Alias records that exceed the proposed slot capacity.",
+     "unit": "records",
+     "rounding": "integer"
+    },
+    "largest_alias_uid": {
+     "type": "string",
+     "desc": "Identifier of the alias requiring the most storage; choose the lexicographically smallest identifier if tied."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 18,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r2-01_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The profile contains separate GWH, KTOE, and TJ rows for Spain’s 2023 final-consumption slice, with row counts, distinct product counts, and native totals.",
+   "fails_when": "Fails when units are collapsed or a unit profile row is missing."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The publication total equals the GWH native total, while the sum of native totals is retained only as a mixed-unit diagnostic.",
+   "fails_when": "Fails when the mixed-unit sum is reported as the GWh result."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The extraction filters regulation_eurostat to Spain, 2023, and the AFC balance before grouping rows by unit and SIEC product.",
+   "fails_when": "Fails when the scope is inferred from one product or another balance."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "value_terajoule is treated as the numeric amount attached to each unit row; no conversion is silently applied before the diagnostic sum.",
+   "fails_when": "Fails when the column name is treated as proof that values share one physical unit."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Product coverage is measured with distinct SIEC products and the representation factor exposes repeated unit rows per product.",
+   "fails_when": "Fails when the three unit copies are counted as three different products."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The release note distinguishes representation duplication from a real change in Spanish energy products.",
+   "fails_when": "Fails when repeated unit records are described as additional physical flows."
+  }
+ ]
+}

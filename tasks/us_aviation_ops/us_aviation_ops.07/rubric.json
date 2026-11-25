@@ -1,0 +1,71 @@
+{
+ "task_id": "us_aviation_ops.07",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The artifact carries flight_year, flight_date, reporting_carrier, and tail_identifier as its business keys in that order.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The extract retains flights with nonempty tail numbers even when no registry record matches.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Every artifact row carries the same current FAA registry snapshot label.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The linkage canonicalizes flight tails with the registry's N-prefix convention before joining.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow trims whitespace and excludes only empty tail values before building the extract.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report separates matched and unmatched statuses so coverage uses the nonempty-tail flight population as its denominator.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific foundation requirement."
+  }
+ ]
+}

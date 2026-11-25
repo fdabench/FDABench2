@@ -1,0 +1,91 @@
+{
+ "det": [
+  {
+   "id": "demonstrations",
+   "field": "demonstrations",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "id": "represented_acreage_percent",
+   "field": "represented_acreage_percent",
+   "check": "numeric_tolerance",
+   "expected": 100.0,
+   "critical": true,
+   "atol": 0.005
+  },
+  {
+   "id": "lease_cost_usd",
+   "field": "lease_cost_usd",
+   "check": "numeric_tolerance",
+   "expected": 2400,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "id": "budget_decision",
+   "field": "budget_decision",
+   "check": "exact",
+   "expected": "Additional funding needed",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-03_t2.trap.demonstrations",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "demonstrations",
+    "value": 1,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-03_t2.trap.represented_acreage_percent",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "represented_acreage_percent",
+    "value": 78.7,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-03_t2.trap.lease_cost_usd",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "lease_cost_usd",
+    "value": 600,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-03_t2.trap.budget_decision",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "budget_decision",
+    "value": "Within budget",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "demonstrations": 4,
+   "represented_acreage_percent": 100.0,
+   "lease_cost_usd": 2400,
+   "budget_decision": "Additional funding needed"
+  },
+  "cross_check": "Ordered DuckDB records and deterministic Python aggregation; runtime naive computation uses the same records.",
+  "program": "reference/gold.py"
+ }
+}

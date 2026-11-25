@@ -1,0 +1,77 @@
+{
+ "task_id": "uk_gcloud_saas.06",
+ "title": "Apply the buyer-role rule",
+ "type": "semantic",
+ "question": "I manage buyer onboarding for G-Cloud 14 and need to sign off the access categories offered by our form. Reconcile the listed roles to the applicable eligibility authority and produce an approval/refusal summary with the rule date. Explain any differences between the listed roles and the eligibility outcome.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "authority_references": {
+     "type": "list",
+     "desc": "Distinct references for the authority governing buyer eligibility, sorted ascending."
+    },
+    "effective_from": {
+     "type": "string",
+     "desc": "Earliest date on which the selected eligibility guidance applies, as an ISO date."
+    },
+    "permitted_fraction": {
+     "type": "number",
+     "desc": "Permitted role categories divided by all listed rule categories, to six decimals."
+    },
+    "permitted_roles": {
+     "type": "list",
+     "desc": "Buyer roles approved by the applicable eligibility guidance, sorted ascending."
+    },
+    "refused_roles": {
+     "type": "list",
+     "desc": "Buyer roles declined by the applicable eligibility guidance, sorted ascending."
+    },
+    "rule_rows": {
+     "type": "list",
+     "desc": "One entry for each applicable role decision, showing the role, approval outcome, authority, effective date, and supporting clause; order by role. Each item carries the keys allowed, clause, effective_from, role, source.",
+     "item_fields": {
+      "allowed": {
+       "type": "string",
+       "desc": "Allowed of the item."
+      },
+      "clause": {
+       "type": "string",
+       "desc": "Clause of the item."
+      },
+      "effective_from": {
+       "type": "string",
+       "desc": "Effective from of the item."
+      },
+      "role": {
+       "type": "string",
+       "desc": "Role of the item."
+      },
+      "source": {
+       "type": "string",
+       "desc": "Source of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 8,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 6,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 6
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

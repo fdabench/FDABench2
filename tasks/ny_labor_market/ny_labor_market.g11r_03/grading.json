@@ -1,0 +1,84 @@
+{
+ "det": [
+  {
+   "field": "quarterly_employment",
+   "check": "numeric_tolerance",
+   "expected": 8749493,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "timing_reference",
+   "check": "field_equals",
+   "expected": "July pay period",
+   "critical": true
+  },
+  {
+   "field": "lowest_monthly_employment",
+   "check": "numeric_tolerance",
+   "expected": 8732365,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "highest_monthly_employment",
+   "check": "numeric_tolerance",
+   "expected": 8926908,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11r_03.trap.quarterly_employment_mean",
+   "ku_id": "ny_labor_market.doc.qcew_month12_employment",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "quarterly_employment",
+    "value": 8802922,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11r_03.trap.federal_substitution",
+   "ku_id": "ny_labor_market.doc.qcew_month12_employment",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "quarterly_employment",
+    "value": 8748982,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 1.0,
+  "criteria": [
+   {
+    "id": "explanation",
+    "weight": 1.0,
+    "desc": "The note distinguishes the requested opening observation from an average across the quarter.",
+    "anchors": {
+     "1.0": "The note distinguishes the requested opening observation from an average across the quarter.",
+     "0.0": "The note describes the headline as a quarterly average or does not distinguish those interpretations."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "highest_monthly_employment": 8926908,
+   "lowest_monthly_employment": 8732365,
+   "quarterly_employment": 8749493,
+   "timing_reference": "July pay period"
+  },
+  "cross_check": "agree:NYS table and year-partitioned parquet; federal comparison retained",
+  "program": "reference/gold.py"
+ }
+}

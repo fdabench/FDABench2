@@ -1,0 +1,6 @@
+{
+ "description": "The loader re-delivers the storage-consumption and cross-border-trading series for the first 12 hours of 2025-01-10, adding one more identical physical copy of each (24 rows). Logical totals must not change.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * FROM (SELECT DISTINCT * FROM energycharts_de WHERE production_type_code IN ('Hydro pumped storage consumption', 'Cross border electricity trading') AND ts_utc >= '2025-01-10T00:00:00Z' AND ts_utc < '2025-01-10T12:00:00Z') LIMIT 24"
+ ]
+}

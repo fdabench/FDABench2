@@ -1,0 +1,96 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11s_stm_rev_01_k",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "Reports the archived supported language count and corresponding review audience.",
+   "fails_when": "Either the archived membership count or covered review sum is incorrect.",
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "text": "Reports the remaining language groups outside the requested coverage.",
+   "fails_when": "The uncovered count does not match the requested membership.",
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "Reports the requested percentages with the prescribed rounding.",
+   "fails_when": "A percentage is outside the answer contract tolerance.",
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "text": "Uses the archived localization membership.",
+   "fails_when": "The expanded support list is applied to the archived baseline.",
+   "evidence": [
+    "trajectory",
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "text": "Aggregates each displayed language group once and keeps distinct language variants separate.",
+   "fails_when": "A displayed group is duplicated, omitted from the denominator, or merged with another language variant.",
+   "evidence": [
+    "trajectory",
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "p3",
+   "type": "process",
+   "critical": false,
+   "text": "Uses the full displayed language breakdown as the percentage denominator.",
+   "fails_when": "The denominator is a store-wide review total from another scope or differs from the requested comparison.",
+   "evidence": [
+    "trajectory",
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "text": "Limits the audience interpretation to the displayed review language groups.",
+   "fails_when": "The review counts are described as distinct customers, sales, or a complete census of all language audiences.",
+   "evidence": [
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "text": "Provides a calculation note connecting language membership to the audience estimate.",
+   "fails_when": "The note does not explain how the selected languages determine the reported totals and shares.",
+   "evidence": [
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  }
+ ]
+}

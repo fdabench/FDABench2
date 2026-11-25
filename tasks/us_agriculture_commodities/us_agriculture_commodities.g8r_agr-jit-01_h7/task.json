@@ -1,0 +1,45 @@
+{
+ "task_id": "us_agriculture_commodities.g8r_agr-jit-01_h7",
+ "persona_context": "You are preparing the weekly commodity conditions monitor for the US agriculture commodities analytics desk.",
+ "question": "The Arkansas market desk needs the Corn denting observation for June 29, 2025. Return a concise monitor record with the source context and percentage-point reading.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "state": {
+     "type": "string",
+     "desc": "State for the scope stated in the request."
+    },
+    "week": {
+     "type": "string",
+     "desc": "Week for the scope stated in the request."
+    },
+    "commodity": {
+     "type": "string",
+     "desc": "Commodity for the scope stated in the request."
+    },
+    "measure": {
+     "type": "number",
+     "critical": true,
+     "description": "Percentage-point reading from the weekly crop progress report.",
+     "desc": "Measure for the scope stated in the request."
+    },
+    "statistic": {
+     "type": "string",
+     "description": "Source progress statistic used for the observation.",
+     "desc": "Statistic category recorded by the source for this weekly observation."
+    },
+    "unit": {
+     "type": "string",
+     "description": "Source unit attached to the observation.",
+     "desc": "Unit label recorded by the source for this weekly observation."
+    }
+   }
+  },
+  "contract": "Weekly commodity conditions monitor record with source statistic and unit."
+ }
+}

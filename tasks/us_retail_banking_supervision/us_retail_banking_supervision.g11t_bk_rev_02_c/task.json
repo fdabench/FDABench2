@@ -1,0 +1,48 @@
+{
+ "task_id": "us_retail_banking_supervision.g11t_bk_rev_02_c",
+ "title": "Escrow screening implementation review",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst preparing asset-size screening exhibits for regulatory planning.",
+ "question": "Counsel needs the current implementation planning review for the national FDIC asset-size screen for the insured-depository HPML escrow exemption. Please review and cite the governing notice with its effective date, then show how many institutions pass and their combined assets and deposits in dollars.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "screened_institutions": {
+     "type": "number",
+     "desc": "Number of FDIC institutions passing the requested asset-size screen.",
+     "unit": "institutions",
+     "critical": true
+    },
+    "screened_assets_usd": {
+     "type": "number",
+     "desc": "Combined assets of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": false
+    },
+    "screened_deposits_usd": {
+     "type": "number",
+     "desc": "Combined deposits of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": true
+    },
+    "governing_notice": {
+     "type": "string",
+     "desc": "Data-space path to the governing notice PDF reviewed for counsel.",
+     "unit": "path",
+     "critical": false
+    },
+    "rule_effective_on": {
+     "type": "string",
+     "desc": "Effective date of the notice reviewed for counsel, reported as an ISO calendar date (YYYY-MM-DD).",
+     "unit": "ISO date",
+     "critical": false
+    }
+   }
+  }
+ }
+}

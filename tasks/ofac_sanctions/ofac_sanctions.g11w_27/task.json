@@ -1,0 +1,62 @@
+{
+ "task_id": "ofac_sanctions.g11w_27",
+ "title": "Rank 2023 settlement penalties with document name checks",
+ "type": "query",
+ "persona_context": "You coordinate document collection for Records Management.",
+ "question": "Records Management is assembling a download manifest for general licenses with dated lifecycle activity through 31 July 2026. Use the catalog's document locations and titles to prepare the manifest, with a program breakdown and download totals so the archive team can check its collection.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "manifest": {
+     "type": "list",
+     "desc": "Catalog document entries ordered by license identifier; each entry contains the license identifier, catalog title and document location. Include only licenses with a nonempty catalog document location. Each item carries the keys gl_id, pdf_path, title.",
+     "item_fields": {
+      "gl_id": {
+       "type": "string",
+       "desc": "Gl id of the item."
+      },
+      "pdf_path": {
+       "type": "string",
+       "desc": "Pdf path of the item."
+      },
+      "title": {
+       "type": "string",
+       "desc": "Title of the item."
+      }
+     }
+    },
+    "license_count": {
+     "type": "number",
+     "desc": "Number of licenses represented in the manifest."
+    },
+    "download_count": {
+     "type": "number",
+     "desc": "Number of different document locations to download."
+    },
+    "program_counts": {
+     "type": "object",
+     "desc": "Manifest license counts keyed by catalog program."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 13,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

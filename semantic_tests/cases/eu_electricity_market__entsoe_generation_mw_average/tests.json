@@ -1,0 +1,52 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "energycharts_de",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de\" VALUES ('DE', 'Hydro Run-of-River', '2023-10-06T12:00:00Z', NULL, 2023)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "energycharts_de",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de\" VALUES ('DE', 'Biomass', '2023-09-05T00:00:00Z', NULL, 2023)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "energycharts_de",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de\" VALUES ('DE', 'Nuclear', '2023-10-06T12:00:00Z', 1693.925, 2023)"
+  ],
+  "expected_diff": {
+   "2023|Nuclear": [
+    2680.133659217877,
+    2677.38655988858
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "energycharts_de",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"energycharts_de\" VALUES ('DE', 'Nuclear', '2023-09-05T00:00:00Z', 3628.9750000000004, 2023)"
+  ],
+  "expected_diff": {
+   "2023|Nuclear": [
+    2680.133659217877,
+    2682.776671309193
+   ]
+  }
+ }
+]

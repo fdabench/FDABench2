@@ -1,0 +1,53 @@
+{
+ "task_id": "us_agriculture_commodities.g11t_agr_rev_02_p1",
+ "title": "Treasury RIN reserve estimate",
+ "type": "analysis",
+ "persona_context": "Renewable fuels compliance analyst supporting refinery and import planning.",
+ "question": "Treasury needs a RIN reserve estimate for the December 12, 2024 operating meeting. Our plan covers 100,000,000 gallons of obligated gasoline and diesel to be delivered this month. How much RIN coverage does that create in each of the four statutory biofuel categories? Include the overall renewable fuel percentage and show the percentages behind your calculations in a short source note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "cellulosic_rins": {
+     "type": "number",
+     "desc": "RIN coverage required for cellulosic biofuel in the requested plan.",
+     "unit": "RINs",
+     "rounding": "Nearest whole RIN",
+     "critical": true
+    },
+    "biomass_diesel_rins": {
+     "type": "number",
+     "desc": "RIN coverage required for biomass-based diesel in the requested plan.",
+     "unit": "RINs",
+     "rounding": "Nearest whole RIN",
+     "critical": false
+    },
+    "advanced_rins": {
+     "type": "number",
+     "desc": "RIN coverage required for advanced biofuel in the requested plan.",
+     "unit": "RINs",
+     "rounding": "Nearest whole RIN",
+     "critical": true
+    },
+    "renewable_rins": {
+     "type": "number",
+     "desc": "Overall renewable fuel RIN coverage required for the requested plan.",
+     "unit": "RINs",
+     "rounding": "Nearest whole RIN",
+     "critical": false
+    },
+    "renewable_standard_pct": {
+     "type": "number",
+     "desc": "Overall renewable fuel percentage applicable to the requested plan.",
+     "unit": "percent",
+     "rounding": "Two decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

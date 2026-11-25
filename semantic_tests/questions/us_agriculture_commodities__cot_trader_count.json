@@ -1,0 +1,72 @@
+{
+ "case": "us_agriculture_commodities__cot_trader_count",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In 2025, what was the difference between CORN - CHICAGO BOARD OF TRADE and COTTON NO. 2 - ICE FUTURES U.S. in the average weekly total number of reportable traders across all contracts (CORN minus COTTON NO. 2)?",
+   "gold": "SELECT\n    (SELECT AVG(CAST(TRIM(Traders_Tot_All) AS DOUBLE))\n     FROM cftc_cot_weekly_disagg\n     WHERE Market_and_Exchange_Names = 'CORN - CHICAGO BOARD OF TRADE'\n       AND year = 2025) -\n    (SELECT AVG(CAST(TRIM(Traders_Tot_All) AS DOUBLE))\n     FROM cftc_cot_weekly_disagg\n     WHERE Market_and_Exchange_Names = 'COTTON NO. 2 - ICE FUTURES U.S.'\n       AND year = 2025) AS diff_avg_reportable_traders",
+   "gold_base": 455.61538461538464,
+   "naive": "SELECT\n    (SELECT AVG(\n        CAST(TRIM(Traders_Prod_Merc_Long_All) AS DOUBLE) + CAST(TRIM(Traders_Prod_Merc_Short_All) AS DOUBLE) +\n        CAST(TRIM(Traders_Swap_Long_All) AS DOUBLE) + CAST(TRIM(Traders_Swap_Short_All) AS DOUBLE) + CAST(TRIM(Traders_Swap_Spread_All) AS DOUBLE) +\n        CAST(TRIM(Traders_M_Money_Long_All) AS DOUBLE) + CAST(TRIM(Traders_M_Money_Short_All) AS DOUBLE) + CAST(TRIM(Traders_M_Money_Spread_All) AS DOUBLE) +\n        CAST(TRIM(Traders_Other_Rept_Long_All) AS DOUBLE) + CAST(TRIM(Traders_Other_Rept_Short_All) AS DOUBLE) + CAST(TRIM(Traders_Other_Rept_Spread_All) AS DOUBLE)\n    )\n     FROM cftc_cot_weekly_disagg\n     WHERE Market_and_Exchange_Names = 'CORN - CHICAGO BOARD OF TRADE'\n       AND year = 2025) -\n    (SELECT AVG(\n        CAST(TRIM(Traders_Prod_Merc_Long_All) AS DOUBLE) + CAST(TRIM(Traders_Prod_Merc_Short_All) AS DOUBLE) +\n        CAST(TRIM(Traders_Swap_Long_All) AS DOUBLE) + CAST(TRIM(Traders_Swap_Short_All) AS DOUBLE) + CAST(TRIM(Traders_Swap_Spread_All) AS DOUBLE) +\n        CAST(TRIM(Traders_M_Money_Long_All) AS DOUBLE) + CAST(TRIM(Traders_M_Money_Short_All) AS DOUBLE) + CAST(TRIM(Traders_M_Money_Spread_All) AS DOUBLE) +\n        CAST(TRIM(Traders_Other_Rept_Long_All) AS DOUBLE) + CAST(TRIM(Traders_Other_Rept_Short_All) AS DOUBLE) + CAST(TRIM(Traders_Other_Rept_Spread_All) AS DOUBLE)\n    )\n     FROM cftc_cot_weekly_disagg\n     WHERE Market_and_Exchange_Names = 'COTTON NO. 2 - ICE FUTURES U.S.'\n       AND year = 2025) AS diff_avg_reportable_traders",
+   "naive_reason": "Without knowing that a trader is counted only once in the published market total (Traders_Tot_All) regardless of how many categories it appears in, an analyst sums the long, short, and spreading trader counts across the four disaggregated reportable trader categories, which double-counts traders that hold positions in multiple categories.",
+   "naive_base": 679.6538461538462,
+   "heldout": {
+    "description": "A supplemental weekly report for CORN - CHICAGO BOARD OF TRADE in late December 2025 arrives where several reportable traders hold positions across multiple long, short, and spreading categories.",
+    "sql": [
+     "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('    850' AS Traders_Tot_All, '    305' AS Traders_Prod_Merc_Long_All, '    345' AS Traders_Prod_Merc_Short_All) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names = 'CORN - CHICAGO BOARD OF TRADE' AND \"Report_Date_as_YYYY-MM-DD\" = '2025-12-23' LIMIT 1"
+    ]
+   },
+   "gold_held": 456.99927431059507,
+   "naive_held": 679.9187227866473
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In 2026, how many distinct markets had at least one weekly report where the total number of reportable traders across all contracts was 500 or more?",
+   "gold": "SELECT COUNT(DISTINCT Market_and_Exchange_Names) AS market_count\nFROM cftc_cot_weekly_disagg\nWHERE year = 2026\n  AND CAST(TRIM(Traders_Tot_All) AS INT) >= 500",
+   "gold_base": 1.0,
+   "naive": "SELECT COUNT(DISTINCT Market_and_Exchange_Names) AS market_count\nFROM cftc_cot_weekly_disagg\nWHERE year = 2026\n  AND (\n      COALESCE(TRY_CAST(TRIM(Traders_Prod_Merc_Long_All) AS INT), 0) + COALESCE(TRY_CAST(TRIM(Traders_Prod_Merc_Short_All) AS INT), 0) +\n      COALESCE(TRY_CAST(TRIM(Traders_Swap_Long_All) AS INT), 0) + COALESCE(TRY_CAST(TRIM(Traders_Swap_Short_All) AS INT), 0) + COALESCE(TRY_CAST(TRIM(Traders_Swap_Spread_All) AS INT), 0) +\n      COALESCE(TRY_CAST(TRIM(Traders_M_Money_Long_All) AS INT), 0) + COALESCE(TRY_CAST(TRIM(Traders_M_Money_Short_All) AS INT), 0) + COALESCE(TRY_CAST(TRIM(Traders_M_Money_Spread_All) AS INT), 0) +\n      COALESCE(TRY_CAST(TRIM(Traders_Other_Rept_Long_All) AS INT), 0) + COALESCE(TRY_CAST(TRIM(Traders_Other_Rept_Short_All) AS INT), 0) + COALESCE(TRY_CAST(TRIM(Traders_Other_Rept_Spread_All) AS INT), 0)\n  ) >= 500",
+   "naive_reason": "Instead of using the deduplicated market total (Traders_Tot_All), the analyst sums the long, short, and spreading trader counts across all reportable trader categories, causing six additional mid-sized markets to falsely exceed the 500-trader threshold due to multi-category double counting.",
+   "naive_base": 7.0,
+   "heldout": {
+    "description": "A late-filed weekly COT report for April 21, 2026 arrives for FEEDER CATTLE - CHICAGO MERCANTILE EXCHANGE with increased multi-category participation, pushing the sum of category trader counts over 500 while the deduplicated total remains below 500.",
+    "sql": [
+     "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('    340' AS Traders_Tot_All, '    120' AS Traders_Prod_Merc_Long_All, '    160' AS Traders_Prod_Merc_Short_All) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names = 'FEEDER CATTLE - CHICAGO MERCANTILE EXCHANGE' AND \"Report_Date_as_YYYY-MM-DD\" = '2026-04-21' LIMIT 1"
+    ]
+   },
+   "gold_held": 1.0,
+   "naive_held": 8.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In April 2026, how many weekly reports for CORN - CHICAGO BOARD OF TRADE recorded more than 1,250 total reportable traders across all contracts?",
+   "gold": "SELECT COUNT(*) AS report_count\nFROM cftc_cot_weekly_disagg\nWHERE Market_and_Exchange_Names = 'CORN - CHICAGO BOARD OF TRADE'\n  AND \"Report_Date_as_YYYY-MM-DD\" >= '2026-04-01'\n  AND \"Report_Date_as_YYYY-MM-DD\" <= '2026-04-30'\n  AND CAST(TRIM(Traders_Tot_All) AS INT) > 1250",
+   "gold_base": 0.0,
+   "naive": "SELECT COUNT(*) AS report_count\nFROM cftc_cot_weekly_disagg\nWHERE Market_and_Exchange_Names = 'CORN - CHICAGO BOARD OF TRADE'\n  AND \"Report_Date_as_YYYY-MM-DD\" >= '2026-04-01'\n  AND \"Report_Date_as_YYYY-MM-DD\" <= '2026-04-30'\n  AND (\n      CAST(TRIM(Traders_Prod_Merc_Long_All) AS INT) + CAST(TRIM(Traders_Prod_Merc_Short_All) AS INT) +\n      CAST(TRIM(Traders_Swap_Long_All) AS INT) + CAST(TRIM(Traders_Swap_Short_All) AS INT) + CAST(TRIM(Traders_Swap_Spread_All) AS INT) +\n      CAST(TRIM(Traders_M_Money_Long_All) AS INT) + CAST(TRIM(Traders_M_Money_Short_All) AS INT) + CAST(TRIM(Traders_M_Money_Spread_All) AS INT) +\n      CAST(TRIM(Traders_Other_Rept_Long_All) AS INT) + CAST(TRIM(Traders_Other_Rept_Short_All) AS INT) + CAST(TRIM(Traders_Other_Rept_Spread_All) AS INT)\n  ) > 1250",
+   "naive_reason": "The analyst computes the total number of reportable traders by summing the long, short, and spreading category trader counts rather than reading Traders_Tot_All. For the existing April 2026 reports, even the inflated category sum peaks at 1,215, so both queries return 0 today.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "An amended April 21, 2026 weekly report arrives for CORN - CHICAGO BOARD OF TRADE with 845 deduplicated reportable traders, while overlapping long, short, and spreading participation across categories pushes the un-deduplicated category sum above 1,250.",
+    "sql": [
+     "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('    845' AS Traders_Tot_All, '    320' AS Traders_Prod_Merc_Long_All, '    360' AS Traders_Prod_Merc_Short_All, '    115' AS Traders_M_Money_Long_All) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names = 'CORN - CHICAGO BOARD OF TRADE' AND \"Report_Date_as_YYYY-MM-DD\" = '2026-04-21' LIMIT 1"
+    ]
+   },
+   "gold_held": 0.0,
+   "naive_held": 1.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In 2025, what was the average weekly number of reportable traders holding long positions in the Managed Money category across all contracts for CORN - CHICAGO BOARD OF TRADE?",
+   "gold": "SELECT AVG(CAST(TRIM(Traders_M_Money_Long_All) AS DOUBLE)) AS avg_m_money_long_traders\nFROM cftc_cot_weekly_disagg\nWHERE Market_and_Exchange_Names = 'CORN - CHICAGO BOARD OF TRADE'\n  AND year = 2025",
+   "gold_base": 74.51923076923077,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

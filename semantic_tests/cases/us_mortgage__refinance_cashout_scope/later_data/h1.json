@@ -1,0 +1,6 @@
+{
+ "description": "Late-filed 2024 cash-out refinance originations: 20 originated 2024 rows re-pointed to an existing cash-out (purpose 32) loan-feature profile with new application ids. Moves the documented refinance total but not the code-31-only naive total.",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(9100000 + ROW_NUMBER() OVER (ORDER BY application_id) AS VARCHAR) AS application_id, (SELECT MIN(loan_feature_id) FROM dim_loan_features WHERE loan_purpose = '32') AS loan_feature_id) FROM fact_hmda_applications WHERE activity_year = '2024' AND action_taken = '1' ORDER BY application_id LIMIT 20"
+ ]
+}

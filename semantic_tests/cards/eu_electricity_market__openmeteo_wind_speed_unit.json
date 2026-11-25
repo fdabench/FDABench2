@@ -1,0 +1,164 @@
+{
+ "card_id": "eu_electricity_market__openmeteo_wind_speed_unit",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "year"
+ ],
+ "metric": {
+  "name": "Mean 10 m wind speed, Berlin (German) Open-Meteo station, by UTC calendar year with archive-wide ALL",
+  "description": "Arithmetic mean of the 10-meter wind speed readings of the German (Berlin) Open-Meteo station, expressed in meters per second. The metric reads exclusively from the table openmeteo_de, which fixes the station scope; no additional station, location or date filter is applied, so every year present in that table is reported. One value is produced per UTC calendar year, plus one archive-wide value labeled 'ALL'. Each value averages the individual wind_speed_10m readings (converted from km/h to m/s) that fall in its group; readings with a missing wind_speed_10m are excluded.",
+  "unit": "m/s (meters per second)",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "One row per distinct UTC calendar year occurring in openmeteo_de among rows with non-NULL wind_speed_10m. The year column is cast to INTEGER (obs_year) and rendered in the output as text. In addition, exactly one extra row labeled 'ALL' aggregates all such rows regardless of year. The output is sorted by year as text; because digits sort before letters, all year rows come first (ascending) and 'ALL' comes last."
+   }
+  ],
+  "tables": [
+   "openmeteo_de"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Open-Meteo delivers wind_speed_10m in its default unit, kilometers per hour. Every individual reading is cast to DOUBLE and divided by 3.6 to convert it to meters per second before any aggregation; the reported 'value' is in m/s, not km/h.",
+   "misreading": "An analyst who assumed the column was already in m/s would report the raw km/h figures, which are roughly 3.6 times too high (e.g. about 18 instead of about 5), or would convert in the wrong direction by multiplying by 3.6.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only rows where wind_speed_10m is not NULL take part in the metric. A missing reading is excluded from both the sum and the observation count of the average — it is never treated as calm (0 m/s) — and a year in which every reading is missing produces no output row at all and contributes nothing to the 'ALL' row.",
+   "misreading": "An analyst would fill missing wind speeds with zero (treating gaps as calm weather) and average them in, which drags the mean downward, or would emit rows for NULL-only years with an empty value.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The 'value' is the simple arithmetic mean (AVG) of the converted per-observation speeds: the sum of the m/s values divided by the number of included observations, with every observation weighted equally. This same computation is applied independently inside each year group and for the 'ALL' group.",
+   "misreading": "An analyst would report a median or a peak wind speed instead of the plain average, or would weight observations by duration or some other factor rather than counting each reading once.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Besides the per-year rows, the metric always emits exactly one archive-wide row: the grand-total group produced by grouping over no dimension, i.e. the row where the year key is rolled up (GROUPING(obs_year) = 1). That row is labeled with the literal string 'ALL' (while year rows are labeled with the year as text), and its value averages every included observation pooled across all years — it is not the average of the yearly averages.",
+   "misreading": "An analyst would compute 'ALL' as the unweighted mean of the per-year values, which is biased when years contain different numbers of readings, or would omit the 'ALL' row entirely, or would label it 'Total' or leave it NULL instead of the literal 'ALL'.",
+   "sites": [
+    "s3",
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT wind_speed_10m IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "wind_speed_10m_kmh / 3.6",
+   "ops": [
+    "drop_unit_constant"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "CASE WHEN GROUPING(obs_year) = 1 THEN 'ALL' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(wind_speed_10m_ms)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "GROUPING(obs_year) = 1",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

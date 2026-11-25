@@ -1,0 +1,74 @@
+{
+ "case": "ipeds__private_scope_cost",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In Texas, by how many dollars does the average cost of attendance at private-control institutions exceed that of public-control institutions?",
+   "gold": "SELECT AVG(CASE WHEN control IN ('2', '3') THEN TRY_CAST(cost_attendance AS DOUBLE) END)\n     - AVG(CASE WHEN control = '1' THEN TRY_CAST(cost_attendance AS DOUBLE) END) AS cost_diff\nFROM fact_scorecard_institution\nWHERE state = 'TX'",
+   "gold_base": 21253.60983323749,
+   "naive": "SELECT AVG(CASE WHEN control = '2' THEN TRY_CAST(cost_attendance AS DOUBLE) END)\n     - AVG(CASE WHEN control = '1' THEN TRY_CAST(cost_attendance AS DOUBLE) END) AS cost_diff\nFROM fact_scorecard_institution\nWHERE state = 'TX'",
+   "naive_reason": "The analyst assumes \"private-control\" refers only to traditional private nonprofit institutions (control = '2') and omits private for-profit institutions (control = '3').",
+   "naive_base": 24286.65287628054,
+   "heldout": {
+    "description": "Additional private for-profit institutions in Texas report numeric cost-of-attendance figures in the next scorecard release.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('900001' AS unitid, '21500' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '223472' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('900002' AS unitid, '22800' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '223472' LIMIT 1"
+    ]
+   },
+   "gold_held": 20818.57782754759,
+   "naive_held": 24286.65287628054
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many states or territories have a private-control average cost of attendance strictly greater than $45,000?",
+   "gold": "SELECT COUNT(*) AS state_count\nFROM (\n    SELECT state\n    FROM fact_scorecard_institution\n    WHERE control IN ('2', '3')\n    GROUP BY state\n    HAVING AVG(TRY_CAST(cost_attendance AS DOUBLE)) > 45000\n) t",
+   "gold_base": 19.0,
+   "naive": "SELECT COUNT(*) AS state_count\nFROM (\n    SELECT state\n    FROM fact_scorecard_institution\n    WHERE control = '2'\n    GROUP BY state\n    HAVING AVG(TRY_CAST(cost_attendance AS DOUBLE)) > 45000\n) t",
+   "naive_reason": "The analyst computes the state-level private-control average using only private not-for-profit institutions (control = '2') instead of pooling both private nonprofit (control = '2') and private for-profit (control = '3') institutions.",
+   "naive_base": 25.0,
+   "heldout": {
+    "description": "A newly reporting private for-profit campus in North Carolina submits its numeric cost of attendance in a subsequent data load, pulling North Carolina's combined private-control average below the $45,000 threshold.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('900003' AS unitid, '24000' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '494764' LIMIT 1"
+    ]
+   },
+   "gold_held": 18.0,
+   "naive_held": 25.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In Wisconsin, what is the ratio of the average cost of attendance at private-control institutions to the average cost of attendance at public-control institutions?",
+   "gold": "SELECT AVG(CASE WHEN control IN ('2', '3') THEN TRY_CAST(cost_attendance AS DOUBLE) END)\n     / AVG(CASE WHEN control = '1' THEN TRY_CAST(cost_attendance AS DOUBLE) END) AS cost_ratio\nFROM fact_scorecard_institution\nWHERE state = 'WI'",
+   "gold_base": 2.63405204093041,
+   "naive": "SELECT AVG(CASE WHEN control = '2' THEN TRY_CAST(cost_attendance AS DOUBLE) END)\n     / AVG(CASE WHEN control = '1' THEN TRY_CAST(cost_attendance AS DOUBLE) END) AS cost_ratio\nFROM fact_scorecard_institution\nWHERE state = 'WI'",
+   "naive_reason": "The analyst restricts private-control institutions to private nonprofit institutions (control = '2'); in the current snapshot, all 23 private for-profit institutions (control = '3') in Wisconsin have 'NA' for cost_attendance, so omitting control = '3' happens to yield the same average today.",
+   "naive_base": 2.63405204093041,
+   "heldout": {
+    "description": "Late-reporting private for-profit institutions in Wisconsin submit numeric cost-of-attendance figures instead of 'NA'.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('900004' AS unitid, '21400' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '238175' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('900005' AS unitid, '24600' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '383020' LIMIT 1"
+    ]
+   },
+   "gold_held": 2.5287127989796017,
+   "naive_held": 2.63405204093041
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In Texas, by how many dollars does the average cost of attendance at private not-for-profit institutions exceed that of private for-profit institutions?",
+   "gold": "SELECT AVG(CASE WHEN control = '2' THEN TRY_CAST(cost_attendance AS DOUBLE) END)\n     - AVG(CASE WHEN control = '3' THEN TRY_CAST(cost_attendance AS DOUBLE) END) AS cost_diff\nFROM fact_scorecard_institution\nWHERE state = 'TX'",
+   "gold_base": 11222.259259259263,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

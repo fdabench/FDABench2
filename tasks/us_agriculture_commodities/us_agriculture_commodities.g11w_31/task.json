@@ -1,0 +1,52 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_31",
+ "title": "Corn positioning review for the July risk meeting",
+ "persona_context": "A stakeholder in commodity risk oversight is preparing the July 2026 review for the US agriculture commodities analytics desk.",
+ "question": "For our July 2026 risk meeting, please review managed-money positioning in Chicago corn futures during October–December 2025 using the archived CFTC reports. I need the average and closing position, the movement during the quarter, the report date associated with the strongest position, and the number of reports showing a long position. Please include a short explanation of the figures and their sources so the committee can follow the quarter’s shift in sentiment.",
+ "inputs": [
+  "output/duckdb/us_agriculture_commodities.duckdb",
+  "output/documents/regulation/usda_methodology_docs/raw/cftc_cot_disaggregated_explanatory.pdf"
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/source_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "mean_managed_money_position_contracts": {
+     "type": "number",
+     "desc": "Average managed-money position across the quarter’s corn reports, rounded to two decimal places.",
+     "critical": true,
+     "unit": "contracts"
+    },
+    "closing_managed_money_position_contracts": {
+     "type": "number",
+     "desc": "Managed-money position in the final corn report of the quarter.",
+     "critical": false,
+     "unit": "contracts"
+    },
+    "managed_money_position_change_contracts": {
+     "type": "number",
+     "desc": "Change in managed-money position during the quarter.",
+     "critical": true,
+     "unit": "contracts"
+    },
+    "managed_money_position_report_date": {
+     "type": "string",
+     "desc": "Date associated with the selected managed-money position, written as YYYY-MM-DD.",
+     "critical": false
+    },
+    "long_position_report_count": {
+     "type": "number",
+     "desc": "Number of corn reports showing a long managed-money position.",
+     "critical": false,
+     "unit": "reports"
+    }
+   }
+  }
+ }
+}

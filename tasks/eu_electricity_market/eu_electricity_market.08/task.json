@@ -1,0 +1,64 @@
+{
+ "task_id": "eu_electricity_market.08",
+ "title": "Net generation treatment",
+ "type": "semantic",
+ "persona_context": "You are a German power-market data engineer defining a reproducible annual supply metric for a 2024 reporting brief.",
+ "question": "The German power-market brief needs the reconciled 2024 annual net-generation observation. Report the result with its observation count and source-record reconciliation, plus the production and storage totals Finance needs.",
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/08/result.json",
+   "files": [
+    "submission/08/net_generation.sql"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "net_generation": {
+     "type": "number",
+     "desc": "German annual net generation for 2024, in MWh, rounded to three decimals.",
+     "unit": "MWh",
+     "rounding": "3 decimals"
+    },
+    "storage_consumption": {
+     "type": "number",
+     "desc": "German annual storage consumption for 2024, in MWh, rounded to three decimals.",
+     "unit": "MWh",
+     "rounding": "3 decimals"
+    },
+    "logical_observations": {
+     "type": "number",
+     "desc": "Number of generation observations represented for Germany in 2024.",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "net_generation_without_storage": {
+     "type": "number",
+     "desc": "German annual generation from production activities for 2024, in MWh, rounded to three decimals.",
+     "unit": "MWh",
+     "rounding": "3 decimals"
+    },
+    "source_record_surplus": {
+     "type": "number",
+     "desc": "Source-record count minus reported observations for Germany in 2024.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

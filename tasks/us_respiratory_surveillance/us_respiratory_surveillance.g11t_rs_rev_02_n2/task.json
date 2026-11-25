@@ -1,0 +1,48 @@
+{
+ "task_id": "us_respiratory_surveillance.g11t_rs_rev_02_n2",
+ "title": "Outreach mailing budget",
+ "type": "audit",
+ "persona_context": "You support a U.S. community clinic planning outreach to adult patients.",
+ "question": "Finance needs the clinic's RSV vaccination outreach budget for September 10, 2024. The roster has 20 people at each whole-year age from 58 through 87, all community-dwelling, never vaccinated against RSV, and without increased-risk conditions. How many invitations to discuss vaccination should we send, and what percentage of the roster is that? Allow $1.25 postage and 6 minutes of staff time per invitation; please give the total postage and staff time.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "invitees": {
+     "type": "number",
+     "desc": "People to invite for a discussion about RSV vaccination.",
+     "unit": "people",
+     "rounding": "integer",
+     "critical": true
+    },
+    "invited_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the roster receiving an invitation.",
+     "unit": "percent",
+     "rounding": "two decimal places",
+     "critical": false
+    },
+    "postage_usd": {
+     "type": "number",
+     "desc": "Total postage budget for the invitations.",
+     "unit": "USD",
+     "rounding": "two decimal places",
+     "critical": false
+    },
+    "staff_minutes": {
+     "type": "number",
+     "desc": "Total staff time to handle the invitations.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "det": [
+  {
+   "id": "all_in_pct",
+   "field": "all_in_pct",
+   "check": "numeric_tolerance",
+   "expected": 6.125,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "id": "benchmark_pct",
+   "field": "benchmark_pct",
+   "check": "numeric_tolerance",
+   "expected": 4.875,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "id": "budget_remaining_usd",
+   "field": "budget_remaining_usd",
+   "check": "numeric_tolerance",
+   "expected": 18750,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "directive_effective_date",
+   "field": "directive_effective_date",
+   "check": "field_equals",
+   "expected": "2024-09-19",
+   "critical": false
+  },
+  {
+   "id": "interest_usd",
+   "field": "interest_usd",
+   "check": "numeric_tolerance",
+   "expected": 61250,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11t_mtg_rev_02_c.other_directive.all_in_pct",
+   "kind": "naive",
+   "tag": "other_directive",
+   "detect": {
+    "field": "all_in_pct",
+    "value": 6.625,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11t_mtg_rev_02_c.other_directive.benchmark_pct",
+   "kind": "naive",
+   "tag": "other_directive",
+   "detect": {
+    "field": "benchmark_pct",
+    "value": 5.375,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11t_mtg_rev_02_c.other_directive.budget_remaining_usd",
+   "kind": "naive",
+   "tag": "other_directive",
+   "detect": {
+    "field": "budget_remaining_usd",
+    "value": 13750,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11t_mtg_rev_02_c.other_directive.directive_effective_date",
+   "kind": "naive",
+   "tag": "other_directive",
+   "detect": {
+    "field": "directive_effective_date",
+    "value": "2024-08-01"
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11t_mtg_rev_02_c.other_directive.interest_usd",
+   "kind": "naive",
+   "tag": "other_directive",
+   "detect": {
+    "field": "interest_usd",
+    "value": 66250,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "all_in_pct": 6.125,
+   "benchmark_pct": 4.875,
+   "budget_remaining_usd": 18750,
+   "directive_effective_date": "2024-09-19",
+   "interest_usd": 61250
+  },
+  "fingerprints": {
+   "all_in_pct": {
+    "context": "Funding quote calculated with the other operative directive.",
+    "correct": 6.125,
+    "naive": 6.625,
+    "tol": 0.001
+   },
+   "benchmark_pct": {
+    "context": "Funding quote calculated with the other operative directive.",
+    "correct": 4.875,
+    "naive": 5.375,
+    "tol": 0.001
+   },
+   "budget_remaining_usd": {
+    "context": "Funding quote calculated with the other operative directive.",
+    "correct": 18750,
+    "naive": 13750,
+    "tol": 0.01
+   },
+   "directive_effective_date": {
+    "context": "Funding quote calculated with the other operative directive.",
+    "correct": "2024-09-19",
+    "naive": "2024-08-01",
+    "tol": 0
+   },
+   "interest_usd": {
+    "context": "Funding quote calculated with the other operative directive.",
+    "correct": 61250,
+    "naive": 66250,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

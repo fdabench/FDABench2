@@ -1,0 +1,7 @@
+{
+ "description": "COMPUTACENTER (UK) LIMITED and CDW LIMITED each add one new G-Cloud 14 Lot 2 listing, cloned from their own listings with new IDs. The catalogue total grows by 2.",
+ "sql": [
+  "INSERT INTO dim_service SELECT * REPLACE ((CAST(990000000000200 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR AS service_id, replace(service_url, service_id, (CAST(990000000000200 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR) AS service_url, service_name || ' - Managed edition' AS service_name, regexp_replace(contact_text, 'Service ID\\n[\\s\\S]*?\\nContact', 'Service ID' || chr(10) || (CAST(990000000000200 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR || chr(10) || 'Contact') AS contact_text) FROM dim_service WHERE supplier_name = 'COMPUTACENTER (UK) LIMITED' ORDER BY service_id LIMIT 1",
+  "INSERT INTO dim_service SELECT * REPLACE ((CAST(990000000000300 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR AS service_id, replace(service_url, service_id, (CAST(990000000000300 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR) AS service_url, service_name || ' - Managed edition' AS service_name, regexp_replace(contact_text, 'Service ID\\n[\\s\\S]*?\\nContact', 'Service ID' || chr(10) || (CAST(990000000000300 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR || chr(10) || 'Contact') AS contact_text) FROM dim_service WHERE supplier_name = 'CDW LIMITED' ORDER BY service_id LIMIT 1"
+ ]
+}

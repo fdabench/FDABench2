@@ -1,0 +1,44 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_02_t2",
+ "title": "Florida utility fleet reference seating",
+ "type": "query",
+ "question": "The Florida fleet team is preparing a profile of standard-certified aircraft approved for utility operations in the supplied FAA snapshot. Report the size of the represented fleet, its aggregate and average reference seating, and the number of manufacturers covered.",
+ "deliverable": {
+  "kind": "answer",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "fleet_aircraft": {
+     "type": "number",
+     "desc": "Florida aircraft in the requested group with a recorded model seating value.",
+     "unit": "aircraft",
+     "rounding": "integer",
+     "critical": true
+    },
+    "reference_seats": {
+     "type": "number",
+     "desc": "Total model-reference seats across the represented aircraft.",
+     "unit": "seats",
+     "rounding": "integer",
+     "critical": false
+    },
+    "mean_reference_seats": {
+     "type": "number",
+     "desc": "Mean model-reference seats per represented aircraft.",
+     "unit": "seats per aircraft",
+     "rounding": "four decimal places",
+     "critical": false
+    },
+    "manufacturers_represented": {
+     "type": "number",
+     "desc": "Distinct manufacturers represented in the seating profile.",
+     "unit": "manufacturers",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

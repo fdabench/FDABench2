@@ -1,0 +1,72 @@
+{
+ "case": "steam_public_user_behavior_foundation__review_early_access",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across all games in the catalog, how many total helpful votes (`votes_up`) were accumulated by Early Access reviews created in May 2026?",
+   "gold": "SELECT COALESCE(SUM(CAST(r.votes_up AS BIGINT)), 0)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE r.review_created_month = '2026-05'\n  AND r.written_during_early_access = 'True'",
+   "gold_base": 365.0,
+   "naive": "SELECT COALESCE(SUM(CAST(r.votes_up AS BIGINT)), 0)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE r.review_created_month = '2026-05'\n  AND to_timestamp(CAST(r.timestamp_created AS BIGINT))::DATE < strptime(g.release_date, '%b %d, %Y')::DATE",
+   "naive_reason": "Without knowing the business rule, the analyst infers whether a review was written during Early Access by comparing the review creation timestamp (`timestamp_created`) against the game's catalog release date (`release_date` in `dim_game`), missing Early Access games whose catalog `release_date` reflects their Early Access launch date rather than a 1.0 exit date.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Late-arriving May 2026 Early Access reviews for Valheim are ingested into the review fact table.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('990000' || ROW_NUMBER() OVER (ORDER BY recommendationid)::VARCHAR AS recommendationid, '5' AS votes_up, 'True' AS written_during_early_access) FROM fact_steam_review WHERE steam_appid = '892970' AND review_created_month = '2026-05' ORDER BY recommendationid LIMIT 10"
+    ]
+   },
+   "gold_held": 415.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For games in the RPG genre, what percentage (0 to 100) of positive reviews created in May 2026 are Early Access reviews?",
+   "gold": "SELECT 100.0 * COUNT(*) FILTER (WHERE r.written_during_early_access = 'True') / COUNT(*)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nJOIN bridge_game_genre bg ON g.steam_appid = bg.steam_appid\nWHERE bg.genre_description = 'RPG'\n  AND r.review_created_month = '2026-05'\n  AND r.voted_up = 'True'",
+   "gold_base": 11.484389264195727,
+   "naive": "SELECT 100.0 * COUNT(*) FILTER (WHERE to_timestamp(CAST(r.timestamp_created AS BIGINT))::DATE < strptime(g.release_date, '%b %d, %Y')::DATE) / COUNT(*)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nJOIN bridge_game_genre bg ON g.steam_appid = bg.steam_appid\nWHERE bg.genre_description = 'RPG'\n  AND r.review_created_month = '2026-05'\n  AND r.voted_up = 'True'",
+   "naive_reason": "The analyst determines whether an RPG review is an Early Access review by checking if its creation date precedes the catalog release date in `dim_game`, rather than using the `written_during_early_access` flag.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Additional May 2026 positive Early Access reviews for Valheim (which is in the RPG genre) arrive in the next batch load.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('991000' || ROW_NUMBER() OVER (ORDER BY recommendationid)::VARCHAR AS recommendationid, 'True' AS voted_up, 'True' AS written_during_early_access) FROM fact_steam_review WHERE steam_appid = '892970' AND review_created_month = '2026-05' AND voted_up = 'True' ORDER BY recommendationid LIMIT 20"
+    ]
+   },
+   "gold_held": 11.806439876296162,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What percentage (0 to 100) of positive reviews for Baldur's Gate 3 in our dataset are Early Access reviews?",
+   "gold": "SELECT 100.0 * COUNT(*) FILTER (WHERE r.written_during_early_access = 'True') / COUNT(*)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name = 'Baldur''s Gate 3'\n  AND r.voted_up = 'True'",
+   "gold_base": 0.0,
+   "naive": "SELECT 100.0 * COUNT(*) FILTER (WHERE to_timestamp(CAST(r.timestamp_created AS BIGINT))::DATE < strptime(g.release_date, '%b %d, %Y')::DATE) / COUNT(*)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name = 'Baldur''s Gate 3'\n  AND r.voted_up = 'True'",
+   "naive_reason": "The analyst checks whether the review timestamp is earlier than Baldur's Gate 3's catalog release date (`Aug 3, 2023`) instead of checking `written_during_early_access = 'True'`. On the current snapshot, all Baldur's Gate 3 reviews are from May 2026 and none are flagged as Early Access, so both return 0; once historical Early Access reviews or edge-case reviews whose timestamps do not align with the catalog release date are loaded, the two approaches diverge.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "A backfill load adds positive Early Access reviews for Baldur's Gate 3 whose `written_during_early_access` flag is true even though their recorded creation timestamps fall on or after the catalog release date.",
+    "sql": [
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('992000' || ROW_NUMBER() OVER (ORDER BY recommendationid)::VARCHAR AS recommendationid, 'True' AS written_during_early_access, 'True' AS voted_up) FROM fact_steam_review WHERE steam_appid = '1086940' AND voted_up = 'True' ORDER BY recommendationid LIMIT 15"
+    ]
+   },
+   "gold_held": 1.9505851755526658,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across all games in the catalog, what percentage (0 to 100) of reviews created in May 2026 that were posted on or after the game's catalog release date were positive (`voted_up`)?",
+   "gold": "SELECT 100.0 * COUNT(*) FILTER (WHERE to_timestamp(CAST(r.timestamp_created AS BIGINT))::DATE >= strptime(g.release_date, '%b %d, %Y')::DATE AND r.voted_up = 'True') / COUNT(*) FILTER (WHERE to_timestamp(CAST(r.timestamp_created AS BIGINT))::DATE >= strptime(g.release_date, '%b %d, %Y')::DATE)\nFROM fact_steam_review r\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE r.review_created_month = '2026-05'",
+   "gold_base": 84.62051042846672,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

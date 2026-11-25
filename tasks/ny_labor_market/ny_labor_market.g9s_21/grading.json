@@ -1,0 +1,100 @@
+{
+ "det": [
+  {
+   "id": "employment_people",
+   "check": "numeric_tolerance",
+   "field": "employment_people",
+   "expected": 154660,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "labor_force_people",
+   "check": "numeric_tolerance",
+   "field": "labor_force_people",
+   "expected": 160795,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "measure_mapping",
+   "check": "field_equals",
+   "field": "measure_mapping",
+   "expected": "03_rate_04_unemployed_05_employed_06_labor_force",
+   "critical": false
+  },
+  {
+   "id": "unemployed_people",
+   "check": "numeric_tolerance",
+   "field": "unemployed_people",
+   "expected": 6135,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "unemployment_rate",
+   "check": "numeric_tolerance",
+   "field": "unemployment_rate",
+   "expected": 3.8,
+   "atol": 0.1,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g9s_21.trap.rate_code_as_people",
+   "kind": "naive",
+   "tag": "rate_code_as_people",
+   "detect": {
+    "field": "unemployed_people",
+    "value": 3.8,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g9s_21.trap.labor_force_as_employment",
+   "kind": "naive",
+   "tag": "labor_force_as_employment",
+   "detect": {
+    "field": "employment_people",
+    "value": 160795,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "employment_people": 154660,
+   "labor_force_people": 160795,
+   "measure_mapping": "03_rate_04_unemployed_05_employed_06_labor_force",
+   "unemployed_people": 6135,
+   "unemployment_rate": 3.8
+  },
+  "fingerprints": {
+   "labor_force_people": {
+    "context": "people",
+    "correct": 160795,
+    "naive": 154660,
+    "tol": 0
+   },
+   "unemployed_people": {
+    "context": "people",
+    "correct": 6135,
+    "naive": 4,
+    "tol": 0
+   },
+   "unemployment_rate": {
+    "context": "percent",
+    "correct": 3.8,
+    "naive": 6135.0,
+    "tol": 0.1
+   }
+  },
+  "cross_check": "LAUS measure codes were resolved before reading the Albany monthly values",
+  "program": "reference/gold.py"
+ }
+}

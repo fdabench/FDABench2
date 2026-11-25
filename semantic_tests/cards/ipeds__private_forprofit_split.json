@@ -1,0 +1,179 @@
+{
+ "card_id": "ipeds__private_forprofit_split",
+ "space": "ipeds",
+ "key_cols": [
+  "state"
+ ],
+ "metric": {
+  "name": "Average median earnings 10 years after entry, for-profit institutions",
+  "description": "The arithmetic mean, across for-profit institutions (control = '3') that report earnings, of each institution's median earnings of students ten years after entry. One value per state, plus one national value over all such institutions.",
+  "unit": "US dollars (mean of institution-level dollar medians)",
+  "grain": [
+   {
+    "column": "state",
+    "meaning": "The institution's state from fact_scorecard_institution with leading/trailing whitespace removed (TRIM). One output row per distinct trimmed state value among the included institutions (a NULL state, if any, forms its own group and is not merged into 'ALL'). One additional row carries the literal value 'ALL' and holds the national average computed over the same included institutions."
+   }
+  ],
+  "tables": [
+   "fact_scorecard_institution"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Include only for-profit institutions, identified by control equal to the literal '3' (control is trimmed of whitespace before comparison). Public institutions and private nonprofit institutions (control = '2') are excluded. A for-profit figure is never computed from the pooled 'private' group that mixes nonprofit ('2') and for-profit ('3').",
+   "misreading": "An analyst might average over all private institutions (control '2' and '3' together) or over all institutions regardless of control, mixing sectors and producing a value that does not represent for-profit institutions.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Institutions with missing earnings are dropped before averaging. The raw earnings_md_10yr column may hold the text 'NA'; it is converted to a number, and any non-numeric text (such as 'NA') becomes NULL instead of failing. Rows where earnings_md_10yr is NULL are then excluded, so the average and its denominator cover only institutions with a numeric earnings value. Missing earnings are never treated as zero.",
+   "misreading": "An analyst might treat 'NA' as a valid number, coerce it to 0, or leave missing institutions in the denominator, which would drag the average down; or might fail on the cast instead of nulling it out.",
+   "sites": [
+    "s2",
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The value is the unweighted arithmetic mean of the institution-level median earnings: every included for-profit institution counts exactly once, regardless of its size or enrollment. The national 'ALL' row is the pooled mean recomputed over all included institutions in a single pass, not the average of the state-level values and not a weighted average.",
+   "misreading": "An analyst might weight institutions by student count, or compute the national figure as the mean of the state means, both of which differ from the pooled per-institution mean (state means weigh small states as much as large ones).",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Grouping is on the trimmed state value: whitespace-padded state codes collapse to a single group. The output contains one row per distinct trimmed state plus exactly one extra row whose state is the literal string 'ALL' (a computed label, not a value present in the data).",
+   "misreading": "An analyst might group on the raw, untrimmed state and split logically identical states into multiple rows, or assume 'ALL' is a real state code in fact_scorecard_institution rather than the national total label the metric adds.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "control = '3'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT earnings_md_10yr IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m14"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRY_CAST(earnings_md_10yr AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(earnings_md_10yr)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_scorecard_institution.state",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

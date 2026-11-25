@@ -1,0 +1,6 @@
+{
+ "description": "IN-TEND LIMITED publishes 3 more G-Cloud 14 Lot 2 listings: hosted-tenant editions of its procurement-software listings, with new IDs. Their descriptions mention 'software'. IN-TEND overtakes PHOENIX as the supplier with the most cloud software services (6 vs 5).",
+ "sql": [
+  "INSERT INTO dim_service SELECT * REPLACE ((CAST(990000000000100 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR AS service_id, replace(service_url, service_id, (CAST(990000000000100 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR) AS service_url, service_name || ' - Hosted tenant' AS service_name, regexp_replace(contact_text, 'Service ID\\n[\\s\\S]*?\\nContact', 'Service ID' || chr(10) || (CAST(990000000000100 AS BIGINT) + row_number() OVER (ORDER BY service_id))::VARCHAR || chr(10) || 'Contact') AS contact_text) FROM dim_service WHERE supplier_name = 'IN-TEND LIMITED' ORDER BY service_id LIMIT 3"
+ ]
+}

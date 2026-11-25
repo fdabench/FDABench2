@@ -1,0 +1,93 @@
+{
+ "det": [
+  {
+   "field": "trip_count",
+   "check": "numeric_tolerance",
+   "expected": 4841412,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "passenger_minutes",
+   "check": "numeric_tolerance",
+   "expected": 90844963.22,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "time_allowance_usd",
+   "check": "numeric_tolerance",
+   "expected": 52962613.56,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "mean_time_allowance_usd",
+   "check": "numeric_tolerance",
+   "expected": 10.94,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11s_nyc_rev_01_n1.other_rule_mean_time_allowance_usd",
+   "kind": "naive",
+   "tag": "pay_schedule_transfer",
+   "detect": {
+    "field": "mean_time_allowance_usd",
+    "value": 10.58,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "mean_time_allowance_usd",
+   "rubric_item_ids": [
+    "r4"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11s_nyc_rev_01_n1.other_rule_time_allowance_usd",
+   "kind": "naive",
+   "tag": "pay_schedule_transfer",
+   "detect": {
+    "field": "time_allowance_usd",
+    "value": 51236559.25,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "time_allowance_usd",
+   "rubric_item_ids": [
+    "r3"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "mean_time_allowance_usd": 10.94,
+   "passenger_minutes": 90844963.22,
+   "time_allowance_usd": 52962613.56,
+   "trip_count": 4841412
+  },
+  "fingerprints": {
+   "mean_time_allowance_usd": {
+    "context": "The other documented pay schedule applied to the same passenger time",
+    "correct": 10.94,
+    "naive": 10.58,
+    "tol": 0.01
+   },
+   "time_allowance_usd": {
+    "context": "The other documented pay schedule applied to the same passenger time",
+    "correct": 52962613.56,
+    "naive": 51236559.25,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

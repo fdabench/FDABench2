@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import json,subprocess,os,duckdb
+p=f'{_DATA_ROOT}/us_aviation_ops/output/datasets/flight_event/tables/bts_ontime/year=2024/2024-01.csv'; c=duckdb.connect(); n,days,carriers= c.execute('select count(*),count(distinct FlightDate),count(distinct Reporting_Airline) from read_csv_auto(?,all_varchar=true)',[p]).fetchone(); n,days,carriers=map(int,(n,days,carriers)); lines=int(subprocess.check_output(['wc','-l',p],text=True).split()[0])-1; assert (n,days,carriers,lines)==(547271,31,15,547271)
+ans={'flight_count':n,'source_line_count':lines,'calendar_days_covered':days,'reporting_carriers':carriers}; fp={'source_rows':{'correct':n,'naive':None,'tol':0,'context':'parsed records'},'source_line_count':{'correct':lines,'naive':lines+1,'tol':0,'context':'header excluded'},'calendar_days_covered':{'correct':days,'naive':None,'tol':0,'context':'service dates'},'reporting_carriers':{'correct':carriers,'naive':None,'tol':0,'context':'reporting carriers'}}; print(json.dumps({'task_id':'us_aviation_ops.27','answer':ans,'cross_check':'agree:DuckDB CSV parse and physical line count after header removal','fingerprints':fp},sort_keys=True,separators=(',',':')))

@@ -1,0 +1,58 @@
+{
+ "task_id": "ny_labor_market.07",
+ "title": "Prepare the industry-bridge coverage note",
+ "type": "prepare",
+ "persona_context": "You are the labor-market data engineer preparing a reviewable coverage extract before comparing payroll industries with quarterly wages.",
+ "question": "The planning team wants a concise review of how the industry bridge supports comparisons between payroll and quarterly wages. Prepare a one-row coverage extract that summarizes unmatched bridge entries, affected payroll series and observations, and the observations retained for analysis with its share.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/industry_bridge_coverage.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "bridge_codes_without_match": {
+     "type": "number",
+     "desc": "Bridge codes without a quarterly industry mapping.",
+     "unit": "codes",
+     "rounding": "integer"
+    },
+    "series_without_match": {
+     "type": "number",
+     "desc": "Distinct payroll series without a quarterly industry mapping.",
+     "unit": "series",
+     "rounding": "integer"
+    },
+    "fact_rows_without_match": {
+     "type": "number",
+     "desc": "Payroll observations whose series industry has no quarterly mapping.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "retained_share_percent": {
+     "type": "number",
+     "desc": "Share of all CES payroll fact rows retained by the mapping (100 × retained rows / all fact rows).",
+     "unit": "percent",
+     "rounding": "two decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 12,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 9,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 9
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

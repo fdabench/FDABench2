@@ -1,0 +1,6 @@
+{
+ "description": "An improved extraction adds a PayPal NPWMD (WMDPSR) violation row carrying a separate, larger transaction value ($46,127.04, a value that occurs elsewhere in the column). That is the egregious WMDPSR set, not the CACR set: the CACR base penalty stays at half the Cuba value, while a full-value answer taken over all rows jumps.",
+ "sql": [
+  "INSERT INTO fact_enforcement_violation SELECT * REPLACE (6 AS violation_seq, '$46,127.04' AS violation_value_usd) FROM fact_enforcement_violation WHERE case_id = '43720f7278a9daa3' AND program_code = 'NPWMD' LIMIT 1"
+ ]
+}

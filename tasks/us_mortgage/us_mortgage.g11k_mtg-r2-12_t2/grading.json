@@ -1,0 +1,103 @@
+{
+ "det": [
+  {
+   "field": "intake_rows",
+   "check": "numeric_tolerance",
+   "expected": 1384,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "case_population",
+   "check": "numeric_tolerance",
+   "expected": 1264,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "intake_reconciliation_exceptions",
+   "check": "numeric_tolerance",
+   "expected": 36,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "case_reconciliation_adjustment",
+   "check": "numeric_tolerance",
+   "expected": 84,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11k_mtg-r2-12_t2.trap.case_population",
+   "kind": "naive",
+   "tag": "k_dependent_encoding",
+   "detect": {
+    "field": "case_population",
+    "value": 1384,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11k_mtg-r2-12_t2.trap.intake_reconciliation_exceptions",
+   "kind": "naive",
+   "tag": "k_dependent_encoding",
+   "detect": {
+    "field": "intake_reconciliation_exceptions",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11k_mtg-r2-12_t2.trap.case_reconciliation_adjustment",
+   "kind": "naive",
+   "tag": "k_dependent_encoding",
+   "detect": {
+    "field": "case_reconciliation_adjustment",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "intake_rows": 1384,
+   "case_population": 1264,
+   "intake_reconciliation_exceptions": 36,
+   "case_reconciliation_adjustment": 84
+  },
+  "fingerprints": {
+   "intake_rows": {
+    "correct": 1384,
+    "naive": 1384,
+    "tol": 0,
+    "context": "intake rows"
+   },
+   "case_population": {
+    "correct": 1264,
+    "naive": 1384,
+    "tol": 0,
+    "context": "identifiable cases"
+   },
+   "intake_reconciliation_exceptions": {
+    "correct": 36,
+    "naive": 0,
+    "tol": 0,
+    "context": "missing id rows"
+   },
+   "case_reconciliation_adjustment": {
+    "correct": 84,
+    "naive": 0,
+    "tol": 0,
+    "context": "repeated identifiable rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

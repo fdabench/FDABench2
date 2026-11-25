@@ -1,0 +1,46 @@
+{
+ "task_id": "nyc_urban_mobility.g11k_nyc-r1-03_t2",
+ "title": "Driver retention bonus budget",
+ "type": "analysis",
+ "persona_context": "You support Driver Partnerships.",
+ "question": "Driver Partnerships is budgeting a five-percent bonus on trip compensation before gratuities for Lyft license HV0005 in the March 2024 high-volume filing. Report total driver earnings including gratuities, average earnings per ride, the gratuity share of earnings, and the proposed bonus budget so the retention offer can be priced.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "earnings_usd": {
+     "type": "number",
+     "desc": "Total driver earnings including passenger gratuities.",
+     "unit": "USD",
+     "critical": true,
+     "rounding": "2 decimals"
+    },
+    "earnings_per_ride_usd": {
+     "type": "number",
+     "desc": "Average driver earnings including gratuities per ride.",
+     "unit": "USD per ride",
+     "critical": true,
+     "rounding": "6 decimals"
+    },
+    "gratuity_share_pct": {
+     "type": "number",
+     "desc": "Passenger gratuities as a percentage of driver earnings.",
+     "unit": "percent",
+     "critical": false,
+     "rounding": "6 decimals"
+    },
+    "bonus_budget_usd": {
+     "type": "number",
+     "desc": "Funding for the proposed bonus on compensation before gratuities.",
+     "unit": "USD",
+     "critical": false,
+     "rounding": "2 decimals"
+    }
+   }
+  }
+ }
+}

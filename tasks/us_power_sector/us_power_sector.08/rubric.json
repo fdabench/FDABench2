@@ -1,0 +1,82 @@
+{
+ "task_id": "us_power_sector.08",
+ "items": [
+  {
+   "id": "r0",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The identity count distinguishes utility-plant-year groups from raw filing rows in the audited 2022 slice.",
+   "fails_when": "Fails when the submission reports raw rows as unique plant identities or omits the grouped identity population."
+  },
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The utility 155 2022 slice retains one maximum capacity value for each plant identity before summing the reviewed total.",
+   "fails_when": "Fails when all source rows are added as independent capacity records."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report gives both the raw capacity baseline and the reduced capacity so the duplicate-row overstatement is visible.",
+   "fails_when": "Fails when only the reduced total is shown or the raw baseline is substituted for it."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The review count refers to utility-plant-report-year groups with repeated source records in the audited slice.",
+   "fails_when": "Fails when duplicate source rows are counted as plants or when the count is taken from another utility-year."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The reduction groups by utility, plant, and report year before taking the maximum capacity value.",
+   "fails_when": "Fails when the plant key is grouped without utility or year, or when sum is used instead of maximum."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The release assessment remains on hold while duplicate identity-year groups require follow-up.",
+   "fails_when": "Fails when the answer marks the slice ready despite unresolved repeated identities."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The identity count is lower than the source-row count because ownership or component records share one plant-year identity.",
+   "fails_when": "Fails when the source-row population is described as a unique plant population."
+  }
+ ]
+}

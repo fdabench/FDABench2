@@ -1,0 +1,6 @@
+{
+ "description": "A restated corn report for the week of 2026-04-14 is loaded as an additional row cloned from the 2026-04-21 corn row, with managed-money long/short/spread trader counts taken from the 2025-01-07 corn report while the market total is unchanged.",
+ "sql": [
+  "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('260414' AS As_of_Date_In_Form_YYMMDD, '2026-04-14' AS \"Report_Date_as_YYYY-MM-DD\", (SELECT MIN(b.Traders_M_Money_Long_All) FROM cftc_cot_weekly_disagg b WHERE b.cftc_contract_market_code = '002602' AND b.\"Report_Date_as_YYYY-MM-DD\" = '2025-01-07') AS Traders_M_Money_Long_All, (SELECT MIN(b.Traders_M_Money_Short_All) FROM cftc_cot_weekly_disagg b WHERE b.cftc_contract_market_code = '002602' AND b.\"Report_Date_as_YYYY-MM-DD\" = '2025-01-07') AS Traders_M_Money_Short_All, (SELECT MIN(b.Traders_M_Money_Spread_All) FROM cftc_cot_weekly_disagg b WHERE b.cftc_contract_market_code = '002602' AND b.\"Report_Date_as_YYYY-MM-DD\" = '2025-01-07') AS Traders_M_Money_Spread_All) FROM cftc_cot_weekly_disagg WHERE cftc_contract_market_code = '002602' AND \"Report_Date_as_YYYY-MM-DD\" = '2026-04-21' LIMIT 1"
+ ]
+}

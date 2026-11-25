@@ -1,0 +1,72 @@
+{
+ "task_id": "nyc_urban_mobility.10",
+ "title": "Interpret yellow tip averages",
+ "type": "semantic",
+ "question": "A driver-equity analyst is refreshing the 2024 yellow-taxi tip baseline. Confirm which payment population the TLC tip field represents, reconcile its row count and dollar sum to the all-trip partition, and report the mean with the source-definition caveat attached.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "tip_population": {
+     "type": "string",
+     "desc": "Category represented by the recorded yellow-tip baseline.",
+     "allowed_values": [
+      "Credit-card trips only",
+      "Trips with a recorded tip",
+      "All yellow trips"
+     ]
+    },
+    "average_tip": {
+     "type": "number",
+     "desc": "Mean recorded yellow-tip amount for the 2024 reporting period.",
+     "unit": "USD",
+     "rounding": "4 decimals"
+    },
+    "credit_card_rows": {
+     "type": "number",
+     "desc": "Trip count for the 2024 recorded-tip baseline.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "all_yellow_rows": {
+     "type": "number",
+     "desc": "Total yellow-taxi trip count for the 2024 reporting period.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "tip_sum": {
+     "type": "number",
+     "desc": "Sum of recorded yellow-tip amounts for the 2024 reporting period.",
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "non_credit_rows": {
+     "type": "number",
+     "desc": "Remaining yellow-taxi trip count outside the 2024 recorded-tip baseline.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 31,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 22,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 22
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

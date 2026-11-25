@@ -1,0 +1,45 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g9s_06",
+ "title": "Define ESCI substitute judgments",
+ "type": "semantic",
+ "persona_context": "You are the search-evaluation lead maintaining a recurring relevance scorecard.",
+ "question": "The scorecard owner wants the substitute rate separated from the broader relevant pool. Resolve the dataset's substitute definition, count those judgments, and report their share of all delivered judgments.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "judgment_rows": {
+     "type": "number",
+     "desc": "All delivered ESCI judgment rows.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "substitute_rows": {
+     "type": "number",
+     "desc": "Rows carrying the substitute judgment.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "substitute_share_pct": {
+     "type": "number",
+     "desc": "Substitute rows divided by all judgment rows.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    },
+    "substitute_rule": {
+     "type": "string",
+     "desc": "Business category assigned to judgments that qualify as substitutes.",
+     "allowed_values": [
+      "Substitute judgments only",
+      "All relevant judgments",
+      "Exact expected judgments"
+     ]
+    }
+   }
+  }
+ }
+}

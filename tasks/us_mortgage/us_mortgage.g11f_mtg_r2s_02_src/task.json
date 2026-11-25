@@ -1,0 +1,45 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_02_src",
+ "title": "Joint applicant age coverage",
+ "type": "analyze",
+ "question": "Fair Lending is checking demographic coverage before using the 2022 HMDA applications in a joint-borrower study. How many joint applications have a reported co-applicant age, and how many lack one? Quantify the latter group's share of joint applications and requested principal so the team can size its follow-up.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "joint_age_gap_applications": {
+     "type": "number",
+     "desc": "Joint applications lacking a reported co-applicant age.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": true
+    },
+    "joint_age_gap_principal_usd": {
+     "type": "number",
+     "desc": "Requested principal associated with the age coverage gap.",
+     "unit": "USD",
+     "rounding": "two decimals",
+     "critical": false
+    },
+    "joint_age_gap_pct": {
+     "type": "number",
+     "desc": "Percentage of joint applications affected by the age coverage gap.",
+     "unit": "percent",
+     "rounding": "four decimals",
+     "critical": false
+    },
+    "joint_age_observations": {
+     "type": "number",
+     "desc": "Joint applications with a reported co-applicant age.",
+     "unit": "applications",
+     "rounding": "integer",
+     "critical": false
+    }
+   }
+  }
+ }
+}

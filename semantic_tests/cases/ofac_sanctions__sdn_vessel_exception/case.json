@@ -1,0 +1,22 @@
+{
+ "case_id": "ofac_sanctions__sdn_vessel_exception",
+ "space": "ofac_sanctions",
+ "def_id": "ofac_sanctions.doc.sdn_vessel_exception",
+ "rule": "Blocked vessels are handled as rejected funds transfers, so they are excluded when counting SDN entities as ordinary blocked assets.",
+ "quote": "Except in limited circumstances, financial institutions are instructed to reject any funds transfer referencing a blocked vessel",
+ "doc_path": "output/documents/methodology/ofac_sdn_data_spec/raw/sdn_advanced_standard_faq.html",
+ "db": "${DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb",
+ "tables": [
+  "fact_sdn_entity",
+  "fact_sdn_program_designation"
+ ],
+ "key_cols": [
+  "snapshot_date",
+  "program_code"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "OFAC guidance routes transfers referencing blocked vessels to rejection rather than blocking; an analyst sizing blocked-asset exposure from the SDN tables can easily count all SDN entities (including ~1480 vessels) and overstate the population, e.g. by 7.5% for RUSSIA-EO14024."
+ },
+ "definition": "A blocked vessel is generally handled as a rejected funds transfer rather than treated exactly like an ordinary blocked SDN asset."
+}

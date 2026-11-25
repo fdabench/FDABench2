@@ -1,0 +1,51 @@
+{
+ "task_id": "ofac_sanctions.g9s_06",
+ "title": "Quantify cross-list match uncertainty",
+ "type": "reconcile",
+ "persona_context": "You are the sanctions compliance manager preparing a weekly briefing for investigators and operations leaders.",
+ "question": "For Monday’s investigator briefing, assess how much the UN, UK, and EU sanctions lists overlap with OFAC in the latest reconciliation. Quantify the overlap and the strength of the recorded matches, explain how the comparison was assembled, and flag cases that warrant follow-up. Give investigators practical steps for checking uncertain cases against the authorities’ published lists.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "bridge_rows": {
+     "type": "number",
+     "desc": "Rows in the cross-list bridge.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "ofac_sdn_true_rows": {
+     "type": "number",
+     "desc": "Rows marked on the OFAC SDN list.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "exact_match_rows": {
+     "type": "number",
+     "desc": "Rows both marked true and labeled exact.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "true_match_pct": {
+     "type": "number",
+     "desc": "Marked rows divided by all bridge rows.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    },
+    "join_key_rule": {
+     "type": "string",
+     "desc": "Reference basis used for the cross-authority comparison.",
+     "allowed_values": [
+      "Qualified cross-list reference",
+      "Shared listing reference",
+      "Published-name comparison"
+     ]
+    }
+   }
+  }
+ }
+}

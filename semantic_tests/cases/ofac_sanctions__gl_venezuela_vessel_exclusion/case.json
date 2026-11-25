@@ -1,0 +1,21 @@
+{
+ "case_id": "ofac_sanctions__gl_venezuela_vessel_exclusion",
+ "space": "ofac_sanctions",
+ "def_id": "ofac_sanctions.doc.gl_venezuela_vessel_exclusion",
+ "rule": "Venezuela General License 48A does not authorize any transaction involving a blocked vessel, so the GL 48A-covered population of program VENEZUELA-EO13850 counts only its distinct non-vessel SDN designees.",
+ "quote": "Any transaction involving a blocked vessel;",
+ "doc_path": "output/documents/general_license/ofac_gl_pdfs/VENEZUELA-GL-48A.pdf",
+ "db": "${DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb",
+ "tables": [
+  "fact_sdn_entity",
+  "fact_sdn_program_designation"
+ ],
+ "key_cols": [
+  "entity_type"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "GL 48A paragraph (b)(4) explicitly withholds authorization from any transaction involving a blocked vessel; the SDN data marks vessels via entity_type, so an analyst sizing the GL 48A-covered VENEZUELA-EO13850 population by program tag alone overstates it (177 vs 121). The metric is limited to that program and does not extend the carve-out to other licenses or programs."
+ },
+ "definition": "Venezuela General License 48A expressly excludes transactions involving a blocked vessel."
+}

@@ -1,0 +1,47 @@
+{
+ "task_id": "eu_electricity_market.g11f_eu_r2s_03_t2",
+ "title": "Spanish energy supply plan",
+ "type": "analyze",
+ "question": "The Spanish planning team expects inland fuel deliveries across all energy products to rise 2% from Eurostat’s 2024 level. The plan has a 1,400,000 GWh ceiling. What is the reference volume, what volume should we plan for, how much headroom remains, and is the plan within the ceiling?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reference_supply_gwh": {
+     "type": "number",
+     "desc": "The volume used as the planning reference.",
+     "critical": true,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "planned_supply_gwh": {
+     "type": "number",
+     "desc": "Energy volume required by the plan.",
+     "critical": false,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "ceiling_headroom_gwh": {
+     "type": "number",
+     "desc": "Remaining capacity beneath the planning ceiling.",
+     "critical": false,
+     "unit": "GWh",
+     "rounding": "3 decimals"
+    },
+    "planning_status": {
+     "type": "enum",
+     "desc": "Whether the plan stays within its ceiling.",
+     "critical": false,
+     "allowed_values": [
+      "Within ceiling",
+      "Above ceiling"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "task_id": "us_retail_banking_supervision.24",
+ "title": "Construct a dated regulation-reference crosswalk",
+ "type": "prepare",
+ "question": "Please assemble a crosswalk for each Federal Register notice to the regulation parts it references and the rule version applicable at the notice's effective date. Include a review count for notices that cannot be tied to a cited regulation part.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/24_regulation_crosswalk.csv",
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "crosswalk_rows": {
+     "desc": "Review rows ordered by publication date and regulation part, with the notice reference, cited part when available, applicable rule date when available, and whether the reference could be matched. Each item carries the keys match_status, notice_key, part, selected_effective_date.",
+     "rounding": "none",
+     "type": "list",
+     "unit": "rows",
+     "item_fields": {
+      "match_status": {
+       "type": "string",
+       "desc": "Match status of the item."
+      },
+      "notice_key": {
+       "type": "string",
+       "desc": "Notice key of the item."
+      },
+      "part": {
+       "type": "string",
+       "desc": "Part of the item."
+      },
+      "selected_effective_date": {
+       "type": "string",
+       "desc": "Selected effective date of the item."
+      }
+     }
+    },
+    "pair_uniqueness": {
+     "desc": "True when each notice-part pair appears once in the artifact.",
+     "rounding": "none",
+     "type": "boolean",
+     "unit": "boolean"
+    },
+    "unmatched_notice_count": {
+     "desc": "Notices requiring resolution of their regulation references.",
+     "rounding": "integer",
+     "type": "number",
+     "unit": "notices"
+    },
+    "parsed_notice_part_rows": {
+     "type": "number",
+     "desc": "Distinct notice-part rows represented in the crosswalk, including unmatched parts.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "effective_date_mapped_rows": {
+     "type": "number",
+     "desc": "Crosswalk rows with a cited regulation part represented in the rule reference.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "matched_rows_without_prior_snapshot": {
+     "type": "number",
+     "desc": "Matched references with unavailable historical rule coverage.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 39,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 25,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 25
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

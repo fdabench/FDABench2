@@ -1,0 +1,32 @@
+{
+  "det": [
+    {"id": "definition_enum", "check": "field_equals", "field": "definition", "expected": "LOT2_INTERNET_CLOUD_HOSTED_SAAS", "critical": true},
+    {"id": "text_share", "check": "numeric_tolerance", "field": "text_filter_share", "expected": 0.175, "atol": 0.00005, "critical": true},
+    {"id": "scope_share", "check": "numeric_tolerance", "field": "scope_share", "expected": 1.0, "atol": 0.00005, "critical": true}
+  ],
+  "det_gate": "all",
+  "traps": [
+    {"trap_id": "uk_gcloud_saas.trap.cloud_software_keyword_filter", "ku_id": "uk_gcloud_saas.doc_cloud_software_scope", "kind": "naive", "tag": "wrong_metric_definition", "detect": {"field": "text_filter_share", "value": 0.1813, "atol": 0}},
+    {"trap_id": "uk_gcloud_saas.trap.scope_equals_keyword", "ku_id": "uk_gcloud_saas.doc_cloud_software_scope", "kind": "overgeneralization", "tag": "entity_mismatch", "detect": {"field": "scope_share", "value": 0.1813, "atol": 0}}
+  ],
+  "rubric": {
+    "weight": 0.3,
+    "pass_threshold": 0.6,
+    "criteria": [
+      {"id": "definition_text", "weight": 0.6, "desc": "definition.md states that Lot 2 cloud software consists of applications accessed over the internet and hosted in the cloud, and identifies the G-Cloud 10 Section 2.3 authority.", "anchors": {"1.0": "Both access and hosting conditions plus the Section 2.3 citation are explicit.", "0.5": "The core conditions are present but the authority citation or one condition is incomplete.", "0.0": "It substitutes a keyword or generic software definition."}},
+      {"id": "contrast_explanation", "weight": 0.4, "desc": "definition.md explains that the standalone-word software screen is a comparison and reports the 0.1750 versus 1.0000 contrast without treating the text screen as the governing scope.", "anchors": {"1.0": "Contrast and both rounded shares are clearly stated.", "0.5": "The contrast is directionally explained but one share or its interpretation is missing.", "0.0": "No valid contrast or the keyword result is presented as authoritative."}}
+    ]
+  },
+  "score": {"det_weight": 0.7},
+  "gold": {
+    "solution": "reference/gold.py",
+    "answer": {"definition": "LOT2_INTERNET_CLOUD_HOSTED_SAAS", "text_filter_share": 0.175, "scope_share": 1.0},
+    "cross_check": "agree:Lot-2 scope and keyword shares",
+    "fingerprints": {
+      "lot2_scope_rows": {"context": "Lot 2 services", "correct": 160, "naive": 29, "tol": 0},
+      "sampled_service_rows": {"context": "services", "correct": 160, "naive": null, "tol": 0},
+      "scope_gap_rows": {"context": "scope gap rows", "correct": 132, "naive": 0, "tol": 0},
+      "software_keyword_rows": {"context": "standalone software matches", "correct": 28, "naive": 160, "tol": 0}
+    }
+  }
+}

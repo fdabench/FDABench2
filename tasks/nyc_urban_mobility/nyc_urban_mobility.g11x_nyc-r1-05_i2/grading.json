@@ -1,0 +1,152 @@
+{
+ "det": [
+  {
+   "field": "total_trips",
+   "check": "numeric_tolerance",
+   "expected": 2700131,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "category_count",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "payment_outcomes",
+   "check": "list_exact",
+   "expected": [
+    {
+     "outcome": "Flex Fare",
+     "trip_count": 330073
+    },
+    {
+     "outcome": "Credit card",
+     "trip_count": 1938973
+    },
+    {
+     "outcome": "Cash",
+     "trip_count": 357661
+    },
+    {
+     "outcome": "No charge",
+     "trip_count": 14738
+    },
+    {
+     "outcome": "Dispute",
+     "trip_count": 58686
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "non_credit_trips",
+   "check": "numeric_tolerance",
+   "expected": 431085,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11x_nyc-r1-05_i2.trap.code_zero_omitted.total_trips",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A shortcut drops the observed Flex Fare rows from the requested trip population.",
+   "detect": {
+    "field": "total_trips",
+    "value": 2370058,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11x_nyc-r1-05_i2.trap.code_zero_omitted.category_count",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A shortcut omits the observed Flex Fare outcome from the payment summary.",
+   "detect": {
+    "field": "category_count",
+    "value": 4,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11x_nyc-r1-05_i2.trap.code_zero_omitted.payment_outcomes",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A shortcut reports only the non-Flex payment outcomes.",
+   "detect": {
+    "field": "payment_outcomes",
+    "value": [
+     {
+      "outcome": "Credit card",
+      "trip_count": 1938973
+     },
+     {
+      "outcome": "Cash",
+      "trip_count": 357661
+     },
+     {
+      "outcome": "No charge",
+      "trip_count": 14738
+     },
+     {
+      "outcome": "Dispute",
+      "trip_count": 58686
+     }
+    ]
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11x_nyc-r1-05_i2.trap.non_credit_collapse",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "description": "A shortcut treats every outcome other than credit card as non-credit.",
+   "detect": {
+    "field": "non_credit_trips",
+    "value": 761158,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "category_count": 5,
+   "non_credit_trips": 431085,
+   "payment_outcomes": [
+    {
+     "outcome": "Flex Fare",
+     "trip_count": 330073
+    },
+    {
+     "outcome": "Credit card",
+     "trip_count": 1938973
+    },
+    {
+     "outcome": "Cash",
+     "trip_count": 357661
+    },
+    {
+     "outcome": "No charge",
+     "trip_count": 14738
+    },
+    {
+     "outcome": "Dispute",
+     "trip_count": 58686
+    }
+   ],
+   "total_trips": 2700131
+  },
+  "cross_check": "agree:file-level payment counts and direct trip/non-credit totals",
+  "program": "reference/gold.py"
+ }
+}

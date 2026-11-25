@@ -1,0 +1,203 @@
+{
+ "det": [
+  {
+   "field": "payment_type_breakdown",
+   "check": "list_exact",
+   "expected": [
+    {
+     "label": "Flex Fare",
+     "payment_type": 0,
+     "share": 0.158408,
+     "trip_count": 132175
+    },
+    {
+     "label": "credit card",
+     "payment_type": 1,
+     "share": 0.719823,
+     "trip_count": 600616
+    },
+    {
+     "label": "cash",
+     "payment_type": 2,
+     "share": 0.103702,
+     "trip_count": 86528
+    },
+    {
+     "label": "no charge",
+     "payment_type": 3,
+     "share": 0.011122,
+     "trip_count": 9280
+    },
+    {
+     "label": "dispute",
+     "payment_type": 4,
+     "share": 0.006945,
+     "trip_count": 5795
+    },
+    {
+     "label": "unknown",
+     "payment_type": 5,
+     "share": 0.0,
+     "trip_count": 0
+    },
+    {
+     "label": "missing",
+     "payment_type": null,
+     "share": 0.0,
+     "trip_count": 0
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "total_trips",
+   "check": "numeric_tolerance",
+   "expected": 834394,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "payment_type_breakdown",
+   "check": "list_exact",
+   "expected": [
+    {
+     "label": "Flex Fare",
+     "payment_type": 0,
+     "share": 0.158408,
+     "trip_count": 132175
+    },
+    {
+     "label": "credit card",
+     "payment_type": 1,
+     "share": 0.719823,
+     "trip_count": 600616
+    },
+    {
+     "label": "cash",
+     "payment_type": 2,
+     "share": 0.103702,
+     "trip_count": 86528
+    },
+    {
+     "label": "no charge",
+     "payment_type": 3,
+     "share": 0.011122,
+     "trip_count": 9280
+    },
+    {
+     "label": "dispute",
+     "payment_type": 4,
+     "share": 0.006945,
+     "trip_count": 5795
+    },
+    {
+     "label": "unknown",
+     "payment_type": 5,
+     "share": 0.0,
+     "trip_count": 0
+    },
+    {
+     "label": "missing",
+     "payment_type": null,
+     "share": 0.0,
+     "trip_count": 0
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "category_count",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-05_generalized.naive_card_only",
+   "ku_id": "nyc_urban_mobility.yellow_payment_code_semantics",
+   "kind": "naive",
+   "tag": "wrong_denominator",
+   "detect": {
+    "field": "total_trips",
+    "value": 600616,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-05_generalized.naive_zero_missing",
+   "ku_id": "nyc_urban_mobility.yellow_payment_code_semantics",
+   "kind": "naive",
+   "tag": "wrong_category",
+   "detect": {
+    "field": "payment_type_breakdown",
+    "value": [
+     {
+      "payment_type": 1,
+      "trip_count": 600616
+     }
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "payment_type_breakdown": [
+    {
+     "label": "Flex Fare",
+     "payment_type": 0,
+     "share": 0.158408,
+     "trip_count": 132175
+    },
+    {
+     "label": "credit card",
+     "payment_type": 1,
+     "share": 0.719823,
+     "trip_count": 600616
+    },
+    {
+     "label": "cash",
+     "payment_type": 2,
+     "share": 0.103702,
+     "trip_count": 86528
+    },
+    {
+     "label": "no charge",
+     "payment_type": 3,
+     "share": 0.011122,
+     "trip_count": 9280
+    },
+    {
+     "label": "dispute",
+     "payment_type": 4,
+     "share": 0.006945,
+     "trip_count": 5795
+    },
+    {
+     "label": "unknown",
+     "payment_type": 5,
+     "share": 0.0,
+     "trip_count": 0
+    },
+    {
+     "label": "missing",
+     "payment_type": null,
+     "share": 0.0,
+     "trip_count": 0
+    }
+   ],
+   "total_trips": 834394,
+   "category_count": 7
+  },
+  "cross_check": "agree:parameterized exposure routine rerun",
+  "program": "reference/gold.py"
+ }
+}

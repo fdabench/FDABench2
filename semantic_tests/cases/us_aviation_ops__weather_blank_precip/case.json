@@ -1,0 +1,20 @@
+{
+ "case_id": "us_aviation_ops__weather_blank_precip",
+ "space": "us_aviation_ops",
+ "def_id": "us_aviation_ops.doc.weather_blank_precip",
+ "rule": "In hourly weather reports, a blank/null precipitation value means no precipitation was observed (a dry hour) and stays in the denominator of precipitation-frequency rates, while the trace code 'T' and numeric amounts above zero count as precipitation hours.",
+ "quote": "Blank/null = no precipitation was observed/reported for the hour ending at that date/time.",
+ "doc_path": "output/documents/methodology/aviation_data_methodology/raw/noaa_lcd_documentation.pdf",
+ "db": "${DATA_ROOT}/us_aviation_ops/output/duckdb/us_aviation_ops.duckdb",
+ "tables": [
+  "fact_weather_hourly"
+ ],
+ "key_cols": [
+  "airport_icao"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Precipitation-frequency rates over the hourly weather feed (fact_weather_hourly, a DB view) depend on whether blank precipitation counts as a dry hour; a third of rows are null, so an analyst who filters them as missing inflates the denominator-based rate differently and gets a materially different answer."
+ },
+ "definition": "For hourly precipitation, a blank or null means no precipitation was observed/reported and remains in the zero-precipitation denominator."
+}

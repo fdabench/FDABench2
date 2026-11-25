@@ -1,0 +1,52 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_28",
+ "title": "Review 2024 national farm income",
+ "type": "analysis",
+ "persona_context": "A stakeholder needs a concise national farm income snapshot for the agriculture commodities briefing.",
+ "question": "As the agriculture desk economist, summarize the 2024 national farm income figures for the stakeholder review. Use the ERS annual record, show the source amounts and the resulting income margin, and keep the reporting year and units clear.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_year": {
+     "type": "integer",
+     "desc": "ERS reporting year covered by the snapshot."
+    },
+    "net_farm_income": {
+     "type": "number",
+     "desc": "National net farm income reported for the year, in thousand dollars.",
+     "unit": "thousand dollars",
+     "rounding": "0 decimals"
+    },
+    "production_value": {
+     "type": "number",
+     "desc": "National value of agricultural production for the year, in thousand dollars.",
+     "unit": "thousand dollars",
+     "rounding": "0 decimals"
+    },
+    "direct_government_payments": {
+     "type": "number",
+     "desc": "National direct government payments for the year, in thousand dollars.",
+     "unit": "thousand dollars",
+     "rounding": "0 decimals"
+    },
+    "gross_revenue": {
+     "type": "number",
+     "desc": "National gross revenue for the year, in thousand dollars.",
+     "unit": "thousand dollars",
+     "rounding": "0 decimals"
+    },
+    "net_income_margin": {
+     "type": "number",
+     "desc": "National net farm income margin for the year.",
+     "unit": "ratio",
+     "rounding": "6 decimal places"
+    }
+   }
+  }
+ }
+}

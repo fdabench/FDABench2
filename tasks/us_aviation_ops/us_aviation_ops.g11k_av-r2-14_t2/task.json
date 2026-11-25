@@ -1,0 +1,49 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r2-14_t2",
+ "title": "2024 T-100 departures cohort remediation budget",
+ "type": "query",
+ "persona_context": "Operations systems procurement is estimating a reference-cleanup contract for high-frequency activity.",
+ "question": "Operations systems procurement is estimating a reference-cleanup contract for high-frequency activity. Use 2024 T-100 records reporting at least one hundred thousand performed departures and the supplied airport crosswalk. For airport endpoints that cannot be resolved, estimate the workload and labor budget at 45 analyst minutes per endpoint and $96 per hour. Report the endpoints needing work, analyst hours, cost and percentage of endpoints already resolved.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "remediation_endpoints": {
+     "type": "number",
+     "desc": "Airport endpoints requiring reference remediation in the selected records.",
+     "unit": "endpoints",
+     "rounding": "integer",
+     "critical": true
+    },
+    "analyst_hours": {
+     "type": "number",
+     "desc": "Analyst time needed to complete the remediation work.",
+     "unit": "hours",
+     "rounding": "2 decimals"
+    },
+    "remediation_budget_usd": {
+     "type": "number",
+     "desc": "Labor budget for the remediation work.",
+     "unit": "USD",
+     "rounding": "2 decimals",
+     "critical": true
+    },
+    "reference_coverage_pct": {
+     "type": "number",
+     "desc": "Percentage of airport endpoints resolved by the supplied crosswalk.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11v_tsa_rev_01_p2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The test-case workload covers every archived selectable choice across the supported locale and device combinations.",
+   "fails_when": "The workload omits a supported combination, includes navigation nodes, or substitutes current-release choices."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The review-batch count provides enough capacity for the complete test workload.",
+   "fails_when": "The batch count leaves cases unassigned or adds an unnecessary batch."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Reviewer hours reflect the full workload and the per-case review duration.",
+   "fails_when": "Reviewer time omits cases or converts minutes to hours incorrectly."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Unused capacity equals the capacity of the planned batches less the assigned cases.",
+   "fails_when": "Unused capacity is negative or does not reconcile with the workload and batch count."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The analysis derives selectable choices from terminal descendants of the archived Events and Attractions branch.",
+   "fails_when": "The calculation uses navigation nodes, another branch, or current-release membership."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The workload, reviewer time and batch capacity consistently describe the same archived QA plan.",
+   "fails_when": "The outputs mix release populations, workload assumptions, or time units."
+  }
+ ]
+}

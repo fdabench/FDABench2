@@ -1,0 +1,69 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The ingestion profile reports mounted rows separately from distinct nonblank investigation identifiers and includes the blank identifier population.",
+   "fails_when": "Fails when every mounted row is treated as a separate investigation."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The blank identifier share uses all mounted investigation rows as its denominator, including rows without a key.",
+   "fails_when": "Fails when the denominator is restricted to keyed rows or blank identifiers are silently dropped."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The analysis trims whitespace and treats both null and empty investigation identifiers as blank before counting.",
+   "fails_when": "Fails when empty strings are counted as valid identifiers."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow cross-checks the keyed population against the investigation-only raw extract rather than relying only on the heterogeneous mounted view.",
+   "fails_when": "Fails when no source-extract cross-check is performed."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report explains why repeated campaign or component attributes do not create new investigations.",
+   "fails_when": "Fails when repeated denormalized attributes are interpreted as new cases."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The conclusion explicitly states whether mounted row volume is a defensible proxy for case volume.",
+   "fails_when": "Fails when the operational conclusion is omitted or claims row volume equals case volume."
+  }
+ ]
+}

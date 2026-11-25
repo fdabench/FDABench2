@@ -1,0 +1,119 @@
+{
+ "det": [
+  {
+   "field": "private_earnings",
+   "check": "numeric_tolerance",
+   "expected": 38933,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "private_universe_rows",
+   "check": "numeric_tolerance",
+   "expected": 4226,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "private_observed_earnings_rows",
+   "check": "numeric_tolerance",
+   "expected": 3167,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "private_unavailable_rows",
+   "check": "numeric_tolerance",
+   "expected": 1059,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.private_earnings_average",
+   "ku_id": "ipeds.doc.earnings_median",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "private_earnings",
+    "value": 42815,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.private_nonprofit_only",
+   "ku_id": "ipeds.doc.private_scope",
+   "kind": "overgeneralization",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "private_earnings",
+    "value": 52214,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.private_unavailable_earnings_included",
+   "ku_id": "ipeds.doc.earnings_median",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "private_unavailable_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "private_earnings": 38933,
+   "private_observed_earnings_rows": 3167,
+   "private_unavailable_rows": 1059,
+   "private_universe_rows": 4226
+  },
+  "cross_check": "agree:duckdb median and Python sorted-value median",
+  "fingerprints": {
+   "private_earnings_headline": {
+    "context": "USD",
+    "correct": 38933,
+    "naive": 42815,
+    "tol": 0
+   },
+   "private_earnings_median": {
+    "context": "dollars",
+    "correct": 38933.0,
+    "naive": 42814.7565519419,
+    "tol": 0
+   },
+   "private_nonprofit_median": {
+    "context": "earnings median",
+    "correct": 38933.0,
+    "naive": 52213.5,
+    "tol": 0
+   },
+   "private_observed_earnings_rows": {
+    "context": "earnings institutions",
+    "correct": 3167,
+    "naive": 1422,
+    "tol": 0
+   },
+   "private_unavailable_rows": {
+    "context": "unavailable rows",
+    "correct": 1059,
+    "naive": 0,
+    "tol": 0
+   },
+   "private_universe_rows": {
+    "context": "private rows",
+    "correct": 4226,
+    "naive": 1901,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

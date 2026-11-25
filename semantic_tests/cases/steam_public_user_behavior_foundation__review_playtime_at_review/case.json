@@ -1,0 +1,21 @@
+{
+ "case_id": "steam_public_user_behavior_foundation__review_playtime_at_review",
+ "space": "steam_public_user_behavior_foundation",
+ "def_id": "steam_public_user_behavior_foundation.doc.review_playtime_at_review",
+ "rule": "Reviewer experience is measured by playtime_at_review (minutes played when the review was written), not by the author's lifetime playtime_forever.",
+ "quote": "playtime when the review was written",
+ "doc_path": "output/documents/reference_docs/reviews_api_doc.html",
+ "doc_url": "https://partner.steamgames.com/doc/store/getreviews",
+ "db": "${DATA_ROOT}/steam_public_user_behavior_foundation/output/duckdb/steam_public_user_behavior_foundation.duckdb",
+ "tables": [
+  "dim_review_author_public"
+ ],
+ "key_cols": [
+  "steam_appid"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The author table carries both playtime_forever (lifetime, as of extraction) and playtime_at_review; the API doc defines only the latter as playtime when the review was written. An analyst measuring reviewer experience can easily pick the more familiar lifetime field, which inflates the figure (e.g. 21345.64 vs 20837.84 minutes overall)."
+ },
+ "definition": "Use playtime_at_review for playtime at the moment of authoring, rather than the author's lifetime playtime_forever."
+}

@@ -1,0 +1,45 @@
+{
+ "task_id": "nyc_urban_mobility.g11k_nyc-r1-03_t1",
+ "title": "Driver assistance pilot",
+ "type": "analysis",
+ "persona_context": "You support Driver Welfare.",
+ "question": "Driver Welfare is costing a compensation-floor pilot using Uber license HV0003 in the February 2024 high-volume filing. Bring each ride paying its driver less than $15 in trip compensation up to $15 before gratuities. Report how many rides qualify, their share of the filing for that license, their existing compensation, and the additional funding required.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "qualifying_rides": {
+     "type": "integer",
+     "desc": "Rides qualifying for the proposed compensation floor.",
+     "unit": "rides",
+     "critical": true
+    },
+    "qualifying_share_pct": {
+     "type": "number",
+     "desc": "Percentage of the selected rides qualifying for support.",
+     "unit": "percent",
+     "critical": true,
+     "rounding": "6 decimals"
+    },
+    "current_compensation_usd": {
+     "type": "number",
+     "desc": "Existing compensation on the qualifying rides.",
+     "unit": "USD",
+     "critical": false,
+     "rounding": "2 decimals"
+    },
+    "support_budget_usd": {
+     "type": "number",
+     "desc": "Additional funding required to bring the qualifying rides to the proposed floor.",
+     "unit": "USD",
+     "critical": false,
+     "rounding": "2 decimals"
+    }
+   }
+  }
+ }
+}

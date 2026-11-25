@@ -1,0 +1,69 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The child extract contains one row for each comma-delimited notice-year applicability value and reports the expanded total.",
+   "fails_when": "Fails when each notice remains a single scalar row."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The source volume, multi-year notice count, and 2024 child-row count are reported at their respective source and child grains.",
+   "fails_when": "Fails when a notice count is substituted for a year-row count."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow splits model-year text after trimming each token and casts the token to a year for filtering.",
+   "fails_when": "Fails when the comma-delimited text is compared as one string."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The submitted CSV retains communication identity and source-row context on every expanded record.",
+   "fails_when": "Fails when expanded rows lose their notice or source linkage."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The analysis checks uniqueness of the communication-plus-year key in the child extract.",
+   "fails_when": "Fails when duplicate child keys are accepted without investigation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report distinguishes source notices from model-year applicability records.",
+   "fails_when": "Fails when the two grains are described as the same population."
+  }
+ ]
+}

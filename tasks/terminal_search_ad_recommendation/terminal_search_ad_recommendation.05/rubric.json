@@ -1,0 +1,77 @@
+{
+ "task_id": "terminal_search_ad_recommendation.05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The relevance list contains Complement, Exact and Substitute in lexical order.",
+   "fails_when": "A listed class is missing, Irrelevant is included, or the requested lexical order is not followed."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Irrelevant is identified as the excluded ESCI judgment class.",
+   "fails_when": "The excluded class is absent or names Exact, Substitute or Complement."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The row census applies the relevant judgment names to their matching ESCI codes E, S and C.",
+   "fails_when": "The query uses only E, includes I, or matches full judgment names against the single-letter data codes."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The relevant-row total agrees with the sum of the E, S and C groups in the delivered judgment relation.",
+   "fails_when": "The answer uses distinct queries or products as the relevant-row total, or its total differs from those three groups."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The excluded-row total agrees with the I group and reconciles with the relevant total to the full relation census.",
+   "fails_when": "The excluded count omits I rows or the two reported populations do not partition the delivered judgments."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The implementation uses the ESCI README definition when translating the search score into judgment membership.",
+   "fails_when": "Commands or explanation substitute an Exact-only relevance policy or treat all judgment classes as relevant."
+  }
+ ]
+}

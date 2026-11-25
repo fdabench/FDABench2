@@ -1,0 +1,69 @@
+{
+ "task_id": "us_respiratory_surveillance.25",
+ "title": "COVID chart feed scope and join multiplicity",
+ "type": "quality",
+ "persona_context": "You are the surveillance data-quality lead approving a COVID vaccination coverage chart for a weekly briefing.",
+ "question": "The COVID coverage chart is awaiting release. Reconcile the intended product against its companion extract, summarize retained and adjusted rows, assess the proposed product match, and give the editor a release recommendation with the evidence behind it.",
+ "inputs": [
+  "inbox/vaccination_quality_note.md"
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "retained_rows": {
+     "type": "number",
+     "desc": "Stored rows in the intended COVID jurisdiction product before joins or row adjustments.",
+     "unit": "rows"
+    },
+    "excluded_rows": {
+     "type": "number",
+     "desc": "Rows in the companion vaccination product outside the intended chart scope.",
+     "unit": "rows"
+    },
+    "duplicate_key_excess": {
+     "type": "number",
+     "desc": "Rows above one per intended business observation in the COVID product.",
+     "unit": "rows"
+    },
+    "self_join_excess": {
+     "type": "number",
+     "desc": "Additional output rows attributable to the proposed product match.",
+     "unit": "rows"
+    },
+    "reconciliation_mismatches": {
+     "type": "number",
+     "desc": "Missing and extra copies found when the intended product is compared with its companion extract across stored attributes.",
+     "unit": "rows"
+    },
+    "release_decision": {
+     "type": "string",
+     "desc": "Release recommendation based on reconciliation and row review.",
+     "allowed_values": [
+      "Scope aligned; row-quality follow-up required",
+      "Scope and rows aligned",
+      "Scope or content needs review"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 27,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 19,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 19
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

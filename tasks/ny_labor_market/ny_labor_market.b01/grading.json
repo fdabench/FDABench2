@@ -1,0 +1,109 @@
+{
+ "det": [
+  {
+   "id": "april_employment",
+   "check": "numeric_tolerance",
+   "field": "april_employment",
+   "expected": 7643358,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "quarter_average_comparator",
+   "check": "numeric_tolerance",
+   "field": "quarter_average_comparator",
+   "expected": 7882956,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "april_to_june_change",
+   "check": "numeric_tolerance",
+   "field": "april_to_june_change",
+   "expected": 501330,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "timing_basis",
+   "check": "field_equals",
+   "field": "timing_basis",
+   "expected": "Program reporting basis",
+   "critical": true
+  },
+  {
+   "id": "relative_change_pct",
+   "check": "numeric_tolerance",
+   "field": "relative_change_pct",
+   "expected": 6.559,
+   "atol": 0.0001,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.b01.quarter_mean_as_april",
+   "kind": "naive",
+   "tag": "wrong_reference_period",
+   "detect": {
+    "field": "april_employment",
+    "value": 7882956,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.b01.june_level_as_change",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "april_to_june_change",
+    "value": 8144688,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.b01.relative_change_pct_naive",
+   "kind": "naive",
+   "tag": "wrong_reconciliation",
+   "detect": {
+    "field": "relative_change_pct",
+    "value": 3.1347,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "april_employment": 7643358,
+   "april_to_june_change": 501330,
+   "quarter_average_comparator": 7882956,
+   "relative_change_pct": 6.559,
+   "timing_basis": "Program reporting basis"
+  },
+  "fingerprints": {
+   "april_point_employment": {
+    "context": "workers",
+    "correct": 7643358,
+    "naive": 7882956,
+    "tol": 0
+   },
+   "april_to_june_change": {
+    "context": "workers",
+    "correct": 501330,
+    "naive": 8144688,
+    "tol": 0
+   },
+   "relative_change_pct": {
+    "context": "percent",
+    "correct": 6.559,
+    "naive": 3.1347,
+    "tol": 0.0001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

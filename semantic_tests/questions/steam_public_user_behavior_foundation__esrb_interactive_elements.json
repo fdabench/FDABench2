@@ -1,0 +1,72 @@
+{
+ "case": "steam_public_user_behavior_foundation__esrb_interactive_elements",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What is the total concurrent users (CCU) from SteamSpy metrics across all titles in the Action genre that carry rating-relevant content?",
+   "gold": "SELECT SUM(CAST(s.ccu AS BIGINT)) AS total_ccu\nFROM dim_game g\nJOIN bridge_game_genre gn ON g.steam_appid = gn.steam_appid\nJOIN fact_steamspy_metrics s ON g.steam_appid = s.steam_appid\nWHERE gn.genre_description = 'Action'\n  AND EXISTS (\n    SELECT 1\n    FROM bridge_game_content_descriptor cd\n    WHERE cd.steam_appid = g.steam_appid\n      AND cd.descriptor_id IN ('1', '2', '5')\n  )",
+   "gold_base": 2385215.0,
+   "naive": "SELECT SUM(CAST(s.ccu AS BIGINT)) AS total_ccu\nFROM dim_game g\nJOIN bridge_game_genre gn ON g.steam_appid = gn.steam_appid\nJOIN fact_steamspy_metrics s ON g.steam_appid = s.steam_appid\nWHERE gn.genre_description = 'Action'\n  AND (\n    EXISTS (\n      SELECT 1\n      FROM bridge_game_content_descriptor cd\n      WHERE cd.steam_appid = g.steam_appid\n    )\n    OR EXISTS (\n      SELECT 1\n      FROM bridge_game_category c\n      WHERE c.steam_appid = g.steam_appid\n        AND c.category_id = '35'\n    )\n  )",
+   "naive_reason": "Without the business rule, an analyst treats interactive elements like the In-App Purchases category (category_id '35') as rating-relevant content disclosures alongside Steam content descriptors, which mistakenly includes Action titles such as Apex Legends, Team Fortress 2, and Unturned.",
+   "naive_base": 2563704.0,
+   "heldout": {
+    "description": "A subsequent store metadata refresh adds an In-App Purchases category disclosure to Valheim, an Action title that carries no Steam content descriptors.",
+    "sql": [
+     "INSERT INTO bridge_game_category SELECT * REPLACE ('892970' AS steam_appid, '11' AS category_order) FROM bridge_game_category WHERE steam_appid = '730' AND category_id = '35' LIMIT 1"
+    ]
+   },
+   "gold_held": 2385215.0,
+   "naive_held": 2578143.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Among macOS-supported titles in the game catalog, what percentage of total Steam store recommendations belongs to titles that carry rating-relevant content?",
+   "gold": "SELECT 100.0 * SUM(\n  CASE\n    WHEN EXISTS (\n      SELECT 1\n      FROM bridge_game_content_descriptor cd\n      WHERE cd.steam_appid = g.steam_appid\n        AND cd.descriptor_id IN ('1', '2', '5')\n    ) THEN CAST(g.recommendations_total AS BIGINT)\n    ELSE 0\n  END\n) / SUM(CAST(g.recommendations_total AS BIGINT)) AS pct_recommendations\nFROM dim_game g\nWHERE g.has_mac = 'True'",
+   "gold_base": 41.398736369037294,
+   "naive": "SELECT 100.0 * SUM(\n  CASE\n    WHEN EXISTS (\n      SELECT 1\n      FROM bridge_game_content_descriptor cd\n      WHERE cd.steam_appid = g.steam_appid\n    )\n    OR EXISTS (\n      SELECT 1\n      FROM bridge_game_category c\n      WHERE c.steam_appid = g.steam_appid\n        AND c.category_id = '35'\n    ) THEN CAST(g.recommendations_total AS BIGINT)\n    ELSE 0\n  END\n) / SUM(CAST(g.recommendations_total AS BIGINT)) AS pct_recommendations\nFROM dim_game g\nWHERE g.has_mac = 'True'",
+   "naive_reason": "An analyst who does not know that interactive elements do not influence rating assignment counts the In-App Purchases category (category_id '35') as rating-relevant content, mistakenly including macOS-supported titles like Sid Meier's Civilization VI and Unturned in the numerator.",
+   "naive_base": 45.624448128456656,
+   "heldout": {
+    "description": "A subsequent store metadata refresh adds an In-App Purchases category disclosure to Garry's Mod while its Steam content descriptors remain empty.",
+    "sql": [
+     "INSERT INTO bridge_game_category SELECT * REPLACE ('4000' AS steam_appid, '10' AS category_order) FROM bridge_game_category WHERE steam_appid = '730' AND category_id = '35' LIMIT 1"
+    ]
+   },
+   "gold_held": 41.398736369037294,
+   "naive_held": 61.75934381604705
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Across titles in the RPG genre, what is the average number of total Steam store recommendations for titles that carry rating-relevant content?",
+   "gold": "SELECT AVG(CAST(g.recommendations_total AS DOUBLE)) AS avg_recommendations\nFROM dim_game g\nJOIN bridge_game_genre gn ON g.steam_appid = gn.steam_appid\nWHERE gn.genre_description = 'RPG'\n  AND EXISTS (\n    SELECT 1\n    FROM bridge_game_content_descriptor cd\n    WHERE cd.steam_appid = g.steam_appid\n      AND cd.descriptor_id IN ('1', '2', '5')\n  )",
+   "gold_base": 797227.8,
+   "naive": "SELECT AVG(CAST(g.recommendations_total AS DOUBLE)) AS avg_recommendations\nFROM dim_game g\nJOIN bridge_game_genre gn ON g.steam_appid = gn.steam_appid\nWHERE gn.genre_description = 'RPG'\n  AND (\n    EXISTS (\n      SELECT 1\n      FROM bridge_game_content_descriptor cd\n      WHERE cd.steam_appid = g.steam_appid\n    )\n    OR EXISTS (\n      SELECT 1\n      FROM bridge_game_category c\n      WHERE c.steam_appid = g.steam_appid\n        AND c.category_id = '35'\n    )\n  )",
+   "naive_reason": "The analyst counts the In-App Purchases interactive element category alongside Steam content descriptors when identifying titles with rating-relevant content; in the current data, every RPG title with In-App Purchases (PAYDAY 2 and Rust) already has documented content descriptors, so the discrepancy is latent until an RPG title without content descriptors adds In-App Purchases.",
+   "naive_base": 797227.8,
+   "heldout": {
+    "description": "Later store metadata updates add an In-App Purchases feature disclosure to Terraria, an RPG title that carries no Steam content descriptors.",
+    "sql": [
+     "INSERT INTO bridge_game_category SELECT * REPLACE ('105600' AS steam_appid, '12' AS category_order) FROM bridge_game_category WHERE steam_appid = '730' AND category_id = '35' LIMIT 1"
+    ]
+   },
+   "gold_held": 797227.8,
+   "naive_held": 866707.3333333334
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What is the total concurrent users (CCU) from SteamSpy metrics across all titles in the game catalog that disclose the In-App Purchases store category feature?",
+   "gold": "SELECT SUM(CAST(s.ccu AS BIGINT)) AS total_ccu\nFROM dim_game g\nJOIN fact_steamspy_metrics s ON g.steam_appid = s.steam_appid\nWHERE EXISTS (\n  SELECT 1\n  FROM bridge_game_category c\n  WHERE c.steam_appid = g.steam_appid\n    AND c.category_description = 'In-App Purchases'\n)",
+   "gold_base": 2132176.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

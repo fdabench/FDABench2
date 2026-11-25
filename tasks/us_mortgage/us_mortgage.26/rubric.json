@@ -1,0 +1,75 @@
+{
+ "task_id": "us_mortgage.26",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The annual series contains one application count for every filing year from 2020 through 2024 in ascending order.",
+   "fails_when": "A filing year is missing, repeated, out of order, or has a count different from the application population."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The period total equals the sum of the annual application counts.",
+   "fails_when": "The total is absent or fails to reconcile with the annual series."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The busiest year and its volume identify the maximum of the annual series, with the earlier year winning a tie.",
+   "fails_when": "Either the reported year or its volume is inconsistent with the annual maximum."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The first-to-last volume change subtracts the first annual count from the last.",
+   "fails_when": "The sign is reversed or the change is calculated from other years."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The aggregation counts a single application population and uses replicated application relations only for independent checks.",
+   "fails_when": "Replicated application layers are unioned and their duplicate records increase annual counts."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The annual calculation uses filing-year labels consistently across the New York application population.",
+   "fails_when": "A calendar observation date or a different geographic population replaces the filing-year population."
+  }
+ ]
+}

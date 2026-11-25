@@ -1,0 +1,6 @@
+{
+ "description": "ERS forecast update appends a revised (higher) 2025 US farm-sector assets estimate; only the beginning-of-year asset base for 2026 changes, so the average-assets turnover for 2026 moves while an ending-assets-only ratio does not.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (4480000000.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'US' AND artificialKey = 'FAAUSFA--EXP' AND Year = 2025 LIMIT 1"
+ ]
+}

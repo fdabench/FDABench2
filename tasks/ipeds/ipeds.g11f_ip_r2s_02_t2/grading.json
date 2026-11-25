@@ -1,0 +1,71 @@
+{
+ "det": [
+  {
+   "field": "institution_id",
+   "check": "field_equals",
+   "expected": "199102",
+   "critical": false
+  },
+  {
+   "field": "black_completers",
+   "check": "numeric_tolerance",
+   "expected": 972,
+   "critical": true,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "field": "black_percentage",
+   "check": "numeric_tolerance",
+   "expected": 87.804878,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "final_completers",
+   "check": "numeric_tolerance",
+   "expected": 1148,
+   "critical": false,
+   "atol": 0.1,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ip-r2s-02_black_completers",
+   "kind": "naive",
+   "tag": "same_year_cohort_join",
+   "description": "Join GR and GR200 from the same collection year, substituting a later entering cohort's earlier outcomes.",
+   "detect": {
+    "field": "black_completers",
+    "value": 1089,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "ip-r2s-02_black_percentage",
+   "kind": "naive",
+   "tag": "same_year_cohort_join",
+   "description": "Join GR and GR200 from the same collection year, substituting a later entering cohort's earlier outcomes.",
+   "detect": {
+    "field": "black_percentage",
+    "value": 87.329591,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "institution_id": "199102",
+   "black_completers": 972,
+   "black_percentage": 87.804878,
+   "final_completers": 1148
+  },
+  "program": "reference/gold.py"
+ }
+}

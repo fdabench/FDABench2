@@ -1,0 +1,74 @@
+{
+ "case": "ipeds__private_scope_completion",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In California (CA), by how much does the private-institution completion rate exceed the average four-year completion rate of public institutions (expressed as a decimal from 0 to 1)?",
+   "gold": "SELECT AVG(CASE WHEN control IN ('2', '3') THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\n     - AVG(CASE WHEN control = '1' THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\nFROM fact_scorecard_institution\nWHERE state = 'CA'",
+   "gold_base": 0.08715294814814845,
+   "naive": "SELECT AVG(CASE WHEN control = '2' THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\n     - AVG(CASE WHEN control = '1' THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\nFROM fact_scorecard_institution\nWHERE state = 'CA'",
+   "naive_reason": "A careful analyst who does not know the business rule for private-institution completion rate equates \"private institutions\" exclusively with private nonprofit institutions (control = '2') and omits private for-profit institutions (control = '3').",
+   "naive_base": 0.1010131481481481,
+   "heldout": {
+    "description": "Additional private for-profit institutions in California report numeric four-year completion outcomes in a subsequent scorecard load.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990101' AS unitid, '0.3150' AS completion_c150_4) FROM fact_scorecard_institution WHERE unitid = '108232' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990102' AS unitid, '0.2950' AS completion_c150_4) FROM fact_scorecard_institution WHERE unitid = '112394' LIMIT 1"
+    ]
+   },
+   "gold_held": 0.08231350247885716,
+   "naive_held": 0.1010131481481481
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "How many states or jurisdictions in `fact_scorecard_institution` have a private-institution completion rate strictly greater than 0.50?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT state\n    FROM fact_scorecard_institution\n    WHERE control IN ('2', '3')\n    GROUP BY state\n    HAVING AVG(TRY_CAST(completion_c150_4 AS DOUBLE)) > 0.50\n)",
+   "gold_base": 30.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT state\n    FROM fact_scorecard_institution\n    WHERE control = '2'\n    GROUP BY state\n    HAVING AVG(TRY_CAST(completion_c150_4 AS DOUBLE)) > 0.50\n)",
+   "naive_reason": "Without the rule stating that private-institution completion rate pools both private nonprofit (control 2) and private for-profit (control 3) institutions, an analyst calculates the state-level private completion rate using only private nonprofit institutions (control = '2').",
+   "naive_base": 35.0,
+   "heldout": {
+    "description": "Late-reporting private for-profit institutions in Massachusetts submit numeric four-year completion rates that bring the pooled state average below 0.50.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990201' AS unitid, '0.3500' AS completion_c150_4) FROM fact_scorecard_institution WHERE unitid = '165635' LIMIT 1"
+    ]
+   },
+   "gold_held": 30.0,
+   "naive_held": 35.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In Massachusetts (MA), what is the difference between the private-institution completion rate and the average four-year completion rate of public institutions (private minus public, expressed as a decimal from 0 to 1)?",
+   "gold": "SELECT AVG(CASE WHEN control IN ('2', '3') THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\n     - AVG(CASE WHEN control = '1' THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\nFROM fact_scorecard_institution\nWHERE state = 'MA'",
+   "gold_base": 0.13644310776942392,
+   "naive": "SELECT AVG(CASE WHEN control = '2' THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\n     - AVG(CASE WHEN control = '1' THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\nFROM fact_scorecard_institution\nWHERE state = 'MA'",
+   "naive_reason": "An analyst who does not know the rule filters private institutions to control = '2' (private nonprofit) only; in the current snapshot, all 25 private for-profit (control = '3') institutions in Massachusetts have 'NA' for `completion_c150_4`, so omitting control = '3' happens to yield the exact same average today.",
+   "naive_base": 0.13644310776942392,
+   "heldout": {
+    "description": "Two newly reporting private for-profit colleges in Massachusetts submit numeric four-year completion outcomes in the next data load.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990301' AS unitid, '0.4120' AS completion_c150_4) FROM fact_scorecard_institution WHERE unitid = '165635' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990302' AS unitid, '0.3850' AS completion_c150_4) FROM fact_scorecard_institution WHERE unitid = '165750' LIMIT 1"
+    ]
+   },
+   "gold_held": 0.12631476997578717,
+   "naive_held": 0.13644310776942392
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In Virginia (VA), by how much does the average numerically reported four-year completion rate of public institutions exceed that of private not-for-profit institutions (expressed as a decimal from 0 to 1)?",
+   "gold": "SELECT AVG(CASE WHEN control = '1' THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\n     - AVG(CASE WHEN control = '2' THEN TRY_CAST(completion_c150_4 AS DOUBLE) END)\nFROM fact_scorecard_institution\nWHERE state = 'VA'",
+   "gold_base": 0.06571333333333318,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

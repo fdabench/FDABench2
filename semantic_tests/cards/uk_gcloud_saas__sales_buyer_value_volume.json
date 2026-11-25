@@ -1,0 +1,383 @@
+{
+ "card_id": "uk_gcloud_saas__sales_buyer_value_volume",
+ "space": "uk_gcloud_saas",
+ "key_cols": [
+  "sales_year",
+  "framework"
+ ],
+ "metric": {
+  "name": "Central Government buyer share of G-Cloud sales (pre-2019 returns)",
+  "description": "The share of total G-Cloud sales value that came from Central Government buyers, computed on the pre-2019 monthly sales returns. One value = (sum of evidenced_spend on rows whose sector is 'Central Government') divided by (sum of evidenced_spend on all rows), for one sales_year x framework slice (or a subtotal slice). evidenced_spend is reported spend in GBP excluding VAT, read as a double-precision number; sales_year and framework are text. A value of 0.40 means Central Government buyers accounted for 40% of the money spent in that slice (not 40% of the spend lines). Scope is every row of the single table fact_gcloud_sales_pre2019 (no joins, no further year cut-off); only rows missing return_month_iso or evidenced_spend are excluded. Output rows are sorted by sales_year then framework (plain text sort).",
+  "unit": "ratio (share) of sales value: Central Government evidenced spend / total evidenced spend, both in GBP ex VAT with credits netted; typically between 0 and 1",
+  "grain": [
+   {
+    "column": "sales_year",
+    "meaning": "Calendar year of the sales return, taken as the first 4 characters of return_month_iso (e.g. '2018' from '2018-03'), kept as text; the literal 'ALL' marks subtotal rows aggregated across all years."
+   },
+   {
+    "column": "framework",
+    "meaning": "The framework under which the sale was reported, taken verbatim from the framework column (cast to text, no renaming or merging of framework versions); the literal 'ALL' marks subtotal rows aggregated across all frameworks."
+   }
+  ],
+  "tables": [
+   "fact_gcloud_sales_pre2019"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The buyer share is measured by sales value, not by the number of spend lines: the value column is the sum of evidenced_spend on Central Government rows divided by the sum of evidenced_spend on all eligible rows. It answers 'what fraction of the money spent came from Central Government buyers', not 'what fraction of spend lines came from Central Government'.",
+   "misreading": "Count records instead of summing money, e.g. report Central Government as '35% of G-Cloud sales lines' (count of Central Government rows / count of all rows), which differs from the value share whenever line sizes vary.",
+   "sites": [
+    "s7",
+    "s8"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Amounts are summed exactly as reported, credits included: rows with negative evidenced_spend (credits/refunds) stay in the data and reduce both the Central Government sum and the total sum. There is no filter on the sign of evidenced_spend and no absolute values are taken; only a group whose total sums to exactly 0 is dropped (see rule r10).",
+   "misreading": "Exclude negative or credit rows, or sum absolute values, before computing the share, which inflates the market size and shifts the Central Government share.",
+   "sites": [
+    "s7",
+    "s8"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "A row counts as Central Government only if its sector, after trimming leading and trailing spaces, is exactly the text 'Central Government' (case-sensitive). Such rows contribute their evidenced_spend to the numerator; every other sector value (Local Government, NHS, police, private sector, etc.) contributes 0 to the numerator, and rows with a NULL sector also count as non-Central (0 to the numerator, full spend in the total). Non-matching rows are never removed from the calculation.",
+   "misreading": "Widen the buyer group: treat Local Government or all public-sector rows as Central Government, or match the sector text loosely (case-insensitive, partial, or without trimming), putting the wrong rows in the numerator.",
+   "sites": [
+    "s4",
+    "s9",
+    "s12"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The denominator is the total evidenced_spend of every eligible row regardless of sector, i.e. the whole pre-2019 G-Cloud market, not just the buyer groups highlighted in reports. Non-Central-Government rows keep their full evidenced_spend in the total even though they add 0 to the numerator.",
+   "misreading": "Divide by a partial denominator, e.g. Central Government / (Central Government + Local Government) or / public-sector spend only, and report an inflated 'share of government buying' instead of a share of total sales.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "A row is eligible only if return_month_iso is present (not NULL). Returns with no return month cannot be placed in a sales year and are excluded from both the numerator and the denominator; they are not gathered into an 'unknown year' bucket.",
+   "misreading": "Keep undated rows and show them under an 'Unknown' or 'N/A' year, or let them fall into the year-level 'ALL' subtotal, so undated spend silently changes the totals.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "A row is eligible only if evidenced_spend is present (not NULL); the amount is read as a number (double precision). Returns with no evidenced spend are dropped from both sums, not treated as zero and not imputed.",
+   "misreading": "Treat missing evidenced_spend as 0 (or impute a value) and keep those return lines in the calculation.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "sales_year is the calendar year of the return month: the first 4 characters of return_month_iso (an ISO year-month string such as '2018-03'), kept as text. Spend is attributed to the year of the return month itself, the period the return covers, and to no other date.",
+   "misreading": "Derive the year from another date (submission or contract date) or re-map months to fiscal years, attributing spend to the wrong period.",
+   "sites": [
+    "s11"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r8",
+   "statement": "framework is used exactly as recorded in the framework column (cast to text): every distinct framework value forms its own group, with no normalization, code mapping, or merging of framework versions.",
+   "misreading": "Clean or consolidate framework names (e.g. collapse all G-Cloud iterations into one bucket or map them to a reference list), blending the per-framework shares.",
+   "sites": [
+    "s10"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r9",
+   "statement": "The output contains four kinds of rows: one per sales_year x framework combination present in the eligible data; one per sales_year aggregated across all frameworks; one per framework aggregated across all years; and one grand-total row. On subtotal rows the rolled-up dimension is displayed as the literal text 'ALL' (the grand total shows sales_year = 'ALL' and framework = 'ALL'). 'ALL' is a display label, not a year or framework that exists in the data. Because NULL values are displayed the same way, rows whose source framework is genuinely NULL also appear under framework = 'ALL' as their own group, separate from the across-frameworks subtotal of the same year (a NULL sales_year cannot occur because rows without a return month are excluded).",
+   "misreading": "Read 'ALL' as a real year or framework value (e.g. filter or join on it), deliver only the finest year x framework rows without the subtotals, or re-aggregate the output rows and double-count the 'ALL' subtotals.",
+   "sites": [
+    "s5",
+    "s6"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r10",
+   "statement": "Only groups with a non-zero total are output: any sales_year/framework group, including the 'ALL' subtotals, whose summed total evidenced_spend is exactly 0 is omitted entirely (never reported as 0 or as a divide-by-zero). The share itself is Central Government sum / total sum, and groups whose net total is negative (credits exceeding spend) are still reported.",
+   "misreading": "Emit 0% (or NULL) rows for empty or zero-value slices, or conversely drop slices whose net total is negative.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "total_value <> 0",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT return_month_iso IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m16"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT evidenced_spend IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m17"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "CASE WHEN sector = 'Central Government' THEN evidenced_spend END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "COALESCE(sales_year, 'ALL')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "COALESCE(framework, 'ALL')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "SUM(central_value)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "SUM(total_value)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "sector = 'Central Government'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m18"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "fact_gcloud_sales_pre2019.framework",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s11",
+   "fragment": "fact_gcloud_sales_pre2019.return_month_iso",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s12",
+   "fragment": "fact_gcloud_sales_pre2019.sector",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 5,
+  "tests_run": 5
+ }
+}

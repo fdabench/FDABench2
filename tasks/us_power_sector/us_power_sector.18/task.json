@@ -1,0 +1,58 @@
+{
+ "task_id": "us_power_sector.18",
+ "title": "Reconcile monitored duration",
+ "type": "audit",
+ "persona_context": "You lead an emissions outlook review.",
+ "question": "The emissions outlook team is reconciling the complete 2018–2025 monitoring history. Report the overall monitoring duration and coverage, include the full observed population, and quantify rows without a reported duration.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "duration_reconciliation_hours": {
+     "type": "number",
+     "desc": "Weighted operating hours minus complete monitoring row coverage",
+     "unit": "hours",
+     "rounding": "2 decimals"
+    },
+    "weighted_operating_hours": {
+     "type": "number",
+     "desc": "Total operating duration in the monitoring history.",
+     "unit": "hours",
+     "rounding": "2 decimals"
+    },
+    "monitoring_rows": {
+     "type": "number",
+     "desc": "All monitoring rows in the requested years",
+     "unit": "count",
+     "rounding": "integer"
+    },
+    "missing_duration_rows": {
+     "type": "number",
+     "desc": "Monitoring rows with no reported operating-time fraction",
+     "unit": "count",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 40,
+   "basis": "A9f rebuild"
+  },
+  "efficiency": {
+   "max_tool_calls": 30,
+   "basis": "A9f rebuild"
+  },
+  "capped": {
+   "max_tool_calls": 30
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

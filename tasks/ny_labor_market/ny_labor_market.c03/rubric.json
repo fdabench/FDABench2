@@ -1,0 +1,93 @@
+{
+ "task_id": "ny_labor_market.c03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports December 2024 New York seasonally adjusted openings in individual positions, matching the source level after unit conversion.",
+   "fails_when": "Fails if the total uses the unconverted thousands value, sums duplicate source copies, or selects a different month or seasonal view."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Lists the four handbook exclusion categories in their published order: internal moves or recalls; distant start dates; hires not yet at work; and externally supplied workers.",
+   "fails_when": "Fails if any category is omitted, reordered, or replaced with an eligibility condition."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the published level in thousands consistently with the individual-position total.",
+   "fails_when": "Fails if the two levels do not differ by the documented thousand-position scale factor."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Shows selection of the New York seasonally adjusted job-openings level for December 2024 in the source query or report.",
+   "fails_when": "Fails if the evidence does not identify the geography, measure, seasonal view, and month used."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Checks overlapping AllItems and JobOpenings source records before determining the openings level.",
+   "fails_when": "Fails if duplicate file records are added or no evidence establishes which observation was retained."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Attributes the ordered exclusions to the JOLTS handbook opening definition.",
+   "fails_when": "Fails if the report gives no handbook attribution or describes the excluded positions as in scope."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Distinguishes a stock of open positions from hires during the month.",
+   "fails_when": "Fails if the brief labels openings as hires or a monthly hiring flow."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provides the requested openings brief CSV with one observation consistent with the answer and source identifiers.",
+   "fails_when": "Fails if the CSV is absent, contains multiple observation rows, or disagrees with the submitted level or scope."
+  }
+ ]
+}

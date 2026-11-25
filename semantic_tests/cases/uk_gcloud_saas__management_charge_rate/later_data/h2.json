@@ -1,0 +1,7 @@
+{
+ "description": "Ten new 2024 non-G-Cloud SaaS awards and three G-Cloud awards with no published value; neither should change the G-Cloud management charge.",
+ "sql": [
+  "INSERT INTO fact_procurement_award SELECT * REPLACE ('h2a-' || notice_id AS notice_id) FROM fact_procurement_award WHERE year(awarded_date) = 2024 AND award_value_gbp IS NOT NULL AND matched_terms = 'saas' ORDER BY notice_id LIMIT 10",
+  "INSERT INTO fact_procurement_award SELECT * REPLACE ('h2b-' || notice_id AS notice_id, NULL::DOUBLE AS award_value_gbp) FROM fact_procurement_award WHERE year(awarded_date) = 2024 AND matched_terms = 'g_cloud' ORDER BY notice_id LIMIT 3"
+ ]
+}

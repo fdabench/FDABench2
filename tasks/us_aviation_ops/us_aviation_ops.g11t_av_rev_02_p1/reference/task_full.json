@@ -1,0 +1,72 @@
+{
+ "task_id": "us_aviation_ops.g11t_av_rev_02_p1",
+ "title": "Prepare the airline intake planning baseline",
+ "type": "analyze",
+ "persona_context": "An aviation consumer-affairs analyst preparing workload budgets.",
+ "question": "For the February 15, 2023 consumer-affairs meeting, replay the standing intake sample under the ATCR headline measure in force for our plan. What contact volume and analyst hours should we budget for U.S. airlines and foreign airlines? Budget 12 analyst minutes per contact, and show which intake categories contributed.",
+ "inputs": [
+  {
+   "path": "output/documents/regulation/dot_atcr_monthly/raw/atcr-2023-01.pdf",
+   "description": "Standing intake sample: the consumer summary's current-month column."
+  },
+  {
+   "path": "output/documents/regulation/dot_atcr_monthly/raw",
+   "description": "Retained DOT publications."
+  }
+ ],
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "us_contacts": {
+     "type": "number",
+     "desc": "Contact volume represented by the planning measure for U.S. airlines.",
+     "unit": "contacts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "us_hours": {
+     "type": "number",
+     "desc": "Analyst time budgeted for U.S. airlines in the requested plan.",
+     "unit": "hours",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "foreign_contacts": {
+     "type": "number",
+     "desc": "Contact volume represented by the planning measure for foreign airlines.",
+     "unit": "contacts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "foreign_hours": {
+     "type": "number",
+     "desc": "Analyst time budgeted for foreign airlines in the requested plan.",
+     "unit": "hours",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "intake_categories": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "desc": "Intake categories contributing to the planning volume.",
+     "critical": false
+    }
+   }
+  }
+ },
+ "line": "g11t",
+ "split": "work",
+ "kind": "revision",
+ "control": false,
+ "when": "2023-02-15",
+ "revision_event": "AV-REV-02",
+ "revision_role": "P",
+ "period": "old"
+}

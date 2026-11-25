@@ -1,0 +1,51 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_enforcement_settlement",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"fact_enforcement_settlement\" VALUES ('tp_143469773', 2018, '2015-10-20', 'Crédit Agricole Corporate and Investment Bank', NULL, 'settlement', 329593585.0, '', NULL, '', '', 'output/documents/enforcement_settlement/ofac_enforcement_pdfs/case_758345d9081082ef.pdf (tp 636110)', 'https://ofac.treasury.gov/media/12376/download?inline', '', 'ofac_enforcement_actions')",
+   "INSERT INTO \"fact_enforcement_violation\" SELECT * REPLACE ('tp_143469773' AS \"case_id\") FROM \"fact_enforcement_violation\" WHERE TRIM(CAST(\"case_id\" AS VARCHAR)) = TRIM(CAST('758345d9081082ef' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_enforcement_settlement",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"fact_enforcement_settlement\" VALUES ('tp_621760889', 2016, '2015-10-20', 'Crédit Agricole Corporate and Investment Bank', NULL, 'settlement', 329593585.0, '', NULL, '', '', 'output/documents/enforcement_settlement/ofac_enforcement_pdfs/case_758345d9081082ef.pdf (tp 921872)', 'https://ofac.treasury.gov/media/12376/download?inline', '', 'ofac_enforcement_actions')",
+   "INSERT INTO \"fact_enforcement_violation\" SELECT * REPLACE ('tp_621760889' AS \"case_id\") FROM \"fact_enforcement_violation\" WHERE TRIM(CAST(\"case_id\" AS VARCHAR)) = TRIM(CAST('758345d9081082ef' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_enforcement_settlement",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"fact_enforcement_settlement\" VALUES ('tp_730949021', 2016, '2016-09-07', 'PayPal, Inc.', NULL, 'settlement', 43200.0, '', NULL, '', '', 'output/documents/enforcement_settlement/ofac_enforcement_pdfs/case_6e2908bb00c78437.pdf (tp 566604)', 'https://ofac.treasury.gov/media/11651/download?inline', '', 'ofac_enforcement_actions')",
+   "INSERT INTO \"fact_enforcement_violation\" SELECT * REPLACE ('tp_730949021' AS \"case_id\") FROM \"fact_enforcement_violation\" WHERE TRIM(CAST(\"case_id\" AS VARCHAR)) = TRIM(CAST('6e2908bb00c78437' AS VARCHAR))"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_enforcement_settlement",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"fact_enforcement_settlement\" VALUES ('tp_763968655', 2015, '2015-10-20', 'PayPal, Inc.', NULL, 'settlement', 329593585.0, '', NULL, '', '', 'output/documents/enforcement_settlement/ofac_enforcement_pdfs/case_758345d9081082ef.pdf (tp 362674)', 'https://ofac.treasury.gov/media/12376/download?inline', '', 'ofac_enforcement_actions')",
+   "INSERT INTO \"fact_enforcement_violation\" SELECT * REPLACE ('tp_763968655' AS \"case_id\") FROM \"fact_enforcement_violation\" WHERE TRIM(CAST(\"case_id\" AS VARCHAR)) = TRIM(CAST('758345d9081082ef' AS VARCHAR))"
+  ],
+  "expected_diff": {
+   "PayPal, Inc.|2015": [
+    9672.445,
+    158620534.5
+   ]
+  }
+ }
+]

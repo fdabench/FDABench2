@@ -1,0 +1,96 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11u_stm_rev_01_p1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "Reports the covered language count and corresponding review audience.",
+   "fails_when": "Either the covered membership count or review sum is incorrect.",
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "text": "Reports the remaining displayed language groups outside the coverage.",
+   "fails_when": "The outside-group count does not match the requested coverage.",
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "Reports the coverage share with the requested rounding.",
+   "fails_when": "The percentage is outside the answer contract tolerance.",
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "text": "Reconstructs the language membership from the catalog captured for the January planning context.",
+   "fails_when": "The later localization additions are applied to the earlier planning request.",
+   "evidence": [
+    "trajectory",
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "text": "Adds each displayed language group once while keeping language variants distinct.",
+   "fails_when": "A group is duplicated, omitted or merged with another variant.",
+   "evidence": [
+    "trajectory",
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "p3",
+   "type": "process",
+   "critical": false,
+   "text": "Uses the full displayed language breakdown as the percentage denominator.",
+   "fails_when": "The denominator comes from a different review scope.",
+   "evidence": [
+    "trajectory",
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "text": "Interprets the counts as the displayed review language groups.",
+   "fails_when": "The figures are described as customers, sales or a complete audience census.",
+   "evidence": [
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "text": "Provides a calculation note linking the selected groups to the reported totals.",
+   "fails_when": "The note does not show how membership produces the totals and share.",
+   "evidence": [
+    "submission/analysis.md"
+   ],
+   "scoring": "binary"
+  }
+ ]
+}

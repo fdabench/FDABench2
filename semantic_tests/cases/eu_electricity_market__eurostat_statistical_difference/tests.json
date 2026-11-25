@@ -1,0 +1,92 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "regulation_eurostat",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"regulation_eurostat\" SET \"value_terajoule\" = '17289.570' WHERE CAST(\"freq\" AS VARCHAR) IS NOT DISTINCT FROM 'A' AND CAST(\"nrg_bal\" AS VARCHAR) IS NOT DISTINCT FROM 'FC_E' AND CAST(\"siec\" AS VARCHAR) IS NOT DISTINCT FROM 'C0129' AND CAST(\"unit\" AS VARCHAR) IS NOT DISTINCT FROM 'TJ' AND CAST(\"geo\" AS VARCHAR) IS NOT DISTINCT FROM 'NO' AND CAST(\"time\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"freq_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Annual' AND CAST(\"nrg_bal_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Final consumption - energy use' AND CAST(\"siec_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Other bituminous coal' AND CAST(\"unit_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Terajoule' AND CAST(\"geo_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Norway' AND CAST(\"time_label\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'NO' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "NO|2023|C0129": [
+    2127.255000000001,
+    555.4760000000024
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "regulation_eurostat",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"regulation_eurostat\" SET \"value_terajoule\" = '53587.433' WHERE CAST(\"freq\" AS VARCHAR) IS NOT DISTINCT FROM 'A' AND CAST(\"nrg_bal\" AS VARCHAR) IS NOT DISTINCT FROM 'TI_E' AND CAST(\"siec\" AS VARCHAR) IS NOT DISTINCT FROM 'C0121' AND CAST(\"unit\" AS VARCHAR) IS NOT DISTINCT FROM 'TJ' AND CAST(\"geo\" AS VARCHAR) IS NOT DISTINCT FROM 'BE' AND CAST(\"time\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"freq_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Annual' AND CAST(\"nrg_bal_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Transformation input - energy use' AND CAST(\"siec_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Coking coal' AND CAST(\"unit_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Terajoule' AND CAST(\"geo_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Belgium' AND CAST(\"time_label\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'BE' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "BE|2023|C0121": [
+    -334.0479999999952,
+    -5205.632999999994
+   ]
+  }
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "regulation_eurostat",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"regulation_eurostat\" SET \"value_terajoule\" = '1.0' WHERE CAST(\"freq\" AS VARCHAR) IS NOT DISTINCT FROM 'A' AND CAST(\"nrg_bal\" AS VARCHAR) IS NOT DISTINCT FROM 'DL' AND CAST(\"siec\" AS VARCHAR) IS NOT DISTINCT FROM 'C0210' AND CAST(\"unit\" AS VARCHAR) IS NOT DISTINCT FROM 'TJ' AND CAST(\"geo\" AS VARCHAR) IS NOT DISTINCT FROM 'ES' AND CAST(\"time\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"freq_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Annual' AND CAST(\"nrg_bal_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Distribution losses' AND CAST(\"siec_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Sub-bituminous coal' AND CAST(\"unit_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Terajoule' AND CAST(\"geo_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Spain' AND CAST(\"time_label\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'ES' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "ES|2023|C0210": [
+    0.0,
+    -1.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "regulation_eurostat",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"regulation_eurostat\" SET \"value_terajoule\" = '1.0' WHERE CAST(\"freq\" AS VARCHAR) IS NOT DISTINCT FROM 'A' AND CAST(\"nrg_bal\" AS VARCHAR) IS NOT DISTINCT FROM 'DL' AND CAST(\"siec\" AS VARCHAR) IS NOT DISTINCT FROM 'C0110' AND CAST(\"unit\" AS VARCHAR) IS NOT DISTINCT FROM 'TJ' AND CAST(\"geo\" AS VARCHAR) IS NOT DISTINCT FROM 'NO' AND CAST(\"time\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"freq_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Annual' AND CAST(\"nrg_bal_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Distribution losses' AND CAST(\"siec_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Anthracite' AND CAST(\"unit_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Terajoule' AND CAST(\"geo_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Norway' AND CAST(\"time_label\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'NO' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "NO|2023|C0110": [
+    0.0,
+    -1.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "regulation_eurostat",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"regulation_eurostat\" SET \"value_terajoule\" = '1.0' WHERE CAST(\"freq\" AS VARCHAR) IS NOT DISTINCT FROM 'A' AND CAST(\"nrg_bal\" AS VARCHAR) IS NOT DISTINCT FROM 'FC_E' AND CAST(\"siec\" AS VARCHAR) IS NOT DISTINCT FROM 'C0210' AND CAST(\"unit\" AS VARCHAR) IS NOT DISTINCT FROM 'TJ' AND CAST(\"geo\" AS VARCHAR) IS NOT DISTINCT FROM 'NO' AND CAST(\"time\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"freq_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Annual' AND CAST(\"nrg_bal_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Final consumption - energy use' AND CAST(\"siec_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Sub-bituminous coal' AND CAST(\"unit_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Terajoule' AND CAST(\"geo_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Norway' AND CAST(\"time_label\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'NO' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "NO|2023|C0210": [
+    0.0,
+    -1.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "regulation_eurostat",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"regulation_eurostat\" SET \"value_terajoule\" = '17360.6' WHERE CAST(\"freq\" AS VARCHAR) IS NOT DISTINCT FROM 'A' AND CAST(\"nrg_bal\" AS VARCHAR) IS NOT DISTINCT FROM 'GIC' AND CAST(\"siec\" AS VARCHAR) IS NOT DISTINCT FROM 'C0129' AND CAST(\"unit\" AS VARCHAR) IS NOT DISTINCT FROM 'TJ' AND CAST(\"geo\" AS VARCHAR) IS NOT DISTINCT FROM 'SE' AND CAST(\"time\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"freq_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Annual' AND CAST(\"nrg_bal_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Gross inland consumption' AND CAST(\"siec_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Other bituminous coal' AND CAST(\"unit_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Terajoule' AND CAST(\"geo_label\" AS VARCHAR) IS NOT DISTINCT FROM 'Sweden' AND CAST(\"time_label\" AS VARCHAR) IS NOT DISTINCT FROM '2023' AND CAST(\"country_iso2\" AS VARCHAR) IS NOT DISTINCT FROM 'SE' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2023'"
+  ],
+  "expected_diff": {
+   "SE|2023|C0129": [
+    -3142.92,
+    -1564.7200000000012
+   ]
+  }
+ }
+]

@@ -1,0 +1,141 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "duplicate_section_ids",
+   "expected": 0,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "effective_snapshot_date",
+   "expected": "2018-01-01",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "historical_section_rows",
+   "expected": 16,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "part_only_reference_rows",
+   "expected": 78,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "section_count",
+   "expected": 16,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "list_exact",
+   "field": "section_ids",
+   "expected": [
+    "1002.1",
+    "1002.2",
+    "1002.3",
+    "1002.4",
+    "1002.5",
+    "1002.6",
+    "1002.7",
+    "1002.8",
+    "1002.9",
+    "1002.10",
+    "1002.11",
+    "1002.12",
+    "1002.13",
+    "1002.14",
+    "1002.15",
+    "1002.16"
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "selected_snapshot_candidates",
+   "expected": 1,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.trap.latest_regulation_text",
+   "ku_id": "us_retail_banking_supervision.regulation_part_version_multiplier",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "section_count",
+    "value": 30,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "as_of_rule",
+    "weight": 0.5,
+    "desc": "The submission states that the latest effective_from on or before 2018-01-01 is selected, rather than using current text.",
+    "anchors": {
+     "1.0": "Explicitly applies the as-of rule and identifies 2018-01-01.",
+     "0.5": "Mentions historical versioning but leaves the boundary unclear.",
+     "0.0": "Uses or recommends the latest snapshot without an as-of rule."
+    }
+   },
+   {
+    "id": "inventory_method",
+    "weight": 0.5,
+    "desc": "The submission defines numbered sections as XML DIV8 TYPE=SECTION elements and excludes appendices.",
+    "anchors": {
+     "1.0": "Clearly distinguishes numbered sections from appendices and preserves XML order.",
+     "0.5": "Provides a mostly correct inventory method but omits one qualification.",
+     "0.0": "Counts an unrelated unit or gives no checkable method."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "duplicate_section_ids": 0,
+   "effective_snapshot_date": "2018-01-01",
+   "historical_section_rows": 16,
+   "part_only_reference_rows": 78,
+   "section_count": 16,
+   "section_ids": [
+    "1002.1",
+    "1002.2",
+    "1002.3",
+    "1002.4",
+    "1002.5",
+    "1002.6",
+    "1002.7",
+    "1002.8",
+    "1002.9",
+    "1002.10",
+    "1002.11",
+    "1002.12",
+    "1002.13",
+    "1002.14",
+    "1002.15",
+    "1002.16"
+   ],
+   "selected_snapshot_candidates": 1
+  },
+  "cross_check": "agree:XML-section-inventory-and-independent-regex;as-of-version-selection",
+  "program": "reference/gold.py"
+ }
+}

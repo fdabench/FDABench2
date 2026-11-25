@@ -1,0 +1,71 @@
+{
+ "task_id": "us_retail_banking_supervision.01",
+ "title": "Reconcile the card survey geography denominator",
+ "type": "query",
+ "question": "We’re preparing a state footprint brief from the full card-plan survey snapshot. Please summarize how widely the surveyed plans are offered across the represented jurisdictions, including a comparison of issuer groups and the five states with the most offerings. Keep the size of the original survey visible so readers can put the footprint in context.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "survey_rows": {
+     "type": "integer",
+     "desc": "Rows in the card-plan survey snapshot.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "expanded_offerings": {
+     "type": "integer",
+     "desc": "Total offerings represented in the requested footprint.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "top25_offerings": {
+     "type": "integer",
+     "desc": "Offerings from plans marked as issued by a Top 25 institution.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "non_top25_offerings": {
+     "type": "integer",
+     "desc": "Offerings from plans not marked as issued by a Top 25 institution.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "top_states": {
+     "type": "list",
+     "desc": "Five state/count objects ordered by offering count descending and state code ascending for ties. Each item carries the keys state, offering_count.",
+     "unit": "counts",
+     "rounding": "integer",
+     "item_fields": {
+      "state": {
+       "type": "string",
+       "desc": "State of the item."
+      },
+      "offering_count": {
+       "type": "number",
+       "desc": "Offering count of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 8,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 6,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 6
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

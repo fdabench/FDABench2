@@ -1,0 +1,74 @@
+{
+ "task_id": "ny_labor_market.g11r_09",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts rows carrying the confidentiality marker.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts marked rows with zero establishments.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports wages on marked rows.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts rows with published disclosure status.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports wages on published rows.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Compares marked and published populations and wages.",
+   "fails_when": "The response omits this requirement or gives a value inconsistent with the delivered data."
+  }
+ ],
+ "reorg_class": "R2",
+ "reorg_event": "NYL-R2-06",
+ "reorg_role": "target"
+}

@@ -1,0 +1,122 @@
+{
+ "task_id": "eu_electricity_market.05",
+ "title": "Day-ahead price coverage",
+ "type": "quality",
+ "persona_context": "You are a market-data assurance analyst profiling hourly day-ahead price completeness before a European pricing pack is released.",
+ "question": "Before the pricing pack goes out, assess day-ahead price coverage for every market zone in each archive year from 2023 through 2026. Summarize the zone-year matrix, total expected and observed slots, apply the reporting thresholds, and log every coverage issue for follow-up.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/05/price_quality_findings.json",
+   "files": [
+    "submission/05/price_quality_findings.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "findings": {
+     "type": "list",
+     "desc": "One chronologically ordered row for each requested archive-year and market-zone combination, showing expected hourly slots, observed prices, missing observations, zero prices, negative prices, and an overall coverage assessment. Each item carries the keys year, zone, expected_hours, observed_values, missing_values, zero_values, negative_values, severity.",
+     "unit": "hour and price-observation counts",
+     "rounding": "none",
+     "item_fields": {
+      "year": {
+       "type": "number",
+       "desc": "Year of the item."
+      },
+      "zone": {
+       "type": "string",
+       "desc": "Zone of the item."
+      },
+      "expected_hours": {
+       "type": "number",
+       "desc": "Expected hours of the item."
+      },
+      "observed_values": {
+       "type": "number",
+       "desc": "Observed values of the item."
+      },
+      "missing_values": {
+       "type": "number",
+       "desc": "Missing values of the item."
+      },
+      "zero_values": {
+       "type": "number",
+       "desc": "Zero values of the item."
+      },
+      "negative_values": {
+       "type": "number",
+       "desc": "Negative values of the item."
+      },
+      "severity": {
+       "type": "string",
+       "desc": "Severity of the item."
+      }
+     }
+    },
+    "quality_findings": {
+     "type": "list",
+     "desc": "A business issue register for every identified pricing-coverage problem, recording the affected year and zone, the size of the issue, and the evidence used to quantify it. Each item carries the keys defect_kind, location, magnitude, evidence.",
+     "unit": "defect counts",
+     "rounding": "none",
+     "item_fields": {
+      "defect_kind": {
+       "type": "string",
+       "desc": "Defect kind of the item."
+      },
+      "location": {
+       "type": "object",
+       "desc": "Location of the item."
+      },
+      "magnitude": {
+       "type": "number",
+       "desc": "Magnitude of the item."
+      },
+      "evidence": {
+       "type": "string",
+       "desc": "Evidence of the item."
+      }
+     }
+    },
+    "coverage_matrix_cells": {
+     "type": "number",
+     "desc": "Number of year-zone cells in the completed coverage matrix.",
+     "unit": "cells",
+     "rounding": "integer"
+    },
+    "expected_spine_hours": {
+     "type": "number",
+     "desc": "Total expected reporting hours across the requested archive years.",
+     "unit": "hours",
+     "rounding": "integer"
+    },
+    "price_fact_rows": {
+     "type": "number",
+     "desc": "Total physical day-ahead price rows present for the requested zones and years.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "total_missing_values": {
+     "type": "number",
+     "desc": "Total missing price observations across the completed coverage matrix.",
+     "unit": "observations",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 26,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

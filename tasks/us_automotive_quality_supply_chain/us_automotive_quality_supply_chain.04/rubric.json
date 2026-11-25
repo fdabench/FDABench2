@@ -1,0 +1,65 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Mean range is calculated only from records with an available published range.",
+   "fails_when": "Missing or incorrect: mean range is calculated only from records with an available published range."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Mean greenhouse-gas score is calculated only from records with an available published score.",
+   "fails_when": "Missing or incorrect: mean greenhouse-gas score is calculated only from records with an available published score."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Unavailable range records are counted using the source availability definitions.",
+   "fails_when": "Missing or incorrect: unavailable range records are counted using the source availability definitions."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Unavailable greenhouse-gas records are counted using the source availability definitions.",
+   "fails_when": "Missing or incorrect: unavailable greenhouse-gas records are counted using the source availability definitions."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports means and unavailable counts as separate measures.",
+   "fails_when": "Missing or incorrect: the answer reports means and unavailable counts as separate measures."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The workflow preserves the vehicle-record grain when summarizing availability.",
+   "fails_when": "Missing or incorrect: the workflow preserves the vehicle-record grain when summarizing availability."
+  }
+ ]
+}

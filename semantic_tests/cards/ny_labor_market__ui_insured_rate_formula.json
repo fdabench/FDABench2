@@ -1,0 +1,242 @@
+{
+ "card_id": "ny_labor_market__ui_insured_rate_formula",
+ "space": "ny_labor_market",
+ "key_cols": [
+  "report_week_ending"
+ ],
+ "metric": {
+  "name": "NY weekly insured unemployment rate (ETA 539)",
+  "description": "For one report week, the share of New York's covered (insured) employment that was receiving continued unemployment insurance benefits, expressed in percent: continued claims (c17) times 100 divided by covered employment (c18). It measures insured unemployment, not the overall unemployment rate, and initial claims (c3) play no role. The source is the single New York all-programs headline row per week in fact_ui_weekly_claims: state and program_code are compared after removing surrounding whitespace; continued_claims, covered_employment and initial_claims are cast to 64-bit integers (NULL passes through as NULL; a non-numeric value would abort the run — the certified feed is numeric); there is no join, no aggregation, no rounding and no deduplication.",
+  "unit": "percent, full fractional precision (2.5 means 2.5%); no rounding applied",
+  "grain": [
+   {
+    "column": "report_week_ending",
+    "meaning": "The week-ending date of the New York / program_code 'ALL' headline row, taken from fact_ui_weekly_claims.report_week_ending: the raw value is re-parsed as a date (a value that fails to parse becomes NULL and the row is dropped) and re-formatted as an ISO 'YYYY-MM-DD' string. The output is one row per valid week and relies on that headline record being unique per week; the query performs no GROUP BY or dedup step."
+   }
+  ],
+  "tables": [
+   "fact_ui_weekly_claims"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only New York is measured: a row is kept only if its state value, after trimming surrounding whitespace, equals the literal string 'New York' (the full state name, not a postal code).",
+   "misreading": "Filter on the postal code 'NY', compute the rate for all states or for the nation as a whole, or compare the raw untrimmed string and silently lose rows like ' New York'.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The rate uses the all-programs headline record: program_code, after trimming, must equal the literal 'ALL', i.e. the one row per week that aggregates every unemployment insurance program.",
+   "misreading": "Use only the regular state UI program's row, average the rates of the individual program rows, or treat 'ALL' as a wildcard pattern — each changes both numerator and denominator.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "A week appears in the output only if its report_week_ending is present and parseable as a date; rows with a missing or unparseable week-ending date are excluded rather than imputed or lumped into an 'unknown week' bucket.",
+   "misreading": "Keep blank-date rows, invent a substitute date, or emit the raw date string exactly as it appears in the source instead of the normalized ISO 'YYYY-MM-DD' form.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The numerator is continued claims (insured unemployment, c17); a week with missing continued_claims is dropped from the output, not counted as zero. Initial claims (c3) are read by the query but never used in the metric.",
+   "misreading": "Use initial claims as the numerator (that yields the initial-claim rate, a different metric) or replace missing continued claims with 0, producing a spurious 0% week.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The rate is defined only when covered employment exists and is strictly greater than 0; weeks whose covered_employment is NULL or 0 are excluded from the output entirely — no division by zero, no infinite value, and no substitute denominator.",
+   "misreading": "Let the division blow up or return infinity on zero, or impute the missing/zero denominator with 0, the prior week's value or a state average, inventing a rate for weeks where none exists.",
+   "sites": [
+    "s5",
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The result is in percent with full fractional precision: continued_claims is multiplied by the decimal literal 100.0 before dividing by covered_employment, which both converts the ratio to percent and forces fractional division instead of integer truncation; no rounding is applied anywhere.",
+   "misreading": "Report the raw fraction (0.025 instead of 2.5), round to whole percentage points, or use integer division that truncates the decimal part.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The denominator is the covered_employment column of fact_ui_weekly_claims — covered (insured) employment for that week and state — not the total labor force, the population, or any claims count.",
+   "misreading": "Divide by the labor force (which produces the conventional unemployment rate rather than the insured unemployment rate), by population, or by another claims figure.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [
+    "t00"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "state = 'New York'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m10"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "program_code = 'ALL'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m01",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT report_week_ending IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m07"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT continued_claims IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "NOT covered_employment IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m04",
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "covered_employment > 0",
+   "ops": [
+    "drop_conjunct",
+    "flip_bound"
+   ],
+   "mids": [
+    "m05",
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "continued_claims * 100.0",
+   "ops": [
+    "drop_unit_constant"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "fact_ui_weekly_claims.covered_employment",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

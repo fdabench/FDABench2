@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.g11w_35",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The usable population contains numeric LTV measurements within the validated range.",
+   "fails_when": "Negative measurements or measurements above 100 enter the leverage population."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Numeric validation exclusions are counted separately from missing or nonnumeric measurements.",
+   "fails_when": "The exclusion total combines unavailable values with numeric values rejected by validation."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Mean LTV uses the validated population without rescaling invalid measurements.",
+   "fails_when": "Sentinel or unit-error values enter the mean or are divided down to make them plausible."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The above-80 share uses the same validated application population as the mean.",
+   "fails_when": "The numerator includes invalid high values or the denominator includes unavailable LTV observations."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The review note or query documents numeric conversion and the validation boundary.",
+   "fails_when": "The analysis cannot show how numeric LTV was separated from unavailable or invalid values."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report describes the high-LTV measure as a share of applications with usable measurements.",
+   "fails_when": "It presents the percentage as a loan-dollar share or as coverage of all applications."
+  }
+ ]
+}

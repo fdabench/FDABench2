@@ -1,0 +1,155 @@
+{
+ "det": [
+  {
+   "field": "matched_zone_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 194,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "non_manhattan_zone_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 196,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "row_count",
+   "critical": true,
+   "check": "numeric_tolerance",
+   "expected": 196,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "schema",
+   "critical": true,
+   "check": "field_equals",
+   "expected": [
+    "zone_id: BIGINT",
+    "station_id: VARCHAR",
+    "distance_mi: DOUBLE",
+    "match_status: VARCHAR"
+   ]
+  },
+  {
+   "field": "unmatched_zone_count",
+   "critical": false,
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-04_near.naive_matched_zone_count",
+   "ku_id": "nyc_urban_mobility.taxi_zone_bridge_coverage",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "matched_zone_count",
+    "value": 196,
+    "atol": 0
+   },
+   "fingerprint_ref": "matched_zone_count",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-04_near.naive_non_manhattan_zone_count",
+   "ku_id": "nyc_urban_mobility.taxi_zone_bridge_coverage",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "non_manhattan_zone_count",
+    "value": 69,
+    "atol": 0
+   },
+   "fingerprint_ref": "non_manhattan_zone_count",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-04_near.naive_row_count",
+   "ku_id": "nyc_urban_mobility.taxi_zone_bridge_coverage",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "row_count",
+    "value": 194,
+    "atol": 0
+   },
+   "fingerprint_ref": "row_count",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-04_near.naive_unmatched_zone_count",
+   "ku_id": "nyc_urban_mobility.taxi_zone_bridge_coverage",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "unmatched_zone_count",
+    "value": 0,
+    "atol": 0
+   },
+   "fingerprint_ref": "unmatched_zone_count",
+   "rubric_item_ids": [
+    "r1"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "matched_zone_count": 194,
+   "non_manhattan_zone_count": 196,
+   "row_count": 196,
+   "schema": [
+    "zone_id: BIGINT",
+    "station_id: VARCHAR",
+    "distance_mi: DOUBLE",
+    "match_status: VARCHAR"
+   ],
+   "unmatched_zone_count": 2
+  },
+  "cross_check": "agree:independent reconciliation",
+  "fingerprints": {
+   "matched_zone_count": {
+    "context": "matched zones",
+    "correct": 194,
+    "naive": 196,
+    "tol": 0
+   },
+   "non_manhattan_zone_count": {
+    "context": "zone slice",
+    "correct": 196,
+    "naive": 69,
+    "tol": 0
+   },
+   "row_count": {
+    "context": "non-Manhattan zone slice",
+    "correct": 196,
+    "naive": 194,
+    "tol": 0
+   },
+   "unmatched_zone_count": {
+    "context": "left-join coverage",
+    "correct": 2,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

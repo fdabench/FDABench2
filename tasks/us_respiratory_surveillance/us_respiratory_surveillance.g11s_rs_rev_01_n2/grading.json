@@ -1,0 +1,152 @@
+{
+ "det": [
+  {
+   "id": "d_glossary",
+   "field": "glossary",
+   "check": "list_exact",
+   "expected": [
+    "A/Massachusetts/18/2022",
+    "A/Thailand/8/2022",
+    "A/Victoria/4897/2022",
+    "A/Wisconsin/67/2022",
+    "B/Austria/1359417/2021"
+   ],
+   "critical": false
+  },
+  {
+   "id": "d_total_entries",
+   "field": "total_entries",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_b_entries",
+   "field": "b_entries",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "d_b_entry_share_pct",
+   "field": "b_entry_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 20.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_n2.other_rule.glossary",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "glossary",
+    "value": [
+     "A/Darwin/6/2021",
+     "A/Darwin/9/2021",
+     "A/Victoria/4897/2022",
+     "A/Wisconsin/67/2022",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_n2.other_rule.total_entries",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "total_entries",
+    "value": 6,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_n2.other_rule.b_entries",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "b_entries",
+    "value": 2,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11s_rs_rev_01_n2.other_rule.b_entry_share_pct",
+   "kind": "naive",
+   "tag": "revision",
+   "description": "Using the other context’s ACIP recommendation for this deliverable.",
+   "detect": {
+    "field": "b_entry_share_pct",
+    "value": 33.33,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "glossary": [
+    "A/Massachusetts/18/2022",
+    "A/Thailand/8/2022",
+    "A/Victoria/4897/2022",
+    "A/Wisconsin/67/2022",
+    "B/Austria/1359417/2021"
+   ],
+   "total_entries": 5,
+   "b_entries": 1,
+   "b_entry_share_pct": 20.0
+  },
+  "fingerprints": {
+   "glossary": {
+    "correct": [
+     "A/Massachusetts/18/2022",
+     "A/Thailand/8/2022",
+     "A/Victoria/4897/2022",
+     "A/Wisconsin/67/2022",
+     "B/Austria/1359417/2021"
+    ],
+    "naive": [
+     "A/Darwin/6/2021",
+     "A/Darwin/9/2021",
+     "A/Victoria/4897/2022",
+     "A/Wisconsin/67/2022",
+     "B/Austria/1359417/2021",
+     "B/Phuket/3073/2013"
+    ],
+    "tol": 0,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "total_entries": {
+    "correct": 5,
+    "naive": 6,
+    "tol": 0.01,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "b_entries": {
+    "correct": 1,
+    "naive": 2,
+    "tol": 0.01,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   },
+   "b_entry_share_pct": {
+    "correct": 20.0,
+    "naive": 33.33,
+    "tol": 0.01,
+    "context": "Applying the other ACIP composition recommendation to the requested briefing or artwork."
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

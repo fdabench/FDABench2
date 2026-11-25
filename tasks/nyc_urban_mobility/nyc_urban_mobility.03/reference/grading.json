@@ -1,0 +1,126 @@
+{
+  "det": [
+    {
+      "check": "numeric_tolerance",
+      "field": "adjustment_observation_count",
+      "expected": 509663,
+      "atol": 0,
+      "critical": true
+    },
+    {
+      "check": "numeric_tolerance",
+      "field": "recorded_total",
+      "expected": 25796722.0,
+      "atol": 0.01,
+      "critical": true
+    },
+    {
+      "check": "numeric_tolerance",
+      "field": "comparison_total",
+      "expected": 26178969.25,
+      "atol": 0.01,
+      "critical": true
+    },
+    {
+      "check": "findings_match",
+      "field": "findings",
+      "gold": "reference/gold_findings.json",
+      "match_on": [
+        "defect_kind",
+        "location"
+      ],
+      "min_recall": 1.0,
+      "min_precision": 1.0,
+      "critical": true
+    }
+  ],
+  "det_gate": "all",
+  "traps": [
+    {
+      "trap_id": "nyc_urban_mobility.trap.yellow_cbd_fee_clamp_negative",
+      "ku_id": "nyc_urban_mobility.yellow_cbd_fee_negative_values",
+      "kind": "naive",
+      "tag": "unit_mismatch",
+      "detect": {
+        "field": "recorded_total",
+        "value": 26178969.25,
+        "atol": 0.01
+      }
+    },
+    {
+      "trap_id": "nyc_urban_mobility.trap.yellow_cbd_fee_negative_omitted",
+      "ku_id": "nyc_urban_mobility.yellow_cbd_fee_negative_values",
+      "kind": "naive",
+      "tag": "missing_validation",
+      "detect": {
+        "field": "adjustment_observation_count",
+        "value": 0,
+        "atol": 0
+      }
+    }
+  ],
+  "score": {
+    "det_weight": 1.0
+  },
+  "gold": {
+    "solution": "reference/gold.py",
+    "answer": {
+      "adjustment_observation_count": 509663,
+      "comparison_total": 26178969.25,
+      "findings": [
+        {
+          "defect_kind": "signed_negative_adjustments",
+          "location": "yellow.cbd_congestion_fee (non-NULL observed fees)",
+          "magnitude": {
+            "comparison_total": 26178969.25,
+            "fee_rows": 48722602,
+            "negative_rows": 509663,
+            "negative_share_percent": 1.0461,
+            "overstatement_if_clamped": 382247.25,
+            "recorded_total": 25796722.0
+          }
+        }
+      ],
+      "recorded_total": 25796722.0
+    },
+    "cross_check": "agree:direct-sum-and-sign-partition",
+    "fingerprints": {
+      "clamp_overstatement": {
+        "context": "USD overstatement",
+        "correct": 382247.25,
+        "naive": 0.0,
+        "tol": 0.01
+      },
+      "clamped_fee_total": {
+        "context": "USD total",
+        "correct": 26178969.25,
+        "naive": 25796722.0,
+        "tol": 0.01
+      },
+      "negative_fee_rows": {
+        "context": "negative rows",
+        "correct": 509663,
+        "naive": 0,
+        "tol": 0
+      },
+      "nonnegative_fee_rows": {
+        "context": "nonnegative rows",
+        "correct": 48212939,
+        "naive": 48722602,
+        "tol": 0
+      },
+      "observed_fee_rows": {
+        "context": "fee rows",
+        "correct": 48722602,
+        "naive": 128202548,
+        "tol": 0
+      },
+      "signed_fee_total": {
+        "context": "USD total",
+        "correct": 25796722.0,
+        "naive": 26178969.25,
+        "tol": 0.01
+      }
+    }
+  }
+}

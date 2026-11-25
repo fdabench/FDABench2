@@ -1,0 +1,140 @@
+{
+ "det": [
+  {
+   "field": "entity_total",
+   "check": "field_equals",
+   "expected": 18898,
+   "critical": true
+  },
+  {
+   "field": "entity_type_count",
+   "check": "field_equals",
+   "expected": 4,
+   "critical": true
+  },
+  {
+   "field": "largest_type_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 50.9419,
+   "critical": false,
+   "atol": 0.0001
+  },
+  {
+   "field": "type_breakdown",
+   "check": "list_exact",
+   "expected": [
+    {
+     "count": 9627,
+     "type": "entity"
+    },
+    {
+     "count": 7447,
+     "type": "individual"
+    },
+    {
+     "count": 1480,
+     "type": "vessel"
+    },
+    {
+     "count": 344,
+     "type": "aircraft"
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.trap.wrong_grain",
+   "ku_id": "ofac_sanctions.sdn_detail_row_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "entity_total",
+    "value": 155723,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "entity_total": 18898,
+   "entity_type_count": 4,
+   "largest_type_share_pct": 50.9419,
+   "type_breakdown": [
+    {
+     "count": 9627,
+     "type": "entity"
+    },
+    {
+     "count": 7447,
+     "type": "individual"
+    },
+    {
+     "count": 1480,
+     "type": "vessel"
+    },
+    {
+     "count": 344,
+     "type": "aircraft"
+    }
+   ]
+  },
+  "cross_check": "agree:fact_sdn_entity_vs_dim_entity_and_type_sum",
+  "fingerprints": {
+   "all_detail_child_entities": {
+    "context": "entities",
+    "correct": 9497,
+    "naive": null,
+    "tol": 0
+   },
+   "dim_entity_distinct": {
+    "context": "entities",
+    "correct": 18898,
+    "naive": null,
+    "tol": 0
+   },
+   "sdn_aircraft_type_rows": {
+    "context": "aircraft",
+    "correct": 344,
+    "naive": 12,
+    "tol": 0
+   },
+   "sdn_entity_rows": {
+    "context": "entities",
+    "correct": 18898,
+    "naive": 155723,
+    "tol": 0
+   },
+   "sdn_entity_type_rows": {
+    "context": "entity",
+    "correct": 9627,
+    "naive": 95337,
+    "tol": 0
+   },
+   "sdn_individual_type_rows": {
+    "context": "individual",
+    "correct": 7447,
+    "naive": 58356,
+    "tol": 0
+   },
+   "sdn_type_rows_total": {
+    "context": "rows",
+    "correct": 18898,
+    "naive": 155723,
+    "tol": 0
+   },
+   "sdn_vessel_type_rows": {
+    "context": "vessel",
+    "correct": 1480,
+    "naive": 2018,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

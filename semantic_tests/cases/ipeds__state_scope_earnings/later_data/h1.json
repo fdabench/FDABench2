@@ -1,0 +1,6 @@
+{
+ "description": "Five new Puerto Rico for-profit institutions open (cloned from existing PR rows with new unitids); they are in national scope, so the national mean drops while a 50-states+DC average is unchanged.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('9' || unitid AS unitid) FROM fact_scorecard_institution WHERE state = 'PR' AND control = '3' AND try_cast(earnings_md_10yr AS DOUBLE) IS NOT NULL ORDER BY unitid LIMIT 5"
+ ]
+}

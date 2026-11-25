@@ -1,0 +1,83 @@
+{
+ "det": [
+  {
+   "field": "observation_month",
+   "check": "field_equals",
+   "expected": "2026-05",
+   "critical": true
+  },
+  {
+   "field": "os_percentage_sum",
+   "check": "numeric_tolerance",
+   "expected": 95.99,
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "field": "observation_month",
+   "check": "field_equals",
+   "expected": "2026-05",
+   "critical": false,
+   "check_id": "consistency_1"
+  },
+  {
+   "field": "os_percentage_sum",
+   "check": "numeric_tolerance",
+   "expected": 95.99,
+   "atol": 0.005,
+   "critical": false,
+   "check_id": "consistency_2"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.hardware_direct_numeric_cast",
+   "ku_id": "steam_public_user_behavior_foundation.hardware_percent_units",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "os_percentage_sum",
+    "value": null,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "interpretation",
+    "weight": 0.5,
+    "desc": "Analysis identifies OS Version as a single-month cross-section and names the extracted month.",
+    "anchors": {
+     "1.0": "Explicitly states the OS Version rows are one cross-section and gives 2026-05.",
+     "0.5": "States the month or cross-section interpretation but omits the other.",
+     "0.0": "Treats the extract as a multi-month panel or gives a different month."
+    }
+   },
+   {
+    "id": "unit_calculation",
+    "weight": 0.5,
+    "desc": "Analysis explains suffix removal and preserves percentage-point units in the sum.",
+    "anchors": {
+     "1.0": "Says '%' is stripped, values are parsed as percentage points (not proportions), and the sum is 95.99.",
+     "0.5": "Mentions parsing or summing but is unclear about percentage-point units.",
+     "0.0": "Uses a direct cast that yields missing values or reports a proportion-scale result."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "observation_month": "2026-05",
+   "os_percentage_sum": 95.99
+  },
+  "cross_check": "agree:Python suffix parsing and independent SQL REPLACE parsing; one-month row reconciliation",
+  "program": "reference/gold.py"
+ }
+}

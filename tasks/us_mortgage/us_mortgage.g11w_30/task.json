@@ -1,0 +1,48 @@
+{
+ "task_id": "us_mortgage.g11w_30",
+ "title": "Summarize insurance risk event intake",
+ "type": "analyze",
+ "persona_context": "You are a risk analyst preparing a current insurance risk memo.",
+ "question": "For the current risk memo, review the latest insurance and disaster event extract. Report the event volume, how many records have usable dates, the number of categories represented, and the years covered.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "risk_events": {
+     "type": "number",
+     "desc": "Insurance and disaster risk events in the current extract",
+     "unit": "events",
+     "rounding": "integer"
+    },
+    "dated_events": {
+     "type": "number",
+     "desc": "Events with parseable dates",
+     "unit": "events",
+     "rounding": "integer"
+    },
+    "event_categories": {
+     "type": "number",
+     "desc": "Distinct risk categories represented",
+     "unit": "categories",
+     "rounding": "integer"
+    },
+    "first_event_year": {
+     "type": "number",
+     "desc": "Year of earliest dated event",
+     "unit": "year",
+     "rounding": "integer"
+    },
+    "last_event_year": {
+     "type": "number",
+     "desc": "Year of latest dated event",
+     "unit": "year",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

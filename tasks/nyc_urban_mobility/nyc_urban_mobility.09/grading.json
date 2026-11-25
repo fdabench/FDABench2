@@ -1,0 +1,66 @@
+{
+ "det": [
+  {
+   "field": "street_hail_trips",
+   "check": "numeric_tolerance",
+   "expected": 606819,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "reporting_rows",
+   "check": "numeric_tolerance",
+   "expected": 660218,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "classified_trip_rows",
+   "check": "numeric_tolerance",
+   "expected": 635808,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "dispatch_trips",
+   "check": "numeric_tolerance",
+   "expected": 28989,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unclassified_rows",
+   "check": "numeric_tolerance",
+   "expected": 24410,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.green_all_records_as_hail",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "street_hail_trips",
+    "value": 660218,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "classified_trip_rows": 635808,
+   "dispatch_trips": 28989,
+   "reporting_rows": 660218,
+   "street_hail_trips": 606819,
+   "unclassified_rows": 24410
+  },
+  "cross_check": "agree:partition aggregate and monthly code-1 sum",
+  "program": "reference/gold.py"
+ }
+}

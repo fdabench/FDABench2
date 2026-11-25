@@ -1,0 +1,7 @@
+{
+ "description": "Re-delivery of DE->AT values at the 2024 year boundaries under an interval-ending convention: the hour stamped 2024-01-01 00:00 UTC is filed under year 2023 and the hour stamped 2025-01-01 00:00 UTC under year 2024 (same values, different year attribution). Both hours are imports into Germany from Austria.",
+ "sql": [
+  "INSERT INTO energycharts_de_3 SELECT * REPLACE (2023 AS year) FROM energycharts_de_3 WHERE country_from_iso2 = 'DE' AND country_to_iso2 = 'AT' AND ts_utc = '2024-01-01T00:00:00Z'",
+  "INSERT INTO energycharts_de_3 SELECT * REPLACE (2024 AS year) FROM energycharts_de_3 WHERE country_from_iso2 = 'DE' AND country_to_iso2 = 'AT' AND ts_utc = '2025-01-01T00:00:00Z'"
+ ]
+}

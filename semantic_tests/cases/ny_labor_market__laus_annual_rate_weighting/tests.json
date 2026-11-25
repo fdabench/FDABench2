@@ -1,0 +1,32 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_laus_monthly_ny",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_laus_monthly_ny\" SET \"value\" = 21659.0 WHERE CAST(\"series_id\" AS VARCHAR) IS NOT DISTINCT FROM 'LAUCN361190000000004          ' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2020' AND CAST(\"period\" AS VARCHAR) IS NOT DISTINCT FROM 'M01' AND CAST(\"footnote_codes\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"src_file\" AS VARCHAR) IS NOT DISTINCT FROM 'la.data.64.County' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2020' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '2020-01'"
+  ],
+  "expected_diff": {
+   "CN3611900000000|2020": [
+    7.854017705339745,
+    7.88680598828281
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_laus_monthly_ny",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_laus_monthly_ny\" SET \"value\" = 416.9 WHERE CAST(\"series_id\" AS VARCHAR) IS NOT DISTINCT FROM 'LAUCN483650000000004          ' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2019' AND CAST(\"period\" AS VARCHAR) IS NOT DISTINCT FROM 'M12' AND CAST(\"footnote_codes\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"src_file\" AS VARCHAR) IS NOT DISTINCT FROM 'la.data.64.County' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2019' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '2019-12'"
+  ],
+  "expected_diff": {
+   "CN4836500000000|2019": [
+    4.262704680319457,
+    4.2965243385535175
+   ]
+  }
+ }
+]

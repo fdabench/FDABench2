@@ -1,0 +1,270 @@
+{
+ "card_id": "ofac_sanctions__sdn_vessel_exception",
+ "space": "ofac_sanctions",
+ "key_cols": [
+  "snapshot_date",
+  "program_code"
+ ],
+ "metric": {
+  "name": "sdn_blocked_entities_by_program",
+  "description": "Number of distinct OFAC SDN entities treated as blocked at one list release (snapshot_date), attributed to one program designation code; the row with program_code 'ALL' is the total number of distinct blocked entities at that release regardless of program. Vessels are excluded because funds transfers referencing a blocked vessel are rejected, not blocked.",
+  "unit": "count of distinct entities (delivered as a floating-point number)",
+  "grain": [
+   {
+    "column": "snapshot_date",
+    "meaning": "Release date of the sanctions list, taken as snapshot_date from both fact tables and cast to a DATE. Entity rows and designation rows only match when their snapshot_date is identical, so each value describes exactly one release. A NULL snapshot_date never matches between the two tables, so such entities could only surface in the 'ALL' row."
+   },
+   {
+    "column": "program_code",
+    "meaning": "Program designation code from fact_sdn_program_designation with surrounding whitespace removed; the literal string 'ALL' marks the total row, which is computed from fact_sdn_entity alone. (snapshot_date, program_code) is the output key: each release emits one row per program plus one 'ALL' row."
+   }
+  ],
+  "tables": [
+   "fact_sdn_entity",
+   "fact_sdn_program_designation"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Vessels are excluded from the blocked population: only entities whose entity_type in fact_sdn_entity is different from 'vessel' are counted, in program rows and in the 'ALL' row. entity_type is normalized before the test (whitespace trimmed, letters lowercased), so 'Vessel', 'VESSEL' or ' vessel ' all count as vessel and are excluded. The test applies per release row: an entity typed 'vessel' at one snapshot_date but 'individual' at another is counted only at the second release. Entities with a missing (NULL) entity_type are also dropped, because only rows explicitly different from 'vessel' pass the filter.",
+   "misreading": "An analyst would include vessels as blocked assets (or assume every SDN listing means a blocked asset), compare the raw entity_type value so capitalized variants like 'Vessel' stay in the population, or keep entities whose type is unknown.",
+   "sites": [
+    "s4",
+    "s9"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "An entity must have an identifier: rows of fact_sdn_entity and fact_sdn_program_designation with a NULL entity_uid are discarded during staging, and entity_uid is converted to text before matching, so a numeric identifier and its text form are treated as the same entity. Entities without an entity_uid never appear in any program row nor in the 'ALL' row.",
+   "misreading": "An analyst would map NULL or blank identifiers to a bucket like 'unknown entity' or count identifier-less fact rows, adding phantom entities to the totals.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Staging collapses duplicates: fact_sdn_entity is reduced to one row per unique (entity_uid, snapshot_date, entity_type) and fact_sdn_program_designation to one row per unique (entity_uid, snapshot_date, program_code), always after the normalization of entity_type and program_code. An entity listed several times at the same release is one entity. The deduplication is per type value: if the same entity_uid carries two different entity_type values at the same release (for example 'individual' and 'vessel'), both rows survive and only the vessel one is excluded while the other still counts.",
+   "misreading": "An analyst would count raw fact rows and inflate the metric with duplicate listings, or assume one canonical type per entity and wrongly drop an entity whose only non-vessel row coexists with a vessel row at the same release.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Program attribution is point-in-time: a per-program row at a release counts an entity only if fact_sdn_program_designation holds a designation with the same entity_uid AND the same snapshot_date. Designations from other releases are never carried forward or backward, and entities with no designation at that release appear in no program row (they can still appear in 'ALL'). The match requires both the identifier and the release date to be equal.",
+   "misreading": "An analyst would join on entity_uid alone and mix designation history across releases, for example attributing an entity to its latest known program at every release, or would use a left join so undesignated entities show up under some program.",
+   "sites": [
+    "s5",
+    "s6"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Only concrete program codes attribute entities: designation rows with a NULL program_code are dropped (they attribute the entity to nothing), and program_code is used with surrounding whitespace trimmed but with no case change, so 'SDG' and 'sdg' would be two different programs. The code text comes solely from fact_sdn_program_designation. The string 'ALL' is the reserved label of the total row, so a real program code literally equal to 'ALL' would be indistinguishable from the total.",
+   "misreading": "An analyst would group NULL or blank program codes under an 'UNKNOWN' program instead of dropping them, or skip the trimming so ' SDG' and 'SDG' split into two programs.",
+   "sites": [
+    "s3",
+    "s10"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "A per-program value counts unique entities, not records: for each (snapshot_date, program_code) the value is the number of distinct entity_uid values among the matched blocked entities, so an entity contributes at most 1 to a given program at a given release even if its designation appears on several records.",
+   "misreading": "An analyst would count joined rows or designation records, double-counting entities with repeated or multi-record designations under the same program.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The 'ALL' row is a distinct-entity total, not the sum of the programs: for each snapshot_date it counts the number of distinct entity_uid values in the whole non-vessel blocked population from fact_sdn_entity alone, with no match against designations. Entities designated under several programs are counted once, and entities with no program designation at that release are still counted. The output stacks these 'ALL' rows on top of the per-program rows, so 'ALL' is at most the sum of the per-program values at the same release and at least any single program value.",
+   "misreading": "An analyst would recompute the total by summing the per-program rows, double-counting entities designated under multiple programs, or would exclude undesignated entities from the total.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m00",
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT entity_uid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m03",
+    "m09",
+    "m12"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT program_code IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m04",
+    "m13"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "entity_type <> 'vessel'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "d.snapshot_date = o.snapshot_date",
+   "ops": [
+    "drop_join_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m07",
+    "m15"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "JOIN sdn_designation AS d ON d.entity_uid = o.entity_uid AND d.snapshot_date = o",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "COUNT(DISTINCT o.entity_uid)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "COUNT(DISTINCT entity_uid)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m11"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "fact_sdn_entity.entity_type",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "fact_sdn_program_designation.program_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

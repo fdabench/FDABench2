@@ -1,0 +1,41 @@
+{
+ "task_id": "us_agriculture_commodities.g11f_agr_r2s_03_t2",
+ "title": "Soybean-family levy projection",
+ "type": "query",
+ "question": "Procurement is considering a $0.40-per-metric-ton levy on 2024 soybean-family production recorded in PSD, using the market year. Across the available country records, how large is the levy base in million metric tons, what would it raise in millions of dollars, and what surplus or shortfall would remain against a $300 million funding goal? Would the goal be met?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "levy_base_mmt": {
+     "type": "number",
+     "desc": "Production subject to the levy, in million metric tons.",
+     "critical": true
+    },
+    "levy_receipts_musd": {
+     "type": "number",
+     "desc": "Projected levy receipts, in millions of dollars.",
+     "critical": false
+    },
+    "funding_balance_musd": {
+     "type": "number",
+     "desc": "Surplus or shortfall against the funding goal, in millions of dollars.",
+     "critical": false
+    },
+    "funding_status": {
+     "type": "enum",
+     "desc": "Whether projected receipts reach the funding goal.",
+     "critical": false,
+     "allowed_values": [
+      "Goal met",
+      "Below goal"
+     ]
+    }
+   }
+  }
+ }
+}

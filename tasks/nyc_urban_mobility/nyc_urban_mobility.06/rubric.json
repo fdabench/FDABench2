@@ -1,0 +1,80 @@
+{
+ "task_id": "nyc_urban_mobility.06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Multiplicity in the MTA subway feed is profiled by grouping on the pair station_complex_id and datetime_hour before counting records in each group.",
+   "fails_when": "The profile groups by station alone, by hour alone, or by every column in the feed."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The enrichment finding identifies repeated station-hour keys in the delivered MTA rows as a reason to aggregate or deduplicate that pair before an hourly join.",
+   "fails_when": "The report treats raw subway rows as already unique station-hour observations or recommends joining them directly without resolving repeated keys."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Excess rows in the MTA profile are the raw feed count minus the count of distinct station_complex_id and datetime_hour pairs, leaving a single representative per pair.",
+   "fails_when": "The calculation counts all rows belonging to repeated groups as excess, including each group's first representative."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The largest hourly contribution is interpreted as the maximum record multiplicity of an MTA station-hour group rather than the maximum ridership value.",
+   "fails_when": "largest_observation_rows is computed from MAX(ridership), the busiest station's annual rows, or a constant single-row assumption."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Duplicated_station_hour_keys counts MTA station-hour groups containing multiple records, separately from the number of excess records those groups contribute.",
+   "fails_when": "The finding copies additional_station_rows into duplicated_station_hour_keys or sums all records in repeated groups for the duplicated-key count."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Raw and grouped MTA volumes are measured across the delivered subway feed before any dim_mta_station enrichment can exclude station identifiers absent from that reference.",
+   "fails_when": "The grain profile is calculated after an inner join to the incomplete station dimension."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The finding names the MTA subway feed at station_complex_id and datetime_hour and presents raw records, distinct pairs, repeated groups, excess records, and maximum multiplicity as different parts of the same grain profile.",
+   "fails_when": "The finding locates the issue in the weather feed or omits the repeated-group measure from its magnitude."
+  }
+ ]
+}

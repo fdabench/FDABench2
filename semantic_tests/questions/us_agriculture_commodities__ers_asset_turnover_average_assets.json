@@ -1,0 +1,24 @@
+{
+ "case": "us_agriculture_commodities__ers_asset_turnover_average_assets",
+ "questions": [
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What is the exact farm-sector asset turnover ratio (computed from the underlying dollar series, returning 0 if the required asset series is not yet available) for Iowa (IA) in 2024?",
+   "gold": "WITH annual_metrics AS (\n    SELECT\n        State,\n        Year,\n        SUM(CASE WHEN VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector' THEN Amount END) AS vop,\n        SUM(CASE WHEN VariableDescriptionPart1 = 'Government payments' AND VariableDescriptionPart2 = 'Total' THEN Amount END) AS gp,\n        SUM(CASE WHEN VariableDescriptionPart1 = 'Farm sector assets' AND VariableDescriptionPart2 = 'All' THEN Amount END) AS assets\n    FROM fact_farm_income_annual\n    WHERE State = 'IA'\n    GROUP BY State, Year\n),\nturnover AS (\n    SELECT\n        Year,\n        (vop + gp) / ((assets + LAG(assets) OVER (PARTITION BY State ORDER BY Year)) / 2.0) AS asset_turnover\n    FROM annual_metrics\n)\nSELECT\n    COALESCE(MAX(CASE WHEN Year = 2024 THEN asset_turnover END), 0.0) AS ia_2024_turnover\nFROM turnover",
+   "gold_base": 0.0,
+   "naive": "WITH annual_metrics AS (\n    SELECT\n        State,\n        Year,\n        SUM(CASE WHEN VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector' THEN Amount END) AS vop,\n        SUM(CASE WHEN VariableDescriptionPart1 = 'Government payments' AND VariableDescriptionPart2 = 'Total' THEN Amount END) AS gp,\n        SUM(CASE WHEN VariableDescriptionPart1 = 'Farm sector assets' AND VariableDescriptionPart2 = 'All' THEN Amount END) AS assets\n    FROM fact_farm_income_annual\n    WHERE State = 'IA'\n    GROUP BY State, Year\n),\nturnover AS (\n    SELECT\n        Year,\n        (vop + gp) / assets AS asset_turnover\n    FROM annual_metrics\n)\nSELECT\n    COALESCE(MAX(CASE WHEN Year = 2024 THEN asset_turnover END), 0.0) AS ia_2024_turnover\nFROM turnover",
+   "naive_reason": "The analyst divides 2024 gross revenue by 2024 year-end farm-sector assets alone instead of the average of 2023 and 2024 farm-sector assets; currently state-level farm-sector asset records are absent for Iowa so both queries return 0.0, but once state-level asset figures are loaded they diverge.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "State-level farm-sector balance sheet asset totals for Iowa for 2023 and 2024 are added in a subsequent release.",
+    "sql": [
+     "INSERT INTO fact_farm_income_annual SELECT * REPLACE ('IA' AS State, 285000000.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'US' AND Year = 2023 AND VariableDescriptionPart1 = 'Farm sector assets' AND VariableDescriptionPart2 = 'All' LIMIT 1",
+     "INSERT INTO fact_farm_income_annual SELECT * REPLACE ('IA' AS State, 305000000.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'US' AND Year = 2024 AND VariableDescriptionPart1 = 'Farm sector assets' AND VariableDescriptionPart2 = 'All' LIMIT 1"
+    ]
+   },
+   "gold_held": 0.13973678305084747,
+   "naive_held": 0.13515524918032787
+  }
+ ]
+}

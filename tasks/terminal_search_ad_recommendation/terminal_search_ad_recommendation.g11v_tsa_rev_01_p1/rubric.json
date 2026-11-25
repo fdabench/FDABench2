@@ -1,0 +1,70 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11v_tsa_rev_01_p1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The inventory counts every node in the archived Events and Attractions branch, including its root.",
+   "fails_when": "The branch total omits the root or includes nodes outside the archived branch."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The selectable-choice count includes all terminal descendants in the archived branch.",
+   "fails_when": "Navigation nodes are counted as choices or archived terminal descendants are omitted."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The navigation total counts branch nodes that have children.",
+   "fails_when": "The navigation total includes terminal nodes or omits an internal node."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The nested-choice count includes terminal descendants below an intermediate navigation node.",
+   "fails_when": "Direct children of the root are counted as nested or deeper terminal choices are omitted."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The analysis traverses parent links in the archived Content Taxonomy 2.2 file to establish branch membership.",
+   "fails_when": "Membership comes from label similarity, an unrelated taxonomy, or current-release links."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Selectable and navigation counts partition the same archived branch inventory.",
+   "fails_when": "The two counts overlap or fail to sum to the branch total."
+  }
+ ]
+}

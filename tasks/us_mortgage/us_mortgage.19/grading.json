@@ -1,0 +1,134 @@
+{
+ "det": [
+  {
+   "field": "missing_rate_count",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 53963,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "observed_rate_count",
+   "expected": 1614521,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "pricing_population_count",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 1668484,
+   "atol": 0
+  },
+  {
+   "field": "rate_coverage_pct",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 96.765747,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.all_rows_rate_denominator",
+   "ku_id": "us_mortgage.action_rate_missingness",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "observed_rate_count",
+    "value": 2835026,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.originated_only_rate_denominator",
+   "ku_id": "us_mortgage.action_code_authority",
+   "kind": "overgeneralization",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "observed_rate_count",
+    "value": 1544877,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "denominator_definition",
+    "weight": 0.6,
+    "desc": "The analysis note explains that only applications with a non-null observed rate enter the denominator and that not-applicable or exempt outcomes are excluded.",
+    "anchors": {
+     "1.0": "States the observed-rate-only rule and explicitly excludes missing, not-applicable, or exempt outcomes.",
+     "0.5": "Recognizes that missing rates are excluded but does not clearly state the observed-rate rule or not-applicable treatment.",
+     "0.0": "Treats all applications or missing rates as rate-eligible, or gives no denominator explanation."
+    }
+   },
+   {
+    "id": "action_coverage",
+    "weight": 0.4,
+    "desc": "The analysis note identifies the action-1/2 pricing scope, notes that action groups 3, 4, 5, and 7 have zero observed rates, and explains why restricting the count to originated applications alone is incomplete.",
+    "anchors": {
+     "1.0": "States that codes 1 and 2 define the pricing scope, names action groups 3, 4, 5, and 7 as having no observed rates, and distinguishes the action-1/2 denominator from an originated-only count.",
+     "0.5": "Mentions action-code coverage or originated-only scope but omits one of the required distinctions.",
+     "0.0": "Uses an incorrect action-code scope or gives no coverage explanation."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "missing_rate_count": 53963,
+   "observed_rate_count": 1614521,
+   "pricing_population_count": 1668484,
+   "rate_coverage_pct": 96.765747
+  },
+  "fingerprints": {
+   "missing_rate_rows": {
+    "context": "missing rates",
+    "correct": 53963,
+    "naive": 0,
+    "tol": 0
+   },
+   "observed_originated_only_rows": {
+    "context": "action-1/2 observed-rate applications",
+    "correct": 1614521,
+    "naive": 1544877,
+    "tol": 0
+   },
+   "observed_rate_rows": {
+    "context": "rate",
+    "correct": 1614521,
+    "naive": 2835026,
+    "tol": 0
+   },
+   "pricing_population_rows": {
+    "context": "application rows",
+    "correct": 1668484,
+    "naive": null,
+    "tol": 0
+   },
+   "rate_partition_rows": {
+    "context": "rate partition rows",
+    "correct": 1668484,
+    "naive": null,
+    "tol": 0
+   },
+   "zero_rate_action_rows": {
+    "context": "actions without rates",
+    "correct": 897297,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "cross_check": "agree:action-1/2 observed-rate count equals the action-scoped sum",
+  "program": "reference/gold.py"
+ }
+}

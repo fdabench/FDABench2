@@ -1,0 +1,30 @@
+{
+  "base_penalty_source": {
+    "correct": 4774400,
+    "field": "base_penalty_usd",
+    "method": "Use the final settlement amount as the base penalty instead of the penalty-calculation total.",
+    "naive": 3103360.0,
+    "tol": 0
+  },
+  "blank_flag_share": {
+    "correct": 4.72,
+    "field": "egregious_pct",
+    "method": "Use a blank-to-false settlement flag in the case share.",
+    "naive": 0.0,
+    "tol": 0.005
+  },
+  "blank_is_none_egregious": {
+    "correct": 12,
+    "field": "egregious_violations",
+    "method": "Treat a blank settlement egregious flag as a negative classification.",
+    "naive": 0,
+    "tol": 0
+  },
+  "detail_row_denominator": {
+    "correct": 254,
+    "field": "total_violations",
+    "method": "Count linked violation rows instead of summing their apparent-violation measure.",
+    "naive": 1,
+    "tol": 0
+  }
+}

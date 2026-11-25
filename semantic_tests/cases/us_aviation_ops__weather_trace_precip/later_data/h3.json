@@ -1,0 +1,7 @@
+{
+ "description": "Duplicate-feed of KORD January 2024 rows with blank (NULL) precipitation plus a few trace reports at KJFK July 2024 (cloned rows).",
+ "sql": [
+  "INSERT INTO fact_weather_hourly SELECT * REPLACE (NULL::VARCHAR AS hourly_precipitation_inches, 'FM-16' AS report_type) FROM fact_weather_hourly WHERE airport_icao='KORD' AND substr(observation_datetime_utc,1,7)='2024-01' AND hourly_precipitation_inches IS NULL ORDER BY observation_datetime_utc LIMIT 10",
+  "INSERT INTO fact_weather_hourly SELECT * REPLACE ('T' AS hourly_precipitation_inches, 'FM-16' AS report_type) FROM fact_weather_hourly WHERE airport_icao='KJFK' AND substr(observation_datetime_utc,1,7)='2024-07' AND hourly_precipitation_inches='0.00' ORDER BY observation_datetime_utc LIMIT 10"
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "det": [
+  {
+   "field": "enterprise_context_rows",
+   "check": "numeric_tolerance",
+   "expected": 63516,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "staging_rows",
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "critical": false,
+   "expected": 68975
+  },
+  {
+   "field": "tract_context_rows",
+   "check": "numeric_tolerance",
+   "expected": 5396,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unmarked_rows",
+   "check": "numeric_tolerance",
+   "expected": 63,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.06.trap.enterprise_context_rows",
+   "kind": "naive",
+   "tag": "enterprise_context_rows",
+   "detect": {
+    "field": "enterprise_context_rows",
+    "value": 68975,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.06.trap.staging_rows",
+   "kind": "naive",
+   "tag": "staging_rows",
+   "detect": {
+    "field": "staging_rows",
+    "value": 63516,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.06.trap.tract_context_rows",
+   "kind": "naive",
+   "tag": "tract_context_rows",
+   "detect": {
+    "field": "tract_context_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.06.trap.unmarked_rows",
+   "kind": "naive",
+   "tag": "unmarked_rows",
+   "detect": {
+    "field": "unmarked_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "enterprise_context_rows": 63516,
+   "staging_rows": 68975,
+   "tract_context_rows": 5396,
+   "unmarked_rows": 63
+  },
+  "cross_check": "agree:SQL marker partition and Python row classification",
+  "fingerprints": {
+   "enterprise_context_rows": {
+    "context": "enterprise context rows",
+    "correct": 63516,
+    "naive": 68975,
+    "tol": 0
+   },
+   "staging_rows": {
+    "context": "staging rows",
+    "correct": 68975,
+    "naive": 63516,
+    "tol": 0
+   },
+   "tract_context_rows": {
+    "context": "tract context rows",
+    "correct": 5396,
+    "naive": 0,
+    "tol": 0
+   },
+   "unmarked_rows": {
+    "context": "unmarked rows",
+    "correct": 63,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Supplier late re-submission: the 40 lowest-value positive Central Government 2017 spend lines are filed again in a later return (exact clones, same months). Central line count rises sharply; central value barely moves.",
+ "sql": [
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * FROM fact_gcloud_sales_pre2019 WHERE sector = 'Central Government' AND substr(return_month_iso,1,4) = '2017' AND evidenced_spend > 0 ORDER BY evidenced_spend, supplier_name, customer_name, return_month_iso, lot_description LIMIT 40"
+ ]
+}

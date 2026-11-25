@@ -1,0 +1,6 @@
+{
+ "description": "Stale carry-forward: the last Minneapolis HRS wheat release (2024-11-19) is re-published unchanged for the 2024-12-03 report date alongside the MIAX row.",
+ "sql": [
+  "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ('2024-12-03' AS \"Report_Date_as_YYYY-MM-DD\", '241203' AS As_of_Date_In_Form_YYMMDD) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names = 'WHEAT-HRSpring - MINNEAPOLIS GRAIN EXCHANGE' AND \"Report_Date_as_YYYY-MM-DD\" = '2024-11-19'"
+ ]
+}

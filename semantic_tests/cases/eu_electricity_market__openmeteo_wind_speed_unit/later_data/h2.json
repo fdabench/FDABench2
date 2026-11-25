@@ -1,0 +1,6 @@
+{
+ "description": "Duplicate delivery: 24 hourly rows of 2026-01-02 are loaded a second time unchanged.",
+ "sql": [
+  "INSERT INTO openmeteo_de SELECT * FROM openmeteo_de WHERE ts_utc LIKE '2026-01-02T%'"
+ ]
+}

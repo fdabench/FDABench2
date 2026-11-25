@@ -1,0 +1,6 @@
+{
+ "description": "Four re-filed regional products cloned from existing regional products whose Services list includes free credit scores alongside discounts.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Access to Free Credit Scores; Discounts on purchases of goods and services (non travel related); Other' AS \"Services\") FROM fact_cc_terms_survey WHERE trim(\"Availability of Credit Card Plan\") = 'Regional' LIMIT 4"
+ ]
+}

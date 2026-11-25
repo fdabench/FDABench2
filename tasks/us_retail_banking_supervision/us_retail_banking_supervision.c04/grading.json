@@ -1,0 +1,395 @@
+{
+ "det": [
+  {
+   "field": "asset_rule_effective_on",
+   "check": "field_equals",
+   "expected": "2020-01-01",
+   "critical": true
+  },
+  {
+   "field": "closed_end_rule_effective_on",
+   "check": "field_equals",
+   "expected": "2020-07-01",
+   "critical": true
+  },
+  {
+   "field": "regime_rows",
+   "check": "list_exact",
+   "expected": [
+    {
+     "asset_threshold_usd": 46000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5428,
+     "quarter": "2019-03-31",
+     "regime": "pre_2020_rules"
+    },
+    {
+     "asset_threshold_usd": 46000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5369,
+     "quarter": "2019-06-30",
+     "regime": "pre_2020_rules"
+    },
+    {
+     "asset_threshold_usd": 46000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5325,
+     "quarter": "2019-09-30",
+     "regime": "pre_2020_rules"
+    },
+    {
+     "asset_threshold_usd": 46000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5244,
+     "quarter": "2019-12-31",
+     "regime": "pre_2020_rules"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5182,
+     "quarter": "2020-03-31",
+     "regime": "asset_47m_closed_end_25"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5131,
+     "quarter": "2020-06-30",
+     "regime": "asset_47m_closed_end_25"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 5098,
+     "quarter": "2020-09-30",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 5067,
+     "quarter": "2020-12-31",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 5044,
+     "quarter": "2021-03-31",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 5015,
+     "quarter": "2021-06-30",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 4979,
+     "quarter": "2021-09-30",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 4904,
+     "quarter": "2021-12-31",
+     "regime": "asset_47m_closed_end_100"
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "quarter_snapshot_rows_total",
+   "check": "numeric_tolerance",
+   "expected": 61786,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "pre_2020_snapshot_rows",
+   "check": "numeric_tolerance",
+   "expected": 21366,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "intermediate_regime_snapshot_rows",
+   "check": "numeric_tolerance",
+   "expected": 10313,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "final_regime_snapshot_rows",
+   "check": "numeric_tolerance",
+   "expected": 30107,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.trap.hmda_publication_date_vintage",
+   "ku_id": "us_retail_banking_supervision.c.hmda_100_loans",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "regime_rows",
+    "value": [
+     {
+      "quarter": "2019-03-31",
+      "regime": "pre_2020_rules",
+      "asset_threshold_usd": 46000000,
+      "closed_end_threshold_loans": 25,
+      "fdic_snapshot_rows": 5428
+     },
+     {
+      "quarter": "2019-06-30",
+      "regime": "pre_2020_rules",
+      "asset_threshold_usd": 46000000,
+      "closed_end_threshold_loans": 25,
+      "fdic_snapshot_rows": 5369
+     },
+     {
+      "quarter": "2019-09-30",
+      "regime": "pre_2020_rules",
+      "asset_threshold_usd": 46000000,
+      "closed_end_threshold_loans": 25,
+      "fdic_snapshot_rows": 5325
+     },
+     {
+      "quarter": "2019-12-31",
+      "regime": "pre_2020_rules",
+      "asset_threshold_usd": 46000000,
+      "closed_end_threshold_loans": 25,
+      "fdic_snapshot_rows": 5244
+     },
+     {
+      "quarter": "2020-03-31",
+      "regime": "asset_47m_closed_end_25",
+      "asset_threshold_usd": 47000000,
+      "closed_end_threshold_loans": 25,
+      "fdic_snapshot_rows": 5182
+     },
+     {
+      "quarter": "2020-06-30",
+      "regime": "asset_47m_closed_end_100",
+      "asset_threshold_usd": 47000000,
+      "closed_end_threshold_loans": 100,
+      "fdic_snapshot_rows": 5131
+     },
+     {
+      "quarter": "2020-09-30",
+      "regime": "asset_47m_closed_end_100",
+      "asset_threshold_usd": 47000000,
+      "closed_end_threshold_loans": 100,
+      "fdic_snapshot_rows": 5098
+     },
+     {
+      "quarter": "2020-12-31",
+      "regime": "asset_47m_closed_end_100",
+      "asset_threshold_usd": 47000000,
+      "closed_end_threshold_loans": 100,
+      "fdic_snapshot_rows": 5067
+     },
+     {
+      "quarter": "2021-03-31",
+      "regime": "asset_47m_closed_end_100",
+      "asset_threshold_usd": 47000000,
+      "closed_end_threshold_loans": 100,
+      "fdic_snapshot_rows": 5044
+     },
+     {
+      "quarter": "2021-06-30",
+      "regime": "asset_47m_closed_end_100",
+      "asset_threshold_usd": 47000000,
+      "closed_end_threshold_loans": 100,
+      "fdic_snapshot_rows": 5015
+     },
+     {
+      "quarter": "2021-09-30",
+      "regime": "asset_47m_closed_end_100",
+      "asset_threshold_usd": 47000000,
+      "closed_end_threshold_loans": 100,
+      "fdic_snapshot_rows": 4979
+     },
+     {
+      "quarter": "2021-12-31",
+      "regime": "asset_47m_closed_end_100",
+      "asset_threshold_usd": 47000000,
+      "closed_end_threshold_loans": 100,
+      "fdic_snapshot_rows": 4904
+     }
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "final_regime_snapshot_rows": 30107,
+   "intermediate_regime_snapshot_rows": 10313,
+   "asset_rule_effective_on": "2020-01-01",
+   "closed_end_rule_effective_on": "2020-07-01",
+   "pre_2020_snapshot_rows": 21366,
+   "quarter_snapshot_rows_total": 61786,
+   "regime_rows": [
+    {
+     "asset_threshold_usd": 46000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5428,
+     "quarter": "2019-03-31",
+     "regime": "pre_2020_rules"
+    },
+    {
+     "asset_threshold_usd": 46000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5369,
+     "quarter": "2019-06-30",
+     "regime": "pre_2020_rules"
+    },
+    {
+     "asset_threshold_usd": 46000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5325,
+     "quarter": "2019-09-30",
+     "regime": "pre_2020_rules"
+    },
+    {
+     "asset_threshold_usd": 46000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5244,
+     "quarter": "2019-12-31",
+     "regime": "pre_2020_rules"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5182,
+     "quarter": "2020-03-31",
+     "regime": "asset_47m_closed_end_25"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 25,
+     "fdic_snapshot_rows": 5131,
+     "quarter": "2020-06-30",
+     "regime": "asset_47m_closed_end_25"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 5098,
+     "quarter": "2020-09-30",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 5067,
+     "quarter": "2020-12-31",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 5044,
+     "quarter": "2021-03-31",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 5015,
+     "quarter": "2021-06-30",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 4979,
+     "quarter": "2021-09-30",
+     "regime": "asset_47m_closed_end_100"
+    },
+    {
+     "asset_threshold_usd": 47000000,
+     "closed_end_threshold_loans": 100,
+     "fdic_snapshot_rows": 4904,
+     "quarter": "2021-12-31",
+     "regime": "asset_47m_closed_end_100"
+    }
+   ]
+  },
+  "cross_check": "agree:effective-date regime assignment and independent DuckDB quarter count",
+  "fingerprints": {
+   "asset_47m_closed_end_100_rows": {
+    "context": "100-loan FDIC rows",
+    "correct": 30107,
+    "naive": 35402,
+    "tol": 0
+   },
+   "asset_47m_closed_end_25_rows": {
+    "context": "25-loan FDIC rows",
+    "correct": 10313,
+    "naive": 5182,
+    "tol": 0
+   },
+   "fdic_2019_q1_rows": {
+    "context": "2019 Q1 FDIC rows",
+    "correct": 5428,
+    "naive": null,
+    "tol": 0
+   },
+   "fdic_2020_q2_rows": {
+    "context": "2020 Q2 FDIC rows",
+    "correct": 5131,
+    "naive": null,
+    "tol": 0
+   },
+   "fdic_2020_q3_rows": {
+    "context": "2020 Q3 FDIC rows",
+    "correct": 5098,
+    "naive": null,
+    "tol": 0
+   },
+   "fdic_2021_q4_rows": {
+    "context": "2021 Q4 FDIC rows",
+    "correct": 4904,
+    "naive": null,
+    "tol": 0
+   },
+   "fdic_quarter_rows_total": {
+    "context": "FDIC snapshot rows",
+    "correct": 61786,
+    "naive": null,
+    "tol": 0
+   },
+   "pre_2020_regime_rows": {
+    "context": "pre-2020 FDIC rows",
+    "correct": 21366,
+    "naive": null,
+    "tol": 0
+   },
+   "publication_date_100_threshold_rows": {
+    "context": "publication-date FDIC rows",
+    "correct": 30107,
+    "naive": 35402,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

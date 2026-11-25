@@ -1,0 +1,93 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_r1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Alabama close restricts fact_eia923_fuel_consumption to plant 3 and January 2018, matching Plant State and both report_year and year before counting or summing.",
+   "fails_when": "Fails when a plant-history total or an annual population is substituted for the January records, or the state and vintage constraints are absent."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A period string in either Alabama heat column is identified before numeric coercion, so an unreadable observation remains in source coverage without becoming measured heat.",
+   "fails_when": "Fails when coalescing a failed heat parse to zero erases the exception count or a numeric-only filter removes the observation from source_rows."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Alabama fuel subtotals accumulate total_fuel_consumption_mmbtu across prime_mover_code records sharing an energy_source_code instead of selecting a representative equipment row.",
+   "fails_when": "Fails when DISTINCT ON a fuel, a maximum per fuel, or the first equipment record replaces the sum across prime movers."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The controller's non-electric residual reconciles the January total-fuel MMBtu to the electricity-use MMBtu in the same submitted heat balance.",
+   "fails_when": "Fails when the reported residual uses physical fuel quantities or cannot be reconciled as the difference between the submitted heat totals."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "January fuel ranking is performed on unrounded summed heat with ascending energy_source_code resolving ties, and the leading three eligible groups are retained even when a group's numeric sum is zero.",
+   "fails_when": "Fails when sorting uses rounded shares or source names alone, ties depend on source order, or a positive-heat filter shortens the requested mix."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The Alabama shares reconcile each displayed fuel's heat to the complete plant-month total before the fractions are rounded to six decimals.",
+   "fails_when": "Fails when the denominator is national January heat, a count of source records, or only the heat shown in the leading-fuel display."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The close distinguishes EIA-923 gas quantities in Mcf from coal quantities in tons and uses their MMBtu measures for the combined fuel balance.",
+   "fails_when": "Fails when fuel_consumed_units is added across gas and coal and labeled as a common heat quantity."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The saved Alabama reconciliation exposes state, plant, year and month as inputs to the same calculation that produces the heat balance and fuel shares.",
+   "fails_when": "Fails when the commands show only fixed January SQL or a saved answer, with no callable or bindable plant-month calculation."
+  }
+ ]
+}

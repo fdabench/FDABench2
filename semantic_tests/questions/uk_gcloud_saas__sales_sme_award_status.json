@@ -1,0 +1,72 @@
+{
+ "case": "uk_gcloud_saas__sales_sme_award_status",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across pre-2019 G-Cloud sales in the Central Government sector, how many customers with at least £1,000,000 in total evidenced spend had an SME share of sales value of 50% or higher?",
+   "gold": "WITH cust_stats AS (\n    SELECT customer_name,\n           SUM(evidenced_spend) AS total_spend,\n           SUM(CASE WHEN sme_status_at_time IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') THEN evidenced_spend ELSE 0 END) / SUM(evidenced_spend) AS sme_share\n    FROM fact_gcloud_sales_pre2019\n    WHERE sector = 'Central Government'\n    GROUP BY customer_name\n    HAVING SUM(evidenced_spend) >= 1000000\n)\nSELECT COUNT(*)\nFROM cust_stats\nWHERE sme_share >= 0.5",
+   "gold_base": 68.0,
+   "naive": "WITH cust_stats AS (\n    SELECT customer_name,\n           SUM(evidenced_spend) AS total_spend,\n           SUM(CASE WHEN current_sme_status IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') THEN evidenced_spend ELSE 0 END) / SUM(evidenced_spend) AS sme_share\n    FROM fact_gcloud_sales_pre2019\n    WHERE sector = 'Central Government'\n    GROUP BY customer_name\n    HAVING SUM(evidenced_spend) >= 1000000\n)\nSELECT COUNT(*)\nFROM cust_stats\nWHERE sme_share >= 0.5",
+   "naive_reason": "The analyst uses `current_sme_status` (the supplier's current register status) instead of `sme_status_at_time` (the supplier's SME status at the time of the award) when computing SME sales value.",
+   "naive_base": 59.0,
+   "heldout": {
+    "description": "Additional pre-2019 Central Government G-Cloud sales records arrive for Historic England with a supplier that was a Medium enterprise at the time of award but has since grown into a Large enterprise, bringing Historic England above £1,000,000 in total evidenced spend.",
+    "sql": [
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE (200000.0 AS evidenced_spend, 'Large' AS current_sme_status, 'Medium' AS sme_status_at_time) FROM fact_gcloud_sales_pre2019 WHERE customer_name = 'Historic England' LIMIT 1"
+    ]
+   },
+   "gold_held": 69.0,
+   "naive_held": 59.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the Central Government sector of pre-2019 G-Cloud sales, by how many percentage points did the SME share of sales value change from G-Cloud 4 to G-Cloud 9 (expressed as G-Cloud 4 percentage minus G-Cloud 9 percentage)?",
+   "gold": "SELECT \n    100.0 * SUM(CASE WHEN sme_status_at_time IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') AND framework = 'g-cloud-4' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN framework = 'g-cloud-4' THEN evidenced_spend ELSE 0 END)\n    - 100.0 * SUM(CASE WHEN sme_status_at_time IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') AND framework = 'g-cloud-9' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN framework = 'g-cloud-9' THEN evidenced_spend ELSE 0 END) AS pct_point_diff\nFROM fact_gcloud_sales_pre2019\nWHERE sector = 'Central Government'",
+   "gold_base": 17.994807669165354,
+   "naive": "SELECT \n    100.0 * SUM(CASE WHEN current_sme_status IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') AND framework = 'g-cloud-4' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN framework = 'g-cloud-4' THEN evidenced_spend ELSE 0 END)\n    - 100.0 * SUM(CASE WHEN current_sme_status IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') AND framework = 'g-cloud-9' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN framework = 'g-cloud-9' THEN evidenced_spend ELSE 0 END) AS pct_point_diff\nFROM fact_gcloud_sales_pre2019\nWHERE sector = 'Central Government'",
+   "naive_reason": "The analyst computes SME sales value using `current_sme_status` rather than `sme_status_at_time`, undercounting historical SME spend on earlier frameworks where suppliers later outgrew SME status.",
+   "naive_base": 13.545959182475748,
+   "heldout": {
+    "description": "Late-reported G-Cloud 4 sales in Central Government are loaded for a supplier that was Small at the time of the award but is currently classified as Large.",
+    "sql": [
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE (500000.0 AS evidenced_spend, 'Large' AS current_sme_status, 'Small' AS sme_status_at_time) FROM fact_gcloud_sales_pre2019 WHERE sector = 'Central Government' AND framework = 'g-cloud-4' LIMIT 1"
+    ]
+   },
+   "gold_held": 18.07617512157288,
+   "naive_held": 13.462472589598178
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For G-Cloud 10 in the pre-2019 sales records, what is the difference in percentage points between the SME share of sales value in Cloud Software and the SME share of sales value in Cloud Hosting (Cloud Software percentage minus Cloud Hosting percentage)?",
+   "gold": "SELECT \n    100.0 * SUM(CASE WHEN sme_status_at_time IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') AND lot_description = 'Cloud Software' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN lot_description = 'Cloud Software' THEN evidenced_spend ELSE 0 END)\n    - 100.0 * SUM(CASE WHEN sme_status_at_time IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') AND lot_description = 'Cloud Hosting' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN lot_description = 'Cloud Hosting' THEN evidenced_spend ELSE 0 END) AS pct_point_diff\nFROM fact_gcloud_sales_pre2019\nWHERE framework = 'g-cloud-10'",
+   "gold_base": 31.281337390094166,
+   "naive": "SELECT \n    100.0 * SUM(CASE WHEN current_sme_status IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') AND lot_description = 'Cloud Software' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN lot_description = 'Cloud Software' THEN evidenced_spend ELSE 0 END)\n    - 100.0 * SUM(CASE WHEN current_sme_status IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)') AND lot_description = 'Cloud Hosting' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN lot_description = 'Cloud Hosting' THEN evidenced_spend ELSE 0 END) AS pct_point_diff\nFROM fact_gcloud_sales_pre2019\nWHERE framework = 'g-cloud-10'",
+   "naive_reason": "The analyst filters on `current_sme_status` instead of `sme_status_at_time`; in the current snapshot of G-Cloud 10, no supplier has changed SME status since award, so both columns happen to match until later register updates or late filings arrive.",
+   "naive_base": 31.281337390094166,
+   "heldout": {
+    "description": "Late G-Cloud 10 Cloud Software sales records are added for suppliers that were Medium at the time of award but have since been reclassified as Large in the current register.",
+    "sql": [
+     "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE (850000.0 AS evidenced_spend, 'Large' AS current_sme_status, 'Medium' AS sme_status_at_time) FROM fact_gcloud_sales_pre2019 WHERE framework = 'g-cloud-10' AND lot_description = 'Cloud Software' LIMIT 2"
+    ]
+   },
+   "gold_held": 33.30065709896575,
+   "naive_held": 28.61432450145849
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the pre-2019 G-Cloud sales data, what percentage of total evidenced spend under G-Cloud 6 was awarded to suppliers whose current register status is Large, compared to G-Cloud 7 (expressed as G-Cloud 6 percentage minus G-Cloud 7 percentage)?",
+   "gold": "SELECT \n    100.0 * SUM(CASE WHEN current_sme_status = 'Large' AND framework = 'g-cloud-6' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN framework = 'g-cloud-6' THEN evidenced_spend ELSE 0 END)\n    - 100.0 * SUM(CASE WHEN current_sme_status = 'Large' AND framework = 'g-cloud-7' THEN evidenced_spend ELSE 0 END) / SUM(CASE WHEN framework = 'g-cloud-7' THEN evidenced_spend ELSE 0 END) AS pct_point_diff\nFROM fact_gcloud_sales_pre2019",
+   "gold_base": 3.284703418622186,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

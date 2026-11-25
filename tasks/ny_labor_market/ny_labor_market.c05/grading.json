@@ -1,0 +1,118 @@
+{
+ "det": [
+  {
+   "id": "total_wages",
+   "check": "numeric_tolerance",
+   "field": "total_wages",
+   "expected": 258671817977,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "taxable_wages",
+   "check": "numeric_tolerance",
+   "field": "taxable_wages",
+   "expected": 68104399880,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "taxable_share_pct",
+   "check": "numeric_tolerance",
+   "field": "taxable_share_pct",
+   "expected": 26.3285,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "id": "wage_scope",
+   "check": "field_equals",
+   "field": "wage_scope",
+   "expected": "Broader compensation measure",
+   "critical": true
+  },
+  {
+   "id": "qcew_establishments",
+   "check": "numeric_tolerance",
+   "field": "qcew_establishments",
+   "expected": 702183,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "average_weekly_wage",
+   "check": "numeric_tolerance",
+   "field": "average_weekly_wage",
+   "expected": 2083,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.c05.taxable_as_total",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "total_wages",
+    "value": 68104399880,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.c05.inverted_share",
+   "kind": "naive",
+   "tag": "wrong_denominator",
+   "detect": {
+    "field": "taxable_share_pct",
+    "value": 379.8166,
+    "atol": 0.0001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.c05.establishments_naive",
+   "kind": "naive",
+   "tag": "wrong_reconciliation",
+   "detect": {
+    "field": "qcew_establishments",
+    "value": 124182342,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "average_weekly_wage": 2083,
+   "qcew_establishments": 702183,
+   "taxable_share_pct": 26.3285,
+   "taxable_wages": 68104399880,
+   "total_wages": 258671817977,
+   "wage_scope": "Broader compensation measure"
+  },
+  "fingerprints": {
+   "establishments": {
+    "context": "establishments",
+    "correct": 702183,
+    "naive": 124182342,
+    "tol": 0
+   },
+   "taxable_share_pct": {
+    "context": "percent",
+    "correct": 26.3285,
+    "naive": 379.8166,
+    "tol": 0.0001
+   },
+   "total_wages_usd": {
+    "context": "US dollars",
+    "correct": 258671817977,
+    "naive": 68104399880,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "card_id": "terminal_search_ad_recommendation__esci_small_version",
+ "space": "terminal_search_ad_recommendation",
+ "key_cols": [
+  "product_locale",
+  "split"
+ ],
+ "metric": {
+  "name": "ESCI Task 1 judgement count by locale and split",
+  "description": "Number of query-product judgement rows (examples) that belong to the reduced ESCI Task 1 dataset, counted per product locale and per dataset split (e.g. train/test). Each value is the count of (query, product) judgement pairs eligible for the Task 1 query-product ranking benchmark in that locale and split; no other filter applies, so every surviving row is counted once.",
+  "unit": "count of judgement rows, returned as a DOUBLE",
+  "grain": [
+   {
+    "column": "product_locale",
+    "meaning": "Copied from the product_locale column of search_query_amazon_query_product after removing surrounding whitespace and lowercasing (lower(trim(product_locale))); one output row per distinct normalized locale value."
+   },
+   {
+    "column": "split",
+    "meaning": "Copied from the split column of search_query_amazon_query_product after removing surrounding whitespace and lowercasing (lower(trim(split))); one output row per distinct normalized split value (e.g. 'train', 'test')."
+   }
+  ],
+  "tables": [
+   "search_query_amazon_query_product"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Count only the reduced Task 1 subset: a row is included exactly when its small_version flag equals the literal value 1; rows with small_version = 0 or any other value are excluded. This matches the README definition of the Task 1 dataframe (df_task_1 = examples filtered to small_version == 1), so the metric counts the small/reduced dataset, not the full ESCI examples set. The reported value is COUNT(*) of the surviving rows in each (product_locale, split) group, cast to DOUBLE.",
+   "misreading": "An analyst unaware of this rule would group and count all rows of search_query_amazon_query_product (the full examples table) by locale and split, overcounting because non-Task-1 rows (small_version = 0) are included, or would apply a different filter such as small_version >= 1.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Normalize small_version before the comparison: strip surrounding whitespace and cast the value to an integer (TRY_CAST(trim(small_version) AS INTEGER)). If the trimmed value is blank, non-numeric, or NULL, the cast returns NULL, and because NULL never equals 1 the row is silently dropped instead of raising an error. Only rows whose trimmed value casts to the integer 1 survive.",
+   "misreading": "An analyst might treat small_version as already clean, comparing the raw string (e.g. ' 1' with padding) directly against '1' and losing padded rows, or assume it is an integer column and skip trimming/casting; they would also fail on blank or non-numeric values (error or wrong inclusion) rather than excluding those rows via the NULL-safe cast.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "small_version = 1",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "TRY_CAST(TRIM(small_version) AS INT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 3,
+  "tests_run": 3
+ }
+}

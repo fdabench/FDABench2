@@ -1,0 +1,150 @@
+{
+ "card_id": "eu_electricity_market__entsoe_physical_flow_average",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "country_from_iso2",
+  "country_to_iso2",
+  "year"
+ ],
+ "metric": {
+  "name": "Average netted hourly cross-border physical flow",
+  "description": "The arithmetic mean, over the hours of a calendar year that have data, of the signed netted physical electricity exchange on one border direction: the average MW that flowed from country_from_iso2 to country_to_iso2, with hours in which the border flowed in reverse netted against forward hours. Positive value = net export by country_from_iso2; negative value = the border net-flowed from country_to_iso2 back to country_from_iso2. Corresponds to ENTSO-E 'Average netted values (in MW)'.",
+  "unit": "MW (signed)",
+  "grain": [
+   {
+    "column": "country_from_iso2",
+    "meaning": "Upper-case ISO-2 code of the exporting (from) side of the border direction, copied verbatim from the source column country_from_iso2 in any of the ten stacked tables; no cleaning or mapping is applied."
+   },
+   {
+    "column": "country_to_iso2",
+    "meaning": "Upper-case ISO-2 code of the partner (to) country, copied verbatim from the source column country_to_iso2. This code — not the free-text partner_label_raw — is the partner key; rows with the aggregate destination code 'XX' are excluded upstream."
+   },
+   {
+    "column": "year",
+    "meaning": "Calendar year taken from the source column year, cast to INTEGER and never re-derived from ts_utc; it is grouped on and emitted as a VARCHAR string (e.g. '2023'). One output row per border direction and year."
+   }
+  ],
+  "tables": [
+   "energycharts_at_3",
+   "energycharts_be_3",
+   "energycharts_de_3",
+   "energycharts_es_3",
+   "energycharts_fr_3",
+   "energycharts_it_3",
+   "energycharts_nl_3",
+   "energycharts_no_3",
+   "energycharts_pl_3",
+   "energycharts_se_3"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The value is the plain arithmetic average of signed hourly net flows, in MW with no unit conversion (net_flow_mw is cast to DOUBLE and averaged as is). The sign is kept: positive means net flow from country_from_iso2 to country_to_iso2, negative means net flow in the reverse direction. No absolute value is taken, and the two directions of a physical border are never merged: each output row averages only its own direction, and hours in which the border reversed offset the forward hours inside that average.",
+   "misreading": "An analyst might average absolute values, or add the A-to-B and B-to-A rows together to get a 'gross flow' figure, overstating the exchange; or might treat a negative yearly value as a data error and drop or flip it.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Averaging runs in two stages over the union of all ten per-country tables with every row kept (no joins, no de-duplication, and no filter tying rows to 'their' table's country). Stage 1: for each combination of country_from_iso2, country_to_iso2, source year and hour — the hour being the raw ts_utc string 'YYYY-MM-DDTHH:00:00Z' used as-is, with no timezone conversion — every source row carrying that combination is collapsed into one hourly value by averaging them; the source repeats each hour and the same border-hour can arrive from several of the ten tables, and all copies are averaged together, none discarded (if two tables report the same border-hour with different values, they are averaged rather than preferring one source). Stage 2: the yearly value is the plain average of these per-hour values, so each hour of the border-direction counts exactly once no matter how many duplicate rows carried it.",
+   "misreading": "A re-implementation that averages all raw rows in one pass lets duplicated hours (e.g. a border reported by both of its countries' tables) count two or more times and skews the year whenever duplication varies across hours; picking one 'authoritative' row per hour instead of averaging the duplicates also changes the number.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The source publishes, per country, a pre-aggregated 'sum' row holding that country's total exchange across all its borders; it is not a single partner border and is excluded before any aggregation by two literal filters on the raw rows: country_to_iso2 must not equal 'XX' (the sum row carries the destination code 'XX') and partner_label_raw must not equal 'sum'. Because both filters are inequalities, rows where country_to_iso2 or partner_label_raw is NULL are dropped as well. partner_label_raw is used only for this filter and is never a grouping key.",
+   "misreading": "An analyst might keep the 'XX'/'sum' rows and emit a pseudo-partner such as 'XX' whose value is the country's whole border total — double-counting every individual border already present in the output — or might key the metric by the free-text partner_label_raw instead of country_to_iso2.",
+   "sites": [
+    "s3",
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Rows whose net_flow_mw is missing (NULL, checked on the raw column before the cast to DOUBLE) are dropped, not imputed. The yearly average therefore divides by the number of hours that actually have data for that border-direction — not by all 8760 (or 8784) hours of the year — so a partially covered year is averaged over its covered hours only.",
+   "misreading": "An analyst might fill missing hours with zero flow, or divide the sum of flows by the full year's hour count, dragging the average toward zero and understating flows on borders with data gaps.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "AVG(net_flow_mw)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT net_flow_mw IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m13"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "country_to_iso2 <> 'XX' /* 'sum' row is an all-border aggregate, not a partner b",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "partner_label_raw <> 'sum'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 0,
+  "tests_run": 0
+ }
+}

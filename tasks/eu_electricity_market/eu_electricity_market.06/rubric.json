@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The metric submission identifies the SQL implementation, returns GWh, and reports a passing result for every supplied validation case.",
+   "fails_when": "Fails when the implementation path, unit, or validation outcome does not match the requested metric contract."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Each requested geography, year, balance flow, and SIEC product is answered at its own annual logical-observation key.",
+   "fails_when": "Fails when the metric returns one hard-coded aggregate or drops one of those dimensions."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The SQL selects the row whose unit is GWH before returning value_terajoule for a requested key.",
+   "fails_when": "Fails when TJ, GWH, and KTOE rows are mixed or when the numeric column is treated as unit-normalized."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Geography, year, nrg_bal, and siec are bound as runtime parameters in the metric rather than fixed literals for one example.",
+   "fails_when": "Fails when any requested dimension is embedded as a constant that prevents another validation case."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The report explains that the Eurostat table repeats one logical observation across published units and therefore has more source rows than logical keys.",
+   "fails_when": "Fails when source-row multiplicity is interpreted as additional annual balance observations."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Validation compares both common-unit and guard cases through the same GWH row-selection rule.",
+   "fails_when": "Fails when validation uses mixed-unit totals or checks only the first country example."
+  }
+ ]
+}

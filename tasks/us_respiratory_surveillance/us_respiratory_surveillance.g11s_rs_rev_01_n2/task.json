@@ -1,0 +1,46 @@
+{
+ "task_id": "us_respiratory_surveillance.g11s_rs_rev_01_n2",
+ "title": "Prepare the influenza translation glossary",
+ "type": "audit",
+ "persona_context": "You support a U.S. clinic communications team preparing influenza materials.",
+ "question": "The translation coordinator is preparing the September 2024 influenza campaign glossary for the egg-based and cell or recombinant vaccine handouts. Could you assemble an alphabetized list of the distinct strain names across both formulations? She also needs the total number of glossary entries and the number and percentage devoted to influenza B to estimate specialist review work.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "glossary": {
+     "type": "list",
+     "desc": "Distinct strain identifiers across both formulations, alphabetized.",
+     "critical": false
+    },
+    "total_entries": {
+     "type": "number",
+     "desc": "Number of distinct strain entries in the glossary.",
+     "unit": "entries",
+     "rounding": "integer",
+     "critical": true
+    },
+    "b_entries": {
+     "type": "number",
+     "desc": "Number of influenza B entries in the glossary.",
+     "unit": "entries",
+     "rounding": "integer",
+     "critical": true
+    },
+    "b_entry_share_pct": {
+     "type": "number",
+     "desc": "Percentage of glossary entries devoted to influenza B.",
+     "unit": "percent",
+     "rounding": "two decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

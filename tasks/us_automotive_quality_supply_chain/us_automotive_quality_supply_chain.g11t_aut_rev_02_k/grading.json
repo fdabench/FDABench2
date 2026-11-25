@@ -1,0 +1,109 @@
+{
+ "det": [
+  {
+   "field": "menu_choices",
+   "check": "numeric_tolerance",
+   "expected": 71,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "parenthetical_choices",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "bracketed_choices",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "parenthetical_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 15.493,
+   "critical": false,
+   "atol": 0.0001,
+   "rtol": 0
+  },
+  {
+   "field": "rear_pair_label",
+   "check": "field_equals",
+   "expected": "Motorcycle - Three-Wheeled Motorcycle (2 Rear Wheels)",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11t_aut_rev_02_k.opposite_wording.parenthetical_choices",
+   "kind": "naive",
+   "tag": "effective_wording",
+   "field": "parenthetical_choices",
+   "naive": 10,
+   "detect": {
+    "field": "parenthetical_choices",
+    "value": 10,
+    "atol": 0.01
+   },
+   "description": "Menu copy as of 2025-11-20; the other rule applies the opposite side of the 2025-12-13 Body Class wording replacement."
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11t_aut_rev_02_k.opposite_wording.bracketed_choices",
+   "kind": "naive",
+   "tag": "effective_wording",
+   "field": "bracketed_choices",
+   "naive": 4,
+   "detect": {
+    "field": "bracketed_choices",
+    "value": 4,
+    "atol": 0.01
+   },
+   "description": "Menu copy as of 2025-11-20; the other rule applies the opposite side of the 2025-12-13 Body Class wording replacement."
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11t_aut_rev_02_k.opposite_wording.parenthetical_share_pct",
+   "kind": "naive",
+   "tag": "effective_wording",
+   "field": "parenthetical_share_pct",
+   "naive": 14.0845,
+   "detect": {
+    "field": "parenthetical_share_pct",
+    "value": 14.0845,
+    "atol": 0.0001
+   },
+   "description": "Menu copy as of 2025-11-20; the other rule applies the opposite side of the 2025-12-13 Body Class wording replacement."
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11t_aut_rev_02_k.opposite_wording.rear_pair_label",
+   "kind": "naive",
+   "tag": "effective_wording",
+   "field": "rear_pair_label",
+   "naive": "Motorcycle - Three-Wheeled Motorcycle [2 Rear Wheels]",
+   "detect": {
+    "field": "rear_pair_label",
+    "value": "Motorcycle - Three-Wheeled Motorcycle [2 Rear Wheels]",
+    "atol": 0
+   },
+   "description": "Menu copy as of 2025-11-20; the other rule applies the opposite side of the 2025-12-13 Body Class wording replacement."
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "bracketed_choices": 3,
+   "menu_choices": 71,
+   "parenthetical_choices": 11,
+   "parenthetical_share_pct": 15.493,
+   "rear_pair_label": "Motorcycle - Three-Wheeled Motorcycle (2 Rear Wheels)"
+  }
+ }
+}

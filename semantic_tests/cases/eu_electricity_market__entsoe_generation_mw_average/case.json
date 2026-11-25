@@ -1,0 +1,22 @@
+{
+ "case_id": "eu_electricity_market__entsoe_generation_mw_average",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.entsoe_generation_mw_average",
+ "rule": "Actual generation for a period is the average of the available instantaneous net-output values per logical market time unit, reported as power in MW, never a sum of hourly MW values.",
+ "quote": "The actual generation shall be computed as the average of all",
+ "doc_path": "output/documents/methodology/eu_data_methodology/raw/entsoe_mop_ref2_ddd_v3r4.pdf",
+ "doc_url": "https://eepublicdownloads.entsoe.eu/clean-documents/Transparency/MoP_Ref2_DDD_v3r4.pdf",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "energycharts_de"
+ ],
+ "key_cols": [
+  "year",
+  "production_type_code"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The ENTSO-E manual defines actual generation as an average of instantaneous MW values; the table stores hourly MW with physical duplicate copies, so an analyst asked for 'generation' can easily SUM rows and get a meaningless total, or skip dedup/NULL handling."
+ },
+ "definition": "ENTSO-E actual generation for a market time unit is the average of available instantaneous net-output values and remains a power value in MW."
+}

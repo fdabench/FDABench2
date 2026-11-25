@@ -1,0 +1,6 @@
+{
+ "description": "Delayed October 2025 LAUS estimates (missed in the shutdown, stored as X/NULL) are backfilled for twelve upstate counties as new preliminary rows, carried from September 2025 levels.",
+ "sql": [
+  "INSERT INTO fact_laus_monthly_ny SELECT * REPLACE ('M10' AS period, '2025-10' AS report_month, 'P' AS footnote_codes) FROM fact_laus_monthly_ny WHERE report_month = '2025-09' AND value IS NOT NULL AND substr(trim(series_id), 6, 5) IN ('36001','36003','36007','36009','36011','36013','36015','36017','36019','36021','36023','36025')"
+ ]
+}

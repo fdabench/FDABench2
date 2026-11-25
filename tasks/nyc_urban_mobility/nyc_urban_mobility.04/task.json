@@ -1,0 +1,49 @@
+{
+ "task_id": "nyc_urban_mobility.04",
+ "title": "Build a coverage-safe zone bridge",
+ "type": "prepare",
+ "question": "The mobility team is handing a taxi-zone weather lookup to its reporting pipeline. Build it from the zone dimension and bridge reference, retain the supplied distance and coverage status, and return the CSV.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/zone_weather_bridge.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "schema": {
+     "type": "list",
+     "desc": "Describe the returned lookup's column structure and data types in the order used by the reporting pipeline."
+    },
+    "row_count": {
+     "type": "number",
+     "desc": "Number of taxi-zone keys represented in the artifact.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "coverage_exception_count": {
+     "type": "number",
+     "desc": "Number of zone rows in the coverage exception category.",
+     "unit": "zones",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 27,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 20,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 20
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

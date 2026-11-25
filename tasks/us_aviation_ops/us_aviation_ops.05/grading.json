@@ -1,0 +1,105 @@
+{
+ "det": [
+  {
+   "field": "value_category_status",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "blank_values_remain_missing",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "numeric_values_usable",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "nonstandard_rows_retained",
+   "check": "numeric_tolerance",
+   "expected": 877,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "blank_rows_preserved",
+   "check": "numeric_tolerance",
+   "expected": 10118,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "regression_status",
+   "check": "field_equals",
+   "expected": "pass",
+   "critical": true
+  },
+  {
+   "check": "exec_suite",
+   "entry": "submission/weather_visibility_patch.sql",
+   "kind": "sql_views",
+   "suite": "reference/suite.json",
+   "cases": 4,
+   "min_pass": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.direct_cast_qualifiers",
+   "ku_id": "us_aviation_ops.weather_visibility_qualifiers",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "value_category_status",
+    "value": false,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.blank_to_zero",
+   "ku_id": "us_aviation_ops.weather_visibility_qualifiers",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "blank_values_remain_missing",
+    "value": false,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "value_category_status": true,
+   "blank_values_remain_missing": true,
+   "numeric_values_usable": true,
+   "nonstandard_rows_retained": 877,
+   "blank_rows_preserved": 10118,
+   "regression_status": "pass"
+  },
+  "cross_check": "agree:independent source reconciliation",
+  "fingerprints": {
+   "nonstandard_rows_retained": {
+    "correct": 877,
+    "naive": 0,
+    "tol": 0,
+    "context": "qualifier preservation"
+   },
+   "blank_rows_preserved": {
+    "correct": 10118,
+    "naive": 0,
+    "tol": 0,
+    "context": "blank preservation"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

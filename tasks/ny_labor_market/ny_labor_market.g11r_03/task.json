@@ -1,0 +1,73 @@
+{
+ "task_id": "ny_labor_market.g11r_03",
+ "title": "Employment timing for the 2021 Q3 statewide briefing",
+ "type": "analyze",
+ "persona_context": "You are the labor-market analytics lead preparing a comparable QCEW employment figure for a statewide briefing.",
+ "question": "The Labor Market Analytics team needs a quarter-opening employment figure for its statewide 2021 Q3 briefing. Using the NYS quarterly employment release for total industry and total private and government coverage, report employment and identify the reference month. Put that figure in context with the lowest and highest monthly employment observed during the quarter, and explain the pay-period coverage in a short note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "quarterly_employment": {
+     "type": "number",
+     "desc": "Covered employment for the quarter-opening statewide briefing.",
+     "unit": "workers",
+     "rounding": "integer",
+     "critical": true
+    },
+    "timing_reference": {
+     "type": "string",
+     "desc": "Reference month for the employment figure; explain its pay-period coverage in the accompanying note.",
+     "critical": true,
+     "allowed_values": [
+      "January pay period",
+      "February pay period",
+      "March pay period",
+      "April pay period",
+      "May pay period",
+      "June pay period",
+      "July pay period",
+      "August pay period",
+      "September pay period",
+      "October pay period",
+      "November pay period",
+      "December pay period"
+     ]
+    },
+    "lowest_monthly_employment": {
+     "type": "number",
+     "desc": "Lowest monthly covered employment observed during the quarter.",
+     "unit": "workers",
+     "rounding": "integer",
+     "critical": false
+    },
+    "highest_monthly_employment": {
+     "type": "number",
+     "desc": "Highest monthly covered employment observed during the quarter.",
+     "unit": "workers",
+     "rounding": "integer",
+     "critical": false
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 38,
+   "basis": "Inherited from source routine; this slice has not been cold-calibrated."
+  },
+  "efficiency": {
+   "max_tool_calls": 25,
+   "basis": "Inherited from source routine; this slice has not been cold-calibrated."
+  },
+  "capped": {
+   "max_tool_calls": 25
+  }
+ }
+}

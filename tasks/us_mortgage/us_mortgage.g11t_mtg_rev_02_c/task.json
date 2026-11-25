@@ -1,0 +1,47 @@
+{
+ "task_id": "us_mortgage.g11t_mtg_rev_02_c",
+ "title": "Treasury benchmark authorization review",
+ "type": "analyze",
+ "persona_context": "You support mortgage warehouse funding and treasury reporting.",
+ "question": "For the October 10, 2024 mortgage treasury sign-off, confirm from the Fed's operative instructions when our funding benchmark took effect. Price a $12,000,000 warehouse draw for 30 days at the federal funds target-range midpoint plus 125 basis points, with simple interest on a 360-day basis and an $80,000 interest budget. What benchmark and all-in annual rate support the quote, what interest should we book, and what budget remains?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "benchmark_pct": {
+     "type": "number",
+     "desc": "Annual benchmark supporting the warehouse quote, expressed as a percentage.",
+     "unit": "percent",
+     "critical": true
+    },
+    "all_in_pct": {
+     "type": "number",
+     "desc": "Annual funding rate payable on the draw, expressed as a percentage.",
+     "unit": "percent",
+     "critical": false
+    },
+    "interest_usd": {
+     "type": "number",
+     "desc": "Interest to allow for the draw, rounded to the nearest cent.",
+     "unit": "USD",
+     "critical": true
+    },
+    "budget_remaining_usd": {
+     "type": "number",
+     "desc": "Interest budget left after funding the draw, rounded to the nearest cent.",
+     "unit": "USD",
+     "critical": false
+    },
+    "directive_effective_date": {
+     "type": "string",
+     "desc": "Date on which the operative funding benchmark took effect, written as YYYY-MM-DD.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

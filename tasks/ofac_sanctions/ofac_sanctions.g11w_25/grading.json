@@ -1,0 +1,100 @@
+{
+ "det": [
+  {
+   "field": "annual_penalties",
+   "check": "field_equals",
+   "expected": 1541380594.08,
+   "critical": true
+  },
+  {
+   "field": "largest_quarter",
+   "check": "field_equals",
+   "expected": 4,
+   "critical": true
+  },
+  {
+   "field": "largest_quarter_share",
+   "check": "field_equals",
+   "expected": 63.2251,
+   "critical": false
+  },
+  {
+   "field": "quarterly_penalties",
+   "check": "field_equals",
+   "expected": [
+    30404730.32,
+    526124573.86,
+    10311298.9,
+    974539991.0
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11w_25.annual_penalties",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "annual_penalties",
+    "value": 1536275664.08,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11w_25.quarterly_penalties",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "quarterly_penalties",
+    "value": [
+     30404730.32,
+     522693673.86,
+     10311298.9,
+     972865961.0
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "annual_penalties": 1541380594.08,
+   "largest_quarter": 4,
+   "largest_quarter_share": 63.2251,
+   "quarterly_penalties": [
+    30404730.32,
+    526124573.86,
+    10311298.9,
+    974539991.0
+   ]
+  },
+  "fingerprints": {
+   "annual_penalties": {
+    "correct": 1541380594.08,
+    "naive": 1536275664.08,
+    "tol": 0.01
+   },
+   "quarterly_penalties": {
+    "correct": [
+     30404730.32,
+     526124573.86,
+     10311298.9,
+     974539991.0
+    ],
+    "naive": [
+     30404730.32,
+     522693673.86,
+     10311298.9,
+     972865961.0
+    ],
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "description": "Mixed 2023 amendment batch: 8 tire (23T) and 4 child-restraint (23C) rows plus 6 vehicle (23V) rows cloned from existing campaigns; only the 6 vehicle rows enter the certified scope.",
+ "sql": [
+  "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_h3' || substr(recall_row_id, 7) AS recall_row_id) FROM fact_recall_campaign WHERE recall_type = '23T' ORDER BY recall_row_id LIMIT 8",
+  "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_h3' || substr(recall_row_id, 7) AS recall_row_id) FROM fact_recall_campaign WHERE recall_type = '23C' ORDER BY recall_row_id LIMIT 4",
+  "INSERT INTO fact_recall_campaign SELECT * REPLACE ('recall_h3' || substr(recall_row_id, 7) AS recall_row_id) FROM fact_recall_campaign WHERE recall_type = '23V' ORDER BY recall_row_id DESC LIMIT 6"
+ ]
+}

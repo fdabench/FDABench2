@@ -1,0 +1,75 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t1",
+ "items": [
+  {
+   "id": "result_free_scored_title_count",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the requested free scored title count computed from the source records.",
+   "fails_when": "The requested value is missing or outside tolerance."
+  },
+  {
+   "id": "result_free_score_coverage_pct",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the requested free score coverage pct computed from the source records.",
+   "fails_when": "The requested value is missing or outside tolerance."
+  },
+  {
+   "id": "result_free_average_available_score",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the requested free average available score computed from the source records.",
+   "fails_when": "The requested value is missing or outside tolerance."
+  },
+  {
+   "id": "result_free_below_80_count",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the requested free to play titles below the score threshold computed from source records.",
+   "fails_when": "The requested value is missing or outside tolerance."
+  },
+  {
+   "id": "process_source",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Uses the relevant catalog records for the requested business population.",
+   "fails_when": "The workflow uses a different population or unsupported records."
+  },
+  {
+   "id": "process_k",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Handles unavailable critic scores according to their stored row value when aggregating.",
+   "fails_when": "The workflow ignores unavailable score values."
+  },
+  {
+   "id": "foundation_units",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports counts, percentages, and points with clear business units.",
+   "fails_when": "Units or measure meanings are unclear."
+  }
+ ]
+}

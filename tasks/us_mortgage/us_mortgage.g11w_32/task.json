@@ -1,0 +1,42 @@
+{
+ "task_id": "us_mortgage.g11w_32",
+ "title": "Community poverty planning baseline",
+ "type": "analyze",
+ "persona_context": "You support Community Investment Planning.",
+ "question": "Community Investment Planning needs a population baseline from the available tract community profiles before allocating outreach resources. Summarize the resident population and the poverty burden across the covered tracts, with a short reconciliation explaining how the poverty percentage relates to the people assessed.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "community_population": {
+     "type": "number",
+     "desc": "Total residents represented by the covered community tracts.",
+     "unit": "people",
+     "rounding": "integer"
+    },
+    "poverty_population": {
+     "type": "number",
+     "desc": "Residents below the poverty threshold across the covered tracts.",
+     "unit": "people",
+     "rounding": "integer"
+    },
+    "poverty_universe": {
+     "type": "number",
+     "desc": "Residents included in the poverty assessment across the covered tracts.",
+     "unit": "people",
+     "rounding": "integer"
+    },
+    "poverty_rate_pct": {
+     "type": "number",
+     "desc": "Residents below poverty as a percentage of residents assessed.",
+     "unit": "percent",
+     "rounding": "two decimals"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_09",
+ "title": "NASS missing-value review 09",
+ "type": "query",
+ "persona_context": "Agricultural commodities analytics desk request.",
+ "question": "The grain procurement desk wants to understand wheat price momentum in Idaho and Montana during January through June 2023. Compare consecutive months within each published wheat price series and summarize the dollar-per-bushel movements by state and overall. Include the frequency of increases and the coverage of usable comparisons so buyers can judge how much evidence supports the trend.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "matched_pairs": {
+     "type": "integer",
+     "desc": "Number of usable consecutive-month price comparisons across the two states."
+    },
+    "unpriced_pairs": {
+     "type": "integer",
+     "desc": "Number of consecutive-month comparisons for which a price movement cannot be established."
+    },
+    "mean_change": {
+     "type": "number",
+     "desc": "Equally weighted average of the usable later-month minus earlier-month price changes, in dollars per bushel.",
+     "rounding": "6 decimal places"
+    },
+    "rising_pairs": {
+     "type": "integer",
+     "desc": "Number of usable comparisons with a strictly positive price change."
+    },
+    "state_changes": {
+     "type": "array",
+     "desc": "Price momentum for each state, ordered by state name.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "state": {
+        "type": "string",
+        "desc": "State covered by the momentum estimate."
+       },
+       "matched_pairs": {
+        "type": "integer",
+        "desc": "Number of usable consecutive-month comparisons in this state."
+       },
+       "mean_change": {
+        "type": "number",
+        "desc": "Average later-month minus earlier-month movement in dollars per bushel.",
+        "rounding": "6 decimal places"
+       },
+       "rising_pairs": {
+        "type": "integer",
+        "desc": "Number of usable price increases in this state."
+       }
+      },
+      "required": [
+       "state",
+       "matched_pairs",
+       "mean_change",
+       "rising_pairs"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

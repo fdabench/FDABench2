@@ -1,0 +1,36 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "avg_disposition_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "field": "dispositions_reviewed",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "planning_band",
+   "check": "field_equals",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "field": "total_assessments_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1.0
+ }
+}

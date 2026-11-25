@@ -1,0 +1,48 @@
+{
+ "task_id": "ofac_sanctions.g11f_ofc_r2s_01_t2",
+ "title": "Assess enforcement publishing seasonality",
+ "type": "query",
+ "persona_context": "You support sanctions research and operational planning.",
+ "question": "The scheduling lead needs a seasonality snapshot for enforcement publications in 2025. What was the median monthly volume, what percentage of months had at most one bulletin, and how many bulletins appeared in the busiest month? Also give the gap between that peak and the median.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "median_monthly": {
+     "type": "number",
+     "desc": "Median publication volume per month.",
+     "unit": "bulletins",
+     "tolerance": 1e-06,
+     "rounding": "six decimal places",
+     "critical": true
+    },
+    "low_activity_share_pct": {
+     "type": "number",
+     "desc": "Percentage of months with at most one bulletin.",
+     "unit": "percent",
+     "tolerance": 1e-06,
+     "rounding": "six decimal places",
+     "critical": true
+    },
+    "peak_monthly": {
+     "type": "number",
+     "desc": "Publication volume in the busiest month.",
+     "unit": "bulletins",
+     "tolerance": 0,
+     "rounding": "integer"
+    },
+    "peak_to_median_gap": {
+     "type": "number",
+     "desc": "Difference between peak and median monthly volume.",
+     "unit": "bulletins",
+     "tolerance": 1e-06,
+     "rounding": "six decimal places"
+    }
+   }
+  }
+ }
+}

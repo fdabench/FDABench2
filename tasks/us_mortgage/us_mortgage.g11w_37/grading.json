@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "id": "action_records",
+   "field": "action_records",
+   "check": "numeric_tolerance",
+   "expected": 319,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "date_span_days",
+   "field": "date_span_days",
+   "check": "numeric_tolerance",
+   "expected": 3864,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "dated_years",
+   "field": "dated_years",
+   "check": "numeric_tolerance",
+   "expected": 11,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "median_action_year",
+   "field": "median_action_year",
+   "check": "numeric_tolerance",
+   "expected": 2019,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "peak_action_year",
+   "field": "peak_action_year",
+   "check": "field_equals",
+   "expected": "2015",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_37.trap.naive_1",
+   "kind": "naive",
+   "tag": "action_records",
+   "detect": {
+    "field": "action_records",
+    "value": 3346,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_37.trap.naive_2",
+   "kind": "naive",
+   "tag": "date_span",
+   "detect": {
+    "field": "action_records",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "action_records": 319,
+   "date_span_days": 3864,
+   "dated_years": 11,
+   "median_action_year": 2019,
+   "peak_action_year": "2015"
+  },
+  "fingerprints": {
+   "action_records": {
+    "context": "enforcement actions",
+    "correct": 319,
+    "naive": 3346,
+    "tol": 0
+   },
+   "date_span": {
+    "context": "elapsed days",
+    "correct": 3864,
+    "naive": 0,
+    "tol": 0
+   },
+   "year_coverage": {
+    "context": "calendar years",
+    "correct": 11,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

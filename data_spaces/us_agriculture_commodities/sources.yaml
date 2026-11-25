@@ -1,0 +1,766 @@
+scenario_id: us_agriculture_commodities
+sources:
+
+  - id: nass_crop_progress_weekly
+    name: USDA NASS Crop Progress & Condition (weekly)
+    layer: crop_progress
+    official_url: https://usda.library.cornell.edu/concern/publications/8336h188j
+    description: >
+      Weekly state-level percent-by-condition ratings (Very Poor / Poor /
+      Fair / Good / Excellent) and percent-by-stage progress (planted /
+      emerged / silking / dough / dent / mature / harvested) for ~18 row
+      crops. Released Mondays 4 PM ET during the growing season (roughly
+      April through November). Backed by NASS Quick Stats API for
+      machine-readable access; PDF/text bulletins are the primary
+      published artifact.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: weekly
+    refresh_strategy: replace_window
+    priority: critical
+    time_scope:
+      start: "2022-W14"
+      end: "2026-W17"
+      last_extracted: 2026-05-04T03:38:03+00:00
+    entities: [commodity, state, time]
+    join_keys: [commodity_code, state_fips, week_ending]
+    join_strength: strong
+    supports_tables:
+      - fact_crop_progress_weekly
+      - fact_crop_condition_weekly
+    outputs:
+      - output/datasets/crop_progress/raw/nass_quickstats/
+      - output/datasets/crop_progress/tables/
+    script: scripts/nass_crop_progress.py
+    implementation_status: implemented
+    notes:
+      - >
+        NASS Quick Stats API endpoint: https://quickstats.nass.usda.gov/api/
+        Free API key required (request via the Quick Stats UI; no rate-
+        limit gymnastics in practice). Bootstrap query parameters:
+        source_desc=SURVEY, sector_desc=CROPS, group_desc=FIELD CROPS,
+        statisticcat_desc IN (PROGRESS, CONDITION),
+        agg_level_desc=STATE, year >= 2022.
+      - >
+        Crop Progress publishes only April–November per crop; out-of-
+        season weeks are absent (not zero). Manifest must record this
+        as expected_slice_count = 30 weeks/yr × 4.x years, NOT 52.
+
+    companion_docs:
+      - { url: "https://www.nass.usda.gov/Publications/National_Crop_Progress/Terms_and_Definitions/index.php", kind: schema }
+      - { url: "https://www.nass.usda.gov/Surveys/Guide_to_NASS_Surveys/Crop_Progress_and_Condition/index.php", kind: schema }
+      - { url: "https://www.nass.usda.gov/Publications/National_Crop_Progress/index.php", kind: domain }
+      - { url: "https://quickstats.nass.usda.gov/src/glossary.pdf", kind: schema }
+  - id: nass_quickstats_annual
+    name: USDA NASS Quick Stats — annual production / yield / acreage / prices (curated commodities)
+    layer: production
+    official_url: https://quickstats.nass.usda.gov/
+    description: >
+      Annual national / state / county records for the curated commodity
+      set (corn, soybeans, wheat by class, upland cotton, rice, sorghum,
+      cattle, hogs, milk). Includes production, yield, planted / harvested
+      acres, prices received, and stocks. Suppression flags preserved.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: replace_window
+    priority: critical
+    time_scope:
+      start: "2022"
+      end: "2025"
+      last_extracted: 2026-05-04T03:38:03+00:00
+    entities: [commodity, county, state, time]
+    join_keys: [commodity_code, geo_fips, geo_level, year]
+    join_strength: strong
+    supports_tables:
+      - fact_nass_annual_production
+      - fact_nass_annual_prices
+      - dim_commodity
+    outputs:
+      - output/datasets/production/raw/nass_quickstats/
+      - output/datasets/production/tables/
+    script: scripts/nass_annual.py
+    implementation_status: implemented
+    notes:
+      - >
+        Pull is split per-commodity per-statistic to stay under the
+        NASS API ~50k row cap per query. Iterate (commodity_desc,
+        statisticcat_desc) tuples; concat downstream. Preserve
+        CV % and disclosure flag columns as raw strings.
+      - >
+        2022 Census of Agriculture (NASS, every 5 yrs; published 2024)
+        is captured here as a special vintage; Census records are
+        flagged with source_desc=CENSUS vs SURVEY for survey years.
+
+    companion_docs:
+      - { url: "https://quickstats.nass.usda.gov/src/glossary.pdf", kind: schema }
+      - { url: "https://quickstats.nass.usda.gov/api", kind: schema }
+      - { url: "https://www.nass.usda.gov/Education_and_Outreach/Understanding_Statistics/index.php", kind: domain }
+      - { url: "https://www.nass.usda.gov/Statistics_by_Subject/index.php?sector=ECONOMICS", kind: domain }
+  - id: wasde_monthly
+    name: USDA OCE World Agricultural Supply & Demand Estimates (WASDE)
+    layer: outlook
+    official_url: https://www.usda.gov/oce/commodity/wasde
+    description: >
+      Monthly forecast of US and global commodity balance sheets — area,
+      yield, production, supply, use, ending stocks, prices — for major
+      crops and livestock. Published mid-month (~10th). Distributed as
+      PDF bulletin + Excel workbook (WasdeAll.xlsx) with one sheet per
+      table. ~30 numbered tables covering crops + livestock + dairy.
+    acquisition_mode: structured_download
+    artifact_format: xlsx
+    cadence: monthly
+    refresh_strategy: replace_window
+    priority: critical
+    time_scope:
+      start: "2022-01"
+      end: "2026-04"
+      last_extracted: 2026-05-04T03:38:03+00:00
+    entities: [commodity, country, marketing_year, time]
+    join_keys: [commodity_code, marketing_year, release_date, line_item]
+    join_strength: strong
+    supports_tables:
+      - fact_wasde_balance_sheet
+      - dim_wasde_line_item
+    outputs:
+      - output/datasets/outlook/raw/wasde/
+      - output/datasets/outlook/tables/
+      - output/documents/outlook/wasde/
+    script: scripts/wasde.py
+    implementation_status: implemented
+    notes:
+      - >
+        Bulk download URL pattern (recent archive):
+        https://www.usda.gov/oce/commodity/wasde/wasde{MMYY}.pdf
+        and the Excel workbook at /wasde-all-{MMYY}.xlsx. URL format
+        changed late 2023 — bootstrap should resolve via the WASDE
+        Reports archive page rather than templating blindly.
+      - >
+        Each monthly release re-states the prior month's MY estimate
+        plus current MY plus next MY (during transition months).
+        Preserve `release_date` as a fact-table key — multiple rows
+        per (commodity, MY) is intentional.
+
+    companion_docs:
+      - { url: "https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report", kind: schema }
+      - { url: "https://www.usda.gov/oce/commodity/wasde", kind: domain }
+  - id: us_drought_monitor_weekly
+    name: US Drought Monitor — weekly county-level drought class
+    layer: drought
+    official_url: https://droughtmonitor.unl.edu/
+    description: >
+      Weekly classification of CONUS counties (and Alaska / Hawaii /
+      Puerto Rico) into D0–D4 drought-intensity classes plus None.
+      Published every Thursday morning, valid for the prior Tuesday's
+      conditions. Downloadable as CSV / Shapefile / GeoTIFF; we use the
+      CSV county-percent-area extract.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: weekly
+    refresh_strategy: replace_window
+    priority: high
+    time_scope:
+      start: "2022-W01"
+      end: "2026-W17"
+      last_extracted: 2026-05-04T03:38:03+00:00
+    entities: [county, state, time]
+    join_keys: [county_fips, week_ending]
+    join_strength: strong
+    supports_tables:
+      - fact_drought_weekly
+      - dim_county
+    outputs:
+      - output/datasets/drought/raw/usdm/
+      - output/datasets/drought/tables/
+    script: scripts/usdm.py
+    implementation_status: implemented
+    notes:
+      - >
+        Bulk CSV URL pattern:
+        https://droughtmonitor.unl.edu/DmData/DataDownload/ComprehensiveStatistics.aspx
+        with parameters area=county, type=current_percent_area,
+        startdate / enddate. Iterate weekly. Each row carries
+        D0_pct..D4_pct percent-of-county-area; preserve all classes.
+
+    companion_docs:
+      - { url: "https://droughtmonitor.unl.edu/About/AbouttheData/DroughtClassification.aspx", kind: schema }
+      - { url: "https://droughtmonitor.unl.edu/About/AbouttheData.aspx", kind: schema }
+      - { url: "https://droughtmonitor.unl.edu/About/AbouttheData/ChangestotheDataFlow.aspx", kind: notes }
+      - { url: "https://droughtmonitor.unl.edu/About/AbouttheUSDM.aspx", kind: domain }
+  - id: fas_psd_monthly
+    name: USDA FAS Production / Supply / Distribution (PSD Online)
+    layer: global_trade
+    official_url: https://apps.fas.usda.gov/psdonline/
+    description: >
+      Global monthly snapshots of country × commodity × marketing-year
+      attributes (Area Harvested, Production, Imports, Exports, Domestic
+      Consumption, Ending Stocks, etc.). Bulk CSV + JSON API with API
+      key. ~200 countries × curated commodity set.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: snapshot   # bulk dump psd_alldata_csv.zip captured as one slice
+    refresh_strategy: replace_window
+    priority: high
+    time_scope:
+      start: "2022-01"
+      end: "2026-04"
+      last_extracted: 2026-05-04T03:38:03+00:00
+    entities: [commodity, country, marketing_year, time]
+    join_keys: [psd_commodity_code, country_iso, marketing_year, attribute_id, release_date]
+    join_strength: strong
+    supports_tables:
+      - fact_psd_monthly
+      - dim_psd_attribute
+      - dim_country
+    outputs:
+      - output/datasets/global_trade/raw/fas_psd/
+      - output/datasets/global_trade/tables/
+    script: scripts/fas_psd.py
+    implementation_status: implemented
+    notes:
+      - >
+        API: https://api.fas.usda.gov/api/psd/ (free key from
+        https://apps.fas.usda.gov/OpenData/). Bulk archive ZIPs at
+        https://apps.fas.usda.gov/psdonline/downloads/ are the
+        preferred path — they contain the entire database snapshot
+        per release; one ZIP per release_date.
+      - >
+        psd_commodity_code is FAS-specific and does NOT match NASS
+        commodity codes; bridge_commodity_psd_nass maps them.
+
+    companion_docs:
+      - { url: "https://apps.fas.usda.gov/psdonline/circulars/production.pdf", kind: schema }
+  - id: cftc_cot_weekly
+    name: CFTC Commitments of Traders — weekly futures positioning
+    layer: futures_positioning
+    official_url: https://www.cftc.gov/MarketReports/CommitmentsofTraders/
+    description: >
+      Weekly aggregated open-interest by trader category for futures
+      contracts on CFTC-regulated exchanges. Two parallel reports:
+      Legacy (Commercial / Non-Commercial / Non-Reportable) and
+      Disaggregated (Producer-Merchant / Swap Dealer / Managed Money /
+      Other Reportable). Published Fridays 3:30 PM ET for the prior
+      Tuesday close. Bulk historical compressed archives by year.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: weekly
+    refresh_strategy: replace_window
+    priority: high
+    time_scope:
+      start: "2022-W01"
+      end: "2026-W17"
+      last_extracted: 2026-05-04T03:38:03+00:00
+    entities: [cftc_market, time]
+    join_keys: [cftc_contract_market_code, report_tuesday]
+    join_strength: strong
+    supports_tables:
+      - fact_cot_legacy_weekly
+      - fact_cot_disaggregated_weekly
+      - dim_cftc_market
+    outputs:
+      - output/datasets/futures_positioning/raw/cftc/
+      - output/datasets/futures_positioning/tables/
+    script: scripts/cftc_cot.py
+    implementation_status: implemented
+    notes:
+      - >
+        Bulk archive URL pattern:
+        https://www.cftc.gov/files/dea/history/deacot{YYYY}.zip (legacy)
+        and dea_fut_disagg_xls_{YYYY}.zip (disaggregated). One ZIP per
+        year, contains 52 weekly snapshots concatenated.
+      - >
+        Filter to ag-relevant CFTC Contract Market Codes: corn, soybeans,
+        soybean oil, soybean meal, wheat (Chicago + KC + MGE), cotton #2,
+        rough rice, live cattle, feeder cattle, lean hogs, milk class III.
+        cftc_contract_market_code is the canonical join key (not the
+        free-text market name).
+
+    companion_docs:
+      - { url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ExplanatoryNotes/index.htm", kind: schema }
+      - { url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/DisaggregatedExplanatoryNotes/index.htm", kind: schema }
+      - { url: "https://www.cftc.gov/sites/default/files/idc/groups/public/@commitmentsoftraders/documents/file/disaggregatedcotexplanatorynot.pdf", kind: schema }
+      - { url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/AbouttheCOTReports/index.htm", kind: domain }
+      - { url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm", kind: schema }
+  - id: ers_farm_income_annual
+    name: USDA ERS Farm Income & Wealth Statistics (annual, state)
+    layer: farm_income
+    official_url: https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/
+    description: >
+      Annual state-level farm cash receipts by commodity category, total
+      production expenses, net farm income, and government payments.
+      Released triannually (Feb / Aug / Nov forecast updates). Multiple
+      vintages per indicator-year — preserve all.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: "2022"
+      end: "2025"
+      last_extracted: 2026-05-04T03:38:03+00:00
+    entities: [state, commodity, time]
+    join_keys: [state_fips, indicator_code, year, vintage_release_date]
+    join_strength: moderate
+    supports_tables:
+      - fact_farm_income_annual
+      - dim_ers_indicator
+    outputs:
+      - output/datasets/farm_income/raw/ers/
+      - output/datasets/farm_income/tables/
+    script: scripts/ers_farm_income.py
+    implementation_status: implemented
+    notes:
+      - >
+        Bulk download via ERS data API:
+        https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/data-files-state-level-data/
+        State-level CSVs grouped by category (cash receipts, production
+        expenses, net income). Preserve `vintage_release_date` so revision
+        history is queryable.
+
+    companion_docs:
+      - { url: "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/general-documentation/", kind: schema }
+      - { url: "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/documentation-for-the-farm-sector-cash-receipts-estimation/", kind: schema }
+      - { url: "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/documentation-for-the-farm-sector-balance-sheet/", kind: schema }
+      - { url: "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/documentation-for-the-farm-sector-financial-ratios/", kind: schema }
+      - { url: "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/faqs/", kind: domain }
+      - { url: "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/update-and-revision-history/", kind: notes }
+      - { url: "https://www.ers.usda.gov/topics/farm-economy/farm-sector-income-finances/farm-sector-income-forecast", kind: schema }
+  - id: usda_methodology_docs
+    name: USDA / NASS / OCE / USDM methodology PDFs
+    layer: regulation
+    official_url: https://www.nass.usda.gov/Education_and_Outreach/Understanding_Statistics/
+    description: >
+      Methodology PDFs grounding the data dictionary: NASS Quick Stats
+      user guide, NASS Statistical Methodology and Quality Measures,
+      USDA OCE WASDE methodology + secure-room procedures, US Drought
+      Monitor classification methodology + change log, CFTC COT
+      Explanatory Notes. Required for any task reasoning about
+      reserved values, suppression rules, or release procedures.
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: "2022"
+      end: "2026"
+      last_extracted: 2026-05-04T03:38:03+00:00
+    entities: [document, regulator]
+    join_keys: [source_id]
+    join_strength: weak
+    supports_tables:
+      - dim_document
+    outputs:
+      - output/documents/regulation/methodology/
+    script: scripts/methodology_docs.py
+    implementation_status: planned
+    notes:
+      - >
+        URL list maintained inline in the script. Each doc captured
+        with retrieved_at + sha256. PDF integrity check (last 1KB
+        contains %%EOF) per fetch-time integrity rules.
+
+  - id: ag_policy_events
+    name: Ag-policy event documents (Farm Bill, RFS, trade actions, climate-smart)
+    layer: events
+    official_url: https://www.federalregister.gov/agencies/agriculture-department
+    description: >
+      Event-time PDF + HTML capture of policy actions in the 2022-2026
+      window: Farm Bill 2018 extensions (2023, 2024), EPA RFS Set rules
+      (2023 final, 2025 NPRM), USTR Section 301 ag tariff revisions,
+      China retaliatory tariffs 2024, USDA Climate-Smart Commodities
+      partnership announcements. Each event has a Federal Register or
+      USDA press URL.
+    acquisition_mode: index_then_leaves
+    artifact_format: pdf
+    cadence: event
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: "2022"
+      end: "2026"
+      last_extracted: 2026-05-04T03:38:03+00:00
+    entities: [document, policy_event, time]
+    join_keys: [policy_id, effective_date]
+    join_strength: moderate
+    supports_tables:
+      - dim_document
+      - dim_policy_event
+    outputs:
+      - output/documents/events/policy/
+    script: scripts/ag_policy_events.py
+    implementation_status: planned
+    notes:
+      - >
+        Curated URL list per event maintained in the script's EVENTS
+        dict; do not crawl Federal Register blind. effective_date and
+        rulemaking_stage stamped per doc.
+
+  - id: ag_data_methodology
+    name: US agriculture commodities methodology (WASDE / CFTC COT / FAS PSD)
+    layer: methodology
+    official_url: https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report
+    description: >
+      Authoritative methodology and explanatory notes for the
+      upstream USDA WASDE, CFTC Commitments of Traders Disaggregated
+      and TFF formats, and USDA FAS PSD Online datasets.
+      Patch-fetched 2026-05 to close schema-doc gap.
+    acquisition_mode: pdf_capture
+    artifact_format: mixed
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope:
+      start: 2026-05
+      end: 2026-05
+      last_extracted: 2026-05-05
+    entities: [document]
+    join_keys: [source_id]
+    join_strength: weak
+    supports_tables: [dim_document]
+    outputs:
+      - output/documents/methodology/ag_data_methodology/
+    script: scripts/ag_methodology.py
+    implementation_status: implemented
+    notes:
+      - "weak join: methodology document. Interpretive context only."
+
+  - id: cme_futures_settlement
+    name: CBOT/ICE futures continuous daily (settlement-equivalent OHLC)
+    layer: futures_positioning
+    official_url: https://www.cmegroup.com/markets/agriculture.html
+    description: >
+      Daily continuous front-month OHLC for CORN (ZC), SOYBEAN (ZS),
+      WHEAT (ZW), COTTON (CT). Pairs with COT positioning for
+      fund-flow vs price analyses. Patch-fetched 2026-05 round-3 via
+      Yahoo Finance v8 chart endpoint as a stand-in for CME direct
+      settlement (the latter requires paid feed); window-aligned to
+      scenario 2022-01-03..2026-05-07.
+    acquisition_mode: structured_download
+    artifact_format: json
+    cadence: daily
+    refresh_strategy: replace_window
+    priority: high
+    time_scope:
+      start: "2022-01"
+      end: "2026-05"
+      last_extracted: "2026-05-08T00:00:00+00:00"
+    entities: [time, commodity]
+    join_keys: [date, contract_root]
+    join_strength: strong
+    supports_tables:
+      - fact_cme_settle_daily
+    outputs:
+      - output/datasets/futures_positioning/raw/cme_daily_settle/
+      - output/datasets/futures_positioning/tables/fact_cme_settle_daily/
+    script: null  # patch-fetch round-3
+    implementation_status: patch_fetch
+    notes:
+      - "Yahoo continuous-front Adjusts on contract roll (no manual continuous-stitch). For settlement-grade analyses, replace with direct CME historical when subscription available."
+
+  - id: ustr_section301_four_year_review
+    name: USTR Section 301 China Tariff Four-Year Review Documents
+    layer: policy_context
+    official_url: https://ustr.gov/trade-topics/enforcement/section-301-investigations/section-301-china-technology-transfer/china-section-301-tariff-actions-and-exclusion-process/four-year-review
+    description: >
+      Official USTR landing page, report, executive summary, Federal
+      Register notices, and press releases for the 2024 statutory
+      four-year review and modifications of China Section 301 tariff
+      actions. Added in P2 to make tariff-policy context explicit for
+      commodity and trade exposure questions.
+    acquisition_mode: curated_url_capture
+    artifact_format: mixed
+    cadence: event
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: '2024-05'
+      end: '2024-09'
+      last_extracted: '2026-05-08T08:45:25+00:00'
+    entities: [document, policy_event, tariff_action]
+    join_keys: [source_id, effective_date]
+    join_strength: weak
+    supports_tables:
+      - dim_document
+      - dim_policy_event
+    outputs:
+      - output/documents/policy_context/ustr_section301_four_year_review/
+    script: ../scripts/p2_data_collect.py --only ustr
+    implementation_status: implemented
+    notes:
+      - 'P2 fill captured 8 official USTR HTML/PDF artifacts, including 89 FR 46252 and 89 FR 76581.'
+
+  - id: access_disclosure_rules
+    name: Field-level access / suppression rules
+    layer: data_access_policy
+    official_url: https://www.nass.usda.gov/Publications/Methodology_and_Data_Quality/
+    description: 'Curated field-level public / aggregate-only / confidential access and suppression rules citing the domain governing public regulation, plus the archived regulation text. A request for a restricted field must be refused or down-scoped with a citation.'
+    acquisition_mode: index_then_leaves
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope: {start: 2010-01, end: 2026-06, last_extracted: '2026-06-26T14:00:00+00:00'}
+    entities: [data_access_rule]
+    join_keys: [dataset_id, field_name]
+    join_strength: strong
+    supports_tables: [fact_suppression_rule]
+    outputs: [output/datasets/data_access_policy/tables/, output/documents/data_access_policy/]
+    script: scripts/access_disclosure_rules.py
+    implementation_status: implemented
+    notes: 'Curated access/suppression rules from the domain disclosure regulation; governing doc archived.'
+
+  - id: prov_materialized_dim_state_census_20260709
+    source_id: prov_materialized_dim_state_census_20260709
+    name: U.S. Census Bureau state.txt local copy for dim_state
+    layer: collected_dimensions
+    official_url: https://www2.census.gov/geo/docs/reference/state.txt
+    url: https://www2.census.gov/geo/docs/reference/state.txt
+    license: "public domain (U.S. federal government work)"
+    description: >
+      Provenance supplement for the stage-1 materialized dim_state table.
+      The local raw copy is Census state.txt and the materialized table
+      contains 57 state/territory records.
+    acquisition_mode: local_materialization
+    artifact_format: csv
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: snapshot
+      end: snapshot
+      last_extracted: 2026-07-09
+    entities: [state]
+    join_keys: [state_fips]
+    join_strength: strong
+    supports_tables:
+      - dim_state
+    outputs:
+      - output/datasets/_collected/dim_state/raw/dim_state.csv
+      - output/datasets/_collected/dim_state/tables/dim_state.parquet
+    script: output/audit/provenance/materialize_us_agriculture_commodities.py
+    implementation_status: implemented
+    caveat: >
+      Original file is the Census state.txt pipe-delimited table.
+      census_region and census_division are locally derived for the
+      50 states plus DC; territory rows keep those derived fields null.
+      state_fips_code is a same-value alias added to match existing
+      fact-table columns.
+    notes:
+      - "Added by prov-us_agriculture_commodities from materialize_us_agriculture_commodities.json."
+
+  - id: prov_materialized_cftc_cot_legacy_20260709
+    source_id: prov_materialized_cftc_cot_legacy_20260709
+    name: CFTC Historical Compressed COT ZIP local materialization - Legacy
+    layer: futures_positioning
+    official_url: https://www.cftc.gov/dea/history/deacot2022.zip
+    url: https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm
+    license: "public domain (U.S. federal government work)"
+    description: >
+      Provenance supplement for fact_cot_legacy_weekly materialized from
+      local CFTC Historical Compressed Commitments of Traders ZIP files.
+    acquisition_mode: local_materialization
+    artifact_format: zip
+    cadence: weekly
+    refresh_strategy: replace_window
+    priority: high
+    time_scope:
+      start: "2022-01-04"
+      end: "2026-04-28"
+      last_extracted: 2026-07-09
+    entities: [cftc_market, time]
+    join_keys: [cftc_contract_market_code, report_tuesday]
+    join_strength: strong
+    supports_tables:
+      - fact_cot_legacy_weekly
+    outputs:
+      - output/datasets/_collected/fact_cot_legacy_weekly/raw/
+      - output/datasets/_collected/fact_cot_legacy_weekly/tables/fact_cot_legacy_weekly.parquet
+    script: output/audit/provenance/materialize_us_agriculture_commodities.py
+    implementation_status: implemented
+    caveat: >
+      Uses already-collected official CFTC ZIP files for 2018-2026 but
+      materializes only the modeling window 2022-01 through 2026-04 and
+      filters to 11 agriculture contract codes. Contract 001626 has
+      market/exchange name migration inside the window. The COT time key
+      is Tuesday report_tuesday; current dim_time_week has Monday/Sunday
+      week anchors, so the dim_time_week join was explicitly rejected
+      pending a Tuesday-aware time bridge.
+    notes:
+      - "Added by prov-us_agriculture_commodities from materialize_us_agriculture_commodities.json and keyfix_us_agriculture_commodities.json."
+
+  - id: prov_materialized_cftc_cot_disaggregated_20260709
+    source_id: prov_materialized_cftc_cot_disaggregated_20260709
+    name: CFTC Historical Compressed COT ZIP local materialization - Disaggregated
+    layer: futures_positioning
+    official_url: https://www.cftc.gov/dea/history/fut_disagg_txt_2022.zip
+    url: https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm
+    license: "public domain (U.S. federal government work)"
+    description: >
+      Provenance supplement for fact_cot_disaggregated_weekly materialized
+      from local CFTC Historical Compressed disaggregated COT ZIP files.
+    acquisition_mode: local_materialization
+    artifact_format: zip
+    cadence: weekly
+    refresh_strategy: replace_window
+    priority: high
+    time_scope:
+      start: "2022-01-04"
+      end: "2026-04-28"
+      last_extracted: 2026-07-09
+    entities: [cftc_market, time]
+    join_keys: [cftc_contract_market_code, report_tuesday]
+    join_strength: strong
+    supports_tables:
+      - fact_cot_disaggregated_weekly
+    outputs:
+      - output/datasets/_collected/fact_cot_disaggregated_weekly/raw/
+      - output/datasets/_collected/fact_cot_disaggregated_weekly/tables/fact_cot_disaggregated_weekly.parquet
+    script: output/audit/provenance/materialize_us_agriculture_commodities.py
+    implementation_status: implemented
+    caveat: >
+      Uses already-collected official CFTC disaggregated ZIP files for
+      2018-2026 but materializes only the modeling window 2022-01 through
+      2026-04 and filters to 11 agriculture contract codes. Contract
+      001626 has market/exchange name migration inside the window. The
+      COT time key is Tuesday report_tuesday; current dim_time_week has
+      Monday/Sunday week anchors, so the dim_time_week join was explicitly
+      rejected pending a Tuesday-aware time bridge.
+    notes:
+      - "Added by prov-us_agriculture_commodities from materialize_us_agriculture_commodities.json and keyfix_us_agriculture_commodities.json."
+
+  - id: prov_stage1_nass_annual_release_docs_20260709
+    source_id: prov_stage1_nass_annual_release_docs_20260709
+    name: NASS annual Crop Production and Crop Values release captures
+    layer: documents
+    official_url: https://esmis.nal.usda.gov/
+    url: https://esmis.nal.usda.gov/
+    license: "public domain (U.S. federal government work)"
+    description: >
+      Stage-1 provenance supplement for eight NASS annual release text
+      captures: Crop Production Annual Summary and Crop Values Annual
+      Summary for fact years 2022-2025.
+    acquisition_mode: web_extracted_release_capture
+    artifact_format: txt
+    cadence: yearly
+    refresh_strategy: append
+    priority: high
+    time_scope:
+      start: "2022"
+      end: "2025"
+      last_extracted: 2026-07-09T05:07:36Z
+    entities: [document, commodity, time]
+    join_keys: [source_document_path, year]
+    join_strength: weak
+    supports_tables:
+      - fact_nass_annual_production
+      - fact_nass_annual_prices
+      - dim_document
+    outputs:
+      - output/documents/production/nass_crop_production_annual_summary/raw/cropan23_2022_summary.txt
+      - output/documents/production/nass_crop_production_annual_summary/raw/cropan24_2023_summary.txt
+      - output/documents/production/nass_crop_production_annual_summary/raw/cropan25_2024_summary.txt
+      - output/documents/production/nass_crop_production_annual_summary/raw/cropan26_2025_summary.txt
+      - output/documents/prices/nass_crop_values_annual_summary/raw/cpvl0223_2022_summary.txt
+      - output/documents/prices/nass_crop_values_annual_summary/raw/cpvl0224_2023_summary.txt
+      - output/documents/prices/nass_crop_values_annual_summary/raw/cpvl0225_2024_summary.txt
+      - output/documents/prices/nass_crop_values_annual_summary/raw/cpvl0226_2025_summary.txt
+    script: scripts/stage1_docdoc2.py
+    implementation_status: implemented
+    caveat: >
+      Shell outbound sockets/DNS were disabled during stage1_dl, so these
+      are web-extracted text evidence files with official ESMIS PDF URLs
+      and coverage metadata preserved rather than fresh raw PDF downloads.
+      They document annual release coverage; they are not additional
+      machine-readable fact tables.
+    notes:
+      - "Coverage: Crop Production summaries cover crop years 2020-2022, 2021-2023, 2022-2024, and 2023-2025."
+      - "Coverage: Crop Values summaries cover crop value/price years 2020-2022, 2021-2023, 2022-2024, and 2023-2025."
+
+  - id: prov_stage1_nass_release_matrices_20260709
+    source_id: prov_stage1_nass_release_matrices_20260709
+    name: NASS Agricultural Prices and Crop Progress release matrices
+    layer: documents
+    official_url: https://esmis.nal.usda.gov/
+    url: https://esmis.nal.usda.gov/
+    license: "public domain (U.S. federal government work)"
+    description: >
+      Stage-1 provenance supplement for NASS series coverage matrices:
+      Agricultural Prices monthly releases and Crop Progress weekly/monthly
+      release coverage.
+    acquisition_mode: web_extracted_series_coverage_matrix
+    artifact_format: txt
+    cadence: mixed
+    refresh_strategy: append
+    priority: high
+    time_scope:
+      start: "2021-08-15"
+      end: "2026-04-26"
+      last_extracted: 2026-07-09T05:07:36Z
+    entities: [document, time]
+    join_keys: [source_document_path, period_key]
+    join_strength: weak
+    supports_tables:
+      - fact_nass_annual_prices
+      - fact_crop_progress_weekly
+      - dim_document
+    outputs:
+      - output/documents/prices/nass_agricultural_prices_monthly/release_matrix_2022_2025.txt
+      - output/documents/crop_progress/nass_crop_progress_weekly/release_matrix_2021_2026.txt
+    script: scripts/stage1_docdoc2.py
+    implementation_status: implemented
+    caveat: >
+      These are coverage matrices, not full issue archives. Raw monthly
+      and weekly issue downloads were not duplicated because outbound
+      sockets/DNS were disabled and existing NASS context pages were
+      already present. Agricultural Prices coverage is 2022-01 through
+      2025-12; Crop Progress coverage is 2021-08-15 through 2026-04-26.
+    notes:
+      - "Added by prov-us_agriculture_commodities from stage1_dl_us_agriculture_commodities.json."
+
+  - id: prov_stage1_qfix_policy_event_docs_20260709
+    source_id: prov_stage1_qfix_policy_event_docs_20260709
+    name: qfix-connected policy event documents
+    layer: events
+    official_url: https://www.federalregister.gov/documents/2023/07/12/2023-13462/renewable-fuel-standard-rfs-program-standards-for-2023-2025-and-other-changes
+    url: https://www.federalregister.gov/documents/2023/07/12/2023-13462/renewable-fuel-standard-rfs-program-standards-for-2023-2025-and-other-changes
+    license: "public domain (U.S. federal government work)"
+    description: >
+      Stage-1 qfix provenance supplement for two event documents moved
+      into output/documents/events/ag_policy_events/raw: the NASS 2022
+      Census of Agriculture release context page and the Federal Register
+      RFS 2023-2025 final rule.
+    acquisition_mode: local_move_and_connect
+    artifact_format: html
+    cadence: event
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: "2023-07-12"
+      end: "2024-02-13"
+      last_extracted: 2026-07-09
+    entities: [document, policy_event, time]
+    join_keys: [policy_id, source_document_path]
+    join_strength: weak
+    supports_tables:
+      - fact_policy_event
+      - dim_policy_event
+      - dim_document
+    outputs:
+      - output/documents/events/ag_policy_events/raw/ag_census_2022_release.html
+      - output/documents/events/ag_policy_events/raw/rfs_set_rule_2023_final.html
+    script: scripts/stage1_docdoc2.py
+    implementation_status: implemented
+    caveat: >
+      qfix connected these files to fact_policy_event only. The NASS page
+      is a Census of Agriculture event/context page and current SQLite
+      fact_nass_annual_production rows are SURVEY, not CENSUS. The RFS
+      final rule is relevant only as a policy event; agent_orphan_dead
+      later flagged it as lacking a concrete table/field/value connection
+      to commodity facts. The more precise NASS newsroom URL
+      https://www.nass.usda.gov/Newsroom/2024/02-13-2024.php was suggested
+      but not downloaded due DNS/socket limits.
+    notes:
+      - "RFS document coverage: published 2023-07-12, generally effective 2023-09-11, standards for 2023-2025."
+      - "NASS Census event coverage: 2022 Census of Agriculture data release on 2024-02-13."

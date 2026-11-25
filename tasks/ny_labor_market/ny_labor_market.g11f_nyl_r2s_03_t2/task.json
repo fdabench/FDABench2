@@ -1,0 +1,45 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_03_t2",
+ "title": "Selling-price comparison",
+ "type": "compute",
+ "question": "The commercial planning team wants to know how New York manufacturers' selling-price pressure changed during 2022. Using the seasonally adjusted Empire State prices-received index, compare the first and fourth quarters: give each quarter's mean, the change in index points, and whether pressure rose, fell or was unchanged.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "opening_quarter_mean": {
+     "type": "number",
+     "desc": "Mean prices-received reading in the first quarter.",
+     "critical": true,
+     "unit": "index points"
+    },
+    "closing_quarter_mean": {
+     "type": "number",
+     "desc": "Mean prices-received reading in the fourth quarter.",
+     "critical": false,
+     "unit": "index points"
+    },
+    "quarter_change_points": {
+     "type": "number",
+     "desc": "Fourth-quarter mean less first-quarter mean.",
+     "critical": true,
+     "unit": "index points"
+    },
+    "price_pressure_direction": {
+     "type": "enum",
+     "desc": "Direction of the change in selling-price pressure.",
+     "critical": false,
+     "allowed_values": [
+      "rose",
+      "fell",
+      "unchanged"
+     ]
+    }
+   }
+  }
+ }
+}

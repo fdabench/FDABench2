@@ -1,0 +1,56 @@
+{
+ "task_id": "us_aviation_ops.27",
+ "title": "Validate the January dashboard control",
+ "type": "query",
+ "persona_context": "You are an operations analyst preparing a monthly dashboard count.",
+ "question": "The January operations dashboard is undergoing a control check. Recount the domestic scheduled-flight records in the January BTS monthly extract, confirm the source grain and month coverage, and report any reconciliation issue that would affect the control total.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "flight_count": {
+     "type": "number",
+     "desc": "Number of January 2024 domestic scheduled-flight records in the BTS monthly extract.",
+     "unit": "flights",
+     "rounding": "integer"
+    },
+    "source_line_count": {
+     "type": "number",
+     "desc": "January 2024 source-record count used to reconcile the dashboard control.",
+     "unit": "lines",
+     "rounding": "integer"
+    },
+    "calendar_days_covered": {
+     "type": "number",
+     "desc": "Distinct service dates represented in the January extract.",
+     "unit": "days",
+     "rounding": "integer"
+    },
+    "reporting_carriers": {
+     "type": "number",
+     "desc": "Distinct reporting carriers represented in the January extract.",
+     "unit": "carriers",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 37,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

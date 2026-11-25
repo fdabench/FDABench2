@@ -1,0 +1,6 @@
+{
+ "description": "Three re-filed national products offering only free credit scores (single-option Services).",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Access to Free Credit Scores' AS \"Services\") FROM fact_cc_terms_survey WHERE trim(\"Availability of Credit Card Plan\") = 'National' LIMIT 3"
+ ]
+}

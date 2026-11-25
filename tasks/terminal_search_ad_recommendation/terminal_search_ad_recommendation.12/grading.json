@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "field": "mean_rating",
+   "check": "numeric_tolerance",
+   "expected": 3.50156,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "rating_denominator",
+   "check": "numeric_tolerance",
+   "expected": 100836,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "excluded_rows",
+   "check": "numeric_tolerance",
+   "expected": 23167,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "rating_sum",
+   "check": "numeric_tolerance",
+   "expected": 353083.0,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.movielens_union_zero_mean",
+   "ku_id": "terminal_search_ad_recommendation.doc.movielens_rating_scope",
+   "kind": "naive",
+   "detect": {
+    "field": "mean_rating",
+    "value": 2.84737,
+    "atol": 0
+   },
+   "tag": "wrong_metric_definition"
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.movielens_union_denominator",
+   "ku_id": "terminal_search_ad_recommendation.doc.movielens_rating_scope",
+   "kind": "naive",
+   "detect": {
+    "field": "rating_denominator",
+    "value": 124003,
+    "atol": 0
+   },
+   "tag": "wrong_grain"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "scope_interpretation",
+    "weight": 0.5,
+    "desc": "submission/methods_note.md states that the baseline averages only MovieLens rating-file observations and excludes metadata, external-link, and tag rows rather than coercing their missing ratings to zero.",
+    "anchors": {
+     "1.0": "The note explicitly names rating observations as the numerator population and all three excluded row classes, and rejects null-as-zero treatment.",
+     "0.5": "The note identifies rating-only scope but omits one excluded class or the null-as-zero warning.",
+     "0.0": "The note averages the union relation, treats missing ratings as zeros, or gives no scope explanation."
+    }
+   },
+   {
+    "id": "denominator_reasoning",
+    "weight": 0.5,
+    "desc": "submission/methods_note.md explains that 100,836 is the count of included rating observations and is the denominator for the reported five-decimal mean.",
+    "anchors": {
+     "1.0": "The note connects the 100,836 rating-row count directly to the denominator and the reported 3.50156-star mean.",
+     "0.5": "The note mentions the denominator or mean but does not connect both values clearly.",
+     "0.0": "The note uses the 124,003 union-row count or gives no denominator reasoning."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "excluded_rows": 23167,
+   "mean_rating": 3.50156,
+   "rating_denominator": 100836,
+   "rating_sum": 353083.0
+  },
+  "cross_check": "agree:SQL rating-scope aggregate and independent ordered Python recomputation",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,82 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_ferc1_income_statement",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_ferc1_income_statement\" VALUES ('statement_of_income_114_2023_c011745_total', 2023, 445, 447, 'C011745', 261, 'PJM Settlement, Inc.', 'other', 'accretion_expense', 0.0, 'debit', '411.10', 'reported_value', 2023)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_ferc1_income_statement",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_ferc1_income_statement\" VALUES ('statement_of_income_114_2023_c011745_total', 2023, 445, 447, 'C011745', 261, 'PJM Settlement, Inc.', 'gas', 'accretion_expense', 0.0, 'debit', '411.10', 'reported_value', 2023)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_ferc1_income_statement",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_ferc1_income_statement\" VALUES ('statement_of_income_114_2022_c000744_total', 2022, 221, 177, 'C000744', 334, 'UNION ELECTRIC COMPANY', 'other', 'taxes_other_than_income_taxes_utility_operating_income', 363175072.0, 'debit', '408.1', 'reported_value', 2022)"
+  ],
+  "expected_diff": {
+   "2022|other|taxes_other_than_income_taxes_utility_operating_income": [
+    570432402.0,
+    933607474.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_ferc1_income_statement",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_ferc1_income_statement\" SET \"dollar_value\" = 1.0 WHERE CAST(\"record_id\" AS VARCHAR) IS NOT DISTINCT FROM 'statement_of_income_114_2024_c001673_total' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2024' AND CAST(\"utility_id_ferc1\" AS VARCHAR) IS NOT DISTINCT FROM '307' AND CAST(\"utility_id_ferc1_dbf\" AS VARCHAR) IS NOT DISTINCT FROM '98' AND CAST(\"utility_id_ferc1_xbrl\" AS VARCHAR) IS NOT DISTINCT FROM 'C001673' AND CAST(\"utility_id_pudl\" AS VARCHAR) IS NOT DISTINCT FROM '23' AND CAST(\"utility_name_ferc1\" AS VARCHAR) IS NOT DISTINCT FROM 'ALLETE, Inc.' AND CAST(\"utility_type\" AS VARCHAR) IS NOT DISTINCT FROM 'total' AND CAST(\"income_type\" AS VARCHAR) IS NOT DISTINCT FROM 'income_taxes_extraordinary_items' AND CAST(\"balance\" AS VARCHAR) IS NOT DISTINCT FROM 'debit' AND CAST(\"ferc_account\" AS VARCHAR) IS NOT DISTINCT FROM '409.3' AND CAST(\"row_type_xbrl\" AS VARCHAR) IS NOT DISTINCT FROM 'reported_value' AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2024'"
+  ],
+  "expected_diff": {
+   "2024|total|income_taxes_extraordinary_items": [
+    -29907028.0,
+    -29907027.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_ferc1_income_statement",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_ferc1_income_statement\" VALUES ('statement_of_income_114_2023_c001153_total', 2023, 252, 84, 'C001153', 167, 'Lockhart Power Company', 'other', 'provisions_for_deferred_income_taxes_utility_operating_income', 145680.0, 'debit', '410.1', 'reported_value', 2023)"
+  ],
+  "expected_diff": {
+   "2023|other|provisions_for_deferred_income_taxes_utility_operating_income": [
+    250895245.0,
+    251040925.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_ferc1_income_statement",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_ferc1_income_statement\" VALUES ('statement_of_income_114_2024_c001673_total', 2024, 307, 98, 'C001673', 23, 'ALLETE, Inc.', 'electric', 'income_taxes_extraordinary_items', 0.0, 'debit', '409.3', 'reported_value', 2024)"
+  ],
+  "expected_diff": {
+   "2024|electric|income_taxes_extraordinary_items": [
+    null,
+    0.0
+   ]
+  }
+ }
+]

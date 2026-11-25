@@ -1,0 +1,71 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-01_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The selected issue is the numerically latest publication issue among California records for the requested MMWR week.",
+   "fails_when": "Fails when an earlier issue or a lexical maximum is selected."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow inspects fact_ili_weekly across all issue rows before selecting the retained snapshot.",
+   "fails_when": "Fails when it queries only the presumed latest row."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The retained age_labels are copied from the source age_group_code values at the selected issue.",
+   "fails_when": "Fails when native age labels are translated or synthesized."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer separates rows at the retained issue from all historical issue rows and reports the distinct issue count.",
+   "fails_when": "Fails when historical rows are discarded before the audit count."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The issue history is grouped at the California state-week-age key before deduplication.",
+   "fails_when": "Fails when rows from another state or week are mixed into the issue history."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The age-label count is derived from the selected snapshot and agrees with the labels returned in the answer.",
+   "fails_when": "Fails when the count is based on all historical rows."
+  }
+ ]
+}

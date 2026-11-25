@@ -1,0 +1,6 @@
+{
+ "description": "Newark pickups recorded with the standard 1.75 airport fee in 2024-07 (cloned from JFK pickups, pickup zone set to Newark Airport, zone 1).",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (CAST(1 AS BIGINT) AS pulocationid, 1.75 AS airport_fee) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2024-07' AND pulocationid = 132 AND airport_fee = 1.75 LIMIT 20"
+ ]
+}

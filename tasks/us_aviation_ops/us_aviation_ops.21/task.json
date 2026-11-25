@@ -1,0 +1,78 @@
+{
+ "task_id": "us_aviation_ops.21",
+ "title": "Profile speed availability by aircraft age",
+ "type": "analyze",
+ "persona_context": "You are a fleet analyst preparing an age-profile appendix for a current aircraft review.",
+ "question": "Planning needs an age profile of the current aircraft registry before using published speed data. Join registry records to their model attributes, show how unavailable speed coverage varies by manufacturing cohort, and state the snapshot vintage and whether it supports historical comparisons.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/speed_age_profile.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "registry_rows": {
+     "type": "number",
+     "desc": "Aircraft registry records represented in the cohort profile.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "undated_registry_rows": {
+     "type": "number",
+     "desc": "Registry records without a manufacturing year.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "age_band_speed_coverage": {
+     "type": "list",
+     "desc": "Ordered manufacturing-cohort records with registry counts, unavailable-speed counts, and their shares. Each item carries the keys age_band, registry_rows, zero_speed_rows, zero_speed_share.",
+     "unit": "cohort records",
+     "rounding": "band order",
+     "item_fields": {
+      "age_band": {
+       "type": "string",
+       "desc": "Age band of the item."
+      },
+      "registry_rows": {
+       "type": "number",
+       "desc": "Registry rows of the item."
+      },
+      "zero_speed_rows": {
+       "type": "number",
+       "desc": "Zero speed rows of the item."
+      },
+      "zero_speed_share": {
+       "type": "number",
+       "desc": "Zero speed share of the item."
+      }
+     }
+    },
+    "model_linked_registry_rows": {
+     "type": "number",
+     "desc": "Registry records with corresponding model information.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "snapshot_date": {
+     "type": "string",
+     "desc": "Calendar date of the loaded registry snapshot.",
+     "unit": "date",
+     "rounding": "none"
+    },
+    "snapshot_scope": {
+     "type": "string",
+     "allowed_values": [
+      "Loaded registry view",
+      "Historical series"
+     ],
+     "desc": "Time scope represented by the registry evidence.",
+     "unit": "scope",
+     "rounding": "none"
+    }
+   }
+  }
+ }
+}

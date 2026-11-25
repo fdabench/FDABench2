@@ -1,0 +1,90 @@
+{
+ "det": [
+  {
+   "field": "final_pushback_local",
+   "check": "field_equals",
+   "expected": "22:57",
+   "critical": false
+  },
+  {
+   "field": "initial_pushback_local",
+   "check": "field_equals",
+   "expected": "17:06",
+   "critical": true
+  },
+  {
+   "field": "pushback_interval_minutes",
+   "check": "numeric_tolerance",
+   "expected": 351,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "takeoff_local",
+   "check": "field_equals",
+   "expected": "23:39",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11f_av_r2s_03_src.naive_initial_pushback_local",
+   "kind": "naive",
+   "tag": "final_departure",
+   "detect": {
+    "field": "initial_pushback_local",
+    "value": "22:57",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11f_av_r2s_03_src.naive_pushback_interval_minutes",
+   "kind": "naive",
+   "tag": "final_departure",
+   "detect": {
+    "field": "pushback_interval_minutes",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "final_pushback_local": "22:57",
+   "initial_pushback_local": "17:06",
+   "pushback_interval_minutes": 351,
+   "takeoff_local": "23:39"
+  },
+  "fingerprints": {
+   "final_pushback_local": {
+    "context": "Final pushback time, expressed as HH:MM on the origin local clock.",
+    "correct": "22:57",
+    "naive": "22:57",
+    "tol": 0
+   },
+   "initial_pushback_local": {
+    "context": "First pushback time, expressed as HH:MM on the origin local clock.",
+    "correct": "17:06",
+    "naive": "22:57",
+    "tol": 0
+   },
+   "pushback_interval_minutes": {
+    "context": "Minutes elapsed between the first and final pushbacks.",
+    "correct": 351,
+    "naive": 0,
+    "tol": 0
+   },
+   "takeoff_local": {
+    "context": "Takeoff time, expressed as HH:MM on the origin local clock.",
+    "correct": "23:39",
+    "naive": "23:39",
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

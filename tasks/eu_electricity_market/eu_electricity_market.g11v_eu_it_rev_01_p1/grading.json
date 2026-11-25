@@ -1,0 +1,46 @@
+{
+ "det": [
+  {
+   "field": "vintage",
+   "check": "field_equals",
+   "expected": "2023",
+   "critical": true
+  },
+  {
+   "field": "production_category_count",
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "expected": 16,
+   "critical": false
+  },
+  {
+   "field": "battery_label_available",
+   "check": "field_equals",
+   "expected": false,
+   "critical": false
+  },
+  {
+   "field": "battery_consumption_label_available",
+   "check": "field_equals",
+   "expected": false,
+   "critical": false
+  },
+  {
+   "field": "storage_rows",
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "expected": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "reference": {
+  "answer": {
+   "battery_consumption_label_available": false,
+   "battery_label_available": false,
+   "production_category_count": 16,
+   "storage_rows": 0,
+   "vintage": "2023"
+  }
+ }
+}

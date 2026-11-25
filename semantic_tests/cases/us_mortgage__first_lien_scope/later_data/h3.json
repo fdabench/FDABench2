@@ -1,0 +1,6 @@
+{
+ "description": "A 2024 Suffolk County batch where 10 existing first-lien applications are re-reported as subordinate-lien loans (cloned rows with a subordinate-lien loan_feature_id already in use, new application ids).",
+ "sql": [
+  "INSERT INTO fact_hmda_applications SELECT * REPLACE (CAST(3200000 + row_number() OVER () AS VARCHAR) AS application_id, (SELECT MIN(loan_feature_id) FROM dim_loan_features WHERE lien_status = '2') AS loan_feature_id) FROM (SELECT f.* FROM fact_hmda_applications f JOIN dim_loan_features lf ON lf.loan_feature_id = f.loan_feature_id JOIN dim_geography g ON g.geography_id = f.geography_id WHERE f.activity_year = '2024' AND g.county_code = '36103' AND lf.lien_status = '1' ORDER BY CAST(f.application_id AS BIGINT) DESC LIMIT 10) s"
+ ]
+}

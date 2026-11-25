@@ -1,0 +1,67 @@
+{
+ "task_id": "us_aviation_ops.12",
+ "title": "Set the arrival event for the scorecard",
+ "type": "semantic",
+ "persona_context": "You are an aviation operations analyst preparing a reproducible release decision.",
+ "question": "Operations is reconciling airborne and gate performance before publishing its scorecard. Read the arrival methodology, compare the gate-delay and touchdown-delay constructions, report their eligible row counts and means, and document which event the KPI uses.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/arrival_event_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "actual_arrival_event": {
+     "type": "string",
+     "desc": "Operational event used as actual arrival.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "Gate-based arrival",
+      "Touchdown-based arrival"
+     ]
+    },
+    "metric_implication": {
+     "type": "string",
+     "desc": "Arrival-delay interpretation used for the scorecard.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "Gate-based delay",
+      "Touchdown-based delay"
+     ]
+    },
+    "gate_delay_observed_rows": {
+     "type": "number",
+     "desc": "Rows with an observed arrival delay.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "wheels_on_pair_rows": {
+     "type": "number",
+     "desc": "Rows with both arrival and scheduled clocks.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "documented_gate_delay_mean_minutes": {
+     "type": "number",
+     "desc": "Mean documented arrival delay over the complete flight population.",
+     "unit": "minutes",
+     "rounding": "6 decimals",
+     "critical": true
+    },
+    "touchdown_delay_mean_minutes": {
+     "type": "number",
+     "desc": "Mean reconstructed arrival delay over eligible rows.",
+     "unit": "minutes",
+     "rounding": "6 decimals"
+    }
+   }
+  }
+ }
+}

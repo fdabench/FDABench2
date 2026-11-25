@@ -1,0 +1,132 @@
+{
+ "det": [
+  {
+   "field": "closed_rows",
+   "check": "numeric_tolerance",
+   "expected": 89830,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "cohort_rows",
+   "check": "numeric_tolerance",
+   "expected": 89942,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "dispute_release_decision",
+   "check": "field_equals",
+   "expected": "Rate not supportable",
+   "critical": true
+  },
+  {
+   "field": "eligible_dispute_rows",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "timely_closed_pct",
+   "check": "numeric_tolerance",
+   "expected": 99.710564,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "field": "timely_closed_rows",
+   "check": "numeric_tolerance",
+   "expected": 89570,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.07.closed_rows",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "closed_rows",
+    "value": 89942,
+    "atol": 0
+   },
+   "description": "open and unresolved responses treated as closures"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.07.dispute_release_decision",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "dispute_release_decision",
+    "value": "Rate supportable",
+    "atol": 0
+   },
+   "description": "release authorized after coercing unavailable responses"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.07.eligible_dispute_rows",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "eligible_dispute_rows",
+    "value": 89830,
+    "atol": 0
+   },
+   "description": "N/A coerced to a negative dispute response"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.07.timely_closed_pct",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "timely_closed_pct",
+    "value": 99.617531,
+    "atol": 1e-06
+   },
+   "description": "annual intake rate substituted for closed-case timeliness"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "closed_rows": 89830,
+   "cohort_rows": 89942,
+   "dispute_release_decision": "Rate not supportable",
+   "eligible_dispute_rows": 0,
+   "timely_closed_pct": 99.710564,
+   "timely_closed_rows": 89570
+  },
+  "cross_check": "agree:conditional SQL aggregates and independent grouped-response census",
+  "fingerprints": {
+   "closed_rows": {
+    "correct": 89830,
+    "field": "closed_rows",
+    "naive": 89942,
+    "tol": 0
+   },
+   "dispute_release_decision": {
+    "correct": "Rate not supportable",
+    "field": "dispute_release_decision",
+    "naive": "Rate supportable"
+   },
+   "eligible_dispute_rows": {
+    "correct": 0,
+    "field": "eligible_dispute_rows",
+    "naive": 89830,
+    "tol": 0
+   },
+   "timely_closed_pct": {
+    "correct": 99.710564,
+    "field": "timely_closed_pct",
+    "naive": 99.617531,
+    "tol": 1e-06
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

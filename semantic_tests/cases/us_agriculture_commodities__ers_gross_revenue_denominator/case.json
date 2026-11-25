@@ -1,0 +1,21 @@
+{
+ "case_id": "us_agriculture_commodities__ers_gross_revenue_denominator",
+ "space": "us_agriculture_commodities",
+ "def_id": "us_agriculture_commodities.doc.ers_gross_revenue_denominator",
+ "rule": "Gross revenue in farm-sector ratios is the value of agricultural sector production plus total direct government payments, not production value alone.",
+ "quote": "In the farm income and wealth statistics data product, we use the sum of the value of agricultural sector production and direct government payments as our measure of gross revenues.",
+ "doc_path": "output/documents/farm_income/ers_farm_income_annual/schema/documentation-for-the-farm-sector-financial-ratios.html",
+ "db": "${DATA_ROOT}/us_agriculture_commodities/output/duckdb/us_agriculture_commodities.duckdb",
+ "tables": [
+  "fact_farm_income_annual"
+ ],
+ "key_cols": [
+  "State",
+  "Year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "ERS defines the gross-revenue denominator of its farm-sector financial ratios as production value plus direct government payments; an analyst computing margins or ratios can easily use production value or sales alone, which shifts the ratio (0.2491 vs 0.2586) and any gross-revenue totals."
+ },
+ "definition": "ERS gross revenues equal value of agricultural production plus total direct government payments."
+}

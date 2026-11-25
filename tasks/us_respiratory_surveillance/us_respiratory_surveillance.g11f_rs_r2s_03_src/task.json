@@ -1,0 +1,48 @@
+{
+ "task_id": "us_respiratory_surveillance.g11f_rs_r2s_03_src",
+ "title": "Review Vermont influenza mortality runs",
+ "type": "analyze",
+ "question": "Vermont's surveillance lead is reviewing influenza mortality in MMWR weeks 1–13 of 2023. Which weeks establish that influenza deaths occurred, and which establish that none occurred? Please return each set of weeks in chronological order and the longest consecutive run in each group so the lead can compare the pattern with the clinic diary.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "weeks_with_deaths": {
+     "type": "array",
+     "desc": "Weeks establishing that influenza deaths occurred.",
+     "unit": "MMWR weeks",
+     "critical": true,
+     "items": {
+      "type": "integer"
+     }
+    },
+    "weeks_without_deaths": {
+     "type": "array",
+     "desc": "Weeks establishing that no influenza deaths occurred.",
+     "unit": "MMWR weeks",
+     "critical": false,
+     "items": {
+      "type": "integer"
+     }
+    },
+    "longest_active_run": {
+     "type": "number",
+     "desc": "Longest uninterrupted run of weeks with influenza deaths.",
+     "unit": "weeks",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "longest_zero_run": {
+     "type": "number",
+     "desc": "Longest uninterrupted run of weeks without influenza deaths.",
+     "unit": "weeks",
+     "critical": false,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

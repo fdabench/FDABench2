@@ -1,0 +1,69 @@
+{
+ "task_id": "us_aviation_ops.03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The diverted_flights census uses Year values from 2023 through 2025, inclusive, before testing Diverted.",
+   "fails_when": "Fails when the SQL omits one boundary year or counts a diverted row with Year outside 2023–2025."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The final_arrival_delay_available count tests numeric Final arrival delay only after restricting rows to Diverted = 1.",
+   "fails_when": "Fails when availability is counted from Ordinary arrival delay, from non-diverted rows, or by treating blank Final arrival delay as observed."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report gives ordinary_arrival_delay_available from Ordinary arrival delay on the same Diverted = 1 cohort as the Final arrival delay count.",
+   "fails_when": "Fails when the ordinary-field count is taken over all flights or is silently substituted for final-arrival availability."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The query applies one shared Year and Diverted predicate to both arrival-field profiles before comparing their observed-row counts.",
+   "fails_when": "Fails when the Final arrival delay and Ordinary arrival delay counts use different date windows, diversion tests, or null filters."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "mean_signed_departure_delay is the mean of numeric signed DepDelay values on diverted rows, so negative early departures remain negative.",
+   "fails_when": "Fails when DepDelayMinutes is averaged, negative DepDelay values are clamped, or null DepDelay is coalesced to zero."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The release names Final arrival delay as the final-arrival concept and explains that ordinary Ordinary arrival delay is unavailable on the diverted subset.",
+   "fails_when": "Fails when the narrative presents Ordinary arrival delay as the diverted-flight final-arrival measure or gives no reason to reject it."
+  }
+ ]
+}

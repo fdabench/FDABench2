@@ -1,0 +1,23 @@
+{
+ "case_id": "us_mortgage__first_lien_scope",
+ "space": "us_mortgage",
+ "def_id": "us_mortgage.doc.first_lien_scope",
+ "rule": "First-lien mortgage dollar aggregates include only loans with lien_status = 1 (secured by a first lien) and exclude subordinate-lien loans (lien_status = 2).",
+ "quote": "1 - Secured by a first lien",
+ "doc_path": "output/documents/methodology/mortgage_data_methodology/raw/hmda_lar_data_fields.html",
+ "db": "${DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",
+ "tables": [
+  "fact_hmda_applications",
+  "dim_loan_features",
+  "dim_geography"
+ ],
+ "key_cols": [
+  "activity_year",
+  "county_code"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "HMDA lien_status splits first-lien and subordinate-lien loans; a first-lien volume metric must filter on lien_status = 1, and an analyst summing all loan amounts silently adds ~100k subordinate liens per year (several percent of dollars), so the rule changes computed results and is easy to break."
+ },
+ "definition": "A first-lien mortgage aggregate uses lien_status = 1 and excludes subordinate liens."
+}

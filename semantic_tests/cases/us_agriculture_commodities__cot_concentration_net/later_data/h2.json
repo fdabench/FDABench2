@@ -1,0 +1,6 @@
+{
+ "description": "Minneapolis HRS wheat listing keeps reporting for the first ten 2025 weeks (cloned from the MIAX weeks), creating a 2025 market-year for that listing.",
+ "sql": [
+  "INSERT INTO cftc_cot_weekly_disagg SELECT * REPLACE ((SELECT ANY_VALUE(Market_and_Exchange_Names) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%MINNEAPOLIS%') AS Market_and_Exchange_Names, (SELECT ANY_VALUE(CFTC_Market_Code) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%MINNEAPOLIS%') AS CFTC_Market_Code) FROM cftc_cot_weekly_disagg WHERE Market_and_Exchange_Names LIKE '%HRSpring%MIAX%' AND year = 2025 AND \"Report_Date_as_YYYY-MM-DD\" <= '2025-03-11'"
+ ]
+}

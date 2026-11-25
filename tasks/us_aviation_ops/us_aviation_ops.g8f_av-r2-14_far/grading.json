@@ -1,0 +1,139 @@
+{
+ "det": [
+  {
+   "field": "origin_groups",
+   "check": "numeric_tolerance",
+   "expected": 1279,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "passenger_total",
+   "check": "numeric_tolerance",
+   "expected": 859386820,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "matched_origin_groups",
+   "check": "numeric_tolerance",
+   "expected": 25,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "unmatched_origin_groups",
+   "check": "numeric_tolerance",
+   "expected": 1254,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "matched_passenger_total",
+   "check": "numeric_tolerance",
+   "expected": 518971102,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "unmatched_passenger_total",
+   "check": "numeric_tolerance",
+   "expected": 340415718,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "matched_passenger_share",
+   "check": "numeric_tolerance",
+   "expected": 0.603885,
+   "atol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "supplemental_source_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g8f_av-r2-14_far.passenger_denominator",
+   "ku_id": "us_aviation_ops.t100_airport_crosswalk_gap",
+   "kind": "naive",
+   "tag": "wrong_denominator",
+   "detect": {
+    "field": "passenger_total",
+    "value": 1279,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g8f_av-r2-14_far.drop_unmatched_origins",
+   "ku_id": "us_aviation_ops.t100_airport_crosswalk_gap",
+   "kind": "naive",
+   "tag": "inner_join_drop",
+   "detect": {
+    "field": "unmatched_origin_groups",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g8f_av-r2-14_far.unweighted_share",
+   "ku_id": "us_aviation_ops.t100_airport_crosswalk_gap",
+   "kind": "naive",
+   "tag": "wrong_weight",
+   "detect": {
+    "field": "matched_passenger_share",
+    "value": 0.019546,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "origin_groups": 1279,
+   "passenger_total": 859386820,
+   "matched_origin_groups": 25,
+   "unmatched_origin_groups": 1254,
+   "matched_passenger_total": 518971102,
+   "unmatched_passenger_total": 340415718,
+   "matched_passenger_share": 0.603885,
+   "supplemental_source_rows": 1
+  },
+  "cross_check": "Origin groups and passenger totals reconcile into matched and unresolved reference coverage.",
+  "fingerprints": {
+   "matched_passenger_share": {
+    "correct": 0.6038853400148725,
+    "naive": 1.0,
+    "tol": 1e-12,
+    "context": "reference coverage weighted by passengers"
+   },
+   "unmatched_origin_groups": {
+    "correct": 1254,
+    "naive": 0,
+    "tol": 0,
+    "context": "unmatched origin groups retained"
+   },
+   "unmatched_passenger_total": {
+    "correct": 340415718,
+    "naive": 0,
+    "tol": 0,
+    "context": "unmatched passenger volume retained"
+   },
+   "passenger_total": {
+    "correct": 859386820,
+    "naive": 1279,
+    "tol": 0,
+    "context": "passenger denominator rather than group count"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

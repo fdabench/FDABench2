@@ -1,0 +1,58 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "carrier_reference_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "flight_rows_2025",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "carrier_matched_rows",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "signed_delay_mean",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "adjusted_delay_mean",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "signed_delay_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "early_departure_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

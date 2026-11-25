@@ -1,0 +1,57 @@
+{
+ "task_id": "ipeds.02",
+ "title": "Reconcile the 12-month enrollment grain",
+ "type": "analyze",
+ "question": "The enrollment trend team is validating the 2022 twelve-month extract before publishing a dashboard. Reconcile the reporting records with the institutions represented, identify the largest institution contribution, report the difference between the record and institution counts, and explain the reporting structure.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_rows": {
+     "type": "number",
+     "desc": "Number of records in the 2022 twelve-month enrollment extract.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "institutions": {
+     "type": "number",
+     "desc": "Number of institutions represented in that extract.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "max_rows_per_institution": {
+     "type": "number",
+     "desc": "Largest number of records contributed by an institution.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "record_count_difference": {
+     "type": "number",
+     "desc": "Difference between the reporting-record count and the institution count.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 14,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.07",
+ "title": "Profile catalog score and safety coverage",
+ "type": "audit",
+ "persona_context": "You are a catalog-safety analyst auditing score availability and rating-content coverage for a sampled Steam title catalog.",
+ "question": "The safety team is reconciling a catalog card before publication. Quantify the unscored portion, confirm how missing scores are stored, and report the catalog's rating-descriptor coverage; include a partition check and the scored subset so the reviewer can sign off the coverage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "missing_score_titles": {
+     "type": "number",
+     "desc": "Sampled titles with no critic score.",
+     "unit": "titles",
+     "rounding": "integer"
+    },
+    "missing_value_form": {
+     "type": "string",
+     "desc": "Storage form observed for an unavailable critic score.",
+     "unit": "text",
+     "rounding": "none"
+    },
+    "rating_content_titles": {
+     "type": "number",
+     "desc": "Distinct sampled titles carrying rating-relevant content descriptors.",
+     "unit": "titles",
+     "rounding": "integer"
+    },
+    "catalog_title_count": {
+     "type": "number",
+     "desc": "Distinct titles in the audited catalog.",
+     "unit": "titles",
+     "rounding": "integer"
+    },
+    "scored_descriptor_titles": {
+     "type": "number",
+     "desc": "Descriptor-bearing titles that also have a critic score.",
+     "unit": "titles",
+     "rounding": "integer"
+    },
+    "score_partition_gap": {
+     "type": "number",
+     "desc": "Unaccounted titles after scored and unscored partitions are combined.",
+     "unit": "titles",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 16,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 9,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 9
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

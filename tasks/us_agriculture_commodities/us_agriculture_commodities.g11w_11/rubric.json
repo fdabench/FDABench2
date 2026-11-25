@@ -1,0 +1,77 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11w_11",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "reported_reading reproduces the Illinois corn PCT PLANTED observation for 19 May 2024.",
+   "fails_when": "The submitted reading is absent, rescaled, or belongs to another crop, date, or state.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "normalized_reading is the May Illinois corn planting reading divided by one hundred, rounded to three decimals.",
+   "fails_when": "The submitted fraction is absent, equals the unconverted source reading, or applies the conversion twice.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "annual_min_reading and annual_max_reading are the minimum and maximum of the Illinois corn planting observations in 2024.",
+   "fails_when": "Either endpoint is missing, rescaled, or drawn from emergence, condition, another crop, or another year.",
+   "id": "r3"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "annual_observation_count equals the number of 2024 Illinois corn planting observations used for the range.",
+   "fails_when": "The count is absent or includes observations outside that planting series.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The weekly lookup uses fact_crop_progress_weekly with Illinois, CORN, PROGRESS, PCT PLANTED, and the requested May date.",
+   "fails_when": "Commands use another statistic or weekly slice, or there is no evidence of the lookup filters.",
+   "id": "r5"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The range calculation removes the single-date restriction while retaining Illinois corn planting and restricting the series to 2024.",
+   "fails_when": "The range is computed from only the May observation or from a broader mixed series, or the range-query scope is not shown.",
+   "id": "r6"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The May planting reading and annual range are identified as percentage points, while normalized_reading is identified as a fraction.",
+   "fails_when": "The analyst report labels the fraction as source percentage points, labels the range as fractions, or equates the two scales numerically.",
+   "id": "r7"
+  }
+ ]
+}

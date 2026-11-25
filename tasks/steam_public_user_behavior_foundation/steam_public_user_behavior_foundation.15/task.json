@@ -1,0 +1,52 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.15",
+ "title": "Reconcile market-size sources",
+ "type": "audit",
+ "persona_context": "You are a marketplace-insights auditor reconciling a capped review capture with a parallel owner estimator before a market-sizing memo is published.",
+ "question": "A market-sizing memo compares the current review sample with an independent ownership estimate. Decide whether they measure the same business quantity at the same grain, then identify the sampled title with the widest ownership range and report that span; resolve ties by the title text used in the catalog.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/market_source_reconciliation.json",
+   "files": [
+    "submission/market_source_reconciliation.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "directly_comparable": {
+     "type": "boolean",
+     "desc": "Whether the current review capture and independent owner estimator measure the same quantity and grain.",
+     "unit": "boolean",
+     "rounding": "none"
+    },
+    "widest_owner_range_title": {
+     "type": "string",
+     "desc": "Title in the sampled catalog whose independent owner range has the greatest high-minus-low span; ties are resolved by lexicographically first title text.",
+     "unit": "title",
+     "rounding": "none"
+    },
+    "widest_owner_range_span": {
+     "type": "number",
+     "desc": "High independent-owner estimate minus low estimate for the selected title.",
+     "unit": "owners",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 15,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 10,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 10
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

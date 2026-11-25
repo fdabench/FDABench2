@@ -1,0 +1,145 @@
+{
+ "det": [
+  {
+   "field": "raw_rows",
+   "check": "numeric_tolerance",
+   "expected": 3363,
+   "critical": true,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "report_type_count",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "station_hour_keys",
+   "check": "numeric_tolerance",
+   "expected": 2232,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "report_types",
+   "check": "list_exact",
+   "expected": [
+    {
+     "duplicate_rows": 0,
+     "report_type": "FM-12",
+     "rows": 490,
+     "station_hour_keys": 490
+    },
+    {
+     "duplicate_rows": 1,
+     "report_type": "FM-15",
+     "rows": 2231,
+     "station_hour_keys": 2230
+    },
+    {
+     "duplicate_rows": 174,
+     "report_type": "FM-16",
+     "rows": 546,
+     "station_hour_keys": 372
+    },
+    {
+     "duplicate_rows": 0,
+     "report_type": "SOD",
+     "rows": 93,
+     "station_hour_keys": 93
+    },
+    {
+     "duplicate_rows": 0,
+     "report_type": "SOM",
+     "rows": 3,
+     "station_hour_keys": 3
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "selected_report_rows",
+   "check": "numeric_tolerance",
+   "expected": 2231,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "selected_station_hour_keys",
+   "check": "numeric_tolerance",
+   "expected": 2230,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "selected_repeated_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "recommendation",
+   "check": "field_equals",
+   "expected": "Apply the selected report category before combining sources",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "selected_repeated_rows": 1,
+   "selected_report_rows": 2231,
+   "selected_station_hour_keys": 2230,
+   "raw_rows": 3363,
+   "report_type_count": 5,
+   "report_types": [
+    {
+     "duplicate_rows": 0,
+     "report_type": "FM-12",
+     "rows": 490,
+     "station_hour_keys": 490
+    },
+    {
+     "duplicate_rows": 1,
+     "report_type": "FM-15",
+     "rows": 2231,
+     "station_hour_keys": 2230
+    },
+    {
+     "duplicate_rows": 174,
+     "report_type": "FM-16",
+     "rows": 546,
+     "station_hour_keys": 372
+    },
+    {
+     "duplicate_rows": 0,
+     "report_type": "SOD",
+     "rows": 93,
+     "station_hour_keys": 93
+    },
+    {
+     "duplicate_rows": 0,
+     "report_type": "SOM",
+     "rows": 3,
+     "station_hour_keys": 3
+    }
+   ],
+   "station_hour_keys": 2232,
+   "recommendation": "Apply the selected report category before combining sources"
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

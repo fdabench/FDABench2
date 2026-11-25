@@ -1,0 +1,93 @@
+{
+ "det": [
+  {
+   "field": "trip_count",
+   "check": "numeric_tolerance",
+   "expected": 12551873,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "passenger_minutes",
+   "check": "numeric_tolerance",
+   "expected": 234357058.8,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "time_allowance_usd",
+   "check": "numeric_tolerance",
+   "expected": 136630165.28,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "mean_time_allowance_usd",
+   "check": "numeric_tolerance",
+   "expected": 10.89,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11s_nyc_rev_01_n2.other_rule_mean_time_allowance_usd",
+   "kind": "naive",
+   "tag": "pay_schedule_transfer",
+   "detect": {
+    "field": "mean_time_allowance_usd",
+    "value": 10.53,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "mean_time_allowance_usd",
+   "rubric_item_ids": [
+    "r4"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11s_nyc_rev_01_n2.other_rule_time_allowance_usd",
+   "kind": "naive",
+   "tag": "pay_schedule_transfer",
+   "detect": {
+    "field": "time_allowance_usd",
+    "value": 132177381.16,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "time_allowance_usd",
+   "rubric_item_ids": [
+    "r3"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "mean_time_allowance_usd": 10.89,
+   "passenger_minutes": 234357058.8,
+   "time_allowance_usd": 136630165.28,
+   "trip_count": 12551873
+  },
+  "fingerprints": {
+   "mean_time_allowance_usd": {
+    "context": "The other documented pay schedule applied to the same passenger time",
+    "correct": 10.89,
+    "naive": 10.53,
+    "tol": 0.01
+   },
+   "time_allowance_usd": {
+    "context": "The other documented pay schedule applied to the same passenger time",
+    "correct": 136630165.28,
+    "naive": 132177381.16,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

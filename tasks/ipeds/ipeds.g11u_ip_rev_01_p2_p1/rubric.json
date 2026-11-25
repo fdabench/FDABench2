@@ -1,0 +1,89 @@
+{
+ "task_id": "ipeds.g11u_ip_rev_01_p2_p1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The first research-peer count matches the classification baseline for the requested regions.",
+   "fails_when": "The first peer-group count is absent or differs from the reference beyond tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The second research-peer count matches the classification baseline for the requested regions.",
+   "fails_when": "The second peer-group count is absent or differs from the reference beyond tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The public count uses the same first peer group as the total.",
+   "fails_when": "The public count is missing or does not match the reference."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The private nonprofit count uses the same first peer group as the total.",
+   "fails_when": "The private nonprofit count is missing or does not match the reference."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation uses the classification information available for the December 2024 planning context.",
+   "fails_when": "The calculation substitutes the later classification baseline."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation combines the two requested regions and counts each directory institution once.",
+   "fails_when": "A region is omitted, an unrequested region is included, or duplicate rows affect the counts."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The note identifies the directory source and explains how its research categories support the counts.",
+   "fails_when": "The note omits the source basis or does not connect the categories to the requested counts."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The explanation distinguishes research grouping from public and private nonprofit control.",
+   "fails_when": "The explanation confuses research status with institutional control or treats all private institutions as nonprofit."
+  }
+ ]
+}

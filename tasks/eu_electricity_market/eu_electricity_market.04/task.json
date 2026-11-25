@@ -1,0 +1,49 @@
+{
+ "task_id": "eu_electricity_market.04",
+ "title": "Country price allocation",
+ "type": "prepare",
+ "persona_context": "You are a finance data engineer preparing a reviewable country-level exposure table from hourly market-zone prices.",
+ "question": "Finance needs an auditable country allocation from 2024 market-zone prices. Prepare the country-level extract and give the team a coverage check and a reconciliation result before distribution.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/04/country_price_allocation.parquet",
+    "submission/04/reconciliation.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "artifact_path": {
+     "type": "string",
+     "desc": "Path to the prepared hourly country-allocation extract for finance."
+    },
+    "reconciliation_ok": {
+     "type": "boolean",
+     "desc": "Whether the source allocation reconciles to the market-zone totals."
+    },
+    "coverage_gap_rows": {
+     "type": "number",
+     "desc": "Number of allocation rows without an available source price.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "det": [
+  {
+   "field": "findings",
+   "check": "findings_match",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "defect_kind",
+    "location"
+   ],
+   "magnitude_field": "magnitude",
+   "magnitude_rtol": 0.0,
+   "min_recall": 1.0,
+   "min_precision": 1.0,
+   "critical": true
+  },
+  {
+   "field": "ltv_excluded_count",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 31746,
+   "atol": 0
+  },
+  {
+   "field": "ltv_valid_count",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 1959648,
+   "atol": 0
+  },
+  {
+   "field": "mean_ltv",
+   "check": "numeric_tolerance",
+   "expected": 68.714,
+   "atol": 1e-06,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.ltv_mean_unfiltered_21",
+   "ku_id": "us_mortgage.ltv_extreme_values",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "mean_ltv",
+    "value": 202.742,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.ltv_rate_denominator_21",
+   "ku_id": "us_mortgage.action_rate_missingness",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "mean_ltv",
+    "value": 69.638,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.income_unit_unregistered_21",
+   "ku_id": "us_mortgage.doc.income_thousands",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "findings",
+    "value": [],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "findings": [
+    {
+     "defect_kind": "out_of_range_ltv",
+     "expected_treatment": "range_policy",
+     "location": "fact_hmda_applications.loan_to_value_ratio",
+     "magnitude": 31746,
+     "naive_mean_ltv": 202.742356,
+     "valid_mean_ltv": 68.714196
+    },
+    {
+     "defect_kind": "missing_interest_rate_by_action",
+     "expected_treatment": "rate_coverage_policy",
+     "location": "fact_hmda_applications.interest_rate[action_taken in 3,4,5,7]",
+     "magnitude": 897297
+    },
+    {
+     "correct_total_dollars": 909992542000.0,
+     "defect_kind": "income_thousands_unit",
+     "expected_treatment": "income_scale_policy",
+     "location": "fact_hmda_applications.income",
+     "magnitude": 2495217,
+     "naive_total_dollars": 909992542.0
+    }
+   ],
+   "ltv_excluded_count": 31746,
+   "ltv_valid_count": 1959648,
+   "mean_ltv": 68.714
+  },
+  "fingerprints": {
+   "action_rate_missing_rows": {
+    "context": "interest-rate rows",
+    "correct": 897297,
+    "naive": 0,
+    "tol": 0
+   },
+   "application_population_rows": {
+    "context": "application rows",
+    "correct": 2835026,
+    "naive": null,
+    "tol": 0
+   },
+   "income_numeric_rows": {
+    "context": "income rows",
+    "correct": 2495217,
+    "naive": 0,
+    "tol": 0
+   },
+   "income_total_dollars": {
+    "context": "income dollars",
+    "correct": 909992542000.0,
+    "naive": 909992542.0,
+    "tol": 0.001
+   },
+   "ltv_nonnull_rows": {
+    "context": "LTV rows",
+    "correct": 1991394,
+    "naive": null,
+    "tol": 0
+   },
+   "ltv_out_of_range_rows": {
+    "context": "LTV rows",
+    "correct": 31746,
+    "naive": 0,
+    "tol": 0
+   },
+   "ltv_valid_mean_percent": {
+    "context": "LTV percent",
+    "correct": 68.714196,
+    "naive": 202.742356,
+    "tol": 1e-06
+   }
+  },
+  "cross_check": "agree:SQL range profile and ordered Python recomputation",
+  "program": "reference/gold.py"
+ }
+}

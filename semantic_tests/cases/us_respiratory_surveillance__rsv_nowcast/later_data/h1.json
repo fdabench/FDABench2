@@ -1,0 +1,7 @@
+{
+ "description": "Next weekly refresh for MMWR 2026 week 16 of the US Overall series: a preliminary Observed rate (cloned from week 15, value 0.8) and a Nowcast Estimated rate (cloned from week 15, value 1.0455047099) both arrive, matching the pattern of weeks 13-15. Gold counts the Nowcast for week 16; an Observed-only analysis counts the incomplete 0.8.",
+ "sql": [
+  "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('16' AS mmwr_week) FROM fact_hospitalization_weekly WHERE source_id = 'cdc_resp_net_rsv' AND state_code = 'US' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND rate_type = 'Observed' AND mmwr_year = 2026 AND mmwr_week = '15' LIMIT 1",
+  "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('16' AS mmwr_week) FROM fact_hospitalization_weekly WHERE source_id = 'cdc_resp_net_rsv' AND state_code = 'US' AND age_group_code = 'Overall' AND sex = 'Overall' AND race_eth = 'Overall' AND rate_type = 'Estimated' AND mmwr_year = 2026 AND mmwr_week = '15' LIMIT 1"
+ ]
+}

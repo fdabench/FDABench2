@@ -1,0 +1,194 @@
+{
+ "det": [
+  {
+   "check": "list_exact",
+   "field": "schema",
+   "expected": [
+    "trip_timestamp: TIMESTAMP",
+    "pickup_zone: BIGINT",
+    "dropoff_zone: BIGINT",
+    "class_label: VARCHAR",
+    "source_partition: VARCHAR"
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "row_count",
+   "expected": 268637228,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "list_exact",
+   "field": "class_values",
+   "expected": [
+    "FHV",
+    "HVFHS"
+   ],
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/all_fhv_2025.parquet",
+   "format": "parquet",
+   "schema": {
+    "trip_timestamp": "date",
+    "pickup_zone": "number",
+    "dropoff_zone": "number",
+    "class_label": "string",
+    "source_partition": "string"
+   },
+   "row_count": 268637228,
+   "key_cols": [
+    "source_partition",
+    "class_label",
+    "trip_timestamp",
+    "pickup_zone",
+    "dropoff_zone"
+   ],
+   "float_round": 6,
+   "canonical_sha256": "ec85d0e37d38e8e36126e3466f499e50c1bfde6ae872ae2099c0c40d1368ed7a",
+   "cell_probes": [
+    {
+     "key": {
+      "trip_timestamp": "2025-01-17 10:57:00",
+      "pickup_zone": 11,
+      "dropoff_zone": 22,
+      "class_label": "FHV",
+      "source_partition": "2025-01"
+     },
+     "column": "class_label",
+     "expected": "FHV"
+    },
+    {
+     "key": {
+      "trip_timestamp": "2025-06-01 00:57:34",
+      "pickup_zone": 263,
+      "dropoff_zone": 232,
+      "class_label": "FHV",
+      "source_partition": "2025-06"
+     },
+     "column": "pickup_zone",
+     "expected": 263
+    },
+    {
+     "key": {
+      "trip_timestamp": "2025-12-31 17:16:00",
+      "pickup_zone": 132,
+      "dropoff_zone": 143,
+      "class_label": "FHV",
+      "source_partition": "2025-12"
+     },
+     "column": "dropoff_zone",
+     "expected": 143
+    },
+    {
+     "key": {
+      "trip_timestamp": "2025-01-21 07:36:45",
+      "pickup_zone": 236,
+      "dropoff_zone": 158,
+      "class_label": "HVFHS",
+      "source_partition": "2025-01"
+     },
+     "column": "class_label",
+     "expected": "HVFHS"
+    },
+    {
+     "key": {
+      "trip_timestamp": "2025-06-19 13:21:06",
+      "pickup_zone": 92,
+      "dropoff_zone": 173,
+      "class_label": "HVFHS",
+      "source_partition": "2025-06"
+     },
+     "column": "pickup_zone",
+     "expected": 92
+    },
+    {
+     "key": {
+      "trip_timestamp": "2025-12-06 08:11:10",
+      "pickup_zone": 155,
+      "dropoff_zone": 188,
+      "class_label": "HVFHS",
+      "source_partition": "2025-12"
+     },
+     "column": "dropoff_zone",
+     "expected": 188
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact",
+     "expected": 268637228,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE class_label = 'FHV'",
+     "expected": 25047544,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE class_label = 'HVFHS' AND source_partition = '2025-12'",
+     "expected": 22108438,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE pickup_zone IS NULL OR dropoff_zone IS NULL",
+     "expected": 20591758,
+     "atol": 0
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.fhv_only_denominator",
+   "ku_id": "nyc_urban_mobility.doc.fhv_hvfhs_split_scope",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "row_count",
+    "value": 25047544,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.dropped_class_provenance",
+   "ku_id": "nyc_urban_mobility.doc.fhv_hvfhs_split_scope",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "class_values",
+    "value": [
+     "FHV"
+    ],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "schema": [
+    "trip_timestamp: TIMESTAMP",
+    "pickup_zone: BIGINT",
+    "dropoff_zone: BIGINT",
+    "class_label: VARCHAR",
+    "source_partition: VARCHAR"
+   ],
+   "row_count": 268637228,
+   "class_values": [
+    "FHV",
+    "HVFHS"
+   ]
+  },
+  "cross_check": "agree:class-count sum equals union count",
+  "program": "reference/gold.py"
+ }
+}

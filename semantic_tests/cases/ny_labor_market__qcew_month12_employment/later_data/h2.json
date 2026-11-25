@@ -1,0 +1,7 @@
+{
+ "description": "2025 Q4 release with a seasonal dip in the opening months: statewide total and its published 2-digit sectors cloned from 2025 Q3, the statewide total getting 2024 Q3-like monthly counts (falling then rising), so the quarter average and the closing month move apart.",
+ "sql": [
+  "INSERT INTO fact_nys_qcew_quarterly SELECT * REPLACE ('4' AS QUARTER) FROM fact_nys_qcew_quarterly WHERE AREATYPE = 'State' AND AREA = 'New York State' AND Owner = 'Total Private and Government' AND TRY_CAST(CAST(YEAR AS VARCHAR) AS INTEGER) = 2025 AND QUARTER = '3' AND NAICS_LEVEL = '2' AND NAICS <> '00' LIMIT 10",
+  "INSERT INTO fact_nys_qcew_quarterly SELECT * REPLACE ('4' AS QUARTER, '9663330' AS MNTH1EMP, '9584159' AS MNTH2EMP, '9890108' AS MNTH3EMP) FROM fact_nys_qcew_quarterly WHERE AREATYPE = 'State' AND AREA = 'New York State' AND Owner = 'Total Private and Government' AND TRY_CAST(CAST(YEAR AS VARCHAR) AS INTEGER) = 2025 AND QUARTER = '3' AND NAICS = '00' LIMIT 1"
+ ]
+}

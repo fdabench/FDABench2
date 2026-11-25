@@ -1,0 +1,145 @@
+{
+ "det": [
+  {
+   "field": "case_values_gwh",
+   "check": "list_exact",
+   "expected": [
+    176614.381,
+    399127.062,
+    271405.904,
+    109024.166,
+    8083.449,
+    45987.824
+   ],
+   "critical": false
+  },
+  {
+   "field": "gwh_total",
+   "check": "numeric_tolerance",
+   "expected": 93641242.609,
+   "atol": 0.001,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "logical_observations",
+   "check": "numeric_tolerance",
+   "expected": 5323,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "validation_count",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "exec_suite",
+   "entry": "submission/annual_balance/metric.sql",
+   "kind": "sql_views",
+   "suite": "metric_suite.json",
+   "min_pass": 1,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-01_near.gwh_total",
+   "ku_id": "eu_electricity_market.eurostat_value_depends_on_unit",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "gwh_total",
+    "value": 438801413.482,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-01_near.logical_observations",
+   "ku_id": "eu_electricity_market.eurostat_value_depends_on_unit",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "logical_observations",
+    "value": 15969,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-01_near.validation_count",
+   "ku_id": "eu_electricity_market.eurostat_value_depends_on_unit",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "validation_count",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "case_values_gwh": [
+    176614.381,
+    399127.062,
+    271405.904,
+    109024.166,
+    8083.449,
+    45987.824
+   ],
+   "gwh_total": 93641242.609,
+   "logical_observations": 5323,
+   "validation_count": 6
+  },
+  "fingerprints": {
+   "case_values_gwh": {
+    "context": "Validation cases in inbox order",
+    "correct": [
+     176614.381,
+     399127.062,
+     271405.904,
+     109024.166,
+     8083.449,
+     45987.824
+    ],
+    "naive": [
+     827612.256,
+     1870303.234,
+     1271803.867,
+     510885.556,
+     37878.919,
+     215498.231
+    ],
+    "tol": 0.001
+   },
+   "gwh_total": {
+    "context": "France 2024 extract checksum, not an additive national energy total",
+    "correct": 93641242.609,
+    "naive": 438801413.482,
+    "tol": 0.001
+   },
+   "logical_observations": {
+    "context": "France 2024 logical observations versus physical unit rows",
+    "correct": 5323,
+    "naive": 15969,
+    "tol": 0
+   },
+   "validation_count": {
+    "context": "SQL matches independent native-unit selection versus mixed-unit candidate",
+    "correct": 6,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "cross_check": "agree:SQL macro and independent native-unit row selection",
+  "program": "reference/gold.py"
+ }
+}

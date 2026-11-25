@@ -1,0 +1,62 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11r_10",
+ "title": "Summarize rating activity by release era",
+ "type": "analyze",
+ "persona_context": "You are the measurement analyst preparing a movie engagement planning brief.",
+ "question": "For the movie engagement planning brief, quantify rating activity in the early release era (before 2000) and the modern era (2015 onward), and report the share of all observed ratings represented by each era.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "early_rating_count": {
+     "type": "number",
+     "desc": "Movie ratings recorded before the year 2000.",
+     "unit": "ratings",
+     "rounding": "integer"
+    },
+    "modern_rating_count": {
+     "type": "number",
+     "desc": "Movie ratings recorded from the start of 2015 onward.",
+     "unit": "ratings",
+     "rounding": "integer"
+    },
+    "early_rating_share": {
+     "type": "number",
+     "desc": "Share of all movie ratings in the early release era.",
+     "unit": "fraction",
+     "rounding": "6 decimal places"
+    },
+    "modern_rating_share": {
+     "type": "number",
+     "desc": "Share of all movie ratings in the modern era.",
+     "unit": "fraction",
+     "rounding": "6 decimal places"
+    },
+    "total_rating_count": {
+     "type": "number",
+     "desc": "Total movie rating observations in the planning brief.",
+     "unit": "ratings",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 21,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

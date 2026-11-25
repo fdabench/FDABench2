@@ -1,0 +1,70 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_28",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Name the ERS annual national farm-income series and anchor the snapshot to the 2024 observation.",
+   "fails_when": "The response omits an ERS annual series name or gives an observation year other than 2024."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "List net farm income, agricultural production value, and direct government payments as three separately labeled source measures.",
+   "fails_when": "A measure is missing, merged with another, or lacks a recognizable source-measure label."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Calculate gross revenue by adding production value and direct payments, then calculate net-income margin as net income divided by gross revenue.",
+   "fails_when": "A derived figure is absent or the shown inputs fail to reproduce either calculation."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Give each input and gross revenue in thousand dollars, and label the margin as a ratio.",
+   "fails_when": "Any dollar amount lacks the thousand-dollar unit, or the margin is not identified as a ratio."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "For each input, cite the ERS table, row, or measure label that supports its value.",
+   "fails_when": "At least one input has no traceable table, row, or measure citation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Present a concise snapshot where year, inputs, gross revenue, and margin are individually easy to find.",
+   "fails_when": "A requested element is missing or cannot be distinguished in the response."
+  }
+ ]
+}

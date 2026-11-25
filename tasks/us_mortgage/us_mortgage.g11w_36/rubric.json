@@ -1,0 +1,93 @@
+{
+ "task_id": "us_mortgage.g11w_36",
+ "items": [
+  {
+   "id": "months",
+   "type": "result",
+   "critical": true,
+   "text": "Reports the number of covered months derived from the operational event records.",
+   "fails_when": "Fails when covered months is missing or not reproducible from the cited records.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "issue",
+   "type": "process",
+   "critical": true,
+   "text": "Identifies the leading issue by comparing issue frequencies in the event extract.",
+   "fails_when": "Fails when the leading issue is omitted or chosen without a frequency comparison.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "contacts",
+   "type": "foundation",
+   "critical": false,
+   "text": "Reports the total mortgage contact events included in the extract.",
+   "fails_when": "Fails when mortgage contact events are missing or count a different population.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "timely",
+   "type": "result",
+   "critical": false,
+   "text": "Reports timely contact events and defines the timing cutoff used.",
+   "fails_when": "Fails when timely events are missing or the cutoff is not stated.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "rate",
+   "type": "process",
+   "critical": false,
+   "text": "Calculates timely rate as timely contacts divided by all mortgage contacts.",
+   "fails_when": "Fails when the denominator is absent or the percentage does not match the reported counts.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "period",
+   "type": "foundation",
+   "critical": false,
+   "text": "States the number of calendar months represented in the operational summary.",
+   "fails_when": "Fails when the covered-month count is omitted or unsupported.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "evidence",
+   "type": "result",
+   "critical": false,
+   "text": "Includes record or command references sufficient to audit each summary value.",
+   "fails_when": "Fails when the reviewer cannot trace values to source evidence.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  },
+  {
+   "id": "clarity",
+   "type": "process",
+   "critical": false,
+   "text": "Presents the memo with clear labels, units, and rounding.",
+   "fails_when": "Fails when a reader cannot distinguish counts, rates, or periods.",
+   "evidence": [
+    "answer",
+    "report"
+   ]
+  }
+ ]
+}

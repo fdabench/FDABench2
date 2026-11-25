@@ -1,0 +1,23 @@
+{
+ "case_id": "ny_labor_market__jolts_seasonal_adjustment",
+ "space": "ny_labor_market",
+ "def_id": "ny_labor_market.doc.jolts_seasonal_adjustment",
+ "rule": "Headline New York JOLTS levels and rates must come from the seasonally adjusted (S) series, not the not-seasonally-adjusted (U) series.",
+ "quote": "Seasonal adjustment is the process of estimating and removing periodic fluctuations caused by events",
+ "doc_path": "output/documents/methodology/bls_handbook/hom_jlt.pdf",
+ "db": "${DATA_ROOT}/ny_labor_market/output/duckdb/ny_labor_market.duckdb",
+ "tables": [
+  "dim_jolts_series_ny",
+  "fact_jolts_state_monthly_ny"
+ ],
+ "key_cols": [
+  "report_month",
+  "dataelement_code",
+  "ratelevel_code"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Both S and U variants of every New York JOLTS series sit side by side in the same tables; choosing the S series is a documented methodological rule that changes headline numbers (e.g. Jan 2024 layoffs 96k vs 128k), and an analyst who ignores the seasonal flag silently reports the wrong figure."
+ },
+ "definition": "For seasonally adjusted JOLTS analysis, periodic weather, holiday, and school-year effects are removed; the S series must be selected instead of the U series."
+}

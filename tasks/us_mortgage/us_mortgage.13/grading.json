@@ -1,0 +1,127 @@
+{
+ "det": [
+  {
+   "field": "approved_not_accepted_rows",
+   "check": "numeric_tolerance",
+   "expected": 2349,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/refinance_metric_spec.csv",
+   "format": "csv",
+   "aggregate_probes": [
+    {
+     "sql": "SELECT CASE WHEN count(*) > 0 THEN 1 ELSE 0 END FROM artifact",
+     "expected": 1,
+     "atol": 0
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "cash_out_refinance_originated_rows",
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "critical": false,
+   "expected": 24040
+  },
+  {
+   "field": "refinance_originated_rows",
+   "check": "numeric_tolerance",
+   "expected": 43916,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "regular_refinance_originated_rows",
+   "check": "numeric_tolerance",
+   "atol": 0,
+   "critical": false,
+   "expected": 19876
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.13.trap.approved_not_accepted_rows",
+   "kind": "naive",
+   "tag": "approved_not_accepted_rows",
+   "detect": {
+    "field": "approved_not_accepted_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.13.trap.cash_out_refinance_originated_rows",
+   "kind": "naive",
+   "tag": "cash_out_refinance_originated_rows",
+   "detect": {
+    "field": "cash_out_refinance_originated_rows",
+    "value": 43916,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.13.trap.refinance_originated_rows",
+   "kind": "naive",
+   "tag": "refinance_originated_rows",
+   "detect": {
+    "field": "refinance_originated_rows",
+    "value": 19876,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.13.trap.regular_refinance_originated_rows",
+   "kind": "naive",
+   "tag": "regular_refinance_originated_rows",
+   "detect": {
+    "field": "regular_refinance_originated_rows",
+    "value": 43916,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "approved_not_accepted_rows": 2349,
+   "cash_out_refinance_originated_rows": 24040,
+   "refinance_originated_rows": 43916,
+   "regular_refinance_originated_rows": 19876
+  },
+  "cross_check": "agree:fact and independent application replica",
+  "fingerprints": {
+   "approved_not_accepted_rows": {
+    "context": "approved not accepted rows",
+    "correct": 2349,
+    "naive": 0,
+    "tol": 0
+   },
+   "cash_out_refinance_originated_rows": {
+    "context": "cash out refinance originated rows",
+    "correct": 24040,
+    "naive": 43916,
+    "tol": 0
+   },
+   "refinance_originated_rows": {
+    "context": "refinance originated rows",
+    "correct": 43916,
+    "naive": 19876,
+    "tol": 0
+   },
+   "regular_refinance_originated_rows": {
+    "context": "regular refinance originated rows",
+    "correct": 19876,
+    "naive": 43916,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

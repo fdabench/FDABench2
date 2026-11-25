@@ -1,0 +1,78 @@
+{
+ "det": [
+  {
+   "field": "retained_population_total",
+   "check": "numeric_tolerance",
+   "expected": 334922499,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "retained_state_count",
+   "check": "numeric_tolerance",
+   "expected": 51,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "unweighted_ili_pct",
+   "check": "numeric_tolerance",
+   "expected": 3.966709,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "weighted_ili_pct",
+   "check": "numeric_tolerance",
+   "expected": 4.259347,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "weighted_minus_unweighted_pp",
+   "check": "numeric_tolerance",
+   "expected": 0.292638,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "weighting_basis",
+   "check": "field_equals",
+   "expected": "Current population vintage",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-06_generalized.naive",
+   "ku_id": "us_respiratory_surveillance.doc.ili_population_weighted",
+   "kind": "naive",
+   "tag": "wrong_scope_or_denominator",
+   "detect": {
+    "field": "week",
+    "value": "2025-W10"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "retained_population_total": 334922499,
+   "retained_state_count": 51,
+   "unweighted_ili_pct": 3.966709,
+   "weighted_ili_pct": 4.259347,
+   "weighted_minus_unweighted_pp": 0.292638,
+   "weighting_basis": "Current population vintage"
+  },
+  "cross_check": "agree:a9f_runtime_twice",
+  "program": "reference/gold.py"
+ }
+}

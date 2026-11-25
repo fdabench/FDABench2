@@ -1,0 +1,47 @@
+{
+ "task_id": "us_agriculture_commodities.g11k_agr-r1-05_t1",
+ "title": "Sunbelt cotton credit reserve",
+ "type": "query",
+ "persona_context": "You support Sunbelt Credit Risk with a concise allocation decision.",
+ "question": "Sunbelt Credit Risk needs a reserve benchmark for its Arizona, Arkansas, California, Georgia, New Mexico, and Texas upland-cotton portfolio. Use final 2024 NASS dollar production values to estimate the median state value and set the reserve at 2% of that median. Report how many states support the estimate, the median, the reserve, and whether the $10 million reserve budget is sufficient.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "valued_states": {
+     "type": "integer",
+     "desc": "Number of states supporting the production-value estimate.",
+     "critical": false,
+     "unit": "states"
+    },
+    "median_production_value_usd": {
+     "type": "number",
+     "desc": "Median state production value for the credit portfolio.",
+     "critical": true,
+     "unit": "USD",
+     "rounding": "2 decimal places"
+    },
+    "reserve_usd": {
+     "type": "number",
+     "desc": "Reserve required for the portfolio benchmark.",
+     "critical": true,
+     "unit": "USD",
+     "rounding": "2 decimal places"
+    },
+    "budget_decision": {
+     "type": "string",
+     "desc": "Whether the proposed spending fits the available budget.",
+     "critical": false,
+     "allowed_values": [
+      "Within budget",
+      "Additional funding needed"
+     ]
+    }
+   }
+  }
+ }
+}

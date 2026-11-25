@@ -1,0 +1,90 @@
+{
+ "task_id": "nyc_urban_mobility.14",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The policy note assigns congestion_surcharge to the New York State tax authority and cbd_congestion_fee to MTA's Congestion Relief Zone.",
+   "fails_when": "Both columns are described as the same program or their authorities are swapped."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "NYS collections remain a separate signed ledger from the January MTA charge, despite both fields containing congestion charges.",
+   "fails_when": "The MTA amount is added into the NYS total, substituted for it, or either ledger loses negative adjustments."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Co-charged records require nonzero values in both congestion columns, counting negative entries as charged records.",
+   "fails_when": "Non-null values, including recorded zeros, are counted as co-charged or only positive amounts qualify."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The CBD-without-NYS population includes a nonzero CBD amount alongside either a null or zero state surcharge.",
+   "fails_when": "A null state surcharge silently drops out of the complement or CBD zeros enter it."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Prelaunch exceptions compare pickup time with the yellow dictionary's MTA effective date and require an actually nonzero CBD entry.",
+   "fails_when": "Every populated CBD row is treated as an exception, the state surcharge start date is used, or the entire launch day is excluded."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Historical CBD availability is established from each earlier yellow Parquet schema, distinguishing an absent column from a nullable column produced by unioning files.",
+   "fails_when": "A union_by_name schema is taken as evidence that the CBD field was physically delivered in earlier monthly files."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The historical comparison distinguishes the state rule for trips starting, ending or passing through Manhattan south of 96th Street from the later MTA zone program.",
+   "fails_when": "The state surcharge is assigned the MTA program's geography or effective start, or endpoint evidence is said to establish all pass-through trips."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Earlier CBD observations are described as structurally unavailable rather than measured zero revenue, while the January reconciliation retains prelaunch ledger entries as exceptions.",
+   "fails_when": "Historical nulls are filled into observed zero collections or prelaunch exceptions are silently removed from the launch filing totals."
+  }
+ ]
+}

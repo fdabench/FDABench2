@@ -1,0 +1,98 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "uncovered_languages",
+   "expected": 16,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "uncovered_reviews",
+   "expected": 56570,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "uncovered_share_pct",
+   "expected": 4.66,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "check": "field_equals",
+   "field": "largest_uncovered_language",
+   "expected": "Turkish",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "tag": "catalog_support_after_release",
+   "trap_id": "catalog_support_after_release_uncovered_languages",
+   "field": "uncovered_languages",
+   "naive": 19,
+   "correct": 16,
+   "tol": 0.1,
+   "description": "Carries the catalog support list forward despite the release announcement.",
+   "detect": {
+    "field": "uncovered_languages",
+    "value": 19,
+    "atol": 0.1
+   }
+  },
+  {
+   "tag": "catalog_support_after_release",
+   "trap_id": "catalog_support_after_release_uncovered_reviews",
+   "field": "uncovered_reviews",
+   "naive": 79098,
+   "correct": 56570,
+   "tol": 0.1,
+   "description": "Carries the catalog support list forward despite the release announcement.",
+   "detect": {
+    "field": "uncovered_reviews",
+    "value": 79098,
+    "atol": 0.1
+   }
+  },
+  {
+   "tag": "catalog_support_after_release",
+   "trap_id": "catalog_support_after_release_uncovered_share_pct",
+   "field": "uncovered_share_pct",
+   "naive": 6.52,
+   "correct": 4.66,
+   "tol": 0.01,
+   "description": "Carries the catalog support list forward despite the release announcement.",
+   "detect": {
+    "field": "uncovered_share_pct",
+    "value": 6.52,
+    "atol": 0.01
+   }
+  },
+  {
+   "tag": "catalog_support_after_release",
+   "trap_id": "catalog_support_after_release_largest_uncovered_language",
+   "field": "largest_uncovered_language",
+   "naive": "Korean",
+   "correct": "Turkish",
+   "tol": 0,
+   "description": "Carries the catalog support list forward despite the release announcement.",
+   "detect": {
+    "field": "largest_uncovered_language",
+    "value": "Korean"
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "uncovered_languages": 16,
+   "uncovered_reviews": 56570,
+   "uncovered_share_pct": 4.66,
+   "largest_uncovered_language": "Turkish"
+  },
+  "program": "reference/gold.py"
+ }
+}

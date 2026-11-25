@@ -1,0 +1,7 @@
+{
+ "description": "Four California 2023 generators are reported out of service (OS/OA): cloned from existing CA OP rows with generator IDs not yet used at those plants and statuses OS and OA.",
+ "sql": [
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('030G' AS \"Generator ID\", 'OS' AS Status) FROM dim_generator_yearly_operable WHERE report_year = 2023 AND State = 'CA' AND Status = 'OP' AND \"Nameplate Capacity (MW)\" <> '' QUALIFY row_number() OVER (PARTITION BY \"Plant Code\" ORDER BY \"Generator ID\") = 1 ORDER BY \"Plant Code\"  LIMIT 2",
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('050G' AS \"Generator ID\", 'OA' AS Status) FROM dim_generator_yearly_operable WHERE report_year = 2023 AND State = 'CA' AND Status = 'OP' AND \"Nameplate Capacity (MW)\" <> '' QUALIFY row_number() OVER (PARTITION BY \"Plant Code\" ORDER BY \"Generator ID\") = 1 ORDER BY \"Plant Code\" DESC LIMIT 2"
+ ]
+}

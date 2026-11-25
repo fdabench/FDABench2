@@ -1,0 +1,81 @@
+{
+ "task_id": "ny_labor_market.g11r_05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Withheld establishment observations are identified by the dash in disclosure_code, rather than by treating every numeric zero in qtrly_estabs as a confidentiality decision.",
+   "fails_when": "The submitted explanation or calculation infers withholding from qtrly_estabs alone, or treats a dash-marked zero as an observed establishment count."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The usable-row predicate admits numeric qtrly_estabs observations with NULL disclosure_code, using an explicit NULL branch or equivalent NULL-safe comparison when excluding the dash.",
+   "fails_when": "A bare disclosure_code <> '-' predicate or a nonblank-status requirement silently removes numeric observations from the release-ready population."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The zero-filled comparator gives a denominator slot to every row in the QCEW quarter, with dash-marked establishment cells contributing zero to its numerator.",
+   "fails_when": "The purported zero-filled mean divides by the usable-row count after removing withheld rows, or also drops blank-status records."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Blank disclosure statuses are counted independently of establishment availability, and the nonblank-only diagnostic removes those records from both the establishment sum and its row denominator.",
+   "fails_when": "Blank status is conflated with a missing establishment value, or the shortcut removes blank-status records from only one side of the mean."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The file audit draws its population from fact_qcew_quarterly_ny for year 2024 and qtr '2' across the extract's geography, ownership and industry levels.",
+   "fails_when": "The submitted query substitutes the NYS source, mixes quarters, or narrows the audit to the statewide total-covered row."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The dashboard note describes the establishment mean as an average over QCEW reporting cells whose geography and industry aggregates can overlap, rather than as a count of unique New York establishments.",
+   "fails_when": "The narrative treats the source-row mean or the sum behind it as a deduplicated statewide establishment population."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The confidentiality rationale connects QCEW small-cell or dominance suppression in fact_suppression_rule with the BLS confidentiality pledge's protection of identifiable respondents.",
+   "fails_when": "The rationale calls withholding economic inactivity, claims it authorizes recovery of hidden counts, or cites only an unrelated program's disclosure rule."
+  }
+ ]
+}

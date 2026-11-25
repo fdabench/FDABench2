@@ -1,0 +1,46 @@
+{
+ "task_id": "nyc_urban_mobility.g11s_nyc_rev_01_n2",
+ "title": "Uber payroll budget refresh",
+ "type": "report",
+ "persona_context": "You support payroll planning for New York City mobility services.",
+ "question": "The finance team needs Uber's May 2024 payroll budget refreshed. Take the previous month's solo rides in standard vehicles that began and ended in NYC as our planning workload. What ride volume and passenger time does that represent, and how much should we budget for the time-based part of minimum driver pay in total and per ride?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "trip_count": {
+     "type": "number",
+     "unit": "rides",
+     "rounding": "integer",
+     "desc": "Number of rides in the planning workload.",
+     "critical": false
+    },
+    "passenger_minutes": {
+     "type": "number",
+     "unit": "minutes",
+     "rounding": "2 decimals",
+     "desc": "Passenger time represented by the planning workload.",
+     "critical": false
+    },
+    "time_allowance_usd": {
+     "type": "number",
+     "unit": "USD",
+     "rounding": "2 decimals",
+     "desc": "Total allowance for the passenger-time part of minimum driver pay in the planning exhibit.",
+     "critical": true
+    },
+    "mean_time_allowance_usd": {
+     "type": "number",
+     "unit": "USD per ride",
+     "rounding": "2 decimals",
+     "desc": "Average passenger-time pay allowance per ride in the planning exhibit.",
+     "critical": true
+    }
+   }
+  }
+ }
+}

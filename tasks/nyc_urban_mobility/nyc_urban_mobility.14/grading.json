@@ -1,0 +1,194 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "nys_surcharge_usd",
+   "expected": 6531242.5,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "cbd_fee_usd",
+   "expected": 1679956.5,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "both_charged_rows",
+   "expected": 1855989,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "cbd_without_nys_rows",
+   "expected": 397059,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "prelaunch_nonzero_cbd_rows",
+   "expected": 401,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "historical_missing_cbd_files",
+   "expected": 24,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.a9f_14_merged_charge_total",
+   "ku_id": "nyc_urban_mobility.doc.yellow_congestion_surcharge_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "nys_surcharge_usd",
+    "value": 8211199.0,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "merged_charge_total",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.a9f_14_nonnull_as_charged",
+   "ku_id": "nyc_urban_mobility.doc.yellow_congestion_surcharge_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "both_charged_rows",
+    "value": 2935077,
+    "atol": 0
+   },
+   "fingerprint_ref": "nonnull_as_charged",
+   "rubric_item_ids": [
+    "r3"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.a9f_14_union_schema_as_history",
+   "ku_id": "nyc_urban_mobility.doc.yellow_congestion_surcharge_scope",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "historical_missing_cbd_files",
+    "value": 0,
+    "atol": 0
+   },
+   "fingerprint_ref": "union_schema_as_history",
+   "rubric_item_ids": [
+    "r6",
+    "r8"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.a9f_14_all_populated_as_prelaunch",
+   "ku_id": "nyc_urban_mobility.doc.yellow_congestion_surcharge_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "prelaunch_nonzero_cbd_rows",
+    "value": 3475226,
+    "atol": 0
+   },
+   "fingerprint_ref": "all_populated_as_prelaunch",
+   "rubric_item_ids": [
+    "r5"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "both_charged_rows": 1855989,
+   "cbd_fee_usd": 1679956.5,
+   "cbd_without_nys_rows": 397059,
+   "historical_missing_cbd_files": 24,
+   "nys_surcharge_usd": 6531242.5,
+   "prelaunch_nonzero_cbd_rows": 401
+  },
+  "cross_check": "agree:sign partitions reconcile both ledgers; CBD nonzero rows partition by state-charge presence; physical schemas inspected",
+  "fingerprints": {
+   "all_populated_as_prelaunch": {
+    "context": "rows",
+    "correct": 401,
+    "naive": 3475226,
+    "tol": 0
+   },
+   "both_charged_rows": {
+    "context": "rows",
+    "correct": 1855989,
+    "naive": null,
+    "tol": 0
+   },
+   "cbd_fee_usd": {
+    "context": "USD",
+    "correct": 1679956.5,
+    "naive": null,
+    "tol": 0
+   },
+   "cbd_without_nys_rows": {
+    "context": "rows",
+    "correct": 397059,
+    "naive": null,
+    "tol": 0
+   },
+   "historical_missing_cbd_files": {
+    "context": "files",
+    "correct": 24,
+    "naive": null,
+    "tol": 0
+   },
+   "merged_charge_total": {
+    "context": "USD",
+    "correct": 6531242.5,
+    "naive": 8211199.0,
+    "tol": 0.01
+   },
+   "nonnull_as_charged": {
+    "context": "rows",
+    "correct": 1855989,
+    "naive": 2935077,
+    "tol": 0
+   },
+   "nys_surcharge_usd": {
+    "context": "USD",
+    "correct": 6531242.5,
+    "naive": null,
+    "tol": 0
+   },
+   "prelaunch_nonzero_cbd_rows": {
+    "context": "rows",
+    "correct": 401,
+    "naive": null,
+    "tol": 0
+   },
+   "union_schema_as_history": {
+    "context": "files",
+    "correct": 24,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

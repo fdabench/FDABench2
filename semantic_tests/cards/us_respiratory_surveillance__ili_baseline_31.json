@@ -1,0 +1,284 @@
+{
+ "card_id": "us_respiratory_surveillance__ili_baseline_31",
+ "space": "us_respiratory_surveillance",
+ "key_cols": [
+  "mmwr_year"
+ ],
+ "metric": {
+  "name": "National ILI weeks above baseline",
+  "description": "Number of MMWR weeks in a given MMWR year in which the CDC national outpatient influenza-like illness (ILI) percentage, using the latest published revision of each week, is strictly greater than 3.1 percent. It measures how many weeks of that year ran above the national alert baseline.",
+  "unit": "weeks (count of qualifying MMWR weeks per year)",
+  "grain": [
+   {
+    "column": "mmwr_year",
+    "meaning": "Taken directly from fact_ili_weekly.mmwr_year with no cast or transformation. The output has one row per distinct mmwr_year present in the qualifying data, sorted ascending. The metric is in the column value, a DOUBLE holding a whole number."
+   }
+  ],
+  "tables": [
+   "fact_ili_weekly"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Use only the national aggregate. Keep rows where fact_ili_weekly.state_code equals the literal 'US'. Do not sum or average state rows; CDC has already population-weighted the national figure.",
+   "misreading": "Averaging or summing the state-level ILI values, or using any single state, instead of the 'US' national row.",
+   "sites": [
+    "s2",
+    "s13"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Use only the all-ages series. Keep rows where age_group_code equals the literal 'total'. Age-stratified rows such as individual age bands are excluded.",
+   "misreading": "Counting every age_group_code row, which triple-counts weeks, or choosing a pediatric or adult age band.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Each MMWR week is published in several issues as data is revised. For each combination of mmwr_year and mmwr_week, keep only the row with the highest issue number, which is the most recent revision. Earlier issues for the same week are discarded. If two rows share the highest issue, one arbitrary row is kept. Rows with a NULL issue sort last, so they lose to any row with a non-NULL issue.",
+   "misreading": "Counting every published row, or taking the first row returned, instead of the most recent revision for each week. Doing so counts one week several times.",
+   "sites": [
+    "s4",
+    "s6",
+    "s10"
+   ],
+   "tests": [
+    "t00",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "mmwr_week and issue are read as whole numbers. Text values that cannot be read as integers become NULL and are not dropped. Rows with a NULL mmwr_week all fall into one shared group per year when choosing the latest revision, so they compete with each other rather than being treated as separate weeks. The year is used as stored.",
+   "misreading": "Treating mmwr_week as a string, which would sort 'W10' before 'W2', or silently excluding rows whose week fails to parse.",
+   "sites": [
+    "s5",
+    "s11",
+    "s12"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The ILI percentage is read as a decimal number. A value that cannot be read becomes NULL. A NULL ILI value never counts as above baseline, because the comparison yields no result and the week is recorded as 0.",
+   "misreading": "Treating a missing or unparseable ILI value as zero or as a high value, or dropping those weeks from the year total before the comparison. Either changes the count.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "A week counts as above baseline when its ILI percentage is strictly greater than the fixed literal 3.1. A value exactly equal to 3.1 does not count. The same 3.1 threshold applies to every mmwr_year in the output; the code does not use a season-specific or year-specific baseline. The 2.0 percent 'low activity' level is not the threshold.",
+   "misreading": "Using 2.0 as the threshold, using greater-than-or-equal, or restricting to the 2025-2026 season and applying season-specific baselines to other years. Any of these changes the count.",
+   "sites": [
+    "s8",
+    "s9"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "For each mmwr_year, sum the 0/1 flags across its latest-revision weeks. The result is the number of weeks above baseline in that year, returned as a DOUBLE. Weeks that were not flagged, including NULL or missing values, add nothing. The output has no averaging, percentage or denominator.",
+   "misreading": "Dividing by the number of weeks to report a share or percent, or counting all weeks in the year instead of only weeks above baseline.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t01",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(above_baseline)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t01",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "state_code = 'US' /* national aggregate (already population-weighted by CDC) */",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "age_group_code = 'total' /* all ages */",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m06",
+    "m13"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "ROW_NUMBER() OVER (PARTITION BY mmwr_year, mmwr_week ORDER BY issue DESC) = 1",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": [
+    "t00",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "TRY_CAST(mmwr_week AS INT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "TRY_CAST(issue AS INT)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "TRY_CAST(ili AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "CASE WHEN l.ili_pct > p.national_ili_baseline_pct THEN 1 END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m11"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "l.ili_pct > p.national_ili_baseline_pct",
+   "ops": [
+    "flip_bound"
+   ],
+   "mids": [
+    "m14"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s10",
+   "fragment": "fact_ili_weekly.issue",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "fact_ili_weekly.mmwr_week",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "fact_ili_weekly.mmwr_year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s13",
+   "fragment": "fact_ili_weekly.state_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s03"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

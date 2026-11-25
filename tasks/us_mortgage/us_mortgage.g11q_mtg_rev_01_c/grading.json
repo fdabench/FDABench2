@@ -1,0 +1,117 @@
+{
+ "det": [
+  {
+   "id": "removed_tracts",
+   "field": "removed_tracts",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "resident_population",
+   "field": "resident_population",
+   "check": "numeric_tolerance",
+   "expected": 19789119,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "shared_tracts",
+   "field": "shared_tracts",
+   "check": "numeric_tolerance",
+   "expected": 5396,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "tract_count",
+   "field": "tract_count",
+   "check": "numeric_tolerance",
+   "expected": 5396,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11q_mtg_rev_01_c.trap.removed_tracts",
+   "kind": "naive",
+   "tag": "other_rule_value",
+   "detect": {
+    "field": "removed_tracts",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11q_mtg_rev_01_c.trap.resident_population",
+   "kind": "naive",
+   "tag": "other_rule_value",
+   "detect": {
+    "field": "resident_population",
+    "value": 19994379,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11q_mtg_rev_01_c.trap.shared_tracts",
+   "kind": "naive",
+   "tag": "other_rule_value",
+   "detect": {
+    "field": "shared_tracts",
+    "value": 5411,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11q_mtg_rev_01_c.trap.tract_count",
+   "kind": "naive",
+   "tag": "other_rule_value",
+   "detect": {
+    "field": "tract_count",
+    "value": 5411,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "removed_tracts": 15,
+   "resident_population": 19789119,
+   "shared_tracts": 5396,
+   "tract_count": 5396
+  },
+  "fingerprints": {
+   "removed_tracts": {
+    "context": "removed_tracts",
+    "correct": 15,
+    "naive": 0,
+    "tol": 0
+   },
+   "resident_population": {
+    "context": "resident_population",
+    "correct": 19789119,
+    "naive": 19994379,
+    "tol": 0
+   },
+   "shared_tracts": {
+    "context": "shared_tracts",
+    "correct": 5396,
+    "naive": 5411,
+    "tol": 0
+   },
+   "tract_count": {
+    "context": "tract_count",
+    "correct": 5396,
+    "naive": 5411,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "largest_alias_uid",
+   "expected": "eea0f90681b8",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "maximum_name_bytes",
+   "expected": 374,
+   "critical": false
+  },
+  {
+   "check": "field_equals",
+   "field": "overflow_records",
+   "expected": 945,
+   "critical": false
+  },
+  {
+   "check": "field_equals",
+   "field": "payload_bytes",
+   "expected": 641751,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.19.naive_largest_alias_uid",
+   "kind": "naive",
+   "tag": "representation_loss",
+   "detect": {
+    "field": "largest_alias_uid",
+    "value": "8d839305fc19"
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.19.naive_maximum_name_bytes",
+   "kind": "naive",
+   "tag": "representation_loss",
+   "detect": {
+    "field": "maximum_name_bytes",
+    "value": 196
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.19.naive_overflow_records",
+   "kind": "naive",
+   "tag": "representation_loss",
+   "detect": {
+    "field": "overflow_records",
+    "value": 642
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.19.naive_payload_bytes",
+   "kind": "naive",
+   "tag": "representation_loss",
+   "detect": {
+    "field": "payload_bytes",
+    "value": 577404
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "largest_alias_uid": "eea0f90681b8",
+   "maximum_name_bytes": 374,
+   "overflow_records": 945,
+   "payload_bytes": 641751
+  },
+  "cross_check": "agree:Python UTF-8 encoding and DuckDB byte aggregation",
+  "fingerprints": {
+   "largest_alias_uid": {
+    "correct": "eea0f90681b8",
+    "naive": "8d839305fc19",
+    "tol": 0
+   },
+   "maximum_name_bytes": {
+    "correct": 374,
+    "naive": 196,
+    "tol": 0
+   },
+   "overflow_records": {
+    "correct": 945,
+    "naive": 642,
+    "tol": 0
+   },
+   "payload_bytes": {
+    "correct": 641751,
+    "naive": 577404,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

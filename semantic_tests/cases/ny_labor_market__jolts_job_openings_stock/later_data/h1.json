@@ -1,0 +1,7 @@
+{
+ "description": "A re-delivered JobOpenings file carries revised 2025 mid-year SA job-openings levels (March and June) as extra rows; December is unchanged. Summing monthly levels moves, the year-end stock does not.",
+ "sql": [
+  "INSERT INTO fact_jolts_state_monthly_ny SELECT * REPLACE (520.0 AS value) FROM fact_jolts_state_monthly_ny WHERE trim(series_id) = 'JTS000000360000000JOL' AND report_month = '2025-03' AND src_file = 'jt.data.2.JobOpenings' LIMIT 1",
+  "INSERT INTO fact_jolts_state_monthly_ny SELECT * REPLACE (600.0 AS value) FROM fact_jolts_state_monthly_ny WHERE trim(series_id) = 'JTS000000360000000JOL' AND report_month = '2025-06' AND src_file = 'jt.data.2.JobOpenings' LIMIT 1"
+ ]
+}

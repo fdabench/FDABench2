@@ -1,0 +1,85 @@
+{
+ "task_id": "us_agriculture_commodities.g11v_agr_rev_01_p2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The analysis identifies U.S. corn, the requested marketing year and the business review’s report month.",
+   "fails_when": "The commodity, marketing year or report month is missing or wrong.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The supply-and-use calculation subtracts total use once and does not add its component uses again.",
+   "fails_when": "Component uses are double counted or the balance does not reconcile.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Total supply agrees with the requested outlook’s beginning stocks, production and imports.",
+   "fails_when": "The supply estimate omits a component or uses the wrong projection.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Total use and ending stocks agree with the requested corn balance.",
+   "fails_when": "Either use or carryout disagrees with the requested balance.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The inventory coverage percentage expresses carryout relative to total annual use.",
+   "fails_when": "The coverage percentage uses the wrong numerator, denominator or percentage scale.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The source note identifies the archived WASDE workbook or report and its corn projection table.",
+   "fails_when": "The evidence cannot be located from the source note.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The calculation note keeps bushel quantities, acreage, yield and percentages in the units relevant to the requested measures.",
+   "fails_when": "A requested measure uses incompatible units or an incorrect percentage scale.",
+   "scoring": "binary"
+  }
+ ]
+}

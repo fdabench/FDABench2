@@ -1,0 +1,67 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r1-03_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The headline uses one reconciled source notice population and treats the panel extract as a publication copy.",
+   "fails_when": "Fails when panel values are added as new awards."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Buyer leaders and shares are calculated from notice-reconciled award_value_gbp across the full window.",
+   "fails_when": "Fails when row frequency or only displayed buyers drives the ranking."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Both source and panel rows are restricted to the named quarter window before equality is tested.",
+   "fails_when": "Fails when one quarter or a wider period is compared."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Source rows are ordered by slice_key and reduced to one observation per notice before buyer aggregation.",
+   "fails_when": "Fails when repeated collection rows are summed first."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Inflation is the combined-feed excess divided by the reconciled notice-level award total.",
+   "fails_when": "Fails when the combined total is used as its own denominator."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The reconciliation conclusion distinguishes feed duplication from genuine procurement growth.",
+   "fails_when": "Fails when the feed-count increase is described as additional business without row equality evidence."
+  }
+ ]
+}

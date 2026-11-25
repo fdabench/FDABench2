@@ -1,0 +1,30 @@
+{
+ "task_id": "us_mortgage.g11v_mtg_rev_01_p1",
+ "title": "Archived lending-map coverage",
+ "type": "analyze",
+ "persona_context": "You are a mortgage data governance analyst preparing a controlled lending-map workpaper.",
+ "question": "Prepare the statewide coverage workpaper for the archived ACS 2018–2022 lending-map cache. Report the tract coverage and resident population underlying that historical map.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "tract_count": {
+     "type": "number",
+     "desc": "Number of distinct tracts represented.",
+     "rounding": "integer",
+     "critical": true
+    },
+    "resident_population": {
+     "type": "number",
+     "desc": "Residents represented by the archived map.",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

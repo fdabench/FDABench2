@@ -1,0 +1,6 @@
+{
+ "description": "An extra copy of 40 calm Wind onshore hours from early March 2024 is re-delivered (identical values), pulling a raw-row average down while the per-MTU average stays the same.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * FROM (SELECT DISTINCT ON (ts_utc) * FROM energycharts_de WHERE production_type_code = 'Wind onshore' AND year = 2024 AND ts_utc >= '2024-03-01T00:00:00Z' AND generation_mw IS NOT NULL ORDER BY ts_utc) LIMIT 40"
+ ]
+}

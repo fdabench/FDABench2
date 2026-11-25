@@ -1,0 +1,113 @@
+{
+ "det": [
+  {
+   "field": "comedy_reviews",
+   "check": "numeric_tolerance",
+   "expected": 25597,
+   "atol": 0.5,
+   "critical": true
+  },
+  {
+   "field": "comedy_films",
+   "check": "numeric_tolerance",
+   "expected": 2514,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "comedy_reviewers",
+   "check": "numeric_tolerance",
+   "expected": 421,
+   "atol": 0.5,
+   "critical": false
+  },
+  {
+   "field": "comedy_endorsements",
+   "check": "numeric_tolerance",
+   "expected": 11143,
+   "atol": 0.5,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11k_tsa-r2-10_t1.trap.comedy_reviews",
+   "kind": "naive",
+   "tag": "wrong_epoch_scale",
+   "detect": {
+    "field": "comedy_reviews",
+    "value": 39053,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11k_tsa-r2-10_t1.trap.comedy_films",
+   "kind": "naive",
+   "tag": "wrong_epoch_scale",
+   "detect": {
+    "field": "comedy_films",
+    "value": 3753,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11k_tsa-r2-10_t1.trap.comedy_reviewers",
+   "kind": "naive",
+   "tag": "wrong_epoch_scale",
+   "detect": {
+    "field": "comedy_reviewers",
+    "value": 609,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11k_tsa-r2-10_t1.trap.comedy_endorsements",
+   "kind": "naive",
+   "tag": "wrong_epoch_scale",
+   "detect": {
+    "field": "comedy_endorsements",
+    "value": 16882,
+    "atol": 0.5
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "comedy_reviews": 25597,
+   "comedy_films": 2514,
+   "comedy_reviewers": 421,
+   "comedy_endorsements": 11143
+  },
+  "fingerprints": {
+   "comedy_reviews": {
+    "correct": 25597,
+    "naive": 39053,
+    "tol": 0.5,
+    "context": "Comedy ratings before 2012"
+   },
+   "comedy_films": {
+    "correct": 2514,
+    "naive": 3753,
+    "tol": 0.5,
+    "context": "Comedy films rated before 2012"
+   },
+   "comedy_reviewers": {
+    "correct": 421,
+    "naive": 609,
+    "tol": 0.5,
+    "context": "Comedy reviewers before 2012"
+   },
+   "comedy_endorsements": {
+    "correct": 11143,
+    "naive": 16882,
+    "tol": 0.5,
+    "context": "Comedy ratings of at least four stars before 2012"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

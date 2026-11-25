@@ -1,0 +1,20 @@
+{
+ "case_id": "us_retail_banking_supervision__tccp_periodic_fee_cadence",
+ "space": "us_retail_banking_supervision",
+ "def_id": "us_retail_banking_supervision.doc.tccp_periodic_fee_cadence",
+ "rule": "When totaling yearly periodic card fees, monthly fees count 12 times and weekly fees 52 times per year alongside the annual fee, with missing amounts treated as zero.",
+ "quote": "Annual, Monthly, Weekly, or Other",
+ "doc_path": "output/documents/card_terms/tccp_data_dictionary.html",
+ "db": "${DATA_ROOT}/us_retail_banking_supervision/output/duckdb/us_retail_banking_supervision.duckdb",
+ "tables": [
+  "fact_cc_terms_survey"
+ ],
+ "key_cols": [
+  "Institution Name"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The survey stores periodic fees in separate cadence columns (Annual/Monthly/Weekly Fee as text); a yearly fee total requires casting and multiplying monthly by 12 and weekly by 52, which an analyst summing the columns directly will break, understating monthly-fee cards like TD Clear and Credit One."
+ },
+ "definition": "Periodic Fee Type distinguishes annual, monthly, and weekly charges, so monthly and weekly amounts must be annualized as 12 and 52 payments when aggregating yearly fees."
+}

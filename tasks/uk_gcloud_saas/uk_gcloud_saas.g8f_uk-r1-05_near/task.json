@@ -1,0 +1,102 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r1-05_near",
+ "title": "Audit G-Cloud 8 historical labels",
+ "type": "audit",
+ "persona_context": "The migration review needs a historical-label crosswalk with value and coverage consequences before a register join is approved.",
+ "question": "The sales migration team is certifying the July-to-September 2017 framework extract. Prepare a reconciliation that quantifies coverage and value at stake, shows how historical labels map to the current framework register, and recommends the approach that best protects the complete sales record.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "at_risk_sales_gbp": {
+     "type": "number",
+     "desc": "Sales value that could be lost when historical labels are reconciled with the current framework register."
+    },
+    "canonical_framework_count": {
+     "type": "number",
+     "desc": "Number of current framework entries represented in the period."
+    },
+    "canonical_frameworks": {
+     "type": "array",
+     "desc": "Current framework entries represented in the period."
+    },
+    "crosswalk": {
+     "type": "array",
+     "desc": "A historical-to-current framework crosswalk showing each label pairing, line count, and sales value in GBP. Each item carries the keys framework, lines, raw_label, sales_gbp.",
+     "item_fields": {
+      "framework": {
+       "type": "string",
+       "desc": "Framework of the item."
+      },
+      "lines": {
+       "type": "number",
+       "desc": "Lines of the item."
+      },
+      "raw_label": {
+       "type": "string",
+       "desc": "Raw label of the item."
+      },
+      "sales_gbp": {
+       "type": "number",
+       "desc": "Sales gbp of the item."
+      }
+     }
+    },
+    "join_recommendation": {
+     "type": "string",
+     "desc": "Choose the approach that best preserves the historical sales record for migration.",
+     "allowed_values": [
+      "Preserve historical labels with a traceability map",
+      "Use the current framework register directly"
+     ]
+    },
+    "matched_sales_gbp": {
+     "type": "number",
+     "desc": "Sales value that can be carried into the current framework register, in GBP."
+    },
+    "matched_share_pct": {
+     "type": "number",
+     "desc": "Share of retained sales value that can be carried into the current framework register, as a percentage."
+    },
+    "raw_label_count": {
+     "type": "number",
+     "desc": "Number of distinct historical framework labels in the period."
+    },
+    "retained_lines": {
+     "type": "number",
+     "desc": "Number of source sales lines in the historical extract."
+    },
+    "retained_sales_gbp": {
+     "type": "number",
+     "desc": "Total sales value represented in the historical extract, in GBP."
+    },
+    "unmatched_lines": {
+     "type": "number",
+     "desc": "Source sales lines whose historical labels have no corresponding current framework entry."
+    },
+    "carryover_gap_pct": {
+     "type": "number",
+     "desc": "Share of historical sales value not represented in the current framework register."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

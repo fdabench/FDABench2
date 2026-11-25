@@ -1,0 +1,72 @@
+{
+ "case": "nyc_urban_mobility__yellow_tip_credit_card",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "For yellow taxi trips in the 2025-11 report month, by how many dollars did the average tip for pickups at JFK Airport exceed the average tip for pickups at LaGuardia Airport?",
+   "gold": "SELECT\n  AVG(CASE WHEN z.zone = 'JFK Airport' THEN y.tip_amount END) -\n  AVG(CASE WHEN z.zone = 'LaGuardia Airport' THEN y.tip_amount END) AS avg_tip_diff\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON y.pulocationid = z.locationid\nWHERE y.report_year_month = '2025-11'\n  AND z.zone IN ('JFK Airport', 'LaGuardia Airport')\n  AND y.payment_type = 1",
+   "gold_base": 1.9779018668085673,
+   "naive": "SELECT\n  AVG(CASE WHEN z.zone = 'JFK Airport' THEN y.tip_amount END) -\n  AVG(CASE WHEN z.zone = 'LaGuardia Airport' THEN y.tip_amount END) AS avg_tip_diff\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON y.pulocationid = z.locationid\nWHERE y.report_year_month = '2025-11'\n  AND z.zone IN ('JFK Airport', 'LaGuardia Airport')",
+   "naive_reason": "The analyst computes AVG(tip_amount) across all yellow taxi trips for each airport without restricting to credit-card trips (payment_type = 1), allowing unrecorded cash and other non-card trips with $0 tip_amount to dilute the average tips differently at JFK and LaGuardia.",
+   "naive_base": -0.42858416616827455,
+   "heldout": {
+    "description": "Late-arriving cash yellow taxi trip records for JFK Airport in report month 2025-11 are ingested.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (2 AS payment_type, 0.0 AS tip_amount, tpep_pickup_datetime + INTERVAL 1 SECOND AS tpep_pickup_datetime) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-11' AND pulocationid = 132 AND payment_type = 2 LIMIT 50"
+    ]
+   },
+   "gold_held": 1.9779018668085673,
+   "naive_held": -0.43127070855858385
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Among pickup taxi zones in Staten Island with at least 10 yellow taxi trips in the 2023-06 report month, how many zones had an average yellow-taxi tip of more than $6.00?",
+   "gold": "SELECT COUNT(*) AS zone_count\nFROM (\n  SELECT y.pulocationid\n  FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\n  JOIN dim_taxi_zone z ON y.pulocationid = z.locationid\n  WHERE y.report_year_month = '2023-06'\n    AND z.borough = 'Staten Island'\n  GROUP BY y.pulocationid\n  HAVING COUNT(*) >= 10\n     AND AVG(CASE WHEN y.payment_type = 1 THEN y.tip_amount END) > 6.0\n) t",
+   "gold_base": 1.0,
+   "naive": "SELECT COUNT(*) AS zone_count\nFROM (\n  SELECT y.pulocationid\n  FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\n  JOIN dim_taxi_zone z ON y.pulocationid = z.locationid\n  WHERE y.report_year_month = '2023-06'\n    AND z.borough = 'Staten Island'\n  GROUP BY y.pulocationid\n  HAVING COUNT(*) >= 10\n     AND AVG(y.tip_amount) > 6.0\n) t",
+   "naive_reason": "The analyst averages tip_amount over all trips in each Staten Island zone rather than filtering to credit-card trips (payment_type = 1) when computing the average tip, which dilutes Arrochar/Fort Wadsworth's average tip from $7.98 down to $1.05 because 33 of its 38 trips were non-credit-card trips.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Additional cash yellow taxi trips for Arrochar/Fort Wadsworth in Staten Island for the 2023-06 report month are loaded.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (2 AS payment_type, 0.0 AS tip_amount, tpep_pickup_datetime + INTERVAL 1 SECOND AS tpep_pickup_datetime) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2023-06' AND pulocationid = 6 AND payment_type = 2 LIMIT 10"
+    ]
+   },
+   "gold_held": 1.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For yellow taxi trips in the 2023-06 report month picking up in the Arden Heights taxi zone, what was the ratio of the average tip to the average fare amount?",
+   "gold": "SELECT\n  AVG(CASE WHEN y.payment_type = 1 THEN y.tip_amount END) / AVG(y.fare_amount) AS tip_to_fare_ratio\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON y.pulocationid = z.locationid\nWHERE y.report_year_month = '2023-06'\n  AND z.zone = 'Arden Heights'",
+   "gold_base": 0.07105552989661423,
+   "naive": "SELECT\n  AVG(y.tip_amount) / AVG(y.fare_amount) AS tip_to_fare_ratio\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON y.pulocationid = z.locationid\nWHERE y.report_year_month = '2023-06'\n  AND z.zone = 'Arden Heights'",
+   "naive_reason": "The analyst computes the average tip across all trips in the slice without filtering to credit-card trips (payment_type = 1); because all 42 existing trips in Arden Heights in 2023-06 happen to have payment_type = 1, the query currently returns the same ratio until non-credit-card trips arrive.",
+   "naive_base": 0.07105552989661423,
+   "heldout": {
+    "description": "Late-reported cash yellow taxi trips picking up in Arden Heights during the 2023-06 report month are added to the dataset.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (2 AS payment_type, 0.0 AS tip_amount, tpep_pickup_datetime + INTERVAL 1 SECOND AS tpep_pickup_datetime) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2023-06' AND pulocationid = 5 LIMIT 10"
+    ]
+   },
+   "gold_held": 0.07032634127209535,
+   "naive_held": 0.05680204487361547
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For yellow taxi trips in the 2025-11 report month, by how many dollars did the average fare amount across all pickups at JFK Airport exceed the average fare amount across all pickups at LaGuardia Airport?",
+   "gold": "SELECT\n  AVG(CASE WHEN z.zone = 'JFK Airport' THEN y.fare_amount END) -\n  AVG(CASE WHEN z.zone = 'LaGuardia Airport' THEN y.fare_amount END) AS avg_fare_diff\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON y.pulocationid = z.locationid\nWHERE y.report_year_month = '2025-11'\n  AND z.zone IN ('JFK Airport', 'LaGuardia Airport')",
+   "gold_base": 14.008000126234784,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

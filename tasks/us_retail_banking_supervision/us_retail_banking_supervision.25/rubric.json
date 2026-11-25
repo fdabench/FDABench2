@@ -1,0 +1,93 @@
+{
+ "task_id": "us_retail_banking_supervision.25",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The quarter table contains one row for each all-series calendar quarter and keeps the six macro means plus the raw row count visible, with monthly series represented by within-quarter means.",
+   "fails_when": "Fails when raw monthly rows are treated as separate quarters, monthly series are reduced to one arbitrary month, or a synchronized quarter is omitted."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow forms the all-six-series quarter denominator before attempting the cross-source match, so the FDIC linkage is evaluated only on synchronized macro quarters.",
+   "fails_when": "Fails when the analyst links every macro row independently, uses a union of dates as the denominator, or lets one series define the quarter population."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Each available bank-census match carries the FDIC report date, institution count, and deposit-to-asset ratio, while quarters before the bank-census period remain explicitly unlinked.",
+   "fails_when": "Fails when quarter-end dates are not shown, all synchronized quarters are declared linked, or the pre-census residual is silently discarded."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The FDIC deposits and assets are cast to numeric values and aggregated at report-date grain before the ratio is calculated and averaged across linked quarters.",
+   "fails_when": "Fails when text fields are summed lexically, quarter ratios are pooled into one ratio without saying so, or deposits are divided by an asset field from a different report date."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported stress peak is based on the mean of the three delinquency-rate series for each harmonized quarter rather than on the largest credit-balance series.",
+   "fails_when": "Fails when the peak is selected from a single delinquency series, a credit-balance level, or unharmonized monthly observations."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer distinguishes the six-series quarter denominator from the raw date union and explains why earlier synchronized macro quarters cannot be paired to a bank-census snapshot.",
+   "fails_when": "Fails when distinct dates are presented as synchronized quarters, the denominator is left implicit, or earlier macro history is treated as a failed data load."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The bank-count change is computed from the first and last linked FDIC quarters in chronological order, rather than from the first and last macro rows.",
+   "fails_when": "Fails when the change uses an arbitrary ordering, compares unlinked quarters, or assumes the institution count is unchanged."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The date filter is applied before quarter aggregation and excludes the post-window macro tail from both synchronization and the linkage summary.",
+   "fails_when": "Fails when observations after the requested end enter the quarter table or alter the peak and linkage counts."
+  }
+ ]
+}

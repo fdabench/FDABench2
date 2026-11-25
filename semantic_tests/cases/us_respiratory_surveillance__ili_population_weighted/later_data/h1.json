@@ -1,0 +1,6 @@
+{
+ "description": "Wyoming (56, small population) files a corrected 2024 week 52 total-age report in the latest issue 202615 (lower lag, so the tie-break picks it), with ILI 9.9653. The unweighted mean moves ~0.1 pt; the population-weighted national % barely moves.",
+ "sql": [
+  "INSERT INTO fact_ili_weekly SELECT * REPLACE (CAST(CAST(lag AS INTEGER) - 1 AS VARCHAR) AS lag, '9.9653' AS ili, '9.9653' AS wili) FROM fact_ili_weekly WHERE state_code = '56' AND mmwr_year = '2024' AND mmwr_week = '52' AND age_group_code = 'total' AND issue = '202615' LIMIT 1"
+ ]
+}

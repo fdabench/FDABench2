@@ -1,0 +1,77 @@
+{
+ "task_id": "us_aviation_ops.g8f_av-r2-10_far",
+ "title": "Registry speed exception handoff",
+ "type": "report",
+ "persona_context": "You are an aviation fleet analyst preparing an exception report for registry data stewards.",
+ "question": "The registry steward is preparing a current-aircraft exception handoff. Reconcile each registration to its model and state reference, separate unavailable performance records from usable ones, report the fleet-weighted speed statistic, and date the model release. State whether the evidence describes current registry membership or historical operations.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "model_link_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Registry rows linked to an aircraft model record."
+    },
+    "registry_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "FAA registry rows in the snapshot."
+    },
+    "snapshot_date": {
+     "type": "string",
+     "unit": "date",
+     "rounding": "none",
+     "desc": "Model snapshot date."
+    },
+    "state_matched_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Registry rows matched to the supplied state context."
+    },
+    "usable_speed_mean_mph": {
+     "type": "number",
+     "unit": "mph",
+     "rounding": "4 decimals",
+     "desc": "Mean available model speed for linked registrations."
+    },
+    "usable_speed_registry_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Linked registrations with an available model speed."
+    },
+    "unavailable_speed_registry_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Linked registrations whose model speed is unavailable."
+    },
+    "unavailable_speed_share": {
+     "type": "number",
+     "unit": "fraction",
+     "rounding": "6 decimals",
+     "desc": "Share of registry rows with unavailable model speed."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20
+  },
+  "efficiency": {
+   "max_tool_calls": 14
+  },
+  "capped": {
+   "max_tool_calls": 14
+  }
+ }
+}

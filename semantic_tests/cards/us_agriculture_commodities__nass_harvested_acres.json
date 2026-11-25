@@ -1,0 +1,435 @@
+{
+ "card_id": "us_agriculture_commodities__nass_harvested_acres",
+ "space": "us_agriculture_commodities",
+ "key_cols": [
+  "year",
+  "reference_period",
+  "state"
+ ],
+ "metric": {
+  "name": "NASS corn-for-grain production (bushels)",
+  "description": "Bushels of corn produced for grain in one crop year, for one release vintage and one state (or the 'ALL STATES' national total). Each state value is that state's grain yield in bushels per acre multiplied by its acres harvested for grain (acres to be harvested in forecast vintages); the 'ALL STATES' value is the sum of those state values. Output contains one row per state plus one 'ALL STATES' row, separately for the final annual estimate (reference_period 'YEAR') and for each forecast vintage (e.g. 'YEAR - AUG FORECAST'); vintages are never merged. The metric value is the column 'value'.",
+  "unit": "bushels (bu) of corn grain",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "Crop year, taken from fact_nass_annual_production.year, cast to INTEGER for matching, and returned in the output as text (VARCHAR)."
+   },
+   {
+    "column": "reference_period",
+    "meaning": "Release vintage: TRIM of fact_nass_annual_production.reference_period_desc. 'YEAR' is the final annual estimate; values like 'YEAR - AUG FORECAST' are forecast vintages. Each vintage is kept as its own row."
+   },
+   {
+    "column": "state",
+    "meaning": "State name: TRIM of fact_nass_annual_production.location_desc. The aggregated national row carries the literal label 'ALL STATES'."
+   }
+  ],
+  "tables": [
+   "fact_nass_annual_production"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Scope is corn only: read solely rows of fact_nass_annual_production with commodity_desc = 'CORN'; every other commodity in the table is out of scope.",
+   "misreading": "An analyst might assume the table is corn-only and skip the commodity_desc = 'CORN' filter, letting other commodities' rows slip into the acreage or yield selection.",
+   "sites": [
+    "s1",
+    "s14"
+   ],
+   "tests": [
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Build from state-level records only: keep rows with agg_level_desc = 'STATE'. No national or regional aggregate row from the source is ever read; the US figure is derived later by summing the state rows.",
+   "misreading": "An analyst would grab the ready-made national row (agg_level_desc = 'NATIONAL') for the US total, or sum across all values of agg_level_desc, double counting and failing to tie out with the sum of states.",
+   "sites": [
+    "s2",
+    "s13"
+   ],
+   "tests": [
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Undivided state total only: keep rows with domain_desc = 'TOTAL' and domaincat_desc = 'NOT SPECIFIED'. Any row that breaks the state down by a domain or domain category (for example an irrigation or practice split) is excluded, so each state-year-vintage statistic is counted exactly once.",
+   "misreading": "Without this rule an analyst sums across all domain_desc and domaincat_desc values; because NASS publishes the total alongside its breakdowns, the same acreage or yield gets counted multiple times.",
+   "sites": [
+    "s3",
+    "s4",
+    "s15",
+    "s16"
+   ],
+   "tests": [
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Annual releases only: keep rows whose reference_period_desc is exactly 'YEAR' (the final annual estimate) or matches the pattern 'YEAR - % FORECAST' (a forecast vintage such as 'YEAR - AUG FORECAST'); the pattern test is done on the raw reference_period_desc value, before any trimming. All other reference periods are dropped.",
+   "misreading": "An analyst might keep only reference_period_desc = 'YEAR' and silently lose every forecast vintage, or keep every reference period and mix non-annual rows into the same crop year.",
+   "sites": [
+    "s5",
+    "s17"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Release vintages are part of the key and are never collapsed: for the same crop year and state, the final estimate ('YEAR') and each forecast vintage remain separate rows; a later release never overwrites an earlier one. Acreage is paired only with yield from the same vintage: acres and yield are matched on year, reference_period and state together, never across vintages.",
+   "misreading": "An analyst deduplicates to a single number per year and state — usually the latest vintage or only the final — reporting one 'production for the year' figure and destroying the vintage history, or pairs a final yield with a forecast acreage.",
+   "sites": [
+    "s12"
+   ],
+   "tests": [
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Rows with a NULL Value are dropped up front: fact_nass_annual_production.Value must be non-NULL, and the surviving Value is cast to a decimal number (DOUBLE). Missing or suppressed values are never treated as zero, never coalesced, and no other text-to-number cleaning is applied.",
+   "misreading": "An analyst maps NULL Values to 0 — understating acreage, yield and production — or keeps NULL rows and lets them knock entire states out of the result instead of dropping just those observations.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "Acreage basis is acres harvested, never acres planted: take only rows with short_desc = 'CORN, GRAIN - ACRES HARVESTED' and unit_desc = 'ACRES' (in forecast vintages this is the acreage to be harvested). Per crop year, vintage and state keep exactly one acreage figure: the largest (MAX) when several rows survive the filters.",
+   "misreading": "The classic error is using a planted-acreage row (short_desc 'CORN - ACRES PLANTED' or 'CORN, GRAIN - ACRES PLANTED'), which overstates production because acres cut for silage or abandoned never yield grain; others sum duplicate rows and inflate acreage.",
+   "sites": [
+    "s7",
+    "s8",
+    "s18"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r8",
+   "statement": "Yield basis is grain yield in bushels per acre: take only rows with short_desc = 'CORN, GRAIN - YIELD, MEASURED IN BU / ACRE' and unit_desc = 'BU / ACRE'. Per crop year, vintage and state keep exactly one yield figure: the largest (MAX) when several rows survive the filters.",
+   "misreading": "An analyst accepts any corn yield row regardless of unit (e.g. tons per acre) or a non-grain yield concept, or averages or sums duplicate rows, feeding a wrong-scale yield straight into the production multiplication.",
+   "sites": [
+    "s9",
+    "s10",
+    "s19"
+   ],
+   "tests": [
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r9",
+   "statement": "Compute production per state first, then sum for the nation: for each state, vintage and year, production = acres_harvested multiplied by yield_bu_per_acre, with no conversion factor (acres times bushels per acre is bushels). The 'ALL STATES' row is the SUM of these state-level productions per year and vintage. A state contributes only when both its harvested-acreage row and its yield row exist for that year and vintage (inner join); a state missing either side is silently absent from the state list and from the national sum, not counted as zero.",
+   "misreading": "An analyst computes the US total as national acres times an average national yield, or sums acres and yields separately before multiplying, and assumes states with partial data contribute zero instead of dropping out of the total.",
+   "sites": [
+    "s11"
+   ],
+   "tests": [
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "commodity_desc = 'CORN'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m23"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "agg_level_desc = 'STATE'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m01",
+    "m24"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "domain_desc = 'TOTAL'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m02",
+    "m21"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "domaincat_desc = 'NOT SPECIFIED'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m03",
+    "m20"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "(reference_period_desc = 'YEAR' OR reference_period_desc LIKE 'YEAR - % FORECAST",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "NOT Value IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m15"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "short_desc = 'CORN, GRAIN - ACRES HARVESTED'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m06",
+    "m16"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "unit_desc = 'ACRES'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m07",
+    "m17"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "short_desc = 'CORN, GRAIN - YIELD, MEASURED IN BU / ACRE'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m08",
+    "m18"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "unit_desc = 'BU / ACRE'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m09",
+    "m19"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s11",
+   "fragment": "SUM(production_bu)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s12",
+   "fragment": "reference_period_desc = 'YEAR'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m22"
+   ],
+   "tids": [
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s13",
+   "fragment": "fact_nass_annual_production.agg_level_desc",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s14",
+   "fragment": "fact_nass_annual_production.commodity_desc",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s15",
+   "fragment": "fact_nass_annual_production.domain_desc",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s16",
+   "fragment": "fact_nass_annual_production.domaincat_desc",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s03"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s17",
+   "fragment": "fact_nass_annual_production.reference_period_desc",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s18",
+   "fragment": "fact_nass_annual_production.short_desc",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s19",
+   "fragment": "fact_nass_annual_production.unit_desc",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s06"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 3,
+  "tests_run": 3
+ }
+}

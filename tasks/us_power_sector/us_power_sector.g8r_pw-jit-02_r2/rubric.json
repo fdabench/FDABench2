@@ -1,0 +1,94 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_r2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "February compliance coverage comes from Ohio plant 2836 in fact_eia923_fuel_consumption with the month constrained and the 2018 reporting vintage matched in report_year and year.",
+   "fails_when": "Fails when the workbook incorporates other months, plant-history consumption, another state, or a different reporting vintage."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Ohio availability explanation distinguishes a numeric zero, which reports no fuel use under EIA-923 Schedule 3, from period text, which cannot establish a measured heat quantity.",
+   "fails_when": "Fails when an unreadable period is interpreted as evidence of no consumption or numeric zero records are treated as missing."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Source coverage and distinct fuel and prime-mover populations for the Ohio review are counted before failed heat parses are excluded from measure-specific arithmetic.",
+   "fails_when": "Fails when filtering to parseable or positive heat removes represented fuel categories, equipment, or source observations from the coverage diagnostics."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The February heat reconciliation uses separately accumulated total_fuel_consumption_mmbtu and elec_fuel_consumption_mmbtu, with their difference assigned to non-electric use.",
+   "fails_when": "Fails when one heat column is copied into both totals without reading the other, physical quantities replace MMBtu, or the residual has the opposite sign."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "For Ohio's fuel display, eligibility requires a parseable total-heat reading and equal source sums are resolved alphabetically only after prime-mover records have been combined.",
+   "fails_when": "Fails when a category with no numeric heat is imputed into the ranking, equipment rows are ranked individually, or tied groups are selected arbitrarily."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The compliance display supplies three eligible fuel groups and applies the contract's zero-denominator convention conditionally to the matched Ohio total rather than manufacturing shares from a national total.",
+   "fails_when": "Fails when a zero plant total would produce NaN, infinity, equal-share imputation, a national denominator, or an empty fuel array."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "An Ohio source record is counted once as an exception when either total heat or electricity-use heat fails numeric parsing, even if both columns contain period text.",
+   "fails_when": "Fails when exception_rows adds the two missing-cell counts or counts exceptions after zero imputation."
+  },
+  {
+   "id": "r8",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "A reusable entry point created or invoked for the Ohio workbook accepts the plant-month selection and carries its missing-value and empty-denominator handling into the returned reconciliation.",
+   "fails_when": "Fails when reuse consists only of February's saved numbers or when changing the plant-month requires rewriting the parsing and share calculations."
+  }
+ ]
+}

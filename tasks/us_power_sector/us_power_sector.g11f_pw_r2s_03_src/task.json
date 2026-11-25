@@ -1,0 +1,49 @@
+{
+ "task_id": "us_power_sector.g11f_pw_r2s_03_src",
+ "title": "Illinois reactor roster concentration",
+ "type": "analysis",
+ "question": "Our asset-data lead is checking the 2021 Illinois nuclear roster. How many stations had more than one reactor, how many reactors belonged to those stations altogether, and what was the largest reactor count at a station? Also give the percentage of Illinois nuclear net generation produced at the stations with multiple reactors.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "multi_reactor_station_count": {
+     "type": "number",
+     "description": "Number of stations with more than one reactor in the reporting year.",
+     "critical": true,
+     "unit": "count",
+     "rounding": "integer",
+     "desc": "Multi reactor station count for the scope stated in the request."
+    },
+    "reactors_at_multi_reactor_stations": {
+     "type": "number",
+     "description": "Total reactors belonging to those stations.",
+     "critical": true,
+     "unit": "count",
+     "rounding": "integer",
+     "desc": "Reactors at multi reactor stations for the scope stated in the request."
+    },
+    "largest_station_reactor_count": {
+     "type": "number",
+     "description": "Largest reactor roster at any station in the state.",
+     "critical": false,
+     "unit": "count",
+     "rounding": "integer",
+     "desc": "Largest station reactor count for the scope stated in the request."
+    },
+    "multi_reactor_generation_share_pct": {
+     "type": "number",
+     "description": "Percentage of state nuclear net generation produced at stations with multiple reactors.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals",
+     "desc": "Multi reactor generation share percent for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

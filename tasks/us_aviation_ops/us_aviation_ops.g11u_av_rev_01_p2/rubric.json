@@ -1,0 +1,109 @@
+{
+ "task_id": "us_aviation_ops.g11u_av_rev_01_p2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The response identifies the archived January 2023 station context at JFK.",
+   "fails_when": "The requested station or archived month is missing or changed.",
+   "binary": true
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The scheduled departure total matches the archived required reporting cohort.",
+   "fails_when": "The scheduled total uses the later roster or does not reconcile to the requested records.",
+   "binary": true
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The cancellation total matches the same archived reporting cohort.",
+   "fails_when": "The cancellation total uses a different roster or scope.",
+   "binary": true
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The cancellation percentage uses cancelled departures over the complete requested schedule.",
+   "fails_when": "The denominator or percentage is incorrect.",
+   "binary": true
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Accumulated departure delay sums the recorded nonnegative delay minutes for the requested station.",
+   "fails_when": "Early departures offset delay, arrival delay is substituted, or flights outside the station contribute.",
+   "binary": true
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation applies reporting membership appropriate to the archived request.",
+   "fails_when": "The later roster is imposed on the archived context.",
+   "binary": true
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation uses one consistent month, station, and carrier scope for all measures.",
+   "fails_when": "A join duplicates flights or scope differs between measures.",
+   "binary": true
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation note makes the source records and arithmetic traceable and agrees with the structured answer.",
+   "fails_when": "The note cannot support the reported measures or contradicts the answer.",
+   "binary": true
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Plant 6145 (TX nuclear) reports a new third unit for December 2023, cloned from unit 1's December row. Nuclear rows carry MMBtu but zero physical units, so the certified metric for TX 2023 rises while a physical-unit sum is unchanged.",
+ "sql": [
+  "INSERT INTO fact_eia923_fuel_consumption SELECT * REPLACE ('3' AS \"Nuclear Unit Id\") FROM fact_eia923_fuel_consumption WHERE plant_id_eia = '6145' AND year = 2023 AND report_month = 12 AND \"Nuclear Unit Id\" = '1' LIMIT 1"
+ ]
+}

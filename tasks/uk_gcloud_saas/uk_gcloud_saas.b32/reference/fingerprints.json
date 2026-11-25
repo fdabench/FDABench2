@@ -1,0 +1,48 @@
+{
+  "distinct_notices": {
+    "context": "Snapshot rows treated as independent notices",
+    "correct": 17323,
+    "naive": 18020,
+    "tol": 0
+  },
+  "duration_cohorts": {
+    "context": "Duration cohorts collapsed",
+    "correct": [
+      {
+        "cohort": "within_cap",
+        "notices": 16329,
+        "value_gbp": 61030137761.82
+      },
+      {
+        "cohort": "over_cap",
+        "notices": 932,
+        "value_gbp": 13186695804.73
+      },
+      {
+        "cohort": "missing",
+        "notices": 62,
+        "value_gbp": 12162812.49
+      }
+    ],
+    "naive": [
+      {
+        "cohort": "all_numeric",
+        "notices": 17261,
+        "value_gbp": 74216833566.55
+      }
+    ],
+    "tol": 0
+  },
+  "panel_matching_rows": {
+    "context": "Panel equality not reconciled before duration balance",
+    "correct": 18020,
+    "naive": 0,
+    "tol": 0
+  },
+  "permitted_value_gbp": {
+    "context": "Initial term used instead of extension-inclusive cap",
+    "correct": 61030137761.82,
+    "naive": 18849239439.21,
+    "tol": 0.01
+  }
+}

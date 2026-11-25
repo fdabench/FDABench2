@@ -1,0 +1,96 @@
+{
+ "task_id": "uk_gcloud_saas.g11v_uk_rev_01_p1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "text": "The clearance decision agrees with the governing agreement and the complete proposed duration package.",
+   "fails_when": "The decision is absent or inconsistent with the applicable duration conditions.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "text": "The cleared commitment includes all proposed options only when the complete package is permissible.",
+   "fails_when": "The cleared total is missing, excludes an option, or approves an impermissible package.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "text": "The initial commitment headroom and extension option balance agree with the governing agreement.",
+   "fails_when": "Either balance is absent or uses the other agreement’s allowances.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "text": "The reported overall horizon agrees with the governing agreement.",
+   "fails_when": "The horizon is missing or differs from the applicable agreement.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "text": "The analysis checks initial duration, option count, individual option lengths and total duration separately.",
+   "fails_when": "Any of these duration checks is omitted or replaced by a total-only comparison.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "text": "The analysis uses the framework register to assess award timing for the specified agreement.",
+   "fails_when": "The timing check is absent or selects the agreement from the review date.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "text": "The justification identifies the applicable agreement document and its call-off duration clause.",
+   "fails_when": "The source clause is unidentifiable or the other agreement is used to determine clearance.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  }
+ ]
+}

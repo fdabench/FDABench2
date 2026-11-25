@@ -1,0 +1,6 @@
+{
+ "description": "The feed re-delivers the Cyrillic alias rows of 10 SDNs that already have a Cyrillic alias (exact duplicate rows, as already occur in the table). Row counts grow; distinct entities do not.",
+ "sql": [
+  "INSERT INTO fact_sdn_alias SELECT * FROM fact_sdn_alias WHERE alias_script = 'Cyrillic' AND entity_uid IN (SELECT DISTINCT entity_uid FROM fact_sdn_alias WHERE alias_script = 'Cyrillic' ORDER BY entity_uid LIMIT 10)"
+ ]
+}

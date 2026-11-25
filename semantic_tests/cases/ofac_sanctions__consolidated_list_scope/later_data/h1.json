@@ -1,0 +1,6 @@
+{
+ "description": "Three new SSI (sectoral sanctions) entity designations appear in the latest consolidated file, cloned from existing SSI rows with fresh entity_uids.",
+ "sql": [
+  "INSERT INTO fact_consolidated_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 900000 AS VARCHAR) AS entity_uid, primary_name || ' (a.k.a. new listing)' AS primary_name) FROM fact_consolidated_entity WHERE list_code = 'SECTORAL_SANCTIONS_IDENTIFICATIONS' AND entity_type = 'entity' ORDER BY entity_uid LIMIT 3"
+ ]
+}

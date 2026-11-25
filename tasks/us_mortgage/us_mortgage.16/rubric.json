@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.16",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The segment count measures 2024 applications satisfying all five requested lending restrictions together.",
+   "fails_when": "The count applies the restrictions as alternatives or adds an unrequested origination-only filter."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The contract records principal-residence occupancy, one-unit property size and first-lien position.",
+   "fails_when": "Any of these three categories is omitted or replaced by a broader category."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The contract identifies consumer-purpose, closed-end credit.",
+   "fails_when": "Business-purpose lending or open-end credit is included in the stated segment."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The submitted query applies business_or_commercial_purpose = 2 along with the other segment predicates.",
+   "fails_when": "The business-purpose predicate is omitted or code 1 is used for consumer lending."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "Property and loan-feature restrictions are joined to 2024 applications through their respective identifiers.",
+   "fails_when": "A nonkey join duplicates applications, or the activity-year restriction is absent."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The segment contract and tabular export agree on the five categories and segment volume.",
+   "fails_when": "Either requested export is missing or their category definitions or counts differ."
+  }
+ ]
+}

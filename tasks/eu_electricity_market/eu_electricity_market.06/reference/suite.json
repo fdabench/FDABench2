@@ -1,0 +1,13 @@
+{
+  "definition": "The suite alternates the documented common-GWh interpretation with the opposite mixed-unit reading and covers both 2023 and 2024 reporting years. Each case must return the GWh row for its geography, balance flow, and product.",
+  "cases": [
+    {"id": "eu_electricity_market.06.at_2023_common", "geography": "AT", "year": 2023, "balance_flow": "AFC", "product": "BIOE", "definition_side": "common_GWh_unit", "expected": {"value_gwh": 62017.419, "unit": "GWh"}, "naive": {"value_gwh": 290612.666}},
+    {"id": "eu_electricity_market.06.at_2024_common", "geography": "AT", "year": 2024, "balance_flow": "AFC", "product": "BIOE", "definition_side": "common_GWh_unit", "expected": {"value_gwh": 62384.826, "unit": "GWh"}, "naive": {"value_gwh": 292334.331}},
+    {"id": "eu_electricity_market.06.de_2023_common", "geography": "DE", "year": 2023, "balance_flow": "AFC", "product": "E7000", "definition_side": "common_GWh_unit", "expected": {"value_gwh": 463987.0, "unit": "GWh"}, "naive": {"value_gwh": 2174235.901}},
+    {"id": "eu_electricity_market.06.de_2024_common", "geography": "DE", "year": 2024, "balance_flow": "AFC", "product": "E7000", "definition_side": "common_GWh_unit", "expected": {"value_gwh": 471794.0, "unit": "GWh"}, "naive": {"value_gwh": 2210819.382}},
+    {"id": "eu_electricity_market.06.fr_2023_opposite_guard", "geography": "FR", "year": 2023, "balance_flow": "TI_E", "product": "TOTAL", "definition_side": "opposite_mixed_units_guard", "expected": {"value_gwh": 2023863.6, "unit": "GWh"}, "naive": {"value_gwh": 9483793.505}},
+    {"id": "eu_electricity_market.06.fr_2024_opposite_guard", "geography": "FR", "year": 2024, "balance_flow": "TI_E", "product": "TOTAL", "definition_side": "opposite_mixed_units_guard", "expected": {"value_gwh": 2021492.977, "unit": "GWh"}, "naive": {"value_gwh": 9472684.802}},
+    {"id": "eu_electricity_market.06.no_2023_opposite_guard", "geography": "NO", "year": 2023, "balance_flow": "AFC", "product": "G3000", "definition_side": "opposite_mixed_units_guard", "expected": {"value_gwh": 8887.022, "unit": "GWh"}, "naive": {"value_gwh": 41644.447}},
+    {"id": "eu_electricity_market.06.se_2024_opposite_guard", "geography": "SE", "year": 2024, "balance_flow": "AFC", "product": "G3000", "definition_side": "opposite_mixed_units_guard", "expected": {"value_gwh": 5899.189, "unit": "GWh"}, "naive": {"value_gwh": 27643.508}}
+  ]
+}

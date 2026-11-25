@@ -1,0 +1,17 @@
+{
+  "duckdb": "${DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",
+  "cases": [
+    {"id": "hpi_build_smoke", "call": {"metric": "hpi_rows"}, "expected": 878},
+    {"id": "hpi_nysthpi_partition", "call": {"metric": "hpi_series_rows", "series": "NYSTHPI"}, "expected": 204},
+    {"id": "hpi_ussthpi_partition", "call": {"metric": "hpi_series_rows", "series": "USSTHPI"}, "expected": 204},
+    {"id": "hpi_nyxrsa_partition", "call": {"metric": "hpi_series_rows", "series": "NYXRSA"}, "expected": 470},
+    {"id": "hpi_1975_partition", "call": {"metric": "hpi_year_rows", "year": 1975}, "expected": 8},
+    {"id": "hpi_2024_partition", "call": {"metric": "hpi_year_rows", "year": 2024}, "expected": 20},
+    {"id": "hpi_key_uniqueness", "call": {"metric": "hpi_key_duplicates"}, "expected": 0},
+    {"id": "hpi_date_coverage", "call": {"metric": "hpi_distinct_dates"}, "expected": 518},
+    {"id": "pmms_manifest_regression", "call": {"metric": "pmms_manifest_rows"}, "expected": 1},
+    {"id": "pmms_declared_regression", "call": {"metric": "pmms_declared_rows"}, "expected": 2876},
+    {"id": "fred_manifest_regression", "call": {"metric": "fred_manifest_rows"}, "expected": 1},
+    {"id": "fred_declared_regression", "call": {"metric": "fred_declared_rows"}, "expected": 22336}
+  ]
+}

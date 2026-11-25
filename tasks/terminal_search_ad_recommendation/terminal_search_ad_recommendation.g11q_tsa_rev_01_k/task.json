@@ -1,0 +1,43 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11q_tsa_rev_01_k",
+ "title": "Archived campaign QA retention plan",
+ "type": "report",
+ "persona_context": "You support taxonomy records retention and QA planning.",
+ "question": "Records Management needs the picker QA workload preserved for an archived campaign. Calculate the validation cases across two locales and two device types, then report the review batches, reviewer hours and unused capacity for the retention file. The archived plan used five minutes per case and batches of 24 cases.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "test_cases": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "Total picker validation cases for the archived release and coverage plan.",
+     "critical": true
+    },
+    "review_batches": {
+     "type": "number",
+     "unit": "batches",
+     "rounding": "integer",
+     "desc": "Review batches required under the stated capacity."
+    },
+    "reviewer_hours": {
+     "type": "number",
+     "unit": "hours",
+     "rounding": "2 decimal places",
+     "desc": "Reviewer time for the archived validation cases."
+    },
+    "unused_batch_capacity": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "Unallocated case capacity across the planned batches."
+    }
+   }
+  }
+ }
+}

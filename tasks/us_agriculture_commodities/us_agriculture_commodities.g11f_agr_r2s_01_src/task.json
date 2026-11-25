@@ -1,0 +1,37 @@
+{
+ "task_id": "us_agriculture_commodities.g11f_agr_r2s_01_src",
+ "title": "Corn position reconciliation",
+ "type": "query",
+ "question": "The risk controller needs a position reconciliation for managed money in Chicago corn futures on January 4, 2022. How many contracts were held on each side, what was the combined exposure across both sides, and what percentage of market open interest did the long side represent?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "buy_side_contracts": {
+     "type": "integer",
+     "desc": "Managed-money long-side holdings, in contracts.",
+     "critical": true
+    },
+    "sell_side_contracts": {
+     "type": "integer",
+     "desc": "Managed-money short-side holdings, in contracts.",
+     "critical": false
+    },
+    "two_sided_contracts": {
+     "type": "integer",
+     "desc": "Combined holdings across both sides, in contracts.",
+     "critical": false
+    },
+    "buy_side_share_pct": {
+     "type": "number",
+     "desc": "Long-side holdings as a percentage of market open interest.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

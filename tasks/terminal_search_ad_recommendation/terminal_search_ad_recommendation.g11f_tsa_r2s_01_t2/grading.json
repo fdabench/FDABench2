@@ -1,0 +1,119 @@
+{
+ "det": [
+  {
+   "field": "mean_exact_share",
+   "check": "numeric_tolerance",
+   "expected": 0.637405553,
+   "critical": true,
+   "atol": 1e-08
+  },
+  {
+   "field": "entirely_exact_queries",
+   "check": "numeric_tolerance",
+   "expected": 6522,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "field": "partly_exact_queries",
+   "check": "numeric_tolerance",
+   "expected": 24446,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "field": "mean_irrelevant_share",
+   "check": "numeric_tolerance",
+   "expected": 0.101054582,
+   "critical": false,
+   "atol": 1e-08
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_t2.naive.mean_exact_share",
+   "kind": "naive",
+   "tag": "phrase_identity_collapse",
+   "detect": {
+    "field": "mean_exact_share",
+    "value": 0.637392624,
+    "atol": 1e-08
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_t2.naive.entirely_exact_queries",
+   "kind": "naive",
+   "tag": "phrase_identity_collapse",
+   "detect": {
+    "field": "entirely_exact_queries",
+    "value": 6515,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_t2.naive.partly_exact_queries",
+   "kind": "naive",
+   "tag": "phrase_identity_collapse",
+   "detect": {
+    "field": "partly_exact_queries",
+    "value": 24431,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_t2.naive.mean_irrelevant_share",
+   "kind": "naive",
+   "tag": "phrase_identity_collapse",
+   "detect": {
+    "field": "mean_irrelevant_share",
+    "value": 0.101069115,
+    "atol": 1e-08
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "mean_exact_share": 0.637405553,
+   "entirely_exact_queries": 6522,
+   "partly_exact_queries": 24446,
+   "mean_irrelevant_share": 0.101054582
+  },
+  "naive": {
+   "mean_exact_share": 0.637392624,
+   "entirely_exact_queries": 6515,
+   "partly_exact_queries": 24431,
+   "mean_irrelevant_share": 0.101069115
+  },
+  "fingerprints": {
+   "mean_exact_share": {
+    "correct": 0.637405553,
+    "naive": 0.637392624,
+    "tol": 1e-08,
+    "context": "Equal-query mean Exact fraction in test"
+   },
+   "entirely_exact_queries": {
+    "correct": 6522,
+    "naive": 6515,
+    "tol": 0.1,
+    "context": "Test queries whose judgments are all Exact"
+   },
+   "partly_exact_queries": {
+    "correct": 24446,
+    "naive": 24431,
+    "tol": 0.1,
+    "context": "Test queries with both Exact and other judgments"
+   },
+   "mean_irrelevant_share": {
+    "correct": 0.101054582,
+    "naive": 0.101069115,
+    "tol": 1e-08,
+    "context": "Equal-query mean Irrelevant fraction in test"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

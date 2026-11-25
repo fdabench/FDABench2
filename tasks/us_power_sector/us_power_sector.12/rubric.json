@@ -1,0 +1,79 @@
+{
+ "task_id": "us_power_sector.12",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Both capacity totals use AC nameplate and net summer measures for the same 2023 Status OP generator population.",
+   "fails_when": "fails when a total uses all operable statuses or a different population."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report defines the gap as nameplate minus net summer, preserving its direction.",
+   "fails_when": "fails when the subtraction is reversed or made an unsigned absolute gap."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The missing-summer count is disclosed as a property of the operating generator set.",
+   "fails_when": "fails when missing values are silently imputed or the count is absent."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The calculation trims blank capacity strings and casts them before summing.",
+   "fails_when": "fails when blank strings are treated as numeric zero without a stated parse rule."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Generator identity is retained at Plant Code plus Generator ID before capacity totals are formed.",
+   "fails_when": "fails when plant-only aggregation can duplicate or collapse generators."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The analysis distinguishes AC nameplate from the net-summer field described by the EIA-860 instructions.",
+   "fails_when": "fails when the two labels are treated as interchangeable."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The direct OP totals are reconciled to the identity-reduced calculation.",
+   "fails_when": "fails when no same-population cross-check is shown."
+  }
+ ]
+}

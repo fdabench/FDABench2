@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "field": "commodity",
+   "check": "exact",
+   "expected": "WHEAT",
+   "critical": false
+  },
+  {
+   "field": "location",
+   "check": "exact",
+   "expected": "IDAHO",
+   "critical": false
+  },
+  {
+   "field": "missing_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "observed_rows",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "observed_value_mean",
+   "check": "numeric_tolerance",
+   "expected": 8.106667,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "observed_value_sum",
+   "check": "numeric_tolerance",
+   "expected": 24.32,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "reference_period",
+   "check": "exact",
+   "expected": "FEB",
+   "critical": false
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "year",
+   "check": "numeric_tolerance",
+   "expected": 2022,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.trap.nass_null_08_0",
+   "ku_id": "us_agriculture_commodities.nass_null_not_zero",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "observed_value_mean",
+    "value": 6.08,
+    "atol": 1e-09
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "commodity": "WHEAT",
+   "location": "IDAHO",
+   "missing_rows": 1,
+   "observed_rows": 3,
+   "observed_value_mean": 8.106667,
+   "observed_value_sum": 24.32,
+   "reference_period": "FEB",
+   "total_rows": 4,
+   "year": 2022
+  },
+  "cross_check": "DuckDB runtime query",
+  "program": "reference/gold.py"
+ }
+}

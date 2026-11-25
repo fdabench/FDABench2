@@ -1,0 +1,46 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11s_tsa_rev_01_c",
+ "title": "Picker sign-off inventory",
+ "type": "report",
+ "persona_context": "You support campaign taxonomy operations and QA planning.",
+ "question": "Campaign Operations needs the category 150 picker sized for sign-off. Summarize the size of the category tree, the choices customers can select, the navigation-only entries and the choices nested beneath intermediate menus.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "branch_nodes": {
+     "type": "number",
+     "unit": "nodes",
+     "rounding": "integer",
+     "desc": "Total entries in the category tree.",
+     "critical": false
+    },
+    "selectable_choices": {
+     "type": "number",
+     "unit": "choices",
+     "rounding": "integer",
+     "desc": "Choices customers can select in the picker.",
+     "critical": true
+    },
+    "navigation_nodes": {
+     "type": "number",
+     "unit": "nodes",
+     "rounding": "integer",
+     "desc": "Entries used only for navigation.",
+     "critical": false
+    },
+    "nested_choices": {
+     "type": "number",
+     "unit": "choices",
+     "rounding": "integer",
+     "desc": "Selectable choices reached through intermediate menus.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

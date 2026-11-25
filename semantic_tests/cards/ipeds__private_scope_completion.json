@@ -1,0 +1,205 @@
+{
+ "card_id": "ipeds__private_scope_completion",
+ "space": "ipeds",
+ "key_cols": [
+  "state"
+ ],
+ "metric": {
+  "name": "Average completion rate of private institutions by state",
+  "description": "For one state, the value is the unweighted mean of institution-level completion rates (completion_c150_4, the share of students who complete within 150% of normal time) across private institutions in that state that report a numeric rate. Private means private nonprofit (control '2') and private for-profit (control '3'); public institutions are excluded. Computed from the single table fact_scorecard_institution with no joins.",
+  "unit": "Share between 0 and 1, taken exactly as stored in completion_c150_4 (no conversion to percent, no rounding).",
+  "grain": [
+   {
+    "column": "state",
+    "meaning": "One output row per distinct state value. The state value is the institution's own state from fact_scorecard_institution.state with leading/trailing whitespace removed, used as stored (typically a two-letter code) with no mapping to state names and no separate geography table. After all per-state rows, one extra row is appended whose state is the literal string 'ALL' (a reserved marker, not a state in the data) holding the national average."
+   }
+  ],
+  "tables": [
+   "fact_scorecard_institution"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only private institutions are in scope: after removing leading/trailing whitespace from control, the value must be '2' (private nonprofit) or '3' (private for-profit). Public institutions (control '1') and any row with a different code, a blank, or NULL control is excluded.",
+   "misreading": "An analyst might include all institutions regardless of ownership, keep only private nonprofits ('2') and drop for-profits, or try to match the word 'private' in control instead of the codes '2' and '3'.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "completion_c150_4 is stored as text and is converted to a floating-point number with a tolerant conversion: any non-numeric value (for example 'NA' or 'PrivacySuppressed') becomes NULL rather than raising an error. No other parsing, cleaning, or rescaling of the rate is applied.",
+   "misreading": "An analyst might assume the column is already numeric, filter out only the exact string 'NA' (missing other non-numeric markers), or use a strict conversion that fails on unparseable values.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t01",
+    "t02",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Institutions with a NULL completion rate (unavailable or non-numeric outcomes) are dropped before averaging: they count in neither numerator nor denominator. The average is taken over reporting private institutions only; NULL is never treated as 0 and never imputed.",
+   "misreading": "An analyst might average over all private institutions in the state, treating unreported rates as 0 (dragging the average down) or assuming the denominator includes every private institution.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The value is the simple arithmetic mean of the per-institution completion rates: every qualifying row of fact_scorecard_institution counts exactly once and with equal weight (there is no deduplication on unitid), regardless of institution size, enrollment, or cohort. It is not weighted by number of students and is not a pooled student-level completion rate.",
+   "misreading": "An analyst might weight each institution by its enrollment or completion-cohort size (producing a student-weighted rate), deduplicate or aggregate on unitid first, or take a median instead of a mean.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The grouping key is the institution's own state field, fact_scorecard_institution.state, with leading/trailing whitespace trimmed; the trimmed value is grouped as-is (typically a two-letter code). No filter is applied on state, so institutions with a NULL or empty state simply form their own group(s) in the output.",
+   "misreading": "An analyst might join to a separate state or geography dimension to standardize state names, or skip the whitespace trim so that 'CA' and 'CA ' appear as two different states.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "In addition to the per-state rows, one row with the literal state value 'ALL' is appended at the end: its value is the same institution-level mean recomputed over all qualifying private institutions nationwide. It is not the average of the per-state values.",
+   "misreading": "An analyst might compute the national figure as the mean of the state-level averages (a mean of means), which differs from the institution-level national average, or might assume 'ALL' is an actual state present in the data.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "control IN ('2', '3')",
+   "ops": [
+    "drop_conjunct",
+    "drop_in_item"
+   ],
+   "mids": [
+    "m00",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT completion_rate IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m05"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRY_CAST(completion_c150_4 AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t01",
+    "t02",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(completion_rate)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_scorecard_institution.state",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

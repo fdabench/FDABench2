@@ -1,0 +1,74 @@
+{
+ "case": "us_agriculture_commodities__nass_harvested_acres",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What was the combined full-year corn production (in bushels) of the top 5 corn-producing states in 2023?",
+   "gold": "WITH state_prod AS (\n  SELECT\n    state_alpha,\n    MAX(CASE WHEN statisticcat_desc = 'YIELD' AND util_practice_desc = 'GRAIN' AND unit_desc = 'BU / ACRE' THEN Value END)\n      * MAX(CASE WHEN statisticcat_desc = 'AREA HARVESTED' AND util_practice_desc = 'GRAIN' AND unit_desc = 'ACRES' THEN Value END) AS prod_bu\n  FROM fact_nass_annual_production\n  WHERE commodity_desc = 'CORN'\n    AND agg_level_desc = 'STATE'\n    AND domain_desc = 'TOTAL'\n    AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES'\n    AND year = 2023\n    AND reference_period_desc = 'YEAR'\n  GROUP BY state_alpha\n),\ntop5 AS (\n  SELECT prod_bu\n  FROM state_prod\n  WHERE prod_bu IS NOT NULL\n  ORDER BY prod_bu DESC\n  LIMIT 5\n)\nSELECT SUM(prod_bu) FROM top5",
+   "gold_base": 9119080000.0,
+   "naive": "WITH state_prod AS (\n  SELECT\n    state_alpha,\n    MAX(CASE WHEN statisticcat_desc = 'YIELD' AND util_practice_desc = 'GRAIN' AND unit_desc = 'BU / ACRE' THEN Value END)\n      * MAX(CASE WHEN statisticcat_desc = 'AREA PLANTED' AND unit_desc = 'ACRES' THEN Value END) AS prod_bu\n  FROM fact_nass_annual_production\n  WHERE commodity_desc = 'CORN'\n    AND agg_level_desc = 'STATE'\n    AND domain_desc = 'TOTAL'\n    AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES'\n    AND year = 2023\n    AND reference_period_desc = 'YEAR'\n  GROUP BY state_alpha\n),\ntop5 AS (\n  SELECT prod_bu\n  FROM state_prod\n  WHERE prod_bu IS NOT NULL\n  ORDER BY prod_bu DESC\n  LIMIT 5\n)\nSELECT SUM(prod_bu) FROM top5",
+   "naive_reason": "Because 2023 state-level PRODUCTION rows are not pre-populated in fact_nass_annual_production, the analyst computes state corn production from yield and acreage, but multiplies grain yield per acre by acres planted (AREA PLANTED) instead of acres harvested for grain (AREA HARVESTED).",
+   "naive_base": 9448550000.0,
+   "heldout": {
+    "description": "Late survey revisions add an updated state-level corn yield entry for Iowa in 2023.",
+    "sql": [
+     "INSERT INTO fact_nass_annual_production SELECT * REPLACE (205.0 AS Value, '2026-04-30 15:00:00.000' AS load_time) FROM fact_nass_annual_production WHERE commodity_desc = 'CORN' AND agg_level_desc = 'STATE' AND domain_desc = 'TOTAL' AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES' AND year = 2023 AND reference_period_desc = 'YEAR' AND state_alpha = 'IA' AND statisticcat_desc = 'YIELD' AND util_practice_desc = 'GRAIN' AND unit_desc = 'BU / ACRE' LIMIT 1"
+    ]
+   },
+   "gold_held": 9169280000.0,
+   "naive_held": 9500950000.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For the 2023 September forecast, what was the total forecasted corn production (in bushels) across all states with a forecasted grain yield of at least 180 bushels per acre?",
+   "gold": "WITH state_forecast AS (\n  SELECT\n    state_alpha,\n    MAX(CASE WHEN statisticcat_desc = 'YIELD' AND util_practice_desc = 'GRAIN' AND unit_desc = 'BU / ACRE' THEN Value END) AS yield_bu_acre,\n    MAX(CASE WHEN statisticcat_desc = 'AREA HARVESTED' AND util_practice_desc = 'GRAIN' AND unit_desc = 'ACRES' THEN Value END) AS acres_harvested\n  FROM fact_nass_annual_production\n  WHERE commodity_desc = 'CORN'\n    AND agg_level_desc = 'STATE'\n    AND domain_desc = 'TOTAL'\n    AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES'\n    AND year = 2023\n    AND reference_period_desc = 'YEAR - SEP FORECAST'\n  GROUP BY state_alpha\n)\nSELECT SUM(yield_bu_acre * acres_harvested)\nFROM state_forecast\nWHERE yield_bu_acre >= 180",
+   "gold_base": 8519818000.0,
+   "naive": "WITH state_forecast AS (\n  SELECT\n    state_alpha,\n    MAX(CASE WHEN statisticcat_desc = 'YIELD' AND util_practice_desc = 'GRAIN' AND unit_desc = 'BU / ACRE' THEN Value END) AS yield_bu_acre,\n    MAX(CASE WHEN statisticcat_desc = 'AREA PLANTED' AND unit_desc = 'ACRES' THEN Value END) AS acres_planted\n  FROM fact_nass_annual_production\n  WHERE commodity_desc = 'CORN'\n    AND agg_level_desc = 'STATE'\n    AND domain_desc = 'TOTAL'\n    AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES'\n    AND year = 2023\n    AND reference_period_desc = 'YEAR - SEP FORECAST'\n  GROUP BY state_alpha\n)\nSELECT SUM(yield_bu_acre * acres_planted)\nFROM state_forecast\nWHERE yield_bu_acre >= 180",
+   "naive_reason": "For the 2023 September forecast, state-level corn production must be computed from components, and the analyst multiplies expected grain yield per acre by acres planted (AREA PLANTED) rather than acres to be harvested for grain (AREA HARVESTED).",
+   "naive_base": 8889120000.0,
+   "heldout": {
+    "description": "A revised September 2023 forecast record updates Illinois expected corn yield.",
+    "sql": [
+     "INSERT INTO fact_nass_annual_production SELECT * REPLACE (210.0 AS Value, '2026-04-30 15:00:00.000' AS load_time) FROM fact_nass_annual_production WHERE commodity_desc = 'CORN' AND agg_level_desc = 'STATE' AND domain_desc = 'TOTAL' AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES' AND year = 2023 AND reference_period_desc = 'YEAR - SEP FORECAST' AND state_alpha = 'IL' AND statisticcat_desc = 'YIELD' AND util_practice_desc = 'GRAIN' AND unit_desc = 'BU / ACRE' LIMIT 1"
+    ]
+   },
+   "gold_held": 8651818000.0,
+   "naive_held": 9023520000.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What was the total full-year corn production (in bushels) in 2023 for the Other States (state code OT) aggregate, plus the full-year grain yield (in bushels per acre) of Iowa in 2023?",
+   "gold": "WITH ot_prod AS (\n  SELECT\n    COALESCE(\n      SUM(yld * harv),\n      0.0\n    ) AS ot_bu\n  FROM (\n    SELECT\n      state_alpha,\n      MAX(CASE WHEN statisticcat_desc = 'YIELD' AND util_practice_desc = 'GRAIN' AND unit_desc = 'BU / ACRE' THEN Value END) AS yld,\n      MAX(CASE WHEN statisticcat_desc = 'AREA HARVESTED' AND util_practice_desc = 'GRAIN' AND unit_desc = 'ACRES' THEN Value END) AS harv\n    FROM fact_nass_annual_production\n    WHERE commodity_desc = 'CORN'\n      AND agg_level_desc = 'STATE'\n      AND domain_desc = 'TOTAL'\n      AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES'\n      AND year = 2023\n      AND reference_period_desc = 'YEAR'\n      AND state_alpha = 'OT'\n    GROUP BY state_alpha\n  )\n),\nia_yield AS (\n  SELECT MAX(Value) AS ia_yld\n  FROM fact_nass_annual_production\n  WHERE commodity_desc = 'CORN'\n    AND agg_level_desc = 'STATE'\n    AND domain_desc = 'TOTAL'\n    AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES'\n    AND year = 2023\n    AND reference_period_desc = 'YEAR'\n    AND state_alpha = 'IA'\n    AND statisticcat_desc = 'YIELD'\n    AND util_practice_desc = 'GRAIN'\n    AND unit_desc = 'BU / ACRE'\n)\nSELECT ot_bu + ia_yld FROM ot_prod, ia_yield",
+   "gold_base": 201.0,
+   "naive": "WITH ot_prod AS (\n  SELECT\n    COALESCE(\n      SUM(yld * planted),\n      0.0\n    ) AS ot_bu\n  FROM (\n    SELECT\n      state_alpha,\n      MAX(CASE WHEN statisticcat_desc = 'YIELD' AND util_practice_desc = 'GRAIN' AND unit_desc = 'BU / ACRE' THEN Value END) AS yld,\n      MAX(CASE WHEN statisticcat_desc = 'AREA PLANTED' AND unit_desc = 'ACRES' THEN Value END) AS planted\n    FROM fact_nass_annual_production\n    WHERE commodity_desc = 'CORN'\n      AND agg_level_desc = 'STATE'\n      AND domain_desc = 'TOTAL'\n      AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES'\n      AND year = 2023\n      AND reference_period_desc = 'YEAR'\n      AND state_alpha = 'OT'\n    GROUP BY state_alpha\n  )\n),\nia_yield AS (\n  SELECT MAX(Value) AS ia_yld\n  FROM fact_nass_annual_production\n  WHERE commodity_desc = 'CORN'\n    AND agg_level_desc = 'STATE'\n    AND domain_desc = 'TOTAL'\n    AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES'\n    AND year = 2023\n    AND reference_period_desc = 'YEAR'\n    AND state_alpha = 'IA'\n    AND statisticcat_desc = 'YIELD'\n    AND util_practice_desc = 'GRAIN'\n    AND unit_desc = 'BU / ACRE'\n)\nSELECT ot_bu + ia_yld FROM ot_prod, ia_yield",
+   "naive_reason": "The analyst computes corn production for the OT state entry by multiplying grain yield per acre by acres planted instead of acres harvested for grain; on current data, OT has 0.0 for yield, acres harvested, and acres planted in 2023 YEAR, so both queries return 201.0 today.",
+   "naive_base": 201.0,
+   "heldout": {
+    "description": "Late-arriving NASS summary data populates non-zero 2023 full-year yield, harvested acres, and planted acres for the Other States (OT) aggregate.",
+    "sql": [
+     "INSERT INTO fact_nass_annual_production SELECT * REPLACE (155.0 AS Value, '2026-04-30 15:00:00.000' AS load_time) FROM fact_nass_annual_production WHERE commodity_desc = 'CORN' AND agg_level_desc = 'STATE' AND domain_desc = 'TOTAL' AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES' AND year = 2023 AND reference_period_desc = 'YEAR' AND state_alpha = 'OT' AND statisticcat_desc = 'YIELD' AND util_practice_desc = 'GRAIN' AND unit_desc = 'BU / ACRE' LIMIT 1",
+     "INSERT INTO fact_nass_annual_production SELECT * REPLACE (380000.0 AS Value, '2026-04-30 15:00:00.000' AS load_time) FROM fact_nass_annual_production WHERE commodity_desc = 'CORN' AND agg_level_desc = 'STATE' AND domain_desc = 'TOTAL' AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES' AND year = 2023 AND reference_period_desc = 'YEAR' AND state_alpha = 'OT' AND statisticcat_desc = 'AREA HARVESTED' AND util_practice_desc = 'GRAIN' AND unit_desc = 'ACRES' LIMIT 1",
+     "INSERT INTO fact_nass_annual_production SELECT * REPLACE (450000.0 AS Value, '2026-04-30 15:00:00.000' AS load_time) FROM fact_nass_annual_production WHERE commodity_desc = 'CORN' AND agg_level_desc = 'STATE' AND domain_desc = 'TOTAL' AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES' AND year = 2023 AND reference_period_desc = 'YEAR' AND state_alpha = 'OT' AND statisticcat_desc = 'AREA PLANTED' AND unit_desc = 'ACRES' LIMIT 1"
+    ]
+   },
+   "gold_held": 58900201.0,
+   "naive_held": 69750201.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the total full-year corn area planted (in acres) across all states in 2023?",
+   "gold": "SELECT SUM(Value)\nFROM fact_nass_annual_production\nWHERE commodity_desc = 'CORN'\n  AND agg_level_desc = 'STATE'\n  AND domain_desc = 'TOTAL'\n  AND prodn_practice_desc = 'ALL PRODUCTION PRACTICES'\n  AND util_practice_desc = 'ALL UTILIZATION PRACTICES'\n  AND statisticcat_desc = 'AREA PLANTED'\n  AND unit_desc = 'ACRES'\n  AND year = 2023\n  AND reference_period_desc = 'YEAR'",
+   "gold_base": 94641000.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "case": "ipeds__state_scope_earnings",
+ "questions": [
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For our national earnings summary, how many institutions have 10-year median earnings strictly greater than 1.5 times their cost of attendance?",
+   "gold": "SELECT COUNT(*) AS inst_count\nFROM fact_scorecard_institution\nWHERE TRY_CAST(earnings_md_10yr AS DOUBLE) > 1.5 * TRY_CAST(cost_attendance AS DOUBLE)",
+   "gold_base": 1828.0,
+   "naive": "SELECT COUNT(*) AS inst_count\nFROM fact_scorecard_institution\nWHERE TRY_CAST(earnings_md_10yr AS DOUBLE) > 1.5 * TRY_CAST(cost_attendance AS DOUBLE)\n  AND state NOT IN (\n    SELECT state_code\n    FROM dim_state\n    WHERE bea_region_id = '9'\n  )",
+   "naive_reason": "Without knowing the rule that national earnings summaries encompass all IPEDS jurisdictions without a state-code filter, an analyst will exclude the non-state U.S. territories and freely associated states (BEA region 9: AS, FM, GU, MH, MP, PR, PW, VI).",
+   "naive_base": 1765.0,
+   "heldout": {
+    "description": "Late-reporting institutions in the Virgin Islands and Puerto Rico are added to the scorecard table with 10-year median earnings exceeding 1.5 times their cost of attendance.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990003' AS unitid, '40000' AS earnings_md_10yr, '18000' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '243665' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990004' AS unitid, '46000' AS earnings_md_10yr, '20000' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '243197' LIMIT 1"
+    ]
+   },
+   "gold_held": 1830.0,
+   "naive_held": 1765.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In our national earnings summary of Public institutions with an admission rate strictly below 0.30, what is the average 10-year median earnings (in dollars)?",
+   "gold": "SELECT AVG(TRY_CAST(earnings_md_10yr AS DOUBLE)) AS avg_earnings\nFROM fact_scorecard_institution\nWHERE control = '1'\n  AND TRY_CAST(admit_rate AS DOUBLE) < 0.30",
+   "gold_base": 72974.53333333334,
+   "naive": "SELECT AVG(TRY_CAST(earnings_md_10yr AS DOUBLE)) AS avg_earnings\nFROM fact_scorecard_institution\nWHERE control = '1'\n  AND TRY_CAST(admit_rate AS DOUBLE) < 0.30\n  AND state NOT IN (\n    SELECT state_code\n    FROM dim_state\n    WHERE bea_region_id = '9'\n  )",
+   "naive_reason": "An analyst unfamiliar with the rule will exclude institutions in the other U.S. jurisdictions (BEA region 9) when computing a national summary. In the current data, no Public institution in DC or the other U.S. jurisdictions has an admission rate below 0.30, so both queries return the same average today.",
+   "naive_base": 72974.53333333334,
+   "heldout": {
+    "description": "Updated scorecard records arrive for selective Public institutions in Puerto Rico and Guam with admission rates below 0.30.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990005' AS unitid, '0.245' AS admit_rate, '36500' AS earnings_md_10yr) FROM fact_scorecard_institution WHERE unitid = '243133' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990006' AS unitid, '0.280' AS admit_rate, '37200' AS earnings_md_10yr) FROM fact_scorecard_institution WHERE unitid = '240754' LIMIT 1"
+    ]
+   },
+   "gold_held": 68724.58823529411,
+   "naive_held": 72974.53333333334
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What is the average 10-year median earnings (in dollars) across Private not-for-profit institutions located in the New England and Mid East BEA regions?",
+   "gold": "SELECT AVG(TRY_CAST(f.earnings_md_10yr AS DOUBLE)) AS avg_earnings\nFROM fact_scorecard_institution f\nJOIN dim_control c ON f.control = c.control_id\nWHERE c.control_name = 'Private not-for-profit'\n  AND f.state IN (\n    SELECT d.state_code\n    FROM dim_state d\n    JOIN dim_bea_region r ON d.bea_region_id = r.bea_region_id\n    WHERE r.region_name LIKE 'New England%' OR r.region_name LIKE 'Mid East%'\n  )",
+   "gold_base": 61639.091346153844,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

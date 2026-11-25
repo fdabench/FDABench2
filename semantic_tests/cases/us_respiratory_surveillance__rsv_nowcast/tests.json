@@ -1,0 +1,89 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_hospitalization_weekly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_hospitalization_weekly\" VALUES ('39', 2026, '7', 'Overall', 'RSV', 'RSV-NET', 'Overall', 'Overall', '3', '25', 'Observed', '2526', NULL, 'cdc_resp_net_rsv')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_hospitalization_weekly",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_hospitalization_weekly\" SET \"weekly_rate\" = '0.1' WHERE CAST(\"state_code\" AS VARCHAR) IS NOT DISTINCT FROM 'US' AND CAST(\"mmwr_year\" AS VARCHAR) IS NOT DISTINCT FROM '2024' AND CAST(\"mmwr_week\" AS VARCHAR) IS NOT DISTINCT FROM '18' AND CAST(\"age_group_code\" AS VARCHAR) IS NOT DISTINCT FROM 'Overall' AND CAST(\"pathogen_code\" AS VARCHAR) IS NOT DISTINCT FROM 'RSV' AND CAST(\"surveillance_network\" AS VARCHAR) IS NOT DISTINCT FROM 'RSV-NET' AND CAST(\"sex\" AS VARCHAR) IS NOT DISTINCT FROM 'Overall' AND CAST(\"race_eth\" AS VARCHAR) IS NOT DISTINCT FROM 'Overall' AND CAST(\"cumulative_rate\" AS VARCHAR) IS NOT DISTINCT FROM '57' AND CAST(\"rate_type\" AS VARCHAR) IS NOT DISTINCT FROM 'Observed' AND CAST(\"season\" AS VARCHAR) IS NOT DISTINCT FROM '2324' AND CAST(\"week_ending_date\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"source_id\" AS VARCHAR) IS NOT DISTINCT FROM 'cdc_resp_net_rsv'"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_hospitalization_weekly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_hospitalization_weekly\" VALUES ('53', 2024, '48', 'Overall', 'RSV', 'RSV-NET', 'Overall', 'Overall', '1.5', '6', 'Observed', '2425', NULL, 'cdc_resp_net_rsv')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_hospitalization_weekly",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_hospitalization_weekly\" SET \"weekly_rate\" = '4' WHERE CAST(\"state_code\" AS VARCHAR) IS NOT DISTINCT FROM 'US' AND CAST(\"mmwr_year\" AS VARCHAR) IS NOT DISTINCT FROM '2026' AND CAST(\"mmwr_week\" AS VARCHAR) IS NOT DISTINCT FROM '7' AND CAST(\"age_group_code\" AS VARCHAR) IS NOT DISTINCT FROM 'Overall' AND CAST(\"pathogen_code\" AS VARCHAR) IS NOT DISTINCT FROM 'RSV' AND CAST(\"surveillance_network\" AS VARCHAR) IS NOT DISTINCT FROM 'RSV-NET' AND CAST(\"sex\" AS VARCHAR) IS NOT DISTINCT FROM 'Overall' AND CAST(\"race_eth\" AS VARCHAR) IS NOT DISTINCT FROM 'Overall' AND CAST(\"cumulative_rate\" AS VARCHAR) IS NOT DISTINCT FROM '25' AND CAST(\"rate_type\" AS VARCHAR) IS NOT DISTINCT FROM 'Observed' AND CAST(\"season\" AS VARCHAR) IS NOT DISTINCT FROM '2526' AND CAST(\"week_ending_date\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"source_id\" AS VARCHAR) IS NOT DISTINCT FROM 'cdc_resp_net_rsv'"
+  ],
+  "expected_diff": {
+   "ALL": [
+    164.97739493899985,
+    165.97739493899985
+   ],
+   "2526": [
+    40.477394939,
+    41.477394939
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_hospitalization_weekly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_hospitalization_weekly\" VALUES ('US', 2026, '20', 'Overall', 'RSV', 'RSV-NET', 'Overall', 'Overall', '3', '25', 'Observed', '2526', NULL, 'cdc_resp_net_rsv')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    164.97739493899985,
+    167.97739493899988
+   ],
+   "2526": [
+    40.477394939,
+    43.47739493900001
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_hospitalization_weekly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_hospitalization_weekly\" VALUES ('US', 2024, '53', 'Overall', 'RSV', 'RSV-NET', 'Overall', 'Overall', '1.5', '6', 'Observed', '2425', NULL, 'cdc_resp_net_rsv')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    164.97739493899985,
+    166.47739493899985
+   ],
+   "2425": [
+    54.20000000000002,
+    55.70000000000002
+   ]
+  }
+ }
+]

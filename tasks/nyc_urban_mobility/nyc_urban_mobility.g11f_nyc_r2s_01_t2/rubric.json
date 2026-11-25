@@ -1,0 +1,75 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The tariff classification recognizes the dictionary encoding for an unknown rate.",
+   "fails_when": "An unknown rate is accepted as a documented tariff or the missing tariff group is understated."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The requested audit, credit eligibility, or standard-tariff denominator uses identified tariff categories.",
+   "fails_when": "An unknown rate is accepted as a documented tariff or the missing tariff group is understated."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The computation uses the requested filing and business population.",
+   "fails_when": "Another filing, pickup location, payment population, or tariff population is substituted."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Rides available for the tariff comparison.",
+   "fails_when": "The submitted classified_trips is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Rides on the standard tariff.",
+   "fails_when": "The submitted standard_trips is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Standard-tariff percentage of the comparison group.",
+   "fails_when": "The submitted standard_share_pct is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Decision on the proposed feature rollout.",
+   "fails_when": "The submitted rollout_decision is absent or differs from the runtime reference beyond the declared tolerance."
+  }
+ ]
+}

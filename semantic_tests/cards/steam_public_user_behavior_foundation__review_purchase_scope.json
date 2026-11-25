@@ -1,0 +1,142 @@
+{
+ "card_id": "steam_public_user_behavior_foundation__review_purchase_scope",
+ "space": "steam_public_user_behavior_foundation",
+ "key_cols": [
+  "steam_appid",
+  "review_created_month"
+ ],
+ "metric": {
+  "name": "Steam-purchaser review count",
+  "description": "Number of unique Steam reviews (one per recommendationid, latest capture) written by users who purchased the product on Steam (steam_purchase = 'true'), broken out per Steam app and the month the review was created. The value is the count of surviving review rows in each group (COUNT(*), cast to DOUBLE). It reads a single table, fact_steam_review, with no joins.",
+  "unit": "reviews (row count, returned as DOUBLE)",
+  "grain": [
+   {
+    "column": "steam_appid",
+    "meaning": "trim(steam_appid) from fact_steam_review, kept exactly as text (no cast to integer, no dimension lookup). One output row per distinct trimmed app id; NULL steam_appid is not filtered out and all such reviews fall into one NULL-app group."
+   },
+   {
+    "column": "review_created_month",
+    "meaning": "trim(review_created_month) from fact_steam_review — an already-bucketed month label of the review creation date taken as-is from the source, not recomputed from a timestamp. One output row per distinct trimmed month; NULL months form one NULL-month group."
+   }
+  ],
+  "tables": [
+   "fact_steam_review"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only rows in fact_steam_review whose raw recommendationid is not NULL enter the metric. The NULL check runs on the raw column before trimming, so an id that is an empty or whitespace-only string is not NULL and is kept (all such blank ids then collapse into a single review id during dedup); only a true NULL is dropped.",
+   "misreading": "An analyst might apply the filter after trimming (dropping blank ids too), or skip it assuming deduplication handles NULL ids — without this filter, all NULL-id rows would collapse into one 'review' during dedup and could be counted as a Steam purchase.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Reviews are deduplicated on trim(recommendationid): if the same review id was captured multiple times in fact_steam_review, only the capture with the latest extracted_at is kept (ties on extracted_at are broken arbitrarily); all other captures of that id are discarded before counting.",
+   "misreading": "An analyst might count every capture of a review (double counting), or keep the earliest capture — which changes results when a review's steam_purchase flag or its month differs between captures.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "A review is counted only if lower(trim(steam_purchase)) equals the literal string 'true' — so 'true' in any letter case with surrounding whitespace qualifies. NULL, 'false', '1', 'yes', 't' or any other value excludes the review; reviews from CD keys, gifts, or free copies without a Steam purchase are a separate population and are out of scope.",
+   "misreading": "An analyst might treat steam_purchase as a boolean or any-truthy check (also counting '1' or 'yes'), or count all reviews regardless of purchase type, mixing non-Steam purchasers into the metric.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The app dimension is steam_appid exactly as stored in fact_steam_review: trimmed of surrounding whitespace and kept as text, with no cast to an integer and no join to an app dimension. Reviews with a NULL steam_appid are not excluded and aggregate into a single NULL-app group.",
+   "misreading": "An analyst might cast the app id to an integer (merging or dropping values like ' 570 ' or non-numeric ids differently than trimming does) or join to an app dimension table to normalize ids, producing different groups than the certified metric.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT recommendationid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m03"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "ROW_NUMBER() OVER (PARTITION BY recommendationid ORDER BY extracted_at DESC) = 1",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "is_steam_purchase",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "fact_steam_review.steam_appid",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 5,
+  "tests_run": 5
+ }
+}

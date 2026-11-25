@@ -1,0 +1,55 @@
+{
+ "task_id": "us_aviation_ops.g8p_av-r1-06_near",
+ "title": "Delta October 2024 punctuality exception-day audit",
+ "type": "query",
+ "persona_context": "You are an aviation operations analyst preparing Delta's October 2024 operations review for the airline's performance team.",
+ "question": "Delta's October operations review has an unusual cluster of borderline arrivals. Recalculate the carrier's punctuality using the published punctuality standard, then reconcile the busiest boundary day and its count against the eligible arrival population. State which operational arrival clock supports the review.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "eligible_arrivals": {
+     "type": "number",
+     "desc": "The number of Delta October 2024 arrivals included in the punctuality review, measured in arrivals.",
+     "unit": "arrivals"
+    },
+    "strict_on_time_rate": {
+     "type": "number",
+     "desc": "Share of eligible Delta October 2024 arrivals meeting the punctuality standard.",
+     "unit": "fraction"
+    },
+    "peak_cutoff_day": {
+     "type": "string",
+     "desc": "October 2024 calendar day with the largest group of arrivals at the review boundary."
+    },
+    "peak_cutoff_count": {
+     "type": "number",
+     "desc": "Number of eligible Delta October 2024 arrivals on the selected boundary day.",
+     "unit": "arrivals"
+    },
+    "arrival_event_basis": {
+     "type": "string",
+     "desc": "Operational arrival event used for the review."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 26,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 19,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 19
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,693 @@
+scenario_id: us_mortgage
+sources:
+  - id: hmda_modified_lar_ny
+    skill_id: hmda_modified_lar_ny
+    name: HMDA modified LAR for New York
+    layer: origination
+    official_url: https://ffiec.cfpb.gov/data-publication/modified-lar/
+    description: annual mortgage origination records used as the primary relational anchor
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: snapshot
+    priority: critical
+    time_scope:
+      start: "2020"
+      end: "2024"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [application, lender, geography, borrower_segment, time]
+    join_keys: [activity_year, lei, census_tract, county_code]
+    join_strength: strong
+    supports_tables:
+      - dim_geography
+      - dim_lender
+      - dim_borrower_segment
+      - dim_property
+      - dim_loan_features
+      - fact_hmda_applications
+    outputs:
+      - output/datasets/origination/hmda/
+      - output/schema/
+      - output/duckdb/
+    script: scripts/origination.py
+    implementation_status: implemented
+    notes:
+      - target processing pattern should follow the existing HMDA 3NF approach in home_mortgate/sourcebucket
+
+  - id: fred_macro
+    skill_id: s01_macro_economic
+    name: FRED macro series
+    layer: macro
+    official_url: https://fred.stlouisfed.org/
+    description: rates inflation credit conditions sentiment and stress series; native monthly grain preserved as merged bulk CSVs
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: bulk
+    refresh_strategy: replace_window
+    priority: high
+    time_scope:
+      start: "2015-01"
+      end: "2026-03"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [time, geography]
+    join_keys: [date]
+    join_strength: strong
+    supports_tables:
+      - dim_time
+      - fact_macro_indicator
+    outputs:
+      - output/datasets/macro/
+    script: scripts/environment.py
+    implementation_status: implemented
+
+  - id: housing_market_public
+    skill_id: s02_housing_market
+    name: FRED and FHFA housing market data
+    layer: market
+    official_url: https://www.fhfa.gov/
+    description: housing supply demand affordability and HPI; tract / county / state grain
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: bulk
+    refresh_strategy: replace_window
+    priority: high
+    time_scope:
+      start: "2015-01"
+      end: "2026-Q1"
+      last_extracted: "2026-05-08T00:00:00+00:00"
+    entities: [time, geography]
+    join_keys: [date, census_tract]
+    join_strength: strong
+    supports_tables:
+      - fact_housing_market
+      - ext_hpi_tract
+      - ext_hpi_county
+      - fact_fhfa_hpi_quarterly  # round-3 addition: state-level HPI via FRED mirror (NYSTHPI/USSTHPI/NYXRSA)
+    outputs:
+      - output/datasets/market/housing/
+      - output/datasets/environment/macro/raw/fhfa_hpi/
+      - output/datasets/environment/macro/tables/fact_fhfa_hpi_quarterly/
+    script: scripts/environment.py
+    implementation_status: partial
+    notes:
+      - current implementation reuses local FHFA tract HPI when available
+      - "round-3 (2026-05): state-level HPI quarterly (NY + US average + NY Case-Shiller) added via FRED CSV (fhfa.gov direct unreachable from build env; FRED is the canonical mirror)"
+
+  - id: fdic_bankfind
+    skill_id: s04_fdic_bank_profiles
+    name: FDIC BankFind
+    layer: institution
+    official_url: https://banks.data.fdic.gov/
+    description: lender institution profiles, financials, and branches
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: quarterly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: "2015-Q1"
+      end: "2025-Q4"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [lender, geography, time]
+    join_keys: [cert, repdte]
+    join_strength: moderate
+    supports_tables:
+      - ext_fdic_institution_snapshot
+      - ext_fdic_financial_snapshot
+      - dim_lender_name_bridge
+    outputs:
+      - output/datasets/institution/fdic/
+    script: scripts/institution.py
+    implementation_status: implemented
+    notes:
+      - requires lender bridge logic to connect CERT-based and LEI-based views cleanly
+
+  - id: sec_bank_profiles
+    skill_id: s05_bank_deep_profile
+    name: SEC bank filings and XBRL facts
+    layer: institution
+    official_url: https://www.sec.gov/
+    description: bank financial profiles and filing narratives; merged bulk filing-manifest at scenario scope
+    acquisition_mode: html_capture
+    artifact_format: json
+    cadence: bulk
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope:
+      start: "2020"
+      end: "2025"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [lender, time]
+    join_keys: [lei, institution_name_map]
+    join_strength: moderate
+    supports_tables:
+      - ext_sec_bank_profile
+      - dim_lender_name_bridge
+    outputs:
+      - output/datasets/institution/bank_profiles/
+      - output/documents/institution/bank_profiles/
+    document_routes:
+      - src: "profiles/**/*.html"
+        dst: "institution/bank_profiles"
+        preserve_subdirs: true
+        clear_existing: true
+    script: scripts/institution.py
+    implementation_status: partial
+
+  - id: freddie_mac_sflld
+    skill_id: s06_freddie_mac_loans
+    name: Freddie Mac SFLLD
+    layer: portfolio
+    official_url: https://www.freddiemac.com/research/datasets/sf-loanlevel-dataset
+    description: mortgage loan-level performance and transition behavior
+    acquisition_mode: structured_download
+    artifact_format: txt
+    cadence: quarterly
+    refresh_strategy: append
+    priority: high
+    time_scope:
+      start: "2025-Q1"
+      end: "2025-Q3"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [loan, time]
+    join_keys: [loan_seq_num, monthly_rpt_prd]
+    join_strength: weak
+    supports_tables:
+      - fact_freddie_performance
+      - fact_portfolio_transition
+    outputs:
+      - output/datasets/portfolio/loans/
+      - output/duckdb/
+    script: scripts/behavior.py
+    implementation_status: implemented
+    notes:
+      - expected to join to the HMDA anchor indirectly by time and product context, not 1:1 by loan
+
+  - id: census_acs
+    skill_id: s13_community_demographics
+    name: Census ACS tract data
+    layer: geography
+    official_url: https://www.census.gov/
+    description: tract-level demographics, income, rent, home value, and labor force
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: yearly
+    refresh_strategy: full_replace
+    priority: high
+    time_scope:
+      start: "2023"
+      end: "2023"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [geography, borrower_segment, time]
+    join_keys: [census_tract_id]
+    join_strength: strong
+    supports_tables:
+      - ext_acs_tract
+      - fact_community_profile
+    outputs:
+      - output/datasets/geography/communities/
+    script: scripts/behavior.py
+    implementation_status: implemented
+    notes:
+      - should eventually cover a rolling multi-year ACS window rather than a single year
+
+  - id: fed_policy_docs
+    skill_id: s07_fed_policy_fomc
+    name: Federal Reserve FOMC minutes and speeches
+    layer: events
+    official_url: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+    description: policy event documents and related speeches
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: event-driven
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: "2015"
+      end: "2026-03"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [time, regulator]
+    join_keys: [date]
+    join_strength: moderate
+    supports_tables:
+      - doc_policy_event
+      - idx_fomc_document
+    outputs:
+      - output/documents/policy/fed/
+      - output/datasets/events/policy/
+    document_routes:
+      - src: "fomc_text/*.pdf"
+        dst: "policy/fed/fomc"
+      - src: "fomc_text/*.md"
+        dst: "policy/fed/fomc"
+      - src: "fed_speech_text/*.pdf"
+        dst: "policy/fed/speeches"
+      - src: "fed_speech_text/*.md"
+        dst: "policy/fed/speeches"
+    script: scripts/regulation.py
+    implementation_status: implemented
+
+  - id: regulatory_docs
+    skill_id: s08_regulatory_political
+    name: CFPB OCC Fed and DFS policy pages
+    layer: regulation
+    official_url: https://www.consumerfinance.gov/rules-policy/regulations/
+    description: policy and regulatory evidence documents
+    acquisition_mode: html_capture
+    artifact_format: md
+    cadence: event-driven
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: "2015"
+      end: "2026-04"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [regulator, time]
+    join_keys: [document_url]
+    join_strength: weak
+    supports_tables:
+      - doc_regulation
+      - idx_regulation_document
+    outputs:
+      - output/documents/regulation/
+      - output/datasets/regulation/
+    document_routes:
+      - src: "regulatory_docs/*.md"
+        dst: "regulation"
+      - src: "ny_regulations/*.md"
+        dst: "regulation/ny"
+    script: scripts/regulation.py
+    notes:
+      - "weak join: regulatory pages are joined to other sources only via publication date and free-text title match; no stable identifier links them to HMDA / FDIC / SEC entities. Used as evidence corpus, not relational fact source."
+    implementation_status: implemented
+
+  - id: cfpb_complaints
+    skill_id: s10_cfpb_complaints
+    name: CFPB mortgage complaints
+    layer: events
+    official_url: https://www.consumerfinance.gov/data-research/consumer-complaints/
+    description: mortgage complaint data and narrative samples; merged bulk file with internal date column
+    acquisition_mode: structured_download
+    artifact_format: json
+    cadence: bulk
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: "2015"
+      end: "2026-04"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [borrower_segment, lender, time]
+    join_keys: [complaint_id, date_received]
+    join_strength: moderate
+    supports_tables:
+      - fact_complaint
+      - idx_complaint_narrative
+    outputs:
+      - output/datasets/events/complaints/
+      - output/documents/events/complaints/
+    script: scripts/behavior.py
+    implementation_status: implemented
+
+  - id: cfpb_enforcement_actions
+    skill_id: s11_cfpb_enforcement
+    name: CFPB enforcement actions
+    layer: enforcement
+    official_url: https://www.consumerfinance.gov/enforcement/actions/
+    description: enforcement datasets and case documents
+    acquisition_mode: html_capture
+    artifact_format: md
+    cadence: event-driven
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: "2015"
+      end: "2026-04"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [lender, regulator, time]
+    join_keys: [case_id, date, institution_name_map]
+    join_strength: moderate
+    supports_tables:
+      - fact_cfpb_enforcement_case
+      - idx_cfpb_enforcement_document
+    outputs:
+      - output/datasets/enforcement/cfpb/
+      - output/documents/enforcement/cfpb/
+    document_routes:
+      - src: "docs/*.md"
+        dst: "enforcement/cfpb"
+    script: scripts/behavior.py
+    implementation_status: partial
+
+  - id: sec_enforcement_actions
+    skill_id: s12_sec_enforcement
+    name: SEC enforcement actions and litigation releases
+    layer: enforcement
+    official_url: https://www.sec.gov/litigation/litreleases
+    description: SEC litigation releases, bank-related actions, and case documents
+    acquisition_mode: html_capture
+    artifact_format: md
+    cadence: event-driven
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: "2015"
+      end: "2026-04"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [lender, regulator, time]
+    join_keys: [file_num, file_date, institution_name_map]
+    join_strength: moderate
+    supports_tables:
+      - fact_sec_enforcement_case
+      - idx_sec_enforcement_document
+    outputs:
+      - output/datasets/enforcement/sec/
+      - output/documents/enforcement/sec/
+    document_routes:
+      - src: "docs/*.md"
+        dst: "enforcement/sec"
+    script: scripts/behavior.py
+    implementation_status: implemented
+
+  - id: fema_disaster_events
+    skill_id: s09_news_events
+    name: FEMA disaster declarations for New York
+    layer: events
+    official_url: https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2
+    description: official disaster event records used as real event evidence
+    acquisition_mode: structured_download
+    artifact_format: json
+    cadence: event-driven
+    refresh_strategy: append
+    priority: low
+    time_scope:
+      start: "2015"
+      end: "2026-04"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [time, geography, document]
+    join_keys: [declarationDate, county_code]
+    join_strength: moderate
+    supports_tables:
+      - fact_disaster_event
+      - idx_event_evidence
+    outputs:
+      - output/datasets/events/fema/
+      - output/documents/events/fema/
+      - output/documents/events/details/
+    document_routes:
+      - src: "event_details/fema/*.md"
+        dst: "events/fema"
+      - src: "event_details/seed/*.md"
+        dst: "events/details"
+    script: scripts/regulation.py
+    implementation_status: partial
+
+  - id: research_publications
+    skill_id: s15_research_publications
+    name: Curated raw research PDFs
+    layer: market
+    official_url: https://www.newyorkfed.org/microeconomics/hhdc
+    description: raw pdf research reports from official publishers used as contextual evidence; bundled at scenario scope
+    acquisition_mode: pdf_capture
+    artifact_format: pdf
+    cadence: bulk
+    refresh_strategy: append
+    priority: low
+    time_scope:
+      start: "2015"
+      end: "2026-04"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [time, document]
+    join_keys: [publication_year]
+    join_strength: weak
+    supports_tables:
+      - idx_research_document
+    outputs:
+      - output/datasets/market/research/
+      - output/documents/research/
+    document_routes:
+      - src: "*.pdf"
+        dst: "research"
+      - src: "*.html"
+        dst: "research"
+    script: scripts/regulation.py
+    implementation_status: partial
+    notes:
+      - "weak join: contextual evidence corpus; joins back to HMDA/macro only via free-text topic match and publication_year. Not a structured fact source."
+
+  - id: disaster_primary_reports
+    skill_id: s09_news_events
+    name: Primary disaster and emergency reports (NHC TCR, NWS Service Assessment, HHS PHE, NCEI Storm Events)
+    layer: events
+    official_url: https://www.nhc.noaa.gov/data/tcr/
+    description: |
+      Primary canonical artifacts for named disaster events that worldgenerate
+      questions cite by name. Distinct from FEMA disaster-summary declarations:
+      this source captures the agency-of-record technical reports.
+        - NHC: Tropical Cyclone Reports (e.g. AL092021_Ida)
+        - NWS: Service Assessments for major events
+        - HHS ASPR: Public Health Emergency declarations and renewals
+        - NCEI: Storm Events Database (per-event records, authoritative)
+      Patch-fetched 2026-05 to bind worldgenerate audit's `## Unbound demands`
+      (Hurricane Ida, COVID-19 PHE, severe winter storms 2022-12 / 2023-03).
+    acquisition_mode: index_then_leaves
+    artifact_format: pdf+html+csv.gz
+    cadence: event-driven
+    refresh_strategy: append
+    priority: medium
+    time_scope:
+      start: "2020"
+      end: "2026-04"
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [time, document]
+    join_keys: [event_date]
+    join_strength: weak
+    supports_tables:
+      - doc_disaster_primary_report
+    outputs:
+      - output/documents/events/primary_reports/nhc/
+      - output/documents/events/primary_reports/nws/
+      - output/documents/events/primary_reports/hhs/
+      - output/datasets/events/storm_events/
+    document_routes:
+      - src: "primary_reports/nhc/*"
+        dst: "events/primary_reports/nhc"
+      - src: "primary_reports/nws/*"
+        dst: "events/primary_reports/nws"
+      - src: "primary_reports/hhs/*"
+        dst: "events/primary_reports/hhs"
+    script: scripts/disaster_primary_reports.py
+    implementation_status: implemented
+    parse_audit: not_applicable  # raw is mix of PDF/HTML/CSV.gz; no parsed table derived
+    notes:
+      - "weak join: agency-of-record disaster reports join to scenario timeline only via event_date proximity; no stable identifier ties them to HMDA/Freddie loan rows. Used as primary evidence for named events worldgenerate questions cite (Ida 2021, COVID PHE, winter storms 2022-12 / 2023-03)."
+
+  - id: freddie_pmms
+    name: Freddie Mac Primary Mortgage Market Survey (PMMS)
+    layer: macro
+    official_url: https://www.freddiemac.com/pmms
+    description: >
+      Weekly average commitment rates and points for 30-year FRM, 15-year FRM,
+      and 5/1 ARM. Authoritative consumer-mortgage rate benchmark from 1971
+      onwards. Patch-fetched 2026-05 round-3 from canonical xlsx export.
+    acquisition_mode: structured_download
+    artifact_format: xlsx
+    cadence: weekly
+    refresh_strategy: snapshot
+    priority: high
+    time_scope:
+      start: "1971-04"
+      end: "2026-05"
+      last_extracted: "2026-05-08T00:00:00+00:00"
+    entities: [time]
+    join_keys: [week]
+    join_strength: strong
+    supports_tables:
+      - fact_pmms_weekly
+    outputs:
+      - output/datasets/environment/macro/raw/pmms/
+      - output/datasets/environment/macro/tables/fact_pmms_weekly/
+    script: null  # ad-hoc patch-fetch round-3; promote to scripts/freddie_pmms.py on next bootstrap
+    implementation_status: patch_fetch
+    notes:
+      - "frm15_* / arm5_1_* columns have later start dates; frm30_fees_points stops being populated after Freddie's 2014 reporting change. See _schema.json sample values."
+
+  - id: fred_rate_series
+    name: FRED daily rate series (mortgage / fed funds / 10y treasury)
+    layer: macro
+    official_url: https://fred.stlouisfed.org/
+    description: >
+      Daily-grain rate companion to PMMS. Includes MORTGAGE30US (Freddie 30y mirror),
+      MORTGAGE15US (Freddie 15y mirror), FEDFUNDS, DGS10. Patch-fetched 2026-05 round-3
+      because fhfa.gov was unreachable directly; FRED is the canonical mirror for the
+      FHFA HPI state series too — see housing_market_public.supports_tables.
+    acquisition_mode: structured_download
+    artifact_format: csv
+    cadence: daily
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope:
+      start: "1954-07"
+      end: "2026-05"
+      last_extracted: "2026-05-08T00:00:00+00:00"
+    entities: [time]
+    join_keys: [observation_date, series_id]
+    join_strength: strong
+    supports_tables:
+      - fact_fred_rates_daily
+    outputs:
+      - output/datasets/environment/macro/raw/fred_rates/
+      - output/datasets/environment/macro/tables/fact_fred_rates_daily/
+    script: null  # patch-fetch round-3
+    implementation_status: patch_fetch
+
+  - id: mortgage_data_methodology
+    name: US mortgage methodology (HMDA FIG / CFPB complaints / OpenFEMA / FDIC BankFind)
+    layer: regulation
+    official_url: https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields
+    description: >
+      Authoritative HMDA Filing Instructions Guides (multiple
+      activity-year vintages capturing the 2018 dictionary
+      expansion), CFPB complaint database field reference, OpenFEMA
+      disaster summaries data dictionary, FDIC BankFind data
+      dictionary. Patch-fetched 2026-05 to close schema-doc gap.
+    acquisition_mode: pdf_capture
+    artifact_format: mixed
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: medium
+    time_scope:
+      start: 2026-05
+      end: 2026-05
+      last_extracted: "2026-05-05T00:00:00+00:00"
+    entities: [document]
+    join_keys: [source_id]
+    join_strength: weak
+    supports_tables: [dim_document]
+    outputs:
+      - output/documents/methodology/mortgage_data_methodology/
+    script: scripts/mortgage_methodology.py
+    implementation_status: implemented
+    notes:
+      - "weak join: methodology document. HMDA FIG vintages (2018/2020/2022/2024) are the main artifact: the 2018 dictionary expansion is a major scenario narrative axis."
+
+  - id: prov_xw_census_tract_geoid
+    source_id: prov_xw_census_tract_geoid
+    name: Derived Census tract GEOID crosswalk
+    layer: reference
+    official_url: null
+    url: output/datasets/reference/tables/xw_census_tract_geoid/metadata.json
+    license: unverified
+    caveat: "Internal derived crosswalk, not an independent external source. GEOID was derived as state FIPS + county FIPS + tract code and cross-checked against community_profiles.census_tract_id and dim_geography.census_tract; right unique coverage is 0.910988 and right row coverage is 0.957595, so use as crosswalk join evidence only."
+    description: >
+      Stage-1 provenance audit materialized a reference crosswalk from
+      geography_communities.tract to origination_hmda.census_tract.
+    acquisition_mode: derived_crosswalk
+    artifact_format: csv+json
+    cadence: ad_hoc
+    refresh_strategy: rebuild_from_local_tables
+    priority: low
+    time_scope:
+      start: "2026-07-08"
+      end: "2026-07-08"
+      last_extracted: "2026-07-08T13:37:07+00:00"
+    entities: [geography]
+    join_keys: [tract_geoid, census_tract]
+    join_strength: moderate
+    supports_tables:
+      - xw_census_tract_geoid
+    outputs:
+      - output/datasets/reference/tables/xw_census_tract_geoid/
+    script: null
+    implementation_status: provenance_audit_addition
+
+  - id: prov_hhs_covid_phe_wayback_2020
+    source_id: prov_hhs_covid_phe_wayback_2020
+    name: HHS COVID-19 public health emergency declaration Wayback snapshot
+    layer: events
+    official_url: https://www.phe.gov/emergency/news/healthactions/phe/Pages/2019-nCoV.aspx
+    url: https://web.archive.org/web/20201227212325/https://www.phe.gov/emergency/news/healthactions/phe/Pages/2019-nCoV.aspx
+    license: unverified
+    caveat: "Wayback snapshot of retired phe.gov page. The stage-1 dead-doc pass replaced a Wayback navigation-only shell with the archived HHS declaration content; use as event-context evidence for the January 31, 2020 PHE, not as structured row provenance."
+    description: >
+      Redownloaded/replaced local HHS COVID-19 PHE evidence document after
+      orphan-dead audit found the prior file contained only Wayback navigation.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: low
+    time_scope:
+      start: "2020-01-31"
+      end: "2020-01-31"
+      last_extracted: "2026-07-08T13:37:40+00:00"
+    entities: [time, document]
+    join_keys: [event_date]
+    join_strength: weak
+    supports_tables:
+      - doc_disaster_primary_report
+    outputs:
+      - output/documents/events/primary_reports/hhs/phe_wayback_index_2020.html
+    script: null
+    implementation_status: provenance_audit_redownload
+
+  - id: prov_ny_dfs_rules_regs
+    source_id: prov_ny_dfs_rules_regs
+    name: New York DFS rules and regulations page
+    layer: regulation
+    official_url: https://www.dfs.ny.gov/rules_and_regs
+    url: https://www.dfs.ny.gov/rules_and_regs
+    license: unverified
+    caveat: "Stage-1 dead-doc pass replaced an incorrect/page-not-found HTML capture with the DFS rules_and_regs page. This is regulatory context only; it does not define row-level mortgage or enforcement facts."
+    description: >
+      Redownloaded/rebuilt NY DFS regulations HTML used as state regulatory
+      context and as a companion to the existing ny_regulations markdown.
+    acquisition_mode: html_capture
+    artifact_format: html
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: low
+    time_scope:
+      start: "2026-07-08"
+      end: "2026-07-08"
+      last_extracted: "2026-07-08T13:37:40+00:00"
+    entities: [regulator, document]
+    join_keys: [document_url]
+    join_strength: weak
+    supports_tables:
+      - doc_regulation
+    outputs:
+      - output/documents/regulation/dfs_ny_regulations.html
+    script: null
+    implementation_status: provenance_audit_redownload
+
+  - id: prov_doj_fair_lending_enforcement
+    source_id: prov_doj_fair_lending_enforcement
+    name: DOJ Fair Lending Enforcement page
+    layer: enforcement
+    official_url: https://www.justice.gov/crt/fair-lending-enforcement
+    url: https://www.justice.gov/crt/fair-lending-enforcement
+    license: unverified
+    caveat: "Stage-1 dead-doc pass replaced DOJ 404 captures with a reconstructed official-page summary because local curl DNS failed. Use as fair-lending enforcement context for ECOA/FHA/redlining, not as row-level CFPB or HMDA provenance."
+    description: >
+      Redownloaded/rebuilt DOJ Fair Lending Enforcement HTML and markdown
+      overview after orphan-dead audit found the old captures were 404 pages.
+    acquisition_mode: html_capture
+    artifact_format: html+md
+    cadence: snapshot
+    refresh_strategy: snapshot
+    priority: low
+    time_scope:
+      start: "2021-10"
+      end: "2025-02-11"
+      last_extracted: "2026-07-08T13:37:40+00:00"
+    entities: [regulator, lender, document]
+    join_keys: [document_url]
+    join_strength: weak
+    supports_tables:
+      - doc_regulation
+      - idx_cfpb_enforcement_document
+    outputs:
+      - output/documents/regulation/doj_fair_lending.html
+      - output/documents/enforcement/fair_lending/docs/doj_fair_lending_overview.md
+    script: null
+    implementation_status: provenance_audit_redownload

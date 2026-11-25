@@ -1,0 +1,269 @@
+{
+ "card_id": "terminal_search_ad_recommendation__mind_user_population",
+ "space": "terminal_search_ad_recommendation",
+ "key_cols": [
+  "cat",
+  "hour"
+ ],
+ "metric": {
+  "name": "MIND user population (distinct users) by news category and impression hour",
+  "description": "How many distinct sampled users had at least one impression record in the given news category (cat) and impression hour (hour). MIND-small is a sample of users, so the value is the sampled user population, not the full user base. The value always counts distinct user_id, never impression rows. The output contains one row per (cat, hour) combination present in the behavior data, plus 'ALL' subtotal rows (per category over all hours, per hour over all categories, and one grand total), ordered by cat then hour.",
+  "unit": "users (count of distinct user_id, returned as a DOUBLE)",
+  "grain": [
+   {
+    "column": "cat",
+    "meaning": "News category of the behavior row: content_interaction_mind_news_rec.cat with leading/trailing whitespace stripped. NULL categories are labeled 'UNKNOWN'. Rows where the category dimension is rolled up (totals over all categories) are keyed 'ALL'."
+   },
+   {
+    "column": "hour",
+    "meaning": "Impression hour of the behavior row: content_interaction_mind_news_rec.hour with leading/trailing whitespace stripped. NULL hours are labeled 'UNKNOWN'. Rows where the hour dimension is rolled up (totals over all hours) are keyed 'ALL'. The full output covers every (cat, hour) detail combination plus one row per category with hour = 'ALL', one row per hour with cat = 'ALL', and one ('ALL', 'ALL') grand-total row."
+   }
+  ],
+  "tables": [
+   "content_interaction_mind_news_rec"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The metric value is the number of distinct user_id values among the behavior rows of the group, computed independently for every output row and returned as a DOUBLE. A user with many impressions in the same group counts once; a user active in several hours or categories counts once in each of those detail rows but only once in each 'ALL' subtotal, so values across rows are not additive.",
+   "misreading": "An analyst would plausibly count impression rows or distinct imp_id instead of distinct users, inflating the population, or add up the detail rows expecting them to sum to the 'ALL' subtotals.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t02",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only rows that carry a user are behavior records. user_id is first stripped of leading/trailing whitespace; rows where user_id is NULL, or where user_id is the empty string '' after stripping, are excluded entirely. These excluded rows are the news-catalog entries of content_interaction_mind_news_rec (no user_id / no impression) and contribute to no group, not even 'UNKNOWN'. Stripping also means two ids that differ only by surrounding spaces are the same user.",
+   "misreading": "An analyst would plausibly compute over all rows of the table, letting catalog rows without a user inflate the count or land in a NULL-user bucket, or filter only NULLs and miss user_id values that are empty strings.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [
+    "t01",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The two breakdown dimensions are taken as-is from each behavior row: cat is the news category from content_interaction_mind_news_rec.cat and hour is the impression hour from content_interaction_mind_news_rec.hour, each stripped of leading/trailing whitespace. There is no re-derivation, re-bucketing, rounding, or join to any other table; imp_id is also stripped in staging but never used in the result.",
+   "misreading": "An analyst would plausibly rebuild the category by joining a news-article table or re-derive the hour from an impression timestamp, producing different group keys than the certified output.",
+   "sites": [
+    "s10",
+    "s11"
+   ],
+   "tests": [
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "In detail rows, a dimension value that is NULL after stripping is displayed as 'UNKNOWN' and forms its own group. Only true NULLs are relabeled: a value that strips to the empty string '' remains its own '' group, separate from 'UNKNOWN'.",
+   "misreading": "An analyst would plausibly drop rows with missing cat or hour, or merge NULL, empty-string and whitespace-only values into a single 'UNKNOWN' bucket, shifting counts between groups.",
+   "sites": [
+    "s5",
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Besides the (cat, hour) detail rows, the output contains subtotal rows: for every category one row with hour = 'ALL' (that category, all hours), for every hour one row with cat = 'ALL' (all categories, that hour), and one row with cat = 'ALL' and hour = 'ALL' (grand total over all behavior rows). 'ALL' is the literal marker written whenever a dimension is not broken down in that row; it is a rollup flag and never a category or hour value that occurs in the data. Each subtotal is again a distinct-user count over its wider scope.",
+   "misreading": "An analyst would plausibly treat 'ALL' as an actual category or hour present in the data, filter the 'ALL' rows out as junk, or sum every output row including the subtotals and double- or triple-count users.",
+   "sites": [
+    "s3",
+    "s4",
+    "s8",
+    "s9"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT user_id IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m04"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "user_id <> ''",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t01",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "CASE WHEN GROUPING(cat) = 1 THEN 'ALL' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "CASE WHEN GROUPING(hour) = 1 THEN 'ALL' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "COALESCE(cat, 'UNKNOWN')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "COALESCE(hour, 'UNKNOWN')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "COUNT(DISTINCT user_id)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": [
+    "t00",
+    "t02",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "GROUPING(cat) = 1",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "GROUPING(hour) = 1",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "content_interaction_mind_news_rec.cat",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s11",
+   "fragment": "content_interaction_mind_news_rec.hour",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t04",
+    "t05"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 6,
+  "tests_run": 6
+ }
+}

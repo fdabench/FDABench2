@@ -1,0 +1,56 @@
+{
+ "task_id": "us_respiratory_surveillance.g11s_rs_rev_01_k",
+ "title": "Reconstruct the archived influenza exhibit",
+ "type": "audit",
+ "persona_context": "You support a U.S. clinic communications team preparing influenza materials.",
+ "question": "The records team is reconstructing the influenza exhibit used at the December 2023 clinic meeting. Its egg-based and cell or recombinant panels each had a row for every strain. Please recover the row count for each panel and for the exhibit overall, along with the number and percentage of exhibit rows devoted to influenza B, so the archivist can check the layout.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "total_rows": {
+     "type": "number",
+     "desc": "Total strain rows across the archived exhibit panels.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "rows_per_panel": {
+     "type": "number",
+     "desc": "Strain rows in each archived panel.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": false
+    },
+    "b_rows": {
+     "type": "number",
+     "desc": "Influenza B rows across the archived panels.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "b_row_share_pct": {
+     "type": "number",
+     "desc": "Percentage of archived exhibit rows devoted to influenza B.",
+     "unit": "percent",
+     "rounding": "two decimal places",
+     "critical": false
+    }
+   }
+  }
+ },
+ "position": null,
+ "split": "work",
+ "control": false,
+ "inputs": [],
+ "line": "g11s",
+ "revision_event": "RS-REV-01",
+ "revision_role": "K",
+ "period": "old"
+}

@@ -1,0 +1,155 @@
+{
+ "det": [
+  {
+   "field": "blended_vehicle_count",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "ghg_available_fraction",
+   "check": "numeric_tolerance",
+   "expected": 0.75,
+   "atol": 5e-05,
+   "critical": true
+  },
+  {
+   "field": "ghg_available_count",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "ghg_unavailable_count",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.blended_text_cohort",
+   "ku_id": "us_automotive_quality_supply_chain.doc_fuel_phev_blended",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "blended_vehicle_count",
+    "value": 18,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.text_cohort_ghg_denominator",
+   "ku_id": "us_automotive_quality_supply_chain.doc_fuel_phev_blended",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "ghg_available_fraction",
+    "value": 0.5,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.ghg_minus_one_as_published",
+   "ku_id": "us_automotive_quality_supply_chain.fuel_economy_zero_and_minus_one_are_sentinels",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "ghg_available_fraction",
+    "value": 1.0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "explicit_flag",
+    "weight": 0.4,
+    "desc": "The analysis states that the cohort uses the source phev_blended flag rather than fuel-type text.",
+    "anchors": {
+     "1.0": "Names phev_blended=true and reports four records.",
+     "0.5": "Uses a blended cohort but leaves the source rule unclear.",
+     "0.0": "Uses the broad electric/plug-in text cohort."
+    }
+   },
+   {
+    "id": "sentinel_rule",
+    "weight": 0.4,
+    "desc": "The analysis excludes greenhouse_gas_score=-1 as unavailable when calculating coverage.",
+    "anchors": {
+     "1.0": "Explicitly excludes -1 and identifies three published scores out of four.",
+     "0.5": "Reports the right fraction without explaining sentinel handling.",
+     "0.0": "Treats -1 as a published score."
+    }
+   },
+   {
+    "id": "denominator_rounding",
+    "weight": 0.2,
+    "desc": "The fraction uses all four blended records as denominator and is rounded to four decimals.",
+    "anchors": {
+     "1.0": "Shows 3/4 = 0.7500.",
+     "0.5": "Correct value but denominator or rounding is implicit.",
+     "0.0": "Uses another denominator or materially different value."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "blended_vehicle_count": 4,
+   "ghg_available_fraction": 0.75,
+   "ghg_available_count": 3,
+   "ghg_unavailable_count": 1
+  },
+  "cross_check": "agree:SQL explicit-flag counts and independent Python row scan",
+  "fingerprints": {
+   "blended_rows": {
+    "correct": 4,
+    "naive": 18,
+    "tol": 0,
+    "context": "vehicles"
+   },
+   "ghg_available_rows": {
+    "correct": 3,
+    "naive": 9,
+    "tol": 0,
+    "context": "scores"
+   },
+   "ghg_unavailable_rows": {
+    "correct": 1,
+    "naive": null,
+    "tol": 0,
+    "context": "scores"
+   },
+   "ghg_available_fraction": {
+    "correct": 0.75,
+    "naive": 0.5,
+    "tol": 1e-09,
+    "context": "fraction"
+   },
+   "ghg_sentinel_as_published_fraction": {
+    "correct": 0.75,
+    "naive": 1.0,
+    "tol": 1e-09,
+    "context": "fraction"
+   },
+   "blended_denominator": {
+    "correct": 4,
+    "naive": 18,
+    "tol": 0,
+    "context": "denominator"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

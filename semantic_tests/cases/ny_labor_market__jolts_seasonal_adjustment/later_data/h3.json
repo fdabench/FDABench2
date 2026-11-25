@@ -1,0 +1,6 @@
+{
+ "description": "The seasonally adjusted layoffs-and-discharges level for 2024 is loaded a second time from the Total Separations extract (identical values), duplicating rows.",
+ "sql": [
+  "INSERT INTO fact_jolts_state_monthly_ny SELECT * REPLACE ('jt.data.4.TotalSeparations' AS src_file) FROM fact_jolts_state_monthly_ny WHERE rtrim(series_id) = 'JTS000000360000000LDL' AND year = 2024 LIMIT 12"
+ ]
+}

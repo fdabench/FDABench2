@@ -1,0 +1,60 @@
+{
+  "cases": [
+    {
+      "id": "eu_electricity_market.06.at_2023_common",
+      "query": "SELECT annual_energy_balance('AT','2023','AFC','BIOE')",
+      "expected": 62017.419,
+      "atol": 1e-06,
+      "rtol": 0
+    },
+    {
+      "id": "eu_electricity_market.06.at_2024_common",
+      "query": "SELECT annual_energy_balance('AT','2024','AFC','BIOE')",
+      "expected": 62384.826,
+      "atol": 1e-06,
+      "rtol": 0
+    },
+    {
+      "id": "eu_electricity_market.06.de_2023_common",
+      "query": "SELECT annual_energy_balance('DE','2023','AFC','E7000')",
+      "expected": 463987.0,
+      "atol": 1e-06,
+      "rtol": 0
+    },
+    {
+      "id": "eu_electricity_market.06.de_2024_common",
+      "query": "SELECT annual_energy_balance('DE','2024','AFC','E7000')",
+      "expected": 471794.0,
+      "atol": 1e-06,
+      "rtol": 0
+    },
+    {
+      "id": "eu_electricity_market.06.fr_2023_opposite_guard",
+      "query": "SELECT annual_energy_balance('FR','2023','TI_E','TOTAL')",
+      "expected": 2023863.6,
+      "atol": 1e-06,
+      "rtol": 0
+    },
+    {
+      "id": "eu_electricity_market.06.fr_2024_opposite_guard",
+      "query": "SELECT annual_energy_balance('FR','2024','TI_E','TOTAL')",
+      "expected": 2021492.977,
+      "atol": 1e-06,
+      "rtol": 0
+    },
+    {
+      "id": "eu_electricity_market.06.no_2023_opposite_guard",
+      "query": "SELECT annual_energy_balance('NO','2023','AFC','G3000')",
+      "expected": 8887.022,
+      "atol": 1e-06,
+      "rtol": 0
+    },
+    {
+      "id": "eu_electricity_market.06.se_2024_opposite_guard",
+      "query": "SELECT annual_energy_balance('SE','2024','AFC','G3000')",
+      "expected": 5899.189,
+      "atol": 1e-06,
+      "rtol": 0
+    }
+  ]
+}

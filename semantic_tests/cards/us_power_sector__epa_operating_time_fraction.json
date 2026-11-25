@@ -1,0 +1,213 @@
+{
+ "card_id": "us_power_sector__epa_operating_time_fraction",
+ "space": "us_power_sector",
+ "key_cols": [
+  "year",
+  "state"
+ ],
+ "metric": {
+  "name": "EPA Part 75 unit operating hours by state, 2023",
+  "description": "Total hours in calendar year 2023 that emissions-monitored (Part 75 CEMS) units operated in each state. Each clock hour counts as the fraction of that hour the unit ran, so a unit running a full hour adds 1.0 and a unit running 30 minutes of an hour adds 0.5.",
+  "unit": "hours (fractional unit-hours, may be non-integer)",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "Integer reporting year from the year column of each hourly record, converted to integer. Only records whose raw year equals 2023 are included, so this is always 2023."
+   },
+   {
+    "column": "state",
+    "meaning": "State code from the state column of each hourly record, with leading and trailing spaces removed and letters converted to upper case. Records with no state are excluded. One output row per distinct state that has at least one qualifying 2023 record."
+   }
+  ],
+  "tables": [
+   "fact_cems_hourly_emissions"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The metric is the sum of operated time, not a count of hourly records. For each state, add up the operating_time_hours values across all qualifying 2023 hourly records. Each record contributes its own fraction of an hour, typically between 0 and 1, so partial hours add only their fraction. The result is a decimal total of hours, not a number of records.",
+   "misreading": "Counting hourly records per state, which treats every record as one full operating hour and overstates partial hours. Counting only records where operating_time_hours is greater than zero is also wrong, because it changes the total.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Scope is limited to reporting year 2023 by filtering the raw year column to equal the integer 2023. No other year is included, and the year is not derived from a separate date or timestamp field.",
+   "misreading": "Using all years in the table, or deriving the year from a timestamp of the hour, or using a fiscal year that runs July to June.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Hourly records with no state value (missing state) are excluded entirely before any totals are computed. They do not appear under an 'UNKNOWN' or blank state row, and their operating hours are not included in any state.",
+   "misreading": "Keeping these records under an 'UNKNOWN' or blank state bucket, or dropping them only when their operating hours are zero. Either choice adds rows or hours that the certified metric does not include.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "State labels are standardized before grouping. Leading and trailing spaces are removed and the text is converted to upper case, so ' ca ' and 'CA' both become the state 'CA'. The state column of the hourly fact table is the only source of state; no separate state lookup is used.",
+   "misreading": "Grouping on the raw state text, which splits 'tx' and 'TX' or padded values into separate rows and understates each state's total. Using a separate state reference table to assign states is also wrong.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t04",
+    "t06"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The operating_time_hours value is read as a decimal number (double precision) and used as recorded. A missing operating_time_hours value contributes zero operated hours. The record still exists and the state still appears in the output, but it adds nothing to the total. A state whose records all have missing operating time gets a total of zero, not a blank value. The code does not cap values at 1 or rescale them, even though the source comment describes the field as a fraction between 0 and 1.",
+   "misreading": "Dropping records with missing operating time, which can remove a state from the output entirely. Imputing a state average for missing values, or treating missing as a value between 0 and 1 and capping it. Converting values from minutes or percentages.",
+   "sites": [
+    "s3",
+    "s5"
+   ],
+   "tests": [
+    "t05",
+    "t07"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(operated_fraction_hours)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT state IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m06",
+    "m09"
+   ],
+   "tids": [
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "COALESCE(operating_time_hours, 0.0)",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "year = 2023",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_cems_hourly_emissions.operating_time_hours",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t05",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "fact_cems_hourly_emissions.state",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t04",
+    "t06"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 16,
+  "tests_run": 16
+ }
+}

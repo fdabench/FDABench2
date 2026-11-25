@@ -1,0 +1,23 @@
+{
+ "case": "ny_labor_market__jolts_job_openings_stock",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What was the change in New York's seasonally adjusted annual JOLTS job openings level (in thousands, 2024 minus 2022) between 2022 and 2024?",
+   "gold": "WITH jolts_dedup AS (\n    SELECT d.seasonal, d.dataelement_code, d.ratelevel_code, f.year, f.period, MAX(f.value) AS value\n    FROM fact_jolts_state_monthly_ny f\n    JOIN dim_jolts_series_ny d ON f.series_id = d.series_id\n    GROUP BY d.seasonal, d.dataelement_code, d.ratelevel_code, f.year, f.period\n)\nSELECT \n    MAX(CASE WHEN year = 2024 THEN value END) - MAX(CASE WHEN year = 2022 THEN value END) AS job_openings_change_thousands\nFROM jolts_dedup\nWHERE seasonal = 'S'\n  AND dataelement_code = 'JO'\n  AND ratelevel_code = 'L'\n  AND period = 'M12'",
+   "gold_base": 57.0,
+   "naive": "WITH jolts_dedup AS (\n    SELECT d.seasonal, d.dataelement_code, d.ratelevel_code, f.year, f.period, MAX(f.value) AS value\n    FROM fact_jolts_state_monthly_ny f\n    JOIN dim_jolts_series_ny d ON f.series_id = d.series_id\n    GROUP BY d.seasonal, d.dataelement_code, d.ratelevel_code, f.year, f.period\n)\nSELECT \n    SUM(CASE WHEN year = 2024 THEN value END) - SUM(CASE WHEN year = 2022 THEN value END) AS job_openings_change_thousands\nFROM jolts_dedup\nWHERE seasonal = 'S'\n  AND dataelement_code = 'JO'\n  AND ratelevel_code = 'L'",
+   "naive_reason": "The analyst treats monthly job openings like a flow metric and sums all twelve monthly observations in each year to compute an annual total, rather than taking the December level as the year's figure.",
+   "naive_base": -1055.0,
+   "heldout": {
+    "description": "The finalized December 2025 seasonally adjusted JOLTS job openings observation for New York is loaded into the fact table.",
+    "sql": [
+     "INSERT INTO fact_jolts_state_monthly_ny SELECT * REPLACE (NULL AS footnote_codes) FROM fact_jolts_state_monthly_ny WHERE TRIM(series_id) = 'JTS000000360000000JOL' AND year = 2025 AND period = 'M12' AND src_file = 'jt.data.1.AllItems' LIMIT 1"
+    ]
+   },
+   "gold_held": 57.0,
+   "naive_held": -1055.0
+  }
+ ]
+}

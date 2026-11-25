@@ -1,0 +1,83 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_h8",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "October reconciliation restricts fact_eia923_fuel_consumption to California plant 56080, report_month 10, and 2025 in both report_year and the partition year.",
+   "fails_when": "The calculation includes the plant's other months or vintages, or another state's records."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Total-heat and electricity-use readability are assessed separately, while a record unreadable in either measure contributes once to the exception count.",
+   "fails_when": "Numeric-row counts include a literal period or the exception population sums overlapping failures from the two measures."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The energy-source and prime-mover diagnostics count distinct codes in the selected fuel page, including codes attached to zero numeric heat.",
+   "fails_when": "A positive-heat filter or the displayed fuel ranking determines the grain diagnostics."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "trajectory",
+    "report"
+   ],
+   "text": "Non-electric heat is the residual of total_fuel_consumption_mmbtu less elec_fuel_consumption_mmbtu for the October records, with each sum excluding its own unparseable values.",
+   "fails_when": "The electricity-use sum is relabelled as total heat, a physical quantity replaces MMBtu, or non-electric heat is not the residual of the two sums."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "A fuel's share divides its heat by the complete California plant 56080 October heat total, without using nationwide October consumption.",
+   "fails_when": "A national denominator or electricity-only denominator scales the plant's fuel shares."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The top-fuel array groups energy_source_code before sorting descending unrounded total heat, with alphabetical code order breaking ties and shares rounded only at output.",
+   "fails_when": "Individual source rows are ranked, electricity-use heat determines rank, or early rounding changes ordering."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The monthly fuel routine accepts state, plant, report year, and month as inputs so the October review can rerun the same count, heat-residual, and fuel-share calculations as other monthly requests.",
+   "fails_when": "The submission hard-codes the October outputs or provides disconnected calculations with no reusable plant-month inputs."
+  }
+ ]
+}

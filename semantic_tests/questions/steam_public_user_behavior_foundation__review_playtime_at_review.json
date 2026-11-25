@@ -1,0 +1,75 @@
+{
+ "case": "steam_public_user_behavior_foundation__review_playtime_at_review",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across all public review authors in the database, how many have reviewer experience of at least 10,000 minutes?",
+   "gold": "SELECT COUNT(*)\nFROM dim_review_author_public\nWHERE CAST(playtime_at_review AS BIGINT) >= 10000",
+   "gold_base": 5103.0,
+   "naive": "SELECT COUNT(*)\nFROM dim_review_author_public\nWHERE CAST(playtime_forever AS BIGINT) >= 10000",
+   "naive_reason": "An analyst who does not know the business rule will naturally measure a reviewer's experience using their total lifetime playtime (`playtime_forever`) rather than `playtime_at_review`, counting authors who only crossed the 10,000-minute threshold after writing their review.",
+   "naive_base": 5336.0,
+   "heldout": {
+    "description": "New review authors arrive whose lifetime playtime has crossed 10,000 minutes after writing their review while their playtime at review was under 10,000 minutes.",
+    "sql": [
+     "INSERT INTO dim_review_author_public SELECT * REPLACE ('76561198500000001' AS author_steamid, '225000001' AS first_seen_recommendationid, '8500' AS playtime_at_review, '12500' AS playtime_forever) FROM dim_review_author_public WHERE source_appid_first_seen = '730' LIMIT 1",
+     "INSERT INTO dim_review_author_public SELECT * REPLACE ('76561198500000002' AS author_steamid, '225000002' AS first_seen_recommendationid, '9200' AS playtime_at_review, '14000' AS playtime_forever) FROM dim_review_author_public WHERE source_appid_first_seen = '570' LIMIT 1"
+    ]
+   },
+   "gold_held": 5103.0,
+   "naive_held": 5338.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For Dota 2, what is the difference in average reviewer experience (in minutes) between authors who gave a negative review (voted_up is False) and authors who gave a positive review (voted_up is True), calculated as negative minus positive?",
+   "gold": "SELECT\n  AVG(CASE WHEN r.voted_up = 'False' THEN CAST(a.playtime_at_review AS DOUBLE) END) -\n  AVG(CASE WHEN r.voted_up = 'True' THEN CAST(a.playtime_at_review AS DOUBLE) END)\nFROM fact_steam_review r\nJOIN dim_review_author_public a ON r.author_steamid = a.author_steamid\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name = 'Dota 2'",
+   "gold_base": 33102.27219343695,
+   "naive": "SELECT\n  AVG(CASE WHEN r.voted_up = 'False' THEN CAST(a.playtime_forever AS DOUBLE) END) -\n  AVG(CASE WHEN r.voted_up = 'True' THEN CAST(a.playtime_forever AS DOUBLE) END)\nFROM fact_steam_review r\nJOIN dim_review_author_public a ON r.author_steamid = a.author_steamid\nJOIN dim_game g ON r.steam_appid = g.steam_appid\nWHERE g.name = 'Dota 2'",
+   "naive_reason": "Without knowing the rule that reviewer experience is defined by `playtime_at_review`, an analyst will compute the average experience for each sentiment group using `playtime_forever`.",
+   "naive_base": 32937.89584707175,
+   "heldout": {
+    "description": "Additional Dota 2 reviews and author profiles are loaded where authors continued playing heavily after posting positive reviews.",
+    "sql": [
+     "INSERT INTO dim_review_author_public SELECT * REPLACE ('76561198500000003' AS author_steamid, '225000003' AS first_seen_recommendationid, '15000' AS playtime_at_review, '45000' AS playtime_forever) FROM dim_review_author_public WHERE source_appid_first_seen = '570' LIMIT 1",
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('225000003' AS recommendationid, '76561198500000003' AS author_steamid, 'True' AS voted_up) FROM fact_steam_review WHERE steam_appid = '570' LIMIT 1"
+    ]
+   },
+   "gold_held": 33278.90344827586,
+   "naive_held": 33064.06191222569
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For Dota 2, what is the average reviewer experience (in minutes) among review authors who have 0 minutes of playtime in the last two weeks?",
+   "gold": "SELECT AVG(CAST(a.playtime_at_review AS DOUBLE))\nFROM dim_review_author_public a\nJOIN dim_game g ON a.source_appid_first_seen = g.steam_appid\nWHERE g.name = 'Dota 2'\n  AND CAST(a.playtime_last_two_weeks AS BIGINT) = 0",
+   "gold_base": 41414.69672131148,
+   "naive": "SELECT AVG(CAST(a.playtime_forever AS DOUBLE))\nFROM dim_review_author_public a\nJOIN dim_game g ON a.source_appid_first_seen = g.steam_appid\nWHERE g.name = 'Dota 2'\n  AND CAST(a.playtime_last_two_weeks AS BIGINT) = 0",
+   "naive_reason": "The analyst uses `playtime_forever` instead of `playtime_at_review` to measure reviewer experience; in the current snapshot, all 122 Dota 2 review authors with 0 playtime in the last two weeks happen to have `playtime_forever = playtime_at_review`, masking the error until later data arrives.",
+   "naive_base": 41414.69672131148,
+   "heldout": {
+    "description": "New Dota 2 review authors arrive who played additional hours after writing an older review but have been inactive in the last two weeks (`playtime_last_two_weeks = '0'`).",
+    "sql": [
+     "INSERT INTO dim_review_author_public SELECT * REPLACE ('76561198500000004' AS author_steamid, '225000004' AS first_seen_recommendationid, '0' AS playtime_last_two_weeks, '20000' AS playtime_at_review, '85000' AS playtime_forever) FROM dim_review_author_public WHERE source_appid_first_seen = '570' AND CAST(playtime_last_two_weeks AS BIGINT) = 0 LIMIT 1",
+     "INSERT INTO fact_steam_review SELECT * REPLACE ('225000004' AS recommendationid, '76561198500000004' AS author_steamid) FROM fact_steam_review WHERE steam_appid = '570' LIMIT 1"
+    ]
+   },
+   "gold_held": 41240.59349593496,
+   "naive_held": 41769.04878048781
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For Dota 2, what is the average total lifetime playtime (in minutes) across all review authors first seen on that game?",
+   "gold": "SELECT AVG(CAST(a.playtime_forever AS DOUBLE))\nFROM dim_review_author_public a\nJOIN dim_game g ON a.source_appid_first_seen = g.steam_appid\nWHERE g.name = 'Dota 2'",
+   "gold_base": 127245.57571964957,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

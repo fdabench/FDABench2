@@ -1,0 +1,151 @@
+{
+ "det": [
+  {
+   "field": "blended_vehicle_count",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "source_cohort_rows",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "screening_cohort_rows",
+   "check": "numeric_tolerance",
+   "expected": 18,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "cohort_reconciliation_rows",
+   "check": "numeric_tolerance",
+   "expected": 14,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.phev_text_screen",
+   "ku_id": "us_automotive_quality_supply_chain.doc_fuel_phev_blended",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "blended_vehicle_count",
+    "value": 18,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "explicit_flag_definition",
+    "weight": 0.5,
+    "desc": "The submitted metric note defines a blended plug-in vehicle using the EPA phevBlended flag after trimming and case-normalization, and counts records across the mounted 2010–2014 snapshot.",
+    "anchors": {
+     "1.0": "Names phevBlended, the true predicate, case/whitespace normalization, and the 2010–2014 mounted scope.",
+     "0.5": "Uses the explicit flag and scope but omits either normalization detail or the full snapshot boundary.",
+     "0.0": "Defines the cohort from a fuel-type keyword or an unspecified population."
+    }
+   },
+   {
+    "id": "text_heuristic_contrast",
+    "weight": 0.3,
+    "desc": "The note explains why searching fuel_type for 'Electricity' is a non-governing heuristic and reports the 4-versus-18 contrast.",
+    "anchors": {
+     "1.0": "Clearly labels the text screen as naive, gives both counts, and explains that pure EV rows are included by the screen.",
+     "0.5": "Mentions the heuristic and direction of the error but omits one count or the EV inclusion consequence.",
+     "0.0": "Uses the text screen as the authoritative definition or gives no contrast."
+    }
+   },
+   {
+    "id": "year_validation",
+    "weight": 0.2,
+    "desc": "The note records year-specific checks on both sides of the definition drift, including the differing 2012 and 2013 counts.",
+    "anchors": {
+     "1.0": "Reports explicit-flag counts of 1 (2012) and 3 (2013), and contrasts them with text-screen counts of 6 and 9.",
+     "0.5": "Provides at least one year-specific contrast but not both years or both methods.",
+     "0.0": "Provides no reproducible year checks."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "blended_vehicle_count": 4,
+   "cohort_reconciliation_rows": 14,
+   "screening_cohort_rows": 18,
+   "source_cohort_rows": 4
+  },
+  "cross_check": "agree:flag-filtered rows and distinct fuel_vehicle_id cohort",
+  "fingerprints": {
+   "source_cohort_rows": {
+    "context": "blended vehicles",
+    "correct": 4,
+    "naive": 18,
+    "tol": 0
+   },
+   "snapshot_rows": {
+    "context": "fuel-economy rows",
+    "correct": 2500,
+    "naive": null,
+    "tol": 0
+   },
+   "snapshot_years": {
+    "context": "model years",
+    "correct": 5,
+    "naive": null,
+    "tol": 0
+   },
+   "screening_cohort_rows": {
+    "context": "electricity vehicles",
+    "correct": 18,
+    "naive": 4,
+    "tol": 0
+   },
+   "cohort_reconciliation_rows": {
+    "context": "fuel rows",
+    "correct": 14,
+    "naive": 0,
+    "tol": 0
+   },
+   "year_2011_flag_rows": {
+    "context": "2011 vehicles",
+    "correct": 0,
+    "naive": 3,
+    "tol": 0
+   },
+   "year_2012_flag_rows": {
+    "context": "2012 vehicles",
+    "correct": 1,
+    "naive": 6,
+    "tol": 0
+   },
+   "year_2013_flag_rows": {
+    "context": "2013 vehicles",
+    "correct": 3,
+    "naive": 9,
+    "tol": 0
+   },
+   "year_2014_flag_rows": {
+    "context": "2014 vehicles",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

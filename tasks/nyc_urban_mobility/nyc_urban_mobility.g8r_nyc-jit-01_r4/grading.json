@@ -1,0 +1,111 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "trip_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "total_miles",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": true,
+   "rtol": 1e-06
+  },
+  {
+   "field": "avg_trip_miles",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": true,
+   "rtol": 1e-06
+  },
+  {
+   "field": "top_pickup_zones",
+   "check": "list_exact",
+   "expected": "hidden",
+   "critical": true,
+   "numeric_atol": 5.46033e-07
+  },
+  {
+   "field": "top_pickup_zones.0.pulocationid",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "top_pickup_zones.0.trip_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "top_pickup_zones.0.share",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "top_pickup_zones.1.pulocationid",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "top_pickup_zones.1.trip_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "top_pickup_zones.1.share",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": true
+  },
+  {
+   "field": "top_pickup_zones.2.pulocationid",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "top_pickup_zones.2.trip_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "top_pickup_zones.2.share",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 5e-07,
+   "rtol": 1e-06,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

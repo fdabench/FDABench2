@@ -1,0 +1,75 @@
+{
+ "case": "ipeds__state_scope_cost",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In our national IPEDS scorecard dataset, what is the difference in USD between the average cost of attendance at Private not-for-profit institutions and the average cost of attendance at Public institutions (Private not-for-profit minus Public)?",
+   "gold": "SELECT\n  AVG(CASE WHEN c.control_name = 'Private not-for-profit' THEN TRY_CAST(f.cost_attendance AS DOUBLE) END) -\n  AVG(CASE WHEN c.control_name = 'Public' THEN TRY_CAST(f.cost_attendance AS DOUBLE) END) AS cost_attendance_diff_usd\nFROM fact_scorecard_institution f\nJOIN dim_control c ON f.control = c.control_id\nWHERE TRY_CAST(f.cost_attendance AS DOUBLE) IS NOT NULL",
+   "gold_base": 27662.416291607784,
+   "naive": "SELECT\n  AVG(CASE WHEN c.control_name = 'Private not-for-profit' THEN TRY_CAST(f.cost_attendance AS DOUBLE) END) -\n  AVG(CASE WHEN c.control_name = 'Public' THEN TRY_CAST(f.cost_attendance AS DOUBLE) END) AS cost_attendance_diff_usd\nFROM fact_scorecard_institution f\nJOIN dim_control c ON f.control = c.control_id\nWHERE TRY_CAST(f.cost_attendance AS DOUBLE) IS NOT NULL\n  AND f.state NOT IN ('AS', 'FM', 'GU', 'MH', 'MP', 'PR', 'PW', 'VI')",
+   "naive_reason": "An analyst unfamiliar with the IPEDS national scope rule drops U.S. territories and outlying jurisdictions (BEA region 9 codes AS, FM, GU, MH, MP, PR, PW, VI) and restricts national figures to the 50 states and DC.",
+   "naive_base": 28647.406014892993,
+   "heldout": {
+    "description": "Additional scorecard records arrive for newly reporting campuses in Puerto Rico and Guam.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990001' AS unitid, '21500' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '243197' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990002' AS unitid, '24100' AS cost_attendance) FROM fact_scorecard_institution WHERE unitid = '243577' LIMIT 1"
+    ]
+   },
+   "gold_held": 27643.249217466495,
+   "naive_held": 28647.406014892993
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Across all institutions in our national IPEDS scorecard dataset, how many institutions have an annual cost of attendance strictly below $20,000 and a 4-year completion rate (completion_c150_4) of at least 0.50?",
+   "gold": "SELECT COUNT(*) AS institution_count\nFROM fact_scorecard_institution\nWHERE TRY_CAST(cost_attendance AS DOUBLE) < 20000\n  AND TRY_CAST(completion_c150_4 AS DOUBLE) >= 0.50",
+   "gold_base": 73.0,
+   "naive": "SELECT COUNT(*) AS institution_count\nFROM fact_scorecard_institution\nWHERE TRY_CAST(cost_attendance AS DOUBLE) < 20000\n  AND TRY_CAST(completion_c150_4 AS DOUBLE) >= 0.50\n  AND state NOT IN ('AS', 'FM', 'GU', 'MH', 'MP', 'PR', 'PW', 'VI')",
+   "naive_reason": "An analyst unfamiliar with the rule excludes institutions in U.S. territories and other jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI) when computing a national count of institutions meeting cost-of-attendance criteria.",
+   "naive_base": 58.0,
+   "heldout": {
+    "description": "Late IPEDS scorecard filings are loaded for two additional Puerto Rico institutions with cost of attendance under $20,000 and completion rates above 0.50.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990003' AS unitid, '17950' AS cost_attendance, '0.5800' AS completion_c150_4) FROM fact_scorecard_institution WHERE unitid = '241331' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990004' AS unitid, '18200' AS cost_attendance, '0.6100' AS completion_c150_4) FROM fact_scorecard_institution WHERE unitid = '241331' LIMIT 1"
+    ]
+   },
+   "gold_held": 75.0,
+   "naive_held": 58.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What is the national average IPEDS cost of attendance (in USD) across institutions where 10-year median earnings (earnings_md_10yr) are at least $50,000?",
+   "gold": "SELECT AVG(TRY_CAST(cost_attendance AS DOUBLE)) AS avg_cost_attendance_usd\nFROM fact_scorecard_institution\nWHERE TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL\n  AND TRY_CAST(earnings_md_10yr AS DOUBLE) >= 50000",
+   "gold_base": 45087.11820534944,
+   "naive": "SELECT AVG(TRY_CAST(cost_attendance AS DOUBLE)) AS avg_cost_attendance_usd\nFROM fact_scorecard_institution\nWHERE TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL\n  AND TRY_CAST(earnings_md_10yr AS DOUBLE) >= 50000\n  AND state NOT IN ('AS', 'FM', 'GU', 'MH', 'MP', 'PR', 'PW', 'VI')",
+   "naive_reason": "An analyst unfamiliar with the rule filters out U.S. territories and outlying jurisdictions (AS, FM, GU, MH, MP, PR, PW, VI); in the current snapshot no territory institution with a reported cost of attendance has 10-year median earnings of $50,000 or more, so both queries currently return the same value.",
+   "naive_base": 45087.11820534944,
+   "heldout": {
+    "description": "Updated scorecard data arrives for STEM and health sciences campuses in Puerto Rico whose graduates have 10-year median earnings above $50,000.",
+    "sql": [
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990005' AS unitid, '22400' AS cost_attendance, '52400' AS earnings_md_10yr) FROM fact_scorecard_institution WHERE unitid = '243197' LIMIT 1",
+     "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('990006' AS unitid, '24800' AS cost_attendance, '54100' AS earnings_md_10yr) FROM fact_scorecard_institution WHERE unitid = '243577' LIMIT 1"
+    ]
+   },
+   "gold_held": 45050.103359173125,
+   "naive_held": 45087.11820534944
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What is the average IPEDS cost of attendance (in USD) across institutions located solely in the 50 U.S. states and the District of Columbia, excluding Puerto Rico and other U.S. territories/outlying jurisdictions?",
+   "gold": "SELECT AVG(TRY_CAST(cost_attendance AS DOUBLE)) AS avg_cost_attendance_50_states_dc_usd\nFROM fact_scorecard_institution\nWHERE TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL\n  AND state NOT IN ('AS', 'FM', 'GU', 'MH', 'MP', 'PR', 'PW', 'VI')",
+   "gold_base": 32153.282175032175,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

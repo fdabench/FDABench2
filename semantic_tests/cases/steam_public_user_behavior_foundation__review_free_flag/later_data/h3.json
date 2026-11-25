@@ -1,0 +1,6 @@
+{
+ "description": "Three new free-acquisition reviews for Valheim (892970) in April 2026, cloned from existing April reviews of the same game with new recommendation ids.",
+ "sql": [
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(recommendationid AS BIGINT) + 3 AS VARCHAR) AS recommendationid, 'True' AS received_for_free) FROM fact_steam_review t WHERE NOT EXISTS (SELECT 1 FROM fact_steam_review x WHERE x.recommendationid = CAST(CAST(t.recommendationid AS BIGINT) + 3 AS VARCHAR)) AND steam_appid = '892970' AND review_created_month = '2026-04' ORDER BY recommendationid LIMIT 3"
+ ]
+}

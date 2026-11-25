@@ -1,0 +1,76 @@
+{
+ "task_id": "us_respiratory_surveillance.09",
+ "title": "Year-end ILI briefing and weekly change classification",
+ "type": "query",
+ "persona_context": "You are a respiratory-surveillance analyst reproducing a published national outpatient ILI estimate from state reporting data.",
+ "question": "The year-end briefing needs a defensible national outpatient ILI figure for reporting week 52 of 2024 and a comparison with the preceding week. Reconstruct both figures from the state reporting data and classify the national movement using CDC’s surveillance convention. Show how many states fall into each change category. Include enough evidence to explain the population coverage and classification decisions.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "national_ili_percent": {
+     "type": "number",
+     "desc": "Reconstructed total-age national ILI percentage for 2024 MMWR week 52, using the ACS population vintage for 2024; round to six decimals.",
+     "unit": "percent"
+    },
+    "previous_national_percent": {
+     "type": "number",
+     "desc": "Comparable reconstructed total-age national ILI percentage for 2024 MMWR week 51, rounded to six decimals.",
+     "unit": "percent"
+    },
+    "contributing_states": {
+     "type": "number",
+     "desc": "Number of state jurisdictions, counting the District of Columbia, contributing comparable reports to both weeks.",
+     "unit": "jurisdictions"
+    },
+    "national_change_class": {
+     "type": "string",
+     "desc": "CDC weekly-change category for the national percentage, determined before rounding the weekly values.",
+     "allowed_values": [
+      "decreasing",
+      "increasing",
+      "stable"
+     ]
+    },
+    "population_denominator": {
+     "type": "number",
+     "desc": "Population represented in the 2024 national estimates.",
+     "unit": "persons"
+    },
+    "state_change_counts": {
+     "type": "list",
+     "desc": "For each CDC change category, show the number of contributing jurisdictions, with categories alphabetized. Each item carries the keys classification, states.",
+     "unit": "jurisdictions",
+     "item_fields": {
+      "classification": {
+       "type": "string",
+       "desc": "Classification of the item."
+      },
+      "states": {
+       "type": "number",
+       "desc": "States of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 26,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

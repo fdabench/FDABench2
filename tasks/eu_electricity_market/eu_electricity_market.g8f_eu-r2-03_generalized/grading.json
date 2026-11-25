@@ -1,0 +1,164 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "allocation_balance_delta",
+   "expected": 0.0,
+   "atol": 0.005,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "reconciliation_ok",
+   "expected": true,
+   "critical": false
+  },
+  {
+   "check": "artifact_check",
+   "field": "artifact_path",
+   "expected": "submission/de_lu_exposure_2025.parquet",
+   "path": "submission/de_lu_exposure_2025.parquet",
+   "format": "parquet",
+   "schema": {
+    "hour_utc": "string",
+    "country": "string",
+    "share_pct": "number",
+    "source_price_eur_mwh": "number",
+    "allocated_price_eur_mwh": "number"
+   },
+   "row_count": 17520,
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(DISTINCT (hour_utc,country)) FROM artifact",
+     "expected": 17520
+    },
+    {
+     "sql": "SELECT count(DISTINCT hour_utc) FROM artifact",
+     "expected": 8760
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/de_lu_exposure_2025.parquet",
+   "format": "parquet",
+   "key_cols": [
+    "hour_utc",
+    "country"
+   ],
+   "float_round": 2,
+   "canonical_sha256": "15df4ddf50f2da4076997cab2fad293a98315c44626667f480a9988863c05ec1",
+   "aggregate_probes": [
+    {
+     "sql": "SELECT round(sum(allocated_price_eur_mwh),2) FROM artifact",
+     "expected": 782514.41,
+     "atol": 0.005
+    },
+    {
+     "sql": "SELECT round(sum(allocated_price_eur_mwh),4) FROM artifact WHERE country='DE'",
+     "expected": 759038.9753,
+     "atol": 0.0001
+    },
+    {
+     "sql": "SELECT round(sum(allocated_price_eur_mwh),4) FROM artifact WHERE country='LU'",
+     "expected": 23475.4322,
+     "atol": 0.0001
+    },
+    {
+     "sql": "SELECT max(delta) FROM (SELECT hour_utc, abs(sum(allocated_price_eur_mwh)-max(source_price_eur_mwh)) AS delta FROM artifact GROUP BY hour_utc)",
+     "expected": 0.0,
+     "atol": 1e-08
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-03_generalized.unweighted",
+   "ku_id": "eu_electricity_market.de_lu_requires_weighted_country_bridge",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "fingerprint": "allocation_balance_delta_unweighted",
+   "detect": {
+    "field": "allocation_balance_delta",
+    "value": 782514.41,
+    "atol": 0.005
+   },
+   "description": "Full source price copied to each country; absolute balance residual in EUR/MWh-hours."
+  },
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-03_generalized.primary_only",
+   "ku_id": "eu_electricity_market.de_lu_requires_weighted_country_bridge",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "fingerprint": "allocation_balance_delta_primary_only",
+   "detect": {
+    "field": "allocation_balance_delta",
+    "value": 23475.43,
+    "atol": 0.005
+   },
+   "description": "Only the German weighted allocation is retained; absolute balance residual in EUR/MWh-hours."
+  },
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-03_generalized.physical_rows",
+   "ku_id": "eu_electricity_market.de_lu_requires_weighted_country_bridge",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "fingerprint": "allocation_balance_delta_physical_rows",
+   "detect": {
+    "field": "allocation_balance_delta",
+    "value": 1565028.81,
+    "atol": 0.005
+   },
+   "description": "All physical prices_de_lu copies are allocated; absolute balance residual in EUR/MWh-hours."
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "allocation_balance_delta": 0.0,
+   "artifact_path": "submission/de_lu_exposure_2025.parquet",
+   "reconciliation_ok": true
+  },
+  "cross_check": "agree:fact_price_hourly_vs_deduplicated_prices_de_lu",
+  "fingerprints": {
+   "allocation_balance_delta_physical_rows": {
+    "context": "All physical prices_de_lu copies are allocated; absolute balance residual in EUR/MWh-hours.",
+    "correct": 0.0,
+    "naive": 1565028.81,
+    "tol": 0.005
+   },
+   "allocation_balance_delta_primary_only": {
+    "context": "Only the German weighted allocation is retained; absolute balance residual in EUR/MWh-hours.",
+    "correct": 0.0,
+    "naive": 23475.43,
+    "tol": 0.005
+   },
+   "allocation_balance_delta_unweighted": {
+    "context": "Full source price copied to each country; absolute balance residual in EUR/MWh-hours.",
+    "correct": 0.0,
+    "naive": 782514.41,
+    "tol": 0.005
+   },
+   "allocation_checksum_eur_mwh_hours": {
+    "context": "Weighted allocation total versus unweighted country copies.",
+    "correct": 782514.41,
+    "naive": 1565028.81,
+    "tol": 0.005
+   },
+   "artifact_rows": {
+    "context": "Hourly country rows versus allocation of repeated physical source rows.",
+    "correct": 17520,
+    "naive": 52560,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

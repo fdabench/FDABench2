@@ -1,0 +1,207 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "segment_count",
+   "expected": 1743717,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "occupancy_scope",
+   "expected": "principal residence",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "unit_scope",
+   "expected": "one unit",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "lien_scope",
+   "expected": "first lien",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "consumer_scope",
+   "expected": "consumer purpose",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "open_end_scope",
+   "expected": "closed end",
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/principal_first_lien_segment.csv",
+   "format": "csv",
+   "schema": {
+    "segment_count": "number",
+    "occupancy_scope": "string",
+    "unit_scope": "string",
+    "lien_scope": "string",
+    "consumer_scope": "string",
+    "open_end_scope": "string"
+   },
+   "row_count": 1,
+   "key_cols": [
+    "segment_count"
+   ],
+   "float_round": 6,
+   "canonical_sha256": "d28e985d801e34818b8169c52a70ba5982e9b247d67cf699745a2d152b9a8c2e",
+   "cell_probes": [
+    {
+     "key": {
+      "segment_count": 1743717
+     },
+     "column": "segment_count",
+     "expected": 1743717,
+     "atol": 0
+    },
+    {
+     "key": {
+      "segment_count": 1743717
+     },
+     "column": "occupancy_scope",
+     "expected": "principal residence"
+    },
+    {
+     "key": {
+      "segment_count": 1743717
+     },
+     "column": "unit_scope",
+     "expected": "one unit"
+    },
+    {
+     "key": {
+      "segment_count": 1743717
+     },
+     "column": "lien_scope",
+     "expected": "first lien"
+    },
+    {
+     "key": {
+      "segment_count": 1743717
+     },
+     "column": "consumer_scope",
+     "expected": "consumer purpose"
+    },
+    {
+     "key": {
+      "segment_count": 1743717
+     },
+     "column": "open_end_scope",
+     "expected": "closed end"
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact",
+     "expected": 1,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(DISTINCT occupancy_scope) FROM artifact",
+     "expected": 1,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE unit_scope = 'one unit'",
+     "expected": 1,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE lien_scope = 'first lien'",
+     "expected": 1,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE consumer_scope = 'consumer purpose' AND open_end_scope = 'closed end'",
+     "expected": 1,
+     "atol": 0
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.principal_residence_includes_second",
+   "ku_id": "us_mortgage.doc.principal_residence_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "segment_count",
+    "value": 1811801,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.single_unit_includes_multifamily",
+   "ku_id": "us_mortgage.doc.single_unit_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "segment_count",
+    "value": 1911382,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.first_lien_includes_subordinate",
+   "ku_id": "us_mortgage.doc.first_lien_scope",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "segment_count",
+    "value": 1855825,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.consumer_includes_business_purpose",
+   "ku_id": "us_mortgage.doc.business_purpose_exclusion",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "segment_count",
+    "value": 1745406,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.closed_end_includes_open_end",
+   "ku_id": "us_mortgage.doc.open_end_exclusion",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "segment_count",
+    "value": 1866482,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "segment_count": 1743717,
+   "occupancy_scope": "principal residence",
+   "unit_scope": "one unit",
+   "lien_scope": "first lien",
+   "consumer_scope": "consumer purpose",
+   "open_end_scope": "closed end"
+  },
+  "cross_check": "agree:joined-dimensions-vs-dimension-key-semi-join",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "task_id": "nyc_urban_mobility.02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The audit opens each yellow Parquet file with parquet_schema and tests whether cbd_congestion_fee is physically present before interpreting null counts.",
+   "fails_when": "Fails when a unioned schema is the only evidence for historical availability."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "A NULL fee column materialized by unioning files is explained as structural absence in older partitions, distinct from an observed zero charge.",
+   "fails_when": "Fails when those historical NULLs are treated as measured zeroes or ordinary missing values in an existing field."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Each monthly object carries an availability label that separates the pre-introduction files from files in which the fee column is delivered and populated.",
+   "fails_when": "Fails when all months receive the same availability label or historical rows are silently excluded."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Month membership is taken from the delivered partition filename for this schema census, rather than re-bucketing rows by a trip timestamp.",
+   "fails_when": "Fails when timestamp-derived months move rows between the named files."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Every month reports both its full row count and its non-null fee observation count, with observed zero-valued fees included in the latter.",
+   "fails_when": "Fails when non-null counts are replaced by positive-fee counts, sums, or pooled annual totals."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The output contains the complete chronological run of delivered monthly partitions, including months whose fee column is absent.",
+   "fails_when": "Fails when unavailable months are dropped or compressed into year summaries."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The historical congestion_surcharge field is kept separate from the CBD fee measure when assessing coverage.",
+   "fails_when": "Fails when congestion_surcharge is substituted as a historical CBD fee."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The release note says a single continuous observed trend is unsupported across months with no physical CBD fee column.",
+   "fails_when": "Fails when Finance is advised to publish continuity by replacing structural absence with zero."
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "task_id": "ny_labor_market.g11r_02",
+ "scoring": "binary",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The selected ownership view represents all covered statewide employment.",
+   "fails_when": "A component ownership view or a combination of views is presented as the statewide total."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The headline wage amount matches the published amount for the selected total ownership view.",
+   "fails_when": "The headline substitutes the all-views sum, private wages, or another amount for the published total."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The comparison amount includes every published ownership view in the requested slice exactly once.",
+   "fails_when": "An ownership view is omitted, repeated, or taken from another quarter or geography."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The percentage comparison measures the combined amount relative to the selected statewide total.",
+   "fails_when": "The percentage uses a component denominator, reverses the comparison, or disagrees with the reported amounts."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The analysis isolates New York State, total industry, and the requested year and quarter before comparing ownership views.",
+   "fails_when": "The evidence includes a different geography, industry, or period, or does not establish the requested slice."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The ownership selection is supported by the ownership crosswalk or equivalent published ownership documentation.",
+   "fails_when": "No ownership evidence supports the selected reporting level."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The note explains why the ownership views overlap and why their combined wages are only a comparison.",
+   "fails_when": "The note treats ownership levels as disjoint components or leaves their overlap unexplained."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The wage comparison consistently uses quarterly dollars and distinguishes percentages from dollar amounts.",
+   "fails_when": "The response rescales wages without disclosure or confuses dollars with percentage differences."
+  }
+ ]
+}

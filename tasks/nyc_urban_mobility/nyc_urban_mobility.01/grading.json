@@ -1,0 +1,117 @@
+{
+ "det": [
+  {
+   "field": "total_trips",
+   "check": "numeric_tolerance",
+   "expected": 41169691,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "category_count",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "payment_outcomes",
+   "check": "list_exact",
+   "expected": [
+    {
+     "outcome": "Flex Fare",
+     "trip_count": 4091232
+    },
+    {
+     "outcome": "Credit card",
+     "trip_count": 30452146
+    },
+    {
+     "outcome": "Cash",
+     "trip_count": 5540074
+    },
+    {
+     "outcome": "No charge",
+     "trip_count": 291741
+    },
+    {
+     "outcome": "Dispute",
+     "trip_count": 794494
+    },
+    {
+     "outcome": "Unknown",
+     "trip_count": 4
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "non_credit_trips",
+   "check": "numeric_tolerance",
+   "expected": 6626313,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.yellow_payment_code_0_missing",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "total_trips",
+    "value": 37078459,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.yellow_non_credit_collapse",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "non_credit_trips",
+    "value": 10717545,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "category_count": 6,
+   "non_credit_trips": 6626313,
+   "payment_outcomes": [
+    {
+     "outcome": "Flex Fare",
+     "trip_count": 4091232
+    },
+    {
+     "outcome": "Credit card",
+     "trip_count": 30452146
+    },
+    {
+     "outcome": "Cash",
+     "trip_count": 5540074
+    },
+    {
+     "outcome": "No charge",
+     "trip_count": 291741
+    },
+    {
+     "outcome": "Dispute",
+     "trip_count": 794494
+    },
+    {
+     "outcome": "Unknown",
+     "trip_count": 4
+    }
+   ],
+   "total_trips": 41169691
+  },
+  "cross_check": "agree:combined-yellow-glob-vs-per-file-partitions",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "task_id": "us_respiratory_surveillance.10",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer labels the methodology value as the seasonal reference threshold for comparing weekly outpatient ILI activity.",
+   "fails_when": "Fails when it labels the value as the low-activity cutoff."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The report quotes the season-specific national baseline sentence from ilinet_overview.html rather than inferring a threshold from the fact table.",
+   "fails_when": "Fails when it substitutes the separate non-influenza low-activity definition."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The interpretation identifies the seasonal reference threshold and explains its role in comparing weekly outpatient activity, distinct from the non-influenza cutoff.",
+   "fails_when": "Fails when the interpretation uses the low-activity cutoff or leaves the operational role unspecified."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The validation deduplicates fact_ili_weekly US total rows by reporting week using the latest issue before counting weeks above the baseline.",
+   "fails_when": "Fails when it counts all historical snapshot rows as distinct weeks."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report distinguishes the methodology’s seasonal baseline from the separate low-activity criterion described for non-influenza periods.",
+   "fails_when": "Fails when it presents the two definitions as interchangeable."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow cross-checks the deduplicated threshold result against fact_ili_weekly_parquet for the same US total series.",
+   "fails_when": "Fails when the cross-check uses a different geography, age group, or source table."
+  }
+ ]
+}

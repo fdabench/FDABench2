@@ -1,0 +1,104 @@
+{
+ "task_id": "us_aviation_ops.25",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "NOAA's T marker is interpreted as observed trace precipitation that contributes to occurrence frequency despite lacking a numeric amount.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific foundation requirement."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "After trimming hourly_precipitation_inches, the occurrence predicate accepts positive unsigned integer or decimal strings and the exact T marker without stripping suffix qualifiers to create numeric amounts.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The precipitation share uses every observation in the requested annual fact_weather_hourly slice as its denominator, including blank precipitation readings.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Visibility evidence retains nonblank hourly_visibility_miles strings that fail a direct numeric cast, including variable-visibility suffixes and asterisk tokens.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The displayed visibility extract preserves each observation's station_id, airport_icao, timestamp, report_type, and source_file so its raw visibility string can be traced to its source report.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "For retained visibility rows, the shown extract keeps hourly_precipitation_inches as raw text beside the derived precipitation flag so trace readings remain auditable.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific result requirement."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Document extraction links the visibility and precipitation rules to the NOAA LCD Visibility and Precip Total sections and their respective source pages.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific process requirement."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The documented units distinguish horizontal visibility in miles from hourly precipitation amount in inches.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific foundation requirement."
+  },
+  {
+   "id": "r9",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Interpretation notes preserve the NOAA Special Indicator Appendix distinction between s as a suspect-value suffix and M as a replacement for a missing value.",
+   "fails_when": "fails when the submission omits or contradicts this task-specific foundation requirement."
+  }
+ ]
+}

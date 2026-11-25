@@ -1,0 +1,6 @@
+{
+ "description": "A data refresh adds 20 weak a.k.a. aliases (Latin script) to existing SDN individuals, cloned from existing weak alias rows. Strong-alias counts must not change; an all-alias count grows.",
+ "sql": [
+  "INSERT INTO fact_sdn_alias SELECT * FROM fact_sdn_alias WHERE alias_strength = 'weak' AND alias_script = 'Latin' AND entity_uid IN (SELECT entity_uid FROM fact_sdn_entity WHERE entity_type = 'individual') ORDER BY alias_uid LIMIT 20"
+ ]
+}

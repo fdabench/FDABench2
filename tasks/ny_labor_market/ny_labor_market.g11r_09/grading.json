@@ -1,0 +1,70 @@
+{
+ "det": [
+  {
+   "id": "suppressed_rows",
+   "field": "suppressed_rows",
+   "check": "numeric_tolerance",
+   "expected": 758,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "marked_establishment_exceptions",
+   "field": "marked_establishment_exceptions",
+   "check": "numeric_tolerance",
+   "expected": 758,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "suppressed_wages",
+   "field": "suppressed_wages",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "published_rows",
+   "field": "published_rows",
+   "check": "numeric_tolerance",
+   "expected": 44075,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "id": "published_wages",
+   "field": "published_wages",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11r_09.naive",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "suppressed_rows",
+    "value": "__NAIVE__",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "suppressed_rows": 758,
+   "marked_establishment_exceptions": 758,
+   "suppressed_wages": 0,
+   "published_rows": 44075,
+   "published_wages": 0
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "task_id": "terminal_search_ad_recommendation.12",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The five-decimal baseline equals the sum of observed MovieLens star ratings divided by their observation count.",
+   "fails_when": "The answer averages missing ratings as zeros, averages per-user means, or fails to round the observation-level mean to five decimals."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The denominator counts individual rating records in the delivered MovieLens release.",
+   "fails_when": "The denominator counts the entire union relation or distinct movies or users instead of rating observations."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The method note or query identifies the population through the populated rating measure.",
+   "fails_when": "Timestamp presence or movieId presence is used as the sole rating-population filter."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The star-point total sums the rating values from the same population used for the denominator.",
+   "fails_when": "The total is a count of observations, omits repeated ratings of a movie, or does not reconcile with the unrounded mean."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The methods note explains that metadata, links and tags are not star-rating observations.",
+   "fails_when": "The note omits any of those three excluded populations or describes their missing ratings as zero-star feedback."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The excluded-record count reconciles the baseline population to the complete delivered relation.",
+   "fails_when": "The excluded count uses only tag rows or the query removes non-rating records before counting exclusions."
+  }
+ ]
+}

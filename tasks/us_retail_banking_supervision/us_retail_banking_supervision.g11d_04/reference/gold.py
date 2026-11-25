@@ -1,0 +1,10 @@
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import json, duckdb
+TASK_ID="us_retail_banking_supervision.g11d_04"
+DB=f"{_DATA_ROOT}/us_retail_banking_supervision/output/duckdb/us_retail_banking_supervision.duckdb"
+con=duckdb.connect(DB, read_only=True); lo,hi='2010-01-01','2021-01-01'
+rows=con.execute("SELECT series_id,MIN(date),MAX(date),COUNT(*) FROM fact_bank_macro_series WHERE TRY_CAST(date AS DATE)>=TRY_CAST(? AS DATE) AND TRY_CAST(date AS DATE)<TRY_CAST(? AS DATE) GROUP BY series_id ORDER BY series_id",[lo,hi]).fetchall()
+common=int(con.execute("""WITH s AS (SELECT series_id,date FROM fact_bank_macro_series WHERE TRY_CAST(date AS DATE)>=TRY_CAST(? AS DATE) AND TRY_CAST(date AS DATE)<TRY_CAST(? AS DATE)) SELECT COUNT(*) FROM (SELECT date FROM s GROUP BY date HAVING COUNT(DISTINCT series_id)=(SELECT COUNT(DISTINCT series_id) FROM s))""",[lo,hi]).fetchone()[0]); total=int(con.execute("SELECT COUNT(*) FROM fact_bank_macro_series WHERE TRY_CAST(date AS DATE)>=TRY_CAST(? AS DATE) AND TRY_CAST(date AS DATE)<TRY_CAST(? AS DATE)",[lo,hi]).fetchone()[0]); union_n=int(con.execute("SELECT COUNT(DISTINCT date) FROM fact_bank_macro_series WHERE TRY_CAST(date AS DATE)>=TRY_CAST(? AS DATE) AND TRY_CAST(date AS DATE)<TRY_CAST(? AS DATE)",[lo,hi]).fetchone()[0]); con.close()
+periods=[{"series_name":str(a),"first_month":str(b),"last_month":str(c),"observation_count":int(d)} for a,b,c,d in rows]; answer={"series_periods":periods,"common_dates":common,"total_observations":total,"common_panel_coverage":round(common*6/total,6)}; fingerprints={"long_format_observations":{"correct":total,"naive":common*6,"tol":0,"context":"window observations"},"common_dates":{"correct":common,"naive":union_n,"tol":0,"context":"all-series dates"},"common_panel_observations":{"correct":common*6,"naive":total,"tol":0,"context":"common panel rows"},"common_panel_coverage":{"correct":answer["common_panel_coverage"],"naive":1.0,"tol":0.000001,"context":"retention fraction"}}
+print(json.dumps({"task_id":TASK_ID,"answer":answer,"cross_check":"agree:parameterized common-date profile for 2010-2020","fingerprints":fingerprints},sort_keys=True,separators=(",",":")))

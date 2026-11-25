@@ -1,0 +1,153 @@
+{
+ "det": [
+  {
+   "field": "station_directory_rows",
+   "check": "numeric_tolerance",
+   "expected": 25,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "weather_station_keys",
+   "check": "numeric_tolerance",
+   "expected": 24,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "directory_stations_without_weather",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "flight_origin_year_pairs",
+   "check": "numeric_tolerance",
+   "expected": 1050,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "matched_origin_year_pairs",
+   "check": "numeric_tolerance",
+   "expected": 24,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unmatched_origin_year_pairs",
+   "check": "numeric_tolerance",
+   "expected": 1026,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "origin_year_coverage",
+   "check": "numeric_tolerance",
+   "expected": 0.0228571429,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "release_status",
+   "check": "field_equals",
+   "expected": "Partial weather support",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.18.assume_directory_complete",
+   "ku_id": "us_aviation_ops.weather_temporal_coverage",
+   "kind": "naive",
+   "tag": "source_reconciliation",
+   "detect": {
+    "field": "directory_stations_without_weather",
+    "value": 0,
+    "atol": 0
+   },
+   "description": "Treating directory membership as proof of an observed station"
+  },
+  {
+   "trap_id": "us_aviation_ops.18.drop_unmatched_pairs",
+   "ku_id": "us_aviation_ops.weather_temporal_coverage",
+   "kind": "naive",
+   "tag": "anti_join",
+   "detect": {
+    "field": "unmatched_origin_year_pairs",
+    "value": 0,
+    "atol": 0
+   },
+   "description": "Dropping unsupported airport-year combinations before the queue count"
+  },
+  {
+   "trap_id": "us_aviation_ops.18.assume_full_coverage",
+   "ku_id": "us_aviation_ops.weather_temporal_coverage",
+   "kind": "naive",
+   "tag": "temporal_coverage",
+   "detect": {
+    "field": "origin_year_coverage",
+    "value": 1.0,
+    "atol": 1e-12
+   },
+   "description": "Assuming mounted weather supports every flight origin-year"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "directory_stations_without_weather": 1,
+   "flight_origin_year_pairs": 1050,
+   "matched_origin_year_pairs": 24,
+   "origin_year_coverage": 0.0228571429,
+   "release_status": "Partial weather support",
+   "station_directory_rows": 25,
+   "unmatched_origin_year_pairs": 1026,
+   "weather_station_keys": 24
+  },
+  "cross_check": "agree:station directory census and airport-year exception queue",
+  "fingerprints": {
+   "directory_stations_without_weather": {
+    "context": "directory stations absent from weather",
+    "correct": 1,
+    "naive": 0,
+    "tol": 0
+   },
+   "matched_origin_year_pairs": {
+    "context": "airport-year support",
+    "correct": 24,
+    "naive": 1050,
+    "tol": 0
+   },
+   "origin_year_coverage": {
+    "context": "origin-year coverage",
+    "correct": 0.022857142857142857,
+    "naive": 1.0,
+    "tol": 1e-12
+   },
+   "release_status": {
+    "context": "release decision",
+    "correct": "Partial weather support",
+    "naive": "Complete weather support",
+    "tol": 0
+   },
+   "unmatched_origin_year_pairs": {
+    "context": "airport-year exceptions",
+    "correct": 1026,
+    "naive": 0,
+    "tol": 0
+   },
+   "weather_station_keys": {
+    "context": "observed station identifiers",
+    "correct": 24,
+    "naive": 25,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

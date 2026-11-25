@@ -1,0 +1,231 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "artifact_path",
+   "expected": "submission/18/de_lu_exposure_2024.parquet",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "allocation_balance_delta",
+   "expected": 0.0,
+   "atol": 0.005,
+   "rtol": 1e-06,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "reconciliation_ok",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/18/de_lu_exposure_2024.parquet",
+   "format": "parquet",
+   "schema": {
+    "hour_utc": "string",
+    "country": "string",
+    "share_pct": "number",
+    "source_price_eur_mwh": "number",
+    "allocated_price_eur_mwh": "number"
+   },
+   "row_count": 17568,
+   "keys": [
+    "hour_utc",
+    "country"
+   ],
+   "key_cols": [
+    "hour_utc",
+    "country"
+   ],
+   "round": 2,
+   "float_round": 2,
+   "canonical_sha256": "c8228588b04821f68639e7d10788066301058943a763950907d51739b39cf20e",
+   "cell_probes": [
+    {
+     "key": {
+      "hour_utc": "2024-01-01T00:00:00Z",
+      "country": "DE"
+     },
+     "column": "share_pct",
+     "expected": 97.0
+    },
+    {
+     "key": {
+      "hour_utc": "2024-01-01T00:00:00Z",
+      "country": "DE"
+     },
+     "column": "allocated_price_eur_mwh",
+     "expected": 0.0097
+    },
+    {
+     "key": {
+      "hour_utc": "2024-01-01T00:00:00Z",
+      "country": "LU"
+     },
+     "column": "allocated_price_eur_mwh",
+     "expected": 0.0003
+    },
+    {
+     "key": {
+      "hour_utc": "2024-02-29T12:00:00Z",
+      "country": "DE"
+     },
+     "column": "source_price_eur_mwh",
+     "expected": 56.02
+    },
+    {
+     "key": {
+      "hour_utc": "2024-02-29T12:00:00Z",
+      "country": "LU"
+     },
+     "column": "allocated_price_eur_mwh",
+     "expected": 1.6806
+    },
+    {
+     "key": {
+      "hour_utc": "2024-12-31T23:00:00Z",
+      "country": "DE"
+     },
+     "column": "allocated_price_eur_mwh",
+     "expected": 2.0952
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact",
+     "expected": 17568
+    },
+    {
+     "sql": "SELECT count(DISTINCT hour_utc) FROM artifact",
+     "expected": 8784
+    },
+    {
+     "sql": "SELECT round(sum(allocated_price_eur_mwh),2) FROM artifact",
+     "expected": 689651.76
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE country='DE'",
+     "expected": 8784
+    },
+    {
+     "sql": "SELECT round(sum(allocated_price_eur_mwh),4) FROM artifact WHERE country='DE'",
+     "expected": 668962.2072
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.trap.m2m_join_double_count",
+   "ku_id": "eu_electricity_market.de_lu_requires_weighted_country_bridge",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "allocation_balance_delta",
+    "value": 1379303.52,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.entity_mismatch",
+   "ku_id": "eu_electricity_market.de_lu_requires_weighted_country_bridge",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "allocation_balance_delta",
+    "value": 668962.21,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.trap.coverage_denominator",
+   "ku_id": "eu_electricity_market.hourly_window_is_partial_first_last_year",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "allocation_balance_delta",
+    "value": 688127.94,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "allocation_balance_delta": 0.0,
+   "artifact_path": "submission/18/de_lu_exposure_2024.parquet",
+   "reconciliation_ok": true
+  },
+  "cross_check": "agree:fact_price_hourly_vs_deduplicated_prices_de_lu",
+  "fingerprints": {
+   "allocation_checksum_eur_mwh_hours": {
+    "correct": 689651.76,
+    "naive": 1379303.52,
+    "tol": 0.005,
+    "context": "EUR/MWh-hours"
+   },
+   "artifact_duplicate_keys": {
+    "correct": 0,
+    "naive": 17568,
+    "tol": 0,
+    "context": "duplicate keys"
+   },
+   "artifact_rows": {
+    "correct": 17568,
+    "naive": 52704,
+    "tol": 0,
+    "context": "rows"
+   },
+   "bridge_share_total_pct": {
+    "correct": 100.0,
+    "naive": 200.0,
+    "tol": 0.0,
+    "context": "share percent"
+   },
+   "de_allocated_eur_mwh": {
+    "correct": 668962.2072,
+    "naive": 689651.76,
+    "tol": 0.0001,
+    "context": "EUR/MWh"
+   },
+   "leap_excluded_checksum": {
+    "correct": 689651.76,
+    "naive": 688127.94,
+    "tol": 0.005,
+    "context": "EUR/MWh-hours"
+   },
+   "lu_allocated_eur_mwh": {
+    "correct": 20689.5528,
+    "naive": 689651.76,
+    "tol": 0.0001,
+    "context": "EUR/MWh"
+   },
+   "observed_2024_hours": {
+    "correct": 8784,
+    "naive": 8760,
+    "tol": 0,
+    "context": "hours"
+   },
+   "source_duplicate_rows": {
+    "correct": 0,
+    "naive": 17568,
+    "tol": 0,
+    "context": "duplicate rows"
+   },
+   "source_zone_rows": {
+    "correct": 8784,
+    "naive": 26352,
+    "tol": 0,
+    "context": "rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

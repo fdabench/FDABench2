@@ -1,0 +1,46 @@
+{
+ "task_id": "us_aviation_ops.g11s_av_rev_01_n1",
+ "title": "Atlanta operations for the resource review",
+ "type": "analyze",
+ "persona_context": "Aviation operations analyst supporting compliance and station planning.",
+ "question": "Atlanta's station manager is preparing the March 20, 2024 resource review. For airlines required to report to DOT, how busy was Atlanta's departure schedule in the opening month of the year, how many flights were cancelled, and what percentage of the schedule was lost? Include the accumulated departure delay in minutes and a short calculation note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "scheduled_flights": {
+     "type": "number",
+     "desc": "Flights on the schedule for the requested group and brief.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "cancelled_flights": {
+     "type": "number",
+     "desc": "Scheduled flights cancelled in the requested group.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "cancellation_pct": {
+     "type": "number",
+     "desc": "Percentage of the requested schedule that was cancelled.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "departure_delay_minutes": {
+     "type": "number",
+     "desc": "Total departure delay accumulated by flights in the requested group.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": false
+    }
+   }
+  }
+ }
+}

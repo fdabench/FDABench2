@@ -1,0 +1,69 @@
+{
+ "task_id": "us_mortgage.18",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The go/no-go verdict reflects whether duplicate community profiles expand the raw match beyond the deduplicated application population.",
+   "fails_when": "Fails when the raw extract is accepted despite duplicate-driven expansion."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports raw joined rows, deduplicated matched rows, the correction, and unmatched applications as separate quantities.",
+   "fails_when": "Fails when the correction is reported without showing both join populations or the unmatched complement."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The workflow groups geography_communities by census tract before joining through dim_geography.",
+   "fails_when": "Fails when community rows are joined at their raw repeated grain."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The selected application denominator is fact_hmda_applications and is not a union of replicated application relations.",
+   "fails_when": "Fails when replicated application tables are stacked to form the denominator."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "An independent geography-to-tract mapping confirms the deduplicated matched and unmatched application populations.",
+   "fails_when": "Fails when the result is supported only by the inflated raw join."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The conclusion treats originated-only matches as a narrower slice and does not substitute it for all application coverage.",
+   "fails_when": "Fails when action_taken is used to restrict the requested application coverage."
+  }
+ ]
+}

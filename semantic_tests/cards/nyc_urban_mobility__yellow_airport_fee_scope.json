@@ -1,0 +1,197 @@
+{
+ "card_id": "nyc_urban_mobility__yellow_airport_fee_scope",
+ "space": "nyc_urban_mobility",
+ "key_cols": [
+  "report_year_month"
+ ],
+ "metric": {
+  "name": "Yellow taxi airport fee revenue per reporting month",
+  "description": "Total US-dollar amount of airport fees collected on yellow taxi trips in one reporting month. A single value (output column value) is the sum of the recorded airport_fee over all trips in that month whose pickup occurred in taxi zone 132 (JFK Airport) or zone 138 (LaGuardia Airport) and that carry a non-null airport_fee.",
+  "unit": "US dollars (airport_fee as recorded in the raw files, converted to a double-precision number; no unit conversion applied)",
+  "grain": [
+   {
+    "column": "report_year_month",
+    "meaning": "The reporting month key taken verbatim from the report_year_month column of the raw yellow trip files; it is never recomputed from a pickup timestamp. All rows sharing the same report_year_month are collapsed into one output row, so the output has exactly one row per distinct report_year_month present in the source, with the monthly total in the column value."
+   }
+  ],
+  "tables": [
+   "output/datasets/trip_event/raw/yellow/*.parquet"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only trips picked up in taxi zones 132 (JFK Airport) and 138 (LaGuardia Airport) are eligible. The pickup zone is the column pulocationid, converted to a 64-bit integer (BIGINT) and compared to the literal zone ids 132 and 138. Newark Airport (zone 1) and every other zone are excluded even when their airport_fee is non-null. The filter is on the pickup zone only, never the dropoff zone. The source is a single table read as one row set; there are no joins.",
+   "misreading": "An analyst might sum airport_fee over all trips regardless of pickup location, include Newark Airport pickups (zone 1) because Newark is also an airport, or filter on the dropoff location (dolocationid) instead of the pickup location.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A trip contributes only if its airport_fee is not NULL. Rows with a missing airport_fee are dropped before aggregation, so the metric is built exclusively from trips with a recorded fee.",
+   "misreading": "An analyst might treat a NULL airport_fee as a $0 charge and keep every airport pickup, or impute the standard published airport fee for missing values, which changes any derived figure such as the count of fee-charged trips or an average fee.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The monthly value is the total (sum) of the airport_fee amounts of all eligible trips, added once per trip with no cap, rounding, or deduplication. It is not the number of airport pickups, not an average fee per trip, and not part of the fare amount or other surcharges.",
+   "misreading": "An analyst might report the count of JFK/LaGuardia pickup trips, the average airport_fee per trip, or fold the fee into total fare revenue.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The fee amount comes from the airport_fee column of the raw yellow taxi parquet files matching output/datasets/trip_event/raw/yellow/*.parquet (all files in that folder are read together). airport_fee is converted to a double-precision number (DOUBLE) before filtering and summing, so decimal or string-stored fees are read as floating-point dollars. No other surcharge columns (e.g., congestion_surcharge, improvement_surcharge, tolls_amount) and no other datasets (green taxi, FHV) are ever read.",
+   "misreading": "An analyst might read the fee from the green taxi or FHV datasets, use another surcharge column such as congestion_surcharge, or apply a flat published fee schedule per trip instead of the recorded airport_fee values.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t05"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The month bucket is the report_year_month column exactly as stored in the raw files, passed through unmodified. Trips are attributed to the month the file reports, even if a pickup timestamp falls in a different calendar month; the month is never derived from a pickup or dropoff datetime.",
+   "misreading": "An analyst might derive the month from tpep_pickup_datetime (e.g., truncating the pickup timestamp to month), which can shift trips near month boundaries or with data-entry timestamp errors into a different month than the certified report_year_month.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(airport_fee)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "pickup_zone_id IN (132, 138) /* JFK Airport, LaGuardia Airport pickups only */",
+   "ops": [
+    "drop_conjunct",
+    "drop_in_item"
+   ],
+   "mids": [
+    "m05",
+    "m07",
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT airport_fee IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m06",
+    "m09"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "output/datasets/trip_event/raw/yellow/*.parquet.airport_fee",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t05"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "output/datasets/trip_event/raw/yellow/*.parquet.report_year_month",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 7,
+  "tests_run": 7
+ }
+}

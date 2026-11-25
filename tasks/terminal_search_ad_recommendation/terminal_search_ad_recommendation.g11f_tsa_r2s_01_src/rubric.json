@@ -1,0 +1,82 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_01_src",
+ "items": [
+  {
+   "id": "result_1",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Search phrases appearing in several storefronts in the training split. The value agrees with the delivered data within the declared tolerance.",
+   "fails_when": "The requested result is absent or differs from the data-derived result beyond its tolerance."
+  },
+  {
+   "id": "result_2",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Local query cases represented by those shared phrases. The value agrees with the delivered data within the declared tolerance.",
+   "fails_when": "The requested result is absent or differs from the data-derived result beyond its tolerance."
+  },
+  {
+   "id": "result_3",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Translations saved when each shared phrase is translated once. The value agrees with the delivered data within the declared tolerance.",
+   "fails_when": "The requested result is absent or differs from the data-derived result beyond its tolerance."
+  },
+  {
+   "id": "result_4",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Training judgments attached to the shared phrases. The value agrees with the delivered data within the declared tolerance.",
+   "fails_when": "The requested result is absent or differs from the data-derived result beyond its tolerance."
+  },
+  {
+   "id": "process_semantics",
+   "type": "process",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Count query identities within each verbatim phrase and identify phrases spanning storefronts.",
+   "fails_when": "Phrase text replaces query identity when estimating localized cases or translation savings."
+  },
+  {
+   "id": "process_scope",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Use training judgments across all delivered storefronts, retaining verbatim phrase spelling.",
+   "fails_when": "The analysis uses test rows, alters phrase spelling, or omits a storefront."
+  },
+  {
+   "id": "foundation_data",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Base this analysis on the shipped observations and the source definitions relevant to the requested business measure.",
+   "fails_when": "The answer is asserted without reading the delivered data, or uses invented records or unsupported assumptions."
+  }
+ ]
+}

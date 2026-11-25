@@ -1,0 +1,21 @@
+{
+ "case_id": "ny_labor_market__laus_annual_rate_weighting",
+ "space": "ny_labor_market",
+ "def_id": "ny_labor_market.doc.laus_annual_rate_weighting",
+ "rule": "An annual LAUS unemployment rate is 100 x annual unemployed divided by annual civilian labor force (from the twelve monthly levels), not the unweighted mean of the twelve monthly rates.",
+ "quote": "Civilian labor force is then summed from the employed and unemployed, while the unemployment rate",
+ "doc_path": "output/documents/methodology/bls_handbook/hom_laus.pdf",
+ "db": "${DATA_ROOT}/ny_labor_market/output/duckdb/ny_labor_market.duckdb",
+ "tables": [
+  "fact_laus_monthly_ny"
+ ],
+ "key_cols": [
+  "area_code",
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "LAUS publishes both monthly rates and the underlying levels; an analyst asked for an annual rate can easily average the twelve rate rows, which gives a different (labor-force-unweighted) number than the official level-based construction, e.g. 10.83 vs 10.63 for Richmond County 2020."
+ },
+ "definition": "The LAUS unemployment rate uses unemployed divided by civilian labor force, so an annual rate must use the annual numerator and denominator rather than an unweighted mean of monthly rates."
+}

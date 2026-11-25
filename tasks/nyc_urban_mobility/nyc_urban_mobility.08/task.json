@@ -1,0 +1,86 @@
+{
+ "task_id": "nyc_urban_mobility.08",
+ "title": "Separate pooled-ride requests from matches",
+ "type": "analyze",
+ "persona_context": "You are an operations analyst separating pooled-ride demand from rides that actually carried multiple passengers.",
+ "question": "For the dashboard refresh, compare pooled-ride requests with rides that actually carried multiple passengers in the 2025 HVFHS feed. Treat the measures separately, compare their rates, and quantify every mismatch between them.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "total_rows": {
+     "type": "number",
+     "desc": "All 2025 high-volume HVFHS trip rows used as the denominator.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "request_rows": {
+     "type": "number",
+     "desc": "Rows with an affirmative pooled-ride request flag.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "match_rows": {
+     "type": "number",
+     "desc": "Rows with an affirmative realized shared-ride flag.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "request_rate": {
+     "type": "number",
+     "desc": "Pooled-request rows divided by all 2025 high-volume trip rows, expressed as a percent.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    },
+    "match_rate": {
+     "type": "number",
+     "desc": "Realized shared-ride rows divided by all 2025 high-volume trip rows, expressed as a percent.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    },
+    "both_rows": {
+     "type": "number",
+     "desc": "Rows affirmative on both the pooled-request and realized-match flags.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "request_only_rows": {
+     "type": "number",
+     "desc": "Rows with a pooled request but no realized shared ride.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "match_without_request": {
+     "type": "number",
+     "desc": "Rows with a realized shared ride and no pooled request.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "neither_rows": {
+     "type": "number",
+     "desc": "Rows negative on both independent flags.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

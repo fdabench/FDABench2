@@ -1,0 +1,69 @@
+{
+ "task_id": "us_aviation_ops.10",
+ "title": "Audit endpoint coverage before a T-100 release",
+ "type": "analyze",
+ "persona_context": "You are an aviation operations analyst preparing a reproducible release decision.",
+ "question": "The route team wants a reliable national segment comparison from the T-100 extract. Provide an evidence-based assessment of endpoint coverage, quantify the resulting completeness, and state the publication scope the team can defend.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "segment_rows": {
+     "type": "number",
+     "desc": "Rows in the 2024 T-100 segment extract.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "endpoint_slots": {
+     "type": "number",
+     "desc": "Origin and destination endpoint positions contributed by the segment records.",
+     "unit": "slots",
+     "rounding": "integer",
+     "critical": true
+    },
+    "matched_endpoint_slots": {
+     "type": "number",
+     "desc": "Endpoint positions recognized by the supplied airport reference.",
+     "unit": "slots",
+     "rounding": "integer"
+    },
+    "unmatched_endpoint_slots": {
+     "type": "number",
+     "desc": "Endpoint positions not recognized by the supplied airport reference.",
+     "unit": "slots",
+     "rounding": "integer",
+     "critical": true
+    },
+    "matched_endpoint_share": {
+     "type": "number",
+     "desc": "Matched endpoint slots divided by all endpoint slots.",
+     "unit": "fraction",
+     "rounding": "6 decimals",
+     "critical": true
+    },
+    "null_destination_slots": {
+     "type": "number",
+     "desc": "Segment records without a destination value.",
+     "unit": "slots",
+     "rounding": "integer"
+    },
+    "scope_verdict": {
+     "type": "string",
+     "desc": "Defensible business use of the airport reference for this extract.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "Reference coverage review",
+      "National lookup"
+     ]
+    }
+   }
+  }
+ }
+}

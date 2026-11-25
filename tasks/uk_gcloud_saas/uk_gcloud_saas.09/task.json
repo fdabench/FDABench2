@@ -1,0 +1,58 @@
+{
+ "task_id": "uk_gcloud_saas.09",
+ "title": "Find service-definition records",
+ "type": "query",
+ "question": "For the May 2026 catalogue assurance pack, assess service-definition coverage across the complete catalogue. Provide the headline coverage figure, identify listed services absent from the detail inventory, distinguish readable definitions from unresolved gaps, and explain the evidence supporting the findings.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "definition_inventory_services": {
+     "type": "number",
+     "desc": "Services with a service-definition document in the inventory."
+    },
+    "listed_services": {
+     "type": "number",
+     "desc": "Distinct services listed in the catalogue snapshot."
+    },
+    "missing_inventory_service_ids": {
+     "type": "list",
+     "desc": "Sorted catalogue service identifiers that have no corresponding service-definition inventory record."
+    },
+    "readable_definition_services": {
+     "type": "number",
+     "desc": "Services with a fetched service-definition document."
+    },
+    "readable_share_pct": {
+     "type": "number",
+     "desc": "Service-definition coverage across the catalogue, as a percentage to four decimals."
+    },
+    "uncovered_services": {
+     "type": "number",
+     "desc": "Listed services without fetched definition evidence."
+    }
+   }
+  },
+  "notes": "Include a concise analysis.md explaining the source selection, reconciliation logic, and interpretation alongside answer.json."
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

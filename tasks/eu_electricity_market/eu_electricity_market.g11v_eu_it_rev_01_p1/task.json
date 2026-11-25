@@ -1,0 +1,43 @@
+{
+ "task_id": "eu_electricity_market.g11v_eu_it_rev_01_p1",
+ "title": "Please prepare a market operations check for Italy’s 2023 generation release. Confirm the number of production categories, whether either storage label appears, and how many storage records are present.",
+ "type": "analyze",
+ "persona_context": "You are an Italian electricity-market data analyst preparing an auditable business report.",
+ "question": "Please prepare a market operations check for Italy’s 2023 generation release. Confirm the number of production categories, whether either storage label appears, and how many storage records are present.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "vintage": {
+     "type": "string",
+     "desc": "Vintage",
+     "unit": "year"
+    },
+    "production_category_count": {
+     "type": "number",
+     "desc": "Number of production categories published in the Italy 2023 generation release.",
+     "unit": "count"
+    },
+    "battery_label_available": {
+     "type": "boolean",
+     "desc": "Battery label available",
+     "unit": "flag"
+    },
+    "battery_consumption_label_available": {
+     "type": "boolean",
+     "desc": "Battery consumption label available",
+     "unit": "flag"
+    },
+    "storage_rows": {
+     "type": "number",
+     "desc": "Number of Italy 2023 generation records associated with the storage categories.",
+     "unit": "rows"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "task_id": "ipeds.g11f_ip_r2s_01_src",
+ "title": "Harvard library network audit",
+ "type": "analyze",
+ "question": "Harvard’s library planning team is checking its FY2022 service network. Using its IPEDS library return (institution 166027), how many service outlets did the network represent? Give the central and satellite counts as well as the total, and calculate the percentage of outlets that were satellites.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "central_outlets": {
+     "type": "number",
+     "desc": "Central service outlets represented by the library return.",
+     "critical": false
+    },
+    "satellite_outlets": {
+     "type": "number",
+     "desc": "Satellite service outlets represented by the library return.",
+     "critical": false
+    },
+    "network_outlets": {
+     "type": "number",
+     "desc": "All service outlets represented by the library return.",
+     "critical": true
+    },
+    "satellite_percentage": {
+     "type": "number",
+     "desc": "Percentage of service outlets that were satellites.",
+     "critical": true
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  },
+  "efficiency": {
+   "max_tool_calls": 8
+  },
+  "capped": {
+   "max_tool_calls": 10
+  }
+ }
+}

@@ -1,0 +1,162 @@
+{
+ "det": [
+  {
+   "field": "quarterly",
+   "check": "list_exact",
+   "expected": [
+    {
+     "consumption_hours": 2184,
+     "consumption_mwh": -2687572.0,
+     "generation_mwh": 2194955.0,
+     "net_mwh": -492617.0,
+     "quarter": 1
+    },
+    {
+     "consumption_hours": 2184,
+     "consumption_mwh": -2556825.0,
+     "generation_mwh": 2241974.0,
+     "net_mwh": -314851.0,
+     "quarter": 2
+    },
+    {
+     "consumption_hours": 2208,
+     "consumption_mwh": -2094796.0,
+     "generation_mwh": 1974126.0,
+     "net_mwh": -120670.0,
+     "quarter": 3
+    },
+    {
+     "consumption_hours": 2208,
+     "consumption_mwh": -1572841.0,
+     "generation_mwh": 1645275.0,
+     "net_mwh": 72434.0,
+     "quarter": 4
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "physical_rows",
+   "check": "numeric_tolerance",
+   "expected": 658800,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "logical_rows",
+   "check": "numeric_tolerance",
+   "expected": 131760,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "consumption_total_mwh",
+   "check": "numeric_tolerance",
+   "expected": -8912034.0,
+   "atol": 0.0005,
+   "rtol": 1e-06,
+   "critical": false
+  },
+  {
+   "field": "coverage_hours_total",
+   "check": "numeric_tolerance",
+   "expected": 8784,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "duplicate_factor",
+   "check": "numeric_tolerance",
+   "expected": 5.0,
+   "atol": 0.0005,
+   "rtol": 1e-06,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r1-01_generalized.naive_last_month_overwrite",
+   "ku_id": "eu_electricity_market.pumped_storage_consumption_is_negative_load",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "consumption_total_mwh",
+    "value": -3221726.0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "consumption_total_mwh": -8912034.0,
+   "coverage_hours_total": 8784,
+   "duplicate_factor": 5.0,
+   "logical_rows": 131760,
+   "physical_rows": 658800,
+   "quarterly": [
+    {
+     "consumption_hours": 2184,
+     "consumption_mwh": -2687572.0,
+     "generation_mwh": 2194955.0,
+     "net_mwh": -492617.0,
+     "quarter": 1
+    },
+    {
+     "consumption_hours": 2184,
+     "consumption_mwh": -2556825.0,
+     "generation_mwh": 2241974.0,
+     "net_mwh": -314851.0,
+     "quarter": 2
+    },
+    {
+     "consumption_hours": 2208,
+     "consumption_mwh": -2094796.0,
+     "generation_mwh": 1974126.0,
+     "net_mwh": -120670.0,
+     "quarter": 3
+    },
+    {
+     "consumption_hours": 2208,
+     "consumption_mwh": -1572841.0,
+     "generation_mwh": 1645275.0,
+     "net_mwh": 72434.0,
+     "quarter": 4
+    }
+   ]
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "fingerprints": {
+   "consumption_hours": {
+    "context": "hours",
+    "correct": 8784,
+    "naive": 2928,
+    "tol": 0
+   },
+   "net_mwh": {
+    "context": "MWh",
+    "correct": -855704.0,
+    "naive": -647596.0,
+    "tol": 0.001
+   },
+   "physical_rows": {
+    "context": "rows",
+    "correct": 658800,
+    "naive": 131760,
+    "tol": 0
+   },
+   "quarterly_consumption_mwh": {
+    "context": "MWh",
+    "correct": -8912034.0,
+    "naive": -3221726.0,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

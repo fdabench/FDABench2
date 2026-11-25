@@ -1,0 +1,82 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r2-04_target",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The legal-form breakdown retains separate Companies House type cohorts and calculates overdue share against each cohort’s matched-active count.",
+   "fails_when": "Fails when all companies are collapsed into one legal form or the denominator is dated accounts only."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The breakdown counts an account as overdue by comparing accounts.next_due with the stated cutoff date.",
+   "fails_when": "Fails when the stored overdue flag is used without a cutoff comparison."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports active companies that reconcile to dim_company and separately counts those with fact_company_event history.",
+   "fails_when": "Fails when company-dimension or history linkage is omitted or unmatched roster names inflate either count."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow normalizes roster and Companies House names before restricting records to active companies.",
+   "fails_when": "Fails when names are joined literally or inactive JSON records enter the legal-form cohorts."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow reads the nested accounts.next_due value from Companies House JSON and keeps forms with no date visible.",
+   "fails_when": "Fails when the supplier dimension is treated as the deadline source or undated accounts are silently discarded."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The coverage conclusion states that the supplier dimension has no filing-deadline columns and the JSON source is required.",
+   "fails_when": "Fails when the dimension is presented as sufficient deadline evidence."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The history-linked count is an independent diagnostic and does not replace the active Companies House denominator.",
+   "fails_when": "Fails when event rows are counted as companies or used as the filing-risk denominator."
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "det": [
+  {
+   "field": "term_clearance",
+   "check": "field_equals",
+   "expected": "Cleared",
+   "critical": true
+  },
+  {
+   "field": "initial_term_headroom_months",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "extension_option_balance",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "cleared_commitment_months",
+   "check": "numeric_tolerance",
+   "expected": 30,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "framework_horizon_months",
+   "check": "numeric_tolerance",
+   "expected": 48,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g11u_uk_rev_01_p2_p1.new_rule.initial_term_headroom_months",
+   "kind": "naive",
+   "tag": "new_rule",
+   "naive": 16,
+   "detect": {
+    "field": "initial_term_headroom_months",
+    "value": 16
+   },
+   "context": "Apply G-Cloud 14 duration terms to the same proposal, holding award eligibility fixed; the framework register selects G-Cloud 10 for the award date."
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11u_uk_rev_01_p2_p1.new_rule.extension_option_balance",
+   "kind": "naive",
+   "tag": "new_rule",
+   "naive": 0,
+   "detect": {
+    "field": "extension_option_balance",
+    "value": 0
+   },
+   "context": "Apply G-Cloud 14 duration terms to the same proposal, holding award eligibility fixed; the framework register selects G-Cloud 10 for the award date."
+  }
+ ],
+ "reference": {
+  "answer": {
+   "term_clearance": "Cleared",
+   "initial_term_headroom_months": 4,
+   "extension_option_balance": 1,
+   "cleared_commitment_months": 30,
+   "framework_horizon_months": 48
+  },
+  "program": "reference/gold.py"
+ }
+}

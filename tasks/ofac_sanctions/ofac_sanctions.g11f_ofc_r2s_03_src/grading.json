@@ -1,0 +1,65 @@
+{
+ "det": [
+  {
+   "field": "action_outcome",
+   "check": "field_equals",
+   "expected": "Finding of Violation",
+   "critical": true
+  },
+  {
+   "field": "assessed_usd",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "field": "conduct_start",
+   "check": "field_equals",
+   "expected": "2005-01-04",
+   "critical": false
+  },
+  {
+   "field": "payment_count",
+   "check": "numeric_tolerance",
+   "expected": 1760,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_03_src.action_outcome",
+   "kind": "naive",
+   "tag": "enforcement",
+   "detect": {
+    "field": "action_outcome",
+    "value": "Settlement",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_03_src.assessed_usd",
+   "kind": "naive",
+   "tag": "enforcement",
+   "detect": {
+    "field": "assessed_usd",
+    "value": null,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "action_outcome": "Finding of Violation",
+   "assessed_usd": 0,
+   "conduct_start": "2005-01-04",
+   "payment_count": 1760
+  },
+  "program": "reference/gold.py"
+ }
+}

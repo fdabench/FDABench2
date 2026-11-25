@@ -1,0 +1,20 @@
+{
+ "case_id": "nyc_urban_mobility__yellow_congestion_surcharge_scope",
+ "space": "nyc_urban_mobility",
+ "def_id": "nyc_urban_mobility.doc.yellow_congestion_surcharge_scope",
+ "rule": "Yellow taxi congestion surcharge revenue is the NYS congestion_surcharge alone; the separate MTA CBD congestion fee (cbd_congestion_fee) must not be added to it.",
+ "quote": "Total amount collected in trip for NYS congestion surcharge.",
+ "doc_path": "output/documents/regulation/tlc_data_dictionaries/data_dictionary_trip_records_yellow.pdf",
+ "db": "${DATA_ROOT}/nyc_urban_mobility/output/duckdb/nyc_urban_mobility.duckdb",
+ "tables": [
+  "output/datasets/trip_event/raw/yellow/*.parquet"
+ ],
+ "key_cols": [
+  "report_year_month"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "From January 2025 every yellow trip row carries both the NYS congestion_surcharge and the separate MTA cbd_congestion_fee; an analyst who merges the two 'congestion' charges overstates NYS surcharge revenue by about 30% per 2025 month (e.g. 2025-03: 7.17M vs 9.39M), and distorts year-over-year comparisons with 2023-2024 when the CBD fee did not exist."
+ },
+ "definition": "The yellow congestion_surcharge field is the New York State congestion surcharge and should not be combined with the separate CBD congestion fee when measuring that surcharge."
+}

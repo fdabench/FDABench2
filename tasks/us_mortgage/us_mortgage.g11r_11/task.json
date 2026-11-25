@@ -1,0 +1,43 @@
+{
+ "task_id": "us_mortgage.g11r_11",
+ "title": "Validate leverage inputs",
+ "type": "analyze",
+ "persona_context": "Credit Risk Portfolio Analytics",
+ "question": "Credit Risk Portfolio Analytics needs a validation summary for loan-to-value observations in the HMDA application extract. Report usable and excluded observations, the minimum and maximum usable ratios, and the share above 80 percent.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "usable_ltv_applications": {
+     "type": "number",
+     "desc": "Applications with validated loan-to-value observations.",
+     "critical": true
+    },
+    "excluded_numeric_ltv": {
+     "type": "number",
+     "desc": "Applications with numeric loan-to-value observations excluded during validation.",
+     "critical": true
+    },
+    "min_ltv_pct": {
+     "type": "number",
+     "desc": "Minimum validated loan-to-value ratio.",
+     "critical": false
+    },
+    "max_ltv_pct": {
+     "type": "number",
+     "desc": "Maximum validated loan-to-value ratio.",
+     "critical": false
+    },
+    "above_80_share_pct": {
+     "type": "number",
+     "desc": "Share of validated applications above 80 percent loan-to-value.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

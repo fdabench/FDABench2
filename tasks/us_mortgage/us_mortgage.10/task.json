@@ -1,0 +1,56 @@
+{
+ "task_id": "us_mortgage.10",
+ "title": "Audit macro date coverage",
+ "type": "semantic",
+ "persona_context": "You support Mortgage Data Engineering in validating a macro-history join.",
+ "question": "Mortgage Data Engineering is preparing the New York macro join for 2020–2024. Audit the calendar-date key in that history and reconcile source volume with date coverage, including the excess observations that would affect the join.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "total_rows": {
+     "type": "number",
+     "desc": "Macro observations in the review period.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "distinct_dates": {
+     "type": "number",
+     "desc": "Calendar dates represented in the review period.",
+     "unit": "dates",
+     "rounding": "integer"
+    },
+    "excess_rows": {
+     "type": "number",
+     "desc": "Observations beyond one per represented calendar date.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "date_key_verdict": {
+     "type": "string",
+     "desc": "Assessment of whether the calendar date identifies an observation uniquely.",
+     "unit": "assessment",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 21,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

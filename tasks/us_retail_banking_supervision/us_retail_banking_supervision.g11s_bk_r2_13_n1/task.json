@@ -1,0 +1,40 @@
+{
+ "task_id": "us_retail_banking_supervision.g11s_bk_r2_13_n1",
+ "title": "Texas supervisory planning brief",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst supporting regulatory reporting and audit review.",
+ "question": "The Texas supervision lead needs an HMDA asset-size exemption profile for the March 2025 planning brief. How many Texas institutions qualify, how much do they hold in assets and deposits, and what percentage of all Texas FDIC deposits does that represent? Please use dollars for the balances.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "exempt_institutions": {
+     "type": "number",
+     "desc": "Institutions covered by the asset-size exemption.",
+     "unit": "institutions",
+     "critical": true
+    },
+    "exempt_assets_usd": {
+     "type": "number",
+     "desc": "Combined assets of the qualifying institutions.",
+     "unit": "USD"
+    },
+    "exempt_deposits_usd": {
+     "type": "number",
+     "desc": "Combined deposits of the qualifying institutions.",
+     "unit": "USD",
+     "critical": true
+    },
+    "exempt_deposit_share_pct": {
+     "type": "number",
+     "desc": "Qualifying institutions' deposits as a percentage of deposits held by all Texas institutions in the same filing snapshot.",
+     "unit": "percent"
+    }
+   }
+  }
+ }
+}

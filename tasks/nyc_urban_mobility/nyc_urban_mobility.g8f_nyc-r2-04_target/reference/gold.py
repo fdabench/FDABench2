@@ -1,0 +1,14 @@
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import json,os,duckdb
+TASK_ID="nyc_urban_mobility.g8f_nyc-r2-04_target"; SCENARIO=f"{_DATA_ROOT}/nyc_urban_mobility"; old=os.getcwd(); os.chdir(SCENARIO)
+try:
+ c=duckdb.connect("output/duckdb/nyc_urban_mobility.duckdb",read_only=True); cols="{"+",".join("'c%d':'VARCHAR'"%i for i in range(125))+"}"; rel=f"read_csv('output/datasets/weather/raw/lcd/*/2024-01.csv',columns={cols},header=true,delim=',',quote='\"',strict_mode=false)"
+ fq=f"SELECT trim(c0) sid, count(*) nrows, count(DISTINCT substr(c2,1,13)) nhours, count(*)-count(DISTINCT substr(c2,1,13)) ndups FROM {rel} WHERE trim(c3)='FM-15' GROUP BY 1"
+ q=f"SELECT z.locationid,z.borough,b.station_id,w.station_name,coalesce(f.nrows,0),coalesce(f.nhours,0),coalesce(f.ndups,0),CASE WHEN b.station_id IS NULL THEN 'unmatched_bridge' WHEN f.sid IS NULL THEN 'no_fm15_observation' ELSE 'fm15_observed' END FROM dim_taxi_zone z LEFT JOIN bridge_zone_station b ON try_cast(b.locationid AS BIGINT)=z.locationid LEFT JOIN dim_weather_station w ON b.station_id=w.station_id LEFT JOIN ({fq}) f ON b.station_id=f.sid ORDER BY z.locationid"
+ rows=c.execute(q).fetchall(); zones=[{"zone_id":int(a),"borough":str(b) if b is not None else None,"station_id":str(d) if d is not None else None,"station_name":str(e) if e is not None else None,"selected_report_rows":int(f),"selected_station_hour_keys":int(g),"observation_exception_rows":int(h),"weather_coverage_status":str(i)} for a,b,d,e,f,g,h,i in rows]
+ raw=int(c.execute(f"select count(*) from {rel}").fetchone()[0]); fm=int(c.execute(f"select count(*) from {rel} where trim(c3)='FM-15'").fetchone()[0]); keys=int(c.execute(f"select count(distinct trim(c0)||'|'||substr(c2,1,13)) from {rel} where trim(c3)='FM-15'").fetchone()[0]); dups=fm-keys; bridged=sum(x[2] is not None for x in rows); unmatched=len(rows)-bridged; dupstations=int(c.execute(f"select count(*) from ({fq}) q where ndups>0").fetchone()[0]); ans={"zone_station_reconciliation":zones,"zone_count":len(rows),"bridged_zone_count":bridged,"unmatched_zone_count":unmatched,"selected_report_rows":fm,"selected_station_hour_keys":keys,"observation_exception_rows":dups,"stations_with_observation_exceptions":dupstations,"coverage_verdict":"Coverage reconciled; observation exceptions retained"}; fps={"zone_count":{"correct":len(rows),"naive":bridged,"tol":0,"context":"complete zone denominator"},"selected_report_rows":{"correct":fm,"naive":raw,"tol":0,"context":"FM-15 filter"},"selected_station_hour_keys":{"correct":keys,"naive":fm,"tol":0,"context":"station-hour grain"},"observation_exception_rows":{"correct":dups,"naive":0,"tol":0,"context":"repeated FM-15 keys"},"unmatched_zone_count":{"correct":unmatched,"naive":0,"tol":0,"context":"bridge coverage"}}; print(json.dumps({"task_id":TASK_ID,"answer":ans,"fingerprints":fps},sort_keys=True,separators=(",",":")))
+finally:
+ try: c.close()
+ except: pass
+ os.chdir(old)

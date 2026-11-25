@@ -1,0 +1,7 @@
+{
+ "description": "Eight new low-cost private nonprofit and public institutions cloned from the cheapest existing rows of each control (new unitids).",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 920000 AS VARCHAR) AS unitid) FROM fact_scorecard_institution WHERE control = '2' AND TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL ORDER BY TRY_CAST(cost_attendance AS DOUBLE), unitid LIMIT 4",
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 920000 AS VARCHAR) AS unitid) FROM fact_scorecard_institution WHERE control = '1' AND TRY_CAST(cost_attendance AS DOUBLE) IS NOT NULL ORDER BY TRY_CAST(cost_attendance AS DOUBLE), unitid LIMIT 4"
+ ]
+}

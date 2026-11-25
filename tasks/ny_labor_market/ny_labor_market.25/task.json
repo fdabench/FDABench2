@@ -1,0 +1,51 @@
+{
+ "task_id": "ny_labor_market.25",
+ "title": "Repair the state industry extract",
+ "type": "repair",
+ "persona_context": "You are a New York labor-market analytics engineer maintaining the recurring state-published QCEW employment extract.",
+ "question": "The state labor team is preparing the quarterly employment extract for recurring reporting. Repair the enrichment so each observation remains distinct, then report how many rows remain and whether the regression checks pass.",
+ "inputs": [
+  "inbox/submission/county_employment_extract.py"
+ ],
+ "deliverable": {
+  "kind": "patched_file",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/county_employment_extract.py"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "row_count": {
+     "type": "number",
+     "desc": "Rows retained after the repaired enrichment.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "regression_status": {
+     "type": "string",
+     "allowed_values": [
+      "pass",
+      "fail"
+     ],
+     "desc": "Outcome of the repair checks for keys, labels, and unaffected fields."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 27,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,167 @@
+{
+ "card_id": "eu_electricity_market__energycharts_public_load_scope",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "year"
+ ],
+ "metric": {
+  "name": "German public-grid load — annual total",
+  "description": "Total electricity drawn from the German public grid in a calendar year: grid consumption plus grid losses, excluding pumped-storage consumption and self-consumption by power plants and solar installations. One value is the sum of the published hourly public-grid load (an average MW over one UTC hour, i.e. MWh) across all hours of the year that have a reported load.",
+  "unit": "MWh per year",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "Calendar year, taken directly from the source column year in energycharts_de_2 (cast to INTEGER); one output row per year, aggregating all deduplicated hourly observations (identified by ts_utc, UTC) belonging to that year."
+   }
+  ],
+  "tables": [
+   "energycharts_de_2"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only Germany is in scope. The country code is normalized (upper-cased, surrounding whitespace removed) and only rows with country_iso2 = 'DE' are kept; observations for any other country present in the feed are dropped.",
+   "misreading": "An analyst might assume the table already holds only Germany and skip the filter (mixing in other countries), or filter on the raw un-normalized code so that values like 'de' or ' de' fail to match and Germany's hours are silently lost.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Hours without a reported load are excluded, not zeroed or imputed: rows where load_mw is NULL are dropped before any aggregation, so a missing hour simply contributes nothing to the annual total.",
+   "misreading": "An analyst might treat NULL hours as 0 MW (understating the year) or interpolate/fill missing hours from neighbouring hours, changing the annual total.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Each UTC hour is counted exactly once. The raw feed stores every hour as several identical physical copies, so the hourly figure is the average of load_mw (read as a decimal number) over all copies of the same year and ts_utc; because the copies are identical, this average equals the single published value. That value is an average MW over one hour and is therefore carried as energy, load_mwh, for that hour.",
+   "misreading": "An analyst unaware of the duplicates might sum raw load_mw per year and inflate the annual total by the number of copies per hour, or deduplicate with DISTINCT, which only works while the copies are exactly identical and would silently collapse genuinely different re-published values.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The annual value is the sum of the hourly load_mwh values over all kept hours of the year: total grid energy for the year — not average power, not peak load, and not divided by the number of hours.",
+   "misreading": "An analyst might report the mean hourly load (average MW) or the annual maximum hour instead of the annual energy total.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Public-grid load is taken from the published load series in table energycharts_de_2; it is not rebuilt from the generation mix (table energycharts_de), which also carries pumped-storage consumption, cross-border trading and other categories outside the load scope. The published series already equals grid consumption plus grid losses and excludes pumped-storage consumption and plant/solar self-consumption.",
+   "misreading": "An analyst might reconstruct 'load' from the generation mix in energycharts_de, which would add pumped-storage pumping and cross-border trading and overstate public-grid load.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(load_mwh)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT load_mw IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m07"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "country_iso2 = 'DE'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m06",
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(load_mw)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

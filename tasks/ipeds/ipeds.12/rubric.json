@@ -1,0 +1,80 @@
+{
+ "task_id": "ipeds.12",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The audit counts the complete fact_scorecard_institution population before evaluating the proposed states-plus-DC denominator.",
+   "fails_when": "Fails when the reported population is already restricted to the proposed jurisdictions."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The omitted_jurisdictions result identifies the covered territory codes outside the proposal and the verdict marks the proposal incomplete.",
+   "fails_when": "Fails when the outside-code list is empty or the verdict calls the proposal complete."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports both the proposed-row count and the omitted-row count so the denominator gap is reproducible.",
+   "fails_when": "Fails when only a final verdict is supplied without the two sides of the comparison."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The omitted-code set is derived from distinct state values in fact_scorecard_institution rather than from a hard-coded remainder.",
+   "fails_when": "Fails when the workflow queries only the proposed codes and cannot discover outside jurisdictions."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The audit calculates jurisdiction_code_count from the complete outcomes snapshot and keeps it separate from institution-row counts.",
+   "fails_when": "Fails when a jurisdiction count is confused with the number of institutions."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The note identifies jurisdiction exclusion as the denominator problem and keeps it separate from missing earnings values.",
+   "fails_when": "Fails when unavailable outcomes are claimed to be the reason institutions are omitted."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The coverage verdict is explained as a direct consequence of covered codes occurring outside the proposed states-plus-DC set.",
+   "fails_when": "Fails when the verdict has no stated relationship to the omitted codes."
+  }
+ ]
+}

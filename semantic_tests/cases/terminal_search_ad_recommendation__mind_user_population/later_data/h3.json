@@ -1,0 +1,6 @@
+{
+ "description": "Three existing users who had never been shown sports are shown two sports candidates each (cloned sports rows, user ids taken from users seen only in other categories). Sports population +3, rows +6.",
+ "sql": [
+  "INSERT INTO content_interaction_mind_news_rec SELECT s.* REPLACE (o.user_id AS user_id) FROM (SELECT * FROM content_interaction_mind_news_rec WHERE cat = 'sports' AND user_id IS NOT NULL ORDER BY imp_id, news_id LIMIT 2) s CROSS JOIN (SELECT user_id FROM (SELECT DISTINCT user_id FROM content_interaction_mind_news_rec WHERE user_id IS NOT NULL AND user_id NOT IN (SELECT user_id FROM content_interaction_mind_news_rec WHERE cat = 'sports' AND user_id IS NOT NULL)) ORDER BY user_id LIMIT 3) o"
+ ]
+}

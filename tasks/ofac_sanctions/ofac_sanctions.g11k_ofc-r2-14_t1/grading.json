@@ -1,0 +1,111 @@
+{
+ "det": [
+  {
+   "field": "budget_balance_usd",
+   "check": "numeric_tolerance",
+   "expected": 16.0,
+   "atol": 0.01,
+   "critical": false
+  },
+  {
+   "field": "budget_decision",
+   "check": "field_equals",
+   "expected": "Allowance covers quote",
+   "critical": false
+  },
+  {
+   "field": "quoted_fee_usd",
+   "check": "numeric_tolerance",
+   "expected": 14.0,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "field": "title_characters",
+   "check": "numeric_tolerance",
+   "expected": 35,
+   "atol": 0.1,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11k_ofc-r2-14_t1.budget_balance_usd",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "budget_balance_usd",
+    "value": -40.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11k_ofc-r2-14_t1.budget_decision",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "budget_decision",
+    "value": "Quote exceeds allowance"
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11k_ofc-r2-14_t1.quoted_fee_usd",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "quoted_fee_usd",
+    "value": 70.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11k_ofc-r2-14_t1.title_characters",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "title_characters",
+    "value": 175,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "budget_balance_usd": 16.0,
+   "budget_decision": "Allowance covers quote",
+   "quoted_fee_usd": 14.0,
+   "title_characters": 35
+  },
+  "fingerprints": {
+   "budget_balance_usd": {
+    "context": "Repeated lifecycle entries for NPWMD catalog licenses inflate title-character charges and reverse the funding decision for activity in 2026-04-01 to 2026-04-26 (exclusive).",
+    "correct": 16.0,
+    "naive": -40.0,
+    "tol": 0.01
+   },
+   "budget_decision": {
+    "context": "Repeated lifecycle entries for NPWMD catalog licenses inflate title-character charges and reverse the funding decision for activity in 2026-04-01 to 2026-04-26 (exclusive).",
+    "correct": "Allowance covers quote",
+    "naive": "Quote exceeds allowance",
+    "tol": 0
+   },
+   "quoted_fee_usd": {
+    "context": "Repeated lifecycle entries for NPWMD catalog licenses inflate title-character charges and reverse the funding decision for activity in 2026-04-01 to 2026-04-26 (exclusive).",
+    "correct": 14.0,
+    "naive": 70.0,
+    "tol": 0.01
+   },
+   "title_characters": {
+    "context": "Repeated lifecycle entries for NPWMD catalog licenses inflate title-character charges and reverse the funding decision for activity in 2026-04-01 to 2026-04-26 (exclusive).",
+    "correct": 35,
+    "naive": 175,
+    "tol": 0.1
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,151 @@
+{
+ "det": [
+  {
+   "field": "national_observations",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 204,
+   "atol": 0
+  },
+  {
+   "field": "new_york_observations",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 204,
+   "atol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "observation_count",
+   "expected": 878,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "repeat_sales_observations",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 470,
+   "atol": 0
+  },
+  {
+   "check": "exec_suite",
+   "entry": "submission/hpi_materialization_patch.py",
+   "kind": "python_metric",
+   "suite": "reference/suite.json",
+   "min_pass": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.20.manifest_as_observations",
+   "ku_id": "us_mortgage.portfolio_mixed_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "observation_count",
+    "value": 1,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.20.date_only_hpi_key",
+   "ku_id": "us_mortgage.macro_date_duplicates",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "observation_count",
+    "value": 518,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.20.drop_monthly_case_shiller",
+   "ku_id": "us_mortgage.doc.open_end_exclusion",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "observation_count",
+    "value": 408,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "national_observations": 204,
+   "new_york_observations": 204,
+   "observation_count": 878,
+   "repeat_sales_observations": 470
+  },
+  "fingerprints": {
+   "fred_declared_observations": {
+    "context": "FRED-rate observations",
+    "correct": 22336,
+    "naive": null,
+    "tol": 0
+   },
+   "hpi_2024_rows": {
+    "context": "2024 HPI observations",
+    "correct": 20,
+    "naive": 1,
+    "tol": 0
+   },
+   "hpi_date_span_days": {
+    "context": "HPI days",
+    "correct": 18659,
+    "naive": 0,
+    "tol": 0
+   },
+   "hpi_distinct_dates": {
+    "context": "HPI dates",
+    "correct": 518,
+    "naive": 878,
+    "tol": 0
+   },
+   "hpi_duplicate_key_rows": {
+    "context": "duplicate HPI keys",
+    "correct": 0,
+    "naive": 360,
+    "tol": 0
+   },
+   "hpi_nysthpi_rows": {
+    "context": "NYSTHPI rows",
+    "correct": 204,
+    "naive": 1,
+    "tol": 0
+   },
+   "hpi_nyxrsa_rows": {
+    "context": "NYXRSA rows",
+    "correct": 470,
+    "naive": 1,
+    "tol": 0
+   },
+   "hpi_observation_rows": {
+    "context": "HPI observations",
+    "correct": 878,
+    "naive": 1,
+    "tol": 0
+   },
+   "hpi_ussthpi_rows": {
+    "context": "USSTHPI rows",
+    "correct": 204,
+    "naive": 1,
+    "tol": 0
+   },
+   "pmms_declared_observations": {
+    "context": "PMMS observations",
+    "correct": 2876,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "cross_check": "agree:raw HPI CSV parser and DuckDB CSV counts; PMMS/FRED manifests unchanged",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "eu_electricity_market.01",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The archive coverage answer has one chronologically ordered row per year and separates observed UTC hours from the percentage measure.",
+   "fails_when": "Fails when a year is missing, duplicated, out of order, or its hour count is conflated with the percentage."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Each coverage percentage uses the standard calendar-year denominator stated for this hourly series, while the observed-hour numerator comes from the archive spine.",
+   "fails_when": "Fails when the percentage is forced to a complete year or uses the physical fact-row count as its denominator."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation counts distinct UTC entries in dim_time_hour before grouping them by calendar year.",
+   "fails_when": "Fails when local labels, duplicate fact rows, or a load-table row count substitutes for the UTC spine count."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The submission exposes the all-year archive-hour total and derives the boundary-year list from the same observed-hour comparison used for coverage.",
+   "fails_when": "Fails when the total is independently guessed or boundary years are selected without comparing observed hours to the standard denominator."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The report explains why archive-year coverage is a calendar proportion rather than a proportion of loaded market records.",
+   "fails_when": "Fails when the denominator is described as the number of rows in fact_load_hourly."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The result labels the hour measure as UTC observations and preserves percentage rounding separately from integer hour counts.",
+   "fails_when": "Fails when hours are presented as local time or percentage rounding changes the integer observation measure."
+  }
+ ]
+}

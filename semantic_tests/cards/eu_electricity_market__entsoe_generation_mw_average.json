@@ -1,0 +1,195 @@
+{
+ "card_id": "eu_electricity_market__entsoe_generation_mw_average",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "year",
+  "production_type_code"
+ ],
+ "metric": {
+  "name": "ENTSO-E actual generation per year and production type (Germany)",
+  "description": "For one calendar year and one production type in Germany: the average instantaneous net generation output actually observed, i.e. the arithmetic mean of the available per-market-time-unit MW values reported in energycharts_de for that year and production type. It expresses a typical power level, not the energy generated. Computation: read the single table energycharts_de (no joins); keep only rows with country_iso2 = 'DE'; remove leading/trailing whitespace from production_type_code; cast ts_utc to a UTC timestamp, year to an integer and generation_mw to a decimal number; collapse duplicate rows of the same market time unit by averaging; drop market time units that end up with no value; average the remaining values per year and production type.",
+  "unit": "MW (megawatt) — average power; source values are already MW and are never summed or converted to MWh",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "Calendar year of the market time units, taken directly from the year column of energycharts_de and cast to INTEGER; it is not derived from ts_utc. One output row per combination of year and production_type_code."
+   },
+   {
+    "column": "production_type_code",
+    "meaning": "Generation technology category, taken from energycharts_de.production_type_code with leading and trailing whitespace removed (TRIM); each distinct trimmed code forms one output row. Codes are kept exactly as delivered, with no mapping to another taxonomy."
+   }
+  ],
+  "tables": [
+   "energycharts_de"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The value for a year and production type is the arithmetic average of the per-market-time-unit power values of that group. It stays a power quantity in MW: the values are never summed over the year and never multiplied by the number of periods, and no unit conversion is applied.",
+   "misreading": "An analyst would report yearly generation as total energy — summing the MW values, or multiplying the average by 8760/8784 hours to get MWh — or would expect the single figure to be a total rather than an average output level.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only rows of energycharts_de with country_iso2 = 'DE' (Germany) enter the metric; rows for any other country present in the table are excluded before any aggregation.",
+   "misreading": "An analyst would aggregate the whole table without the country filter, mixing other countries' generation into the German figure, or would filter on a different country column or value.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "A market time unit contributes to the yearly average only if its value is available (the per-market-time-unit value is not NULL). Missing values are dropped, not filled with 0, and are not counted in the denominator: the average is taken over available market time units only, so data gaps neither depress the average nor are read as zero generation.",
+   "misreading": "An analyst would zero-fill missing periods (treating them as if the plants produced nothing, which drags the average down) or would divide the sum of values by the total number of timestamps in the year, gaps included.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "When several physical rows describe the same market time unit — same year, same trimmed production_type_code, and same instant ts (ts_utc cast to a UTC timestamp) — they are first collapsed into one logical value by averaging their generation_mw readings (cast to decimal numbers). Each market time unit then counts exactly once in the yearly average, however many physical copies it has. This duplicate-averaging ignores NULL copies, so a market time unit with copies (NULL, 300) yields 300 and only falls out when every copy is NULL.",
+   "misreading": "An analyst would push all physical rows directly into the yearly average, over-weighting market time units that appear several times (duplicated publications or overlapping resolutions), or would deduplicate by keeping one arbitrary copy instead of averaging all copies.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The technology breakdown uses production_type_code exactly as delivered by energycharts_de, after removing leading and trailing whitespace; whitespace-padded variants of the same code collapse into one production type, and the codes are kept as-is with no mapping onto another category scheme.",
+   "misreading": "An analyst would group by the raw untrimmed code, splitting one technology into several rows (e.g. 'Solar' and 'Solar ' counted separately), or would translate the codes into a different classification before aggregating.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "AVG(mtu_mw)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "country_iso2 = 'DE'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m05",
+    "m07"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT mtu_mw IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m06",
+    "m13"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(generation_mw)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "energycharts_de.production_type_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

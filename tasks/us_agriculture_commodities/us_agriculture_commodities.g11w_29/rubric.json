@@ -1,0 +1,66 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_29",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The briefing states that the national snapshot covers reporting year 2025.",
+   "fails_when": "The reporting year is absent, differs from 2025, or the final report names another year."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Net farm income matches the 2025 United States ERS annual observation, shown in thousand dollars with no decimal places.",
+   "fails_when": "Net farm income is absent or does not equal the rounded Amount for State US, Year 2025, artificialKey FIAUSNTFI--P in fact_farm_income_annual."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Agricultural production value matches the national ERS observation for 2025, shown in thousand dollars with no decimal places.",
+   "fails_when": "Production value is missing or differs from the rounded Amount for State US, Year 2025, and artificialKey FIAUSVPAS--P in fact_farm_income_annual."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Direct government payments match the national ERS observation for 2025, shown in thousand dollars with no decimal places.",
+   "fails_when": "Direct government payments are missing or differ from the rounded Amount for State US, Year 2025, and artificialKey GPAUSGPTLVAP in fact_farm_income_annual."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Gross revenue is the one-time sum of agricultural production value and direct government payments, kept in thousand-dollar units.",
+   "fails_when": "Production value, direct government payments, or gross revenue is missing or nonnumeric, or gross revenue does not equal the sum of the two submitted inputs at zero decimal places."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Net-income margin is net farm income divided by gross revenue and is reported as a ratio to six decimal places.",
+   "fails_when": "Net farm income, gross revenue, or the margin is missing or nonnumeric, gross revenue is zero, or the margin differs by more than 0.000001 from net farm income divided by gross revenue and rounded to six decimal places; a percentage-scale number fails this comparison."
+  }
+ ]
+}

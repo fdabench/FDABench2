@@ -1,0 +1,202 @@
+{
+ "card_id": "nyc_urban_mobility__hvfhvs_airport_fee_direction",
+ "space": "nyc_urban_mobility",
+ "key_cols": [
+  "report_year_month",
+  "hvfhs_license_num"
+ ],
+ "metric": {
+  "name": "HVFHS modeled airport-fee exposure",
+  "description": "Modeled dollar exposure of each high-volume for-hire vehicle (HVFHS) licensee to the TLC airport fee in a reporting month: USD 2.50 for every trip that picked up OR dropped off at LaGuardia, Newark or JFK. Computation: read every parquet file matching output/datasets/trip_event/raw/fhvhv/*.parquet (one row = one trip record with report_year_month, hvfhs_license_num, pulocationid, dolocationid); keep only rows with report_year_month IN ('2025-01','2025-02','2025-03'); normalize hvfhs_license_num by trimming whitespace and upper-casing; cast pulocationid and dolocationid to 64-bit integers (strict cast - a non-numeric value would fail the run). Build the airport set as the DISTINCT LocationID values (cast to 64-bit integers) of dim_taxi_zone rows whose Zone equals 'LaGuardia Airport', 'Newark Airport' or 'JFK Airport'; the trip table is never joined to the dimension - the set is used only for membership tests. A trip qualifies if its integer pickup ID OR its integer dropoff ID is in the airport set (one charge per trip; a trip with both endpoints at airports still counts once; a NULL endpoint never matches, but the other endpoint alone can qualify the trip). For each (report_year_month, normalized hvfhs_license_num) count the qualifying raw trip rows with COUNT(*) - duplicate trip rows are not deduplicated - and multiply the count by the DECIMAL(10,2) constant 2.50, casting the product to DOUBLE as the output column value. Only month x licensee combinations with at least one qualifying trip appear (no zero rows); output is sorted by report_year_month then hvfhs_license_num.",
+  "unit": "USD (US dollars; output value is a DOUBLE, e.g. 10 qualifying trips -> 25.0)",
+  "grain": [
+   {
+    "column": "report_year_month",
+    "meaning": "Reporting month taken verbatim from the raw trip file's report_year_month column (string 'YYYY-MM'), restricted to the literal values 2025-01, 2025-02, 2025-03. It is the TLC reporting period of the record, not a month derived from the trip's pickup or dropoff timestamps."
+   },
+   {
+    "column": "hvfhs_license_num",
+    "meaning": "TLC HVFHS license number as recorded on each trip, normalized with trim() then upper() so values like 'HV0002' and ' hv0002 ' collapse into one licensee; a NULL license number, if it occurred, would form its own group."
+   }
+  ],
+  "tables": [
+   "output/datasets/trip_event/raw/fhvhv/*.parquet",
+   "dim_taxi_zone"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Filing scope is exactly the three reporting months '2025-01', '2025-02' and '2025-03' (Q1 2025). The filter report_year_month IN ('2025-01','2025-02','2025-03') is applied to the raw trip rows before any counting; trips reported in any other month are excluded entirely, even if their travel dates fall inside Q1 2025.",
+   "misreading": "An analyst would plausibly run the metric over every month present in the raw files (or year-to-date), reporting airport-fee exposure figures that include months outside the Q1 2025 filing.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The period key is the report_year_month column as stored in the raw fhvhv parquet files (string 'YYYY-MM'); the same column drives both the scope filter and the output month. The month is never recomputed from pickup or dropoff timestamps.",
+   "misreading": "An analyst would plausibly derive the month from the trip's pickup or dropoff datetime, which reassigns records whose reporting period differs from when the trip actually ran (e.g., a trip on the last day of a month that is reported in the next period) and produces month totals that disagree with the certified filing.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Airports are identified through the taxi-zone dimension by zone name: dim_taxi_zone rows whose Zone is exactly 'LaGuardia Airport', 'Newark Airport' or 'JFK Airport' (case-sensitive equality on the Zone column, not service_zone and not borough). Their LocationID values form the airport set at run time; no location IDs are hard-coded in the metric.",
+   "misreading": "An analyst would plausibly hard-code the well-known TLC location IDs (1 = Newark, 132 = JFK, 138 = LaGuardia) or match any zone name containing 'Airport'; the hard-coded IDs silently break if the zone dimension is ever remapped, and a name-pattern match would wrongly pull in non-airport zones.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t10",
+    "t11"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The airport set is deduplicated to one entry per LocationID (SELECT DISTINCT). A trip qualifies by membership in this set; the trip rows are never joined to dim_taxi_zone, so duplicate dimension rows for the same LocationID cannot multiply trip counts.",
+   "misreading": "An analyst would plausibly join dim_taxi_zone to the trip table on LocationID to flag airport trips; if the dimension carries the same LocationID on more than one row (repeated loads, borough or service-zone variants), every airport trip would be counted once per matching dimension row and the exposure would be inflated.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The fee is direction-agnostic and charged once per trip: a trip qualifies if pu_location_id OR do_location_id is in the airport set, and a trip with both endpoints at airports (e.g., JFK to LaGuardia) is still counted once, not twice. NULL handling: a NULL or non-matching endpoint never qualifies by itself, but the other endpoint alone can qualify the trip; trips where neither endpoint is in the set - including trips with both endpoints NULL - are excluded.",
+   "misreading": "An analyst would plausibly count airport pickups and airport dropoffs as two separate events and add them together, charging airport-to-airport trips twice (USD 5.00 instead of 2.50), or would apply the fee only to airport pickups and miss the dropoff half of the exposure.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t08",
+    "t09",
+    "t10",
+    "t11"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "Zone IN ('LaGuardia Airport', 'Newark Airport', 'JFK Airport')",
+   "ops": [
+    "drop_conjunct",
+    "drop_in_item"
+   ],
+   "mids": [
+    "m02",
+    "m07",
+    "m08",
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t10",
+    "t11"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "s.pu_location_id IN (SELECT location_id FROM airport_zones) OR s.do_location_id ",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t08",
+    "t09",
+    "t10",
+    "t11"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "report_year_month IN ('2025-01', '2025-02', '2025-03')",
+   "ops": [
+    "drop_in_item"
+   ],
+   "mids": [
+    "m04",
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "output/datasets/trip_event/raw/fhvhv/*.parquet.report_year_month",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 12,
+  "tests_run": 12
+ }
+}

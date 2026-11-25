@@ -1,0 +1,80 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-02_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The private headline is calculated from the numeric institution outcomes in the combined private-control population, using the published median statistic.",
+   "fails_when": "fails when the report averages the two private control groups or substitutes an average for the institution-level median."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The usable and unavailable institution counts form a complete partition of the selected private population.",
+   "fails_when": "fails when unavailable earnings are counted as usable, converted to zero, or omitted from the reconciliation."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Both central observations come from the same ordered numeric private-population series used for the headline.",
+   "fails_when": "fails when either middle value is copied from the all-institution series or inferred from subgroup summaries."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis checks the College Scorecard dictionary entry for the ten-year earnings measure before choosing the aggregation.",
+   "fails_when": "fails when the statistic is selected from a generic default without checking the published measure definition."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The query applies the private control filter before parsing earnings and orders numeric outcomes with unit identifiers as the tie-breaker.",
+   "fails_when": "fails when public rows enter the population or unavailable values participate in ordering."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation distinguishes a median across institutions from an arithmetic mean of institution earnings and labels the displayed headline in dollars.",
+   "fails_when": "fails when the two statistics are treated as interchangeable or the dollar presentation is left ambiguous."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The result is a fresh private-slice computation whose central observations are not asserted to equal the all-institution briefing result.",
+   "fails_when": "fails when the source population answer is reused without recomputing the private slice."
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "task_id": "us_mortgage.18",
+ "title": "Audit community match coverage",
+ "type": "audit",
+ "persona_context": "You are a fair-lending data auditor validating the application coverage denominator used in a New York review.",
+ "question": "The data-governance team is deciding whether a community-match extract can support the current HMDA review. Prepare a neutral reconciliation of match quality and coverage, then state the business disposition for the review team.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "verdict": {
+     "type": "string",
+     "desc": "Business disposition of the reviewed match extract.",
+     "unit": "label",
+     "rounding": "none",
+     "allowed_values": [
+      "approved",
+      "needs rework"
+     ]
+    },
+    "unmatched_applications": {
+     "type": "number",
+     "desc": "Application records without a community match.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "row_reconciliation_adjustment": {
+     "type": "number",
+     "desc": "Row adjustment identified by the match reconciliation.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "source_match_rows": {
+     "type": "number",
+     "desc": "Rows in the initial match result.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "reconciled_match_rows": {
+     "type": "number",
+     "desc": "Matched application rows in the reconciled result.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 18,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

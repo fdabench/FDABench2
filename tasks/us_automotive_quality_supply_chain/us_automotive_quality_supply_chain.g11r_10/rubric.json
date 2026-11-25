@@ -1,0 +1,109 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11r_10",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "text": "Both jurisdictional campaign counts describe the BMW matching portfolio accurately.",
+   "fails_when": "Either campaign count is missing or counts bridge rows as campaigns.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "text": "The US exposure total agrees with the native US campaign records.",
+   "fails_when": "The US total repeats an exposure for each bridge row.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "text": "The Canadian exposure total agrees with the native Canadian campaign records.",
+   "fails_when": "The Canadian total substitutes US exposure or includes duplicate campaign values.",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "text": "The signed exposure gap subtracts the US total from the Canadian total.",
+   "fails_when": "The gap reverses the subtraction or uses a substituted jurisdictional total.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "text": "The reconciliation traces each portfolio campaign to its own jurisdictional record and consolidates repeated campaign rows.",
+   "fails_when": "Either source is bypassed or repeated campaign rows inflate a total.",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "text": "The reserve recommendation recognizes that a candidate match does not establish a reconciled common exposure.",
+   "fails_when": "The note treats proposed matches as confirmed identities or supports combining the estimates without reconciliation.",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "text": "The supporting note uses observed match evidence to explain unresolved cross-border identity.",
+   "fails_when": "The explanation omits the observed match evidence or claims that the file certifies a common defect.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "text": "The exposure comparison is described as portfolio campaign exposure rather than a census of unique affected vehicles.",
+   "fails_when": "The note implies that summing campaign exposure establishes the number of unique vehicles affected.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  }
+ ]
+}

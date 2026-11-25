@@ -1,0 +1,92 @@
+{
+ "task_id": "us_respiratory_surveillance.25",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Chart retention uses the cdc_covid_vax_jurisdiction and COVID product pair, excluding the cdc_fluvaxview FLU contribution from the merged feed.",
+   "fails_when": "Every row in fact_vaccination_coverage_weekly_2 is accepted as a COVID jurisdiction observation."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The retained-row total preserves the COVID product's stored multiplicity before diagnosing business-key collisions, rather than silently replacing records with distinct keys.",
+   "fails_when": "Deduplicating the proposed business keys reduces the extract before the retained-row count is reported."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Duplicate-key excess is measured within the selected COVID product, leaving FluVaxView collisions out of the COVID join-risk estimate.",
+   "fails_when": "Duplicate excess across both vaccination products is reported as the COVID-only diagnostic."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The proposed self-join is evaluated at the full state/week/age/pathogen/dose/demographic/season/source key, where a group of multiplicity n produces n squared joined rows.",
+   "fails_when": "Join amplification is estimated as one output per distinct key or as merely the input's duplicate excess."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The self-join diagnostic reports additional output beyond the retained COVID input, rather than mistaking the entire joined relation for the excess.",
+   "fails_when": "Total self-join rows are returned as self_join_excess or as the pre-join retained-row count."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Standalone reconciliation compares full-row multisets after normalizing the MMWR year type, preserving repeated identical rows and counting unmatched copies on both sides.",
+   "fails_when": "Equal total row counts or a set comparison is accepted as proof of matching extracts, allowing mismatched duplicate copies to go undetected."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The release assessment treats matching standalone content and uniqueness of the proposed join key as separate findings, so successful reconciliation does not authorize an amplifying join.",
+   "fails_when": "Matching the standalone COVID extract is used to declare the nonunique business-key join safe."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The editor's note identifies source/pathogen scope and business-key multiplicity as the reasons for excess extract rows without interpreting them as extra vaccinated people.",
+   "fails_when": "The discrepancy is presented as a population coverage increase or the exclusion of FLU records is described as deletion of COVID observations."
+  }
+ ]
+}

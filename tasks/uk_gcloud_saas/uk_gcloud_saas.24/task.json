@@ -1,0 +1,86 @@
+{
+ "task_id": "uk_gcloud_saas.24",
+ "title": "Audit SME supplier concentration",
+ "type": "analyze",
+ "persona_context": "You support the commercial analytics lead with a framework-year supplier concentration review.",
+ "question": "The commercial lead needs an independent G-Cloud 6 supplier concentration audit for calendar 2017. Reconcile the SME portfolio by supplier, compare its monetary and line views with the complete slice, identify the leading suppliers, and quantify the non-SME remainder for the scorecard note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "supplier_count": {
+     "type": "number",
+     "desc": "Distinct suppliers in the framework-year slice."
+    },
+    "sme_supplier_count": {
+     "type": "number",
+     "desc": "Suppliers with positive award-time SME sales."
+    },
+    "all_sales_gbp": {
+     "type": "number",
+     "desc": "Total evidenced sales in GBP across the slice."
+    },
+    "sme_sales_gbp": {
+     "type": "number",
+     "desc": "Award-time SME evidenced sales in GBP."
+    },
+    "sme_value_share_pct": {
+     "type": "number",
+     "desc": "Award-time SME sales as a percentage of all sales."
+    },
+    "sme_line_share_pct": {
+     "type": "number",
+     "desc": "Award-time SME lines as a percentage of all sales lines."
+    },
+    "top_sme_suppliers": {
+     "type": "list",
+     "desc": "Five leading SME suppliers with supplier, SME value, line count, and share of SME value. Each item carries the keys share_pct, sme_line_count, sme_value_gbp, supplier.",
+     "item_fields": {
+      "share_pct": {
+       "type": "number",
+       "desc": "Share percent of the item."
+      },
+      "sme_line_count": {
+       "type": "number",
+       "desc": "Sme line count of the item."
+      },
+      "sme_value_gbp": {
+       "type": "number",
+       "desc": "Sme value gbp of the item."
+      },
+      "supplier": {
+       "type": "string",
+       "desc": "Supplier of the item."
+      }
+     }
+    },
+    "top5_sme_concentration_pct": {
+     "type": "number",
+     "desc": "Share of SME value represented by the five leading suppliers."
+    },
+    "non_sme_sales_gbp": {
+     "type": "number",
+     "desc": "Evidenced sales outside the award-time SME classifications in GBP."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 28,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

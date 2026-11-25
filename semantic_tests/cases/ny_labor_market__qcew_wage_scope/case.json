@@ -1,0 +1,22 @@
+{
+ "case_id": "ny_labor_market__qcew_wage_scope",
+ "space": "ny_labor_market",
+ "def_id": "ny_labor_market.doc.qcew_wage_scope",
+ "rule": "QCEW wages must be measured as total compensation paid in the quarter (total_qtrly_wages), not the UI-taxable portion (taxable_qtrly_wages).",
+ "quote": "Wages are the total compensation paid, including bonuses, stock options, severance pay, profit",
+ "doc_path": "output/documents/methodology/bls_handbook/hom_cew.pdf",
+ "db": "${DATA_ROOT}/ny_labor_market/output/duckdb/ny_labor_market.duckdb",
+ "tables": [
+  "fact_qcew_quarterly_ny"
+ ],
+ "key_cols": [
+  "area_fips",
+  "year",
+  "qtr"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The QCEW table carries both total and UI-taxable wage columns; an analyst can easily pick the taxable column as 'wages', understating compensation by about 74% in Q1. The handbook sets total compensation as the wage concept."
+ },
+ "definition": "QCEW wages are total compensation paid during the calendar quarter, not merely the portion subject to UI tax."
+}

@@ -1,0 +1,42 @@
+{
+ "task_id": "us_aviation_ops.g11r_02",
+ "title": "Operations slice quality review",
+ "type": "audit",
+ "persona_context": "You are an aviation operations analyst preparing a release decision.",
+ "question": "Prepare a concise quality memo for the operations planning lead on the 2024 annual T-100 traffic records whose origin airport codes run from M up to but not including Z. Quantify the reviewed population, identify the carrier identity issue you find, and recommend how the results should be published.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "segment_rows": {
+     "type": "number",
+     "desc": "Rows in the selected T-100 slice.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "unattributed_segment_rows": {
+     "type": "number",
+     "desc": "Rows without carrier attribution.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "verdict": {
+     "type": "string",
+     "desc": "Business decision on whether carrier-level totals can be used for publication.",
+     "critical": true
+    },
+    "reason_code": {
+     "type": "string",
+     "desc": "Plain-language business reason for the carrier-publication decision.",
+     "critical": true
+    }
+   }
+  }
+ }
+}

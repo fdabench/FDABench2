@@ -1,0 +1,6 @@
+{
+ "description": "A partial California 2026 release arrives with only the Operating expenses line, value of production and Government payments (interest and capital consumption not yet published); cloned from CA 2023 rows. The documented ratio cannot be computed for CA 2026 and excludes it; the naive Operating-expenses ratio absorbs it.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2026 AS Year) FROM fact_farm_income_annual WHERE State='CA' AND Year=2023 AND artificialKey IN ('EXACAPEOEEXP','FIACAVPAS--P','GPACAGPTLVAP')"
+ ]
+}

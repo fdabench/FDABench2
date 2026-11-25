@@ -1,0 +1,85 @@
+{
+ "task_id": "eu_electricity_market.g11s_eu_it_rev_01_k",
+ "items": [
+  {
+   "id": "discharge_mwh",
+   "type": "result",
+   "critical": true,
+   "text": "The released energy reconciles to the storage facilities in the requested exhibit.",
+   "evidence": [
+    "Submitted answer and logical hourly storage observations."
+   ],
+   "fails_when": "The reported quantity is missing or differs from the requested calculation beyond tolerance."
+  },
+  {
+   "id": "charging_mwh",
+   "type": "result",
+   "critical": true,
+   "text": "Charging energy reconciles with its recorded sign to the requested exhibit.",
+   "evidence": [
+    "Submitted answer and logical hourly storage observations."
+   ],
+   "fails_when": "The reported quantity is missing or differs from the requested calculation beyond tolerance."
+  },
+  {
+   "id": "net_mwh",
+   "type": "result",
+   "critical": false,
+   "text": "The net contribution reconciles released energy with signed charging energy.",
+   "evidence": [
+    "Submitted answer and logical hourly storage observations."
+   ],
+   "fails_when": "The reported quantity is missing or differs from the requested calculation beyond tolerance."
+  },
+  {
+   "id": "peak_discharge_mw",
+   "type": "result",
+   "critical": false,
+   "text": "The peak is the highest simultaneous combined discharge over the requested hours.",
+   "evidence": [
+    "Submitted answer and logical hourly storage observations."
+   ],
+   "fails_when": "The reported quantity is missing or differs from the requested calculation beyond tolerance."
+  },
+  {
+   "id": "catalog",
+   "type": "foundation",
+   "critical": false,
+   "text": "The reporting coverage follows the catalog appropriate to the requested exhibit.",
+   "evidence": [
+    "dim_production_type.first_seen_year and the request context."
+   ],
+   "fails_when": "The other reporting catalog is substituted, or coverage is unsupported."
+  },
+  {
+   "id": "logical_hours",
+   "type": "process",
+   "critical": false,
+   "text": "Each logical country, category and hour contributes once to the calculation.",
+   "evidence": [
+    "energycharts_it observation keys and the aggregation trace."
+   ],
+   "fails_when": "Repeated warehouse copies inflate the energy or discharge peak."
+  },
+  {
+   "id": "interval",
+   "type": "process",
+   "critical": false,
+   "text": "The calculation covers the complete requested calendar interval.",
+   "evidence": [
+    "Request date and hourly timestamps."
+   ],
+   "fails_when": "The interval is shifted or incomplete, or missing readings are silently treated as zero."
+  },
+  {
+   "id": "units",
+   "type": "foundation",
+   "critical": false,
+   "text": "Energy and power retain distinct units, with the observation duration accounted for.",
+   "evidence": [
+    "Hourly spacing and the submitted units."
+   ],
+   "fails_when": "MW is presented as energy without accounting for duration, or units are confused."
+  }
+ ]
+}

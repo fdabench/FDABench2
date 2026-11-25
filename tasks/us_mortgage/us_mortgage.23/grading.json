@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "field": "leading_cases",
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 2362,
+   "atol": 0
+  },
+  {
+   "field": "leading_company",
+   "check": "field_equals",
+   "critical": true,
+   "expected": "WELLS FARGO & COMPANY"
+  },
+  {
+   "field": "leading_share_pct",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 12.496693,
+   "atol": 1e-06
+  },
+  {
+   "field": "case_reconciliation_adjustment",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 1190,
+   "atol": 0
+  },
+  {
+   "field": "total_cases",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 18901,
+   "atol": 0
+  },
+  {
+   "field": "intake_reconciliation_exceptions",
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 1264,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.23.leading_cases",
+   "ku_id": "us_mortgage.complaint_key_quality",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "leading_cases",
+    "value": 2536,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.trap.23.total_cases",
+   "ku_id": "us_mortgage.complaint_key_quality",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "total_cases",
+    "value": 21355,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "leading_cases": 2362,
+   "leading_company": "WELLS FARGO & COMPANY",
+   "leading_share_pct": 12.496693,
+   "case_reconciliation_adjustment": 1190,
+   "total_cases": 18901,
+   "intake_reconciliation_exceptions": 1264
+  },
+  "fingerprints": {
+   "leading_cases": {
+    "context": "Leading company case concentration",
+    "correct": 2362,
+    "naive": 2536,
+    "tol": 0
+   },
+   "total_cases": {
+    "context": "Feed records counted as cases",
+    "correct": 18901,
+    "naive": 21355,
+    "tol": 0
+   }
+  },
+  "cross_check": "agree: independent aggregate reconciliation",
+  "program": "reference/gold.py"
+ }
+}

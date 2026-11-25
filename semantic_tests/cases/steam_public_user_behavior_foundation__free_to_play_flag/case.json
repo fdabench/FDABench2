@@ -1,0 +1,21 @@
+{
+ "case_id": "steam_public_user_behavior_foundation__free_to_play_flag",
+ "space": "steam_public_user_behavior_foundation",
+ "def_id": "steam_public_user_behavior_foundation.doc.free_to_play_flag",
+ "rule": "A title counts as Free To Play only when the catalog's is_free flag is true; a missing price_final does not make a title free.",
+ "quote": "Free To Play",
+ "doc_path": "output/documents/steam_store_html/store_app_730.html",
+ "doc_url": "https://store.steampowered.com/app/730/?l=english&cc=US",
+ "db": "${DATA_ROOT}/steam_public_user_behavior_foundation/output/duckdb/steam_public_user_behavior_foundation.duckdb",
+ "tables": [
+  "dim_game"
+ ],
+ "key_cols": [
+  "release_year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "Free-to-play classification drives catalog and pricing analyses; dim_game has paid titles with unavailable prices (GTA V Legacy, Call of Duty), so an analyst who infers 'free' from a null price overcounts free titles."
+ },
+ "definition": "Classify a title as Free To Play from the catalog's is_free flag, not merely from a missing price value."
+}

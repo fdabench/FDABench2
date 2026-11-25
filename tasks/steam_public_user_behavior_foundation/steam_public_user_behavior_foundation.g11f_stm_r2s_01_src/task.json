@@ -1,0 +1,49 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_01_src",
+ "title": "Reconcile Team Fortress 2 playtime",
+ "type": "analyze",
+ "question": "QA is reconciling Team Fortress 2 playtime in the captured review payloads with the reviewer dimension before a dashboard release. How many reviewers disagree and how many agree? For lifetime playtime, quantify the net difference in minutes, taking the payload minus the dimension, and the largest absolute difference.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "mismatched_reviewers": {
+     "type": "number",
+     "desc": "Reviewers whose lifetime playtime differs between the two records.",
+     "unit": "reviewers",
+     "rounding": "integer",
+     "critical": true,
+     "tolerance": 0.005
+    },
+    "net_minutes_difference": {
+     "type": "number",
+     "desc": "Net lifetime playtime difference, payload minus dimension.",
+     "unit": "minutes",
+     "rounding": "4 decimals",
+     "critical": true,
+     "tolerance": 0.005
+    },
+    "largest_absolute_difference": {
+     "type": "number",
+     "desc": "Largest absolute lifetime playtime difference for a reviewer.",
+     "unit": "minutes",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "matching_reviewers": {
+     "type": "number",
+     "desc": "Reviewers whose lifetime playtime agrees between the two records.",
+     "unit": "reviewers",
+     "rounding": "integer",
+     "critical": false,
+     "tolerance": 0.005
+    }
+   }
+  }
+ }
+}

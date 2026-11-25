@@ -1,0 +1,6 @@
+{
+ "description": "ERS adds a 2025 Iowa state estimate: the three Iowa component rows are cloned from 2024 to Year 2025 (2025 deflator), with direct government payments set to Iowa's 2022 level (1022902), as an ad hoc payment year would produce.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year, '98.130' AS ChainType_GDP_Deflator, CASE WHEN VariableDescriptionPart1 = 'Government payments' THEN 1022902.0 ELSE Amount END AS Amount) FROM fact_farm_income_annual WHERE State = 'IA' AND Year = 2024 AND ((VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income') OR (VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector') OR (VariableDescriptionPart1 = 'Government payments' AND VariableDescriptionPart2 = 'Total'))"
+ ]
+}

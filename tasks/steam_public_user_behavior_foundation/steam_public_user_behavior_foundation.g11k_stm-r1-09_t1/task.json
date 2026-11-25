@@ -1,0 +1,43 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11k_stm-r1-09_t1",
+ "title": "Check free to play score coverage",
+ "type": "analyze",
+ "persona_context": "You are a catalog quality analyst preparing a free to play score coverage update for product planning.",
+ "question": "Product planning is reviewing the free to play segment for a catalog update. Please report how many of those titles have a critic score, the share of the segment that represents, the average available score, and how many scored titles fall below 80.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "free_scored_title_count": {
+     "type": "number",
+     "desc": "Free to play titles with an available critic score.",
+     "unit": "titles",
+     "rounding": "integer",
+     "critical": true
+    },
+    "free_score_coverage_pct": {
+     "type": "number",
+     "desc": "Percent of free to play titles with an available critic score.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    },
+    "free_average_available_score": {
+     "type": "number",
+     "desc": "Average critic score among scored free to play titles.",
+     "unit": "points",
+     "rounding": "2 decimals"
+    },
+    "free_below_80_count": {
+     "type": "number",
+     "desc": "Free to play titles with a critic score below 80.",
+     "unit": "titles",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

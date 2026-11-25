@@ -1,0 +1,52 @@
+{
+ "task_id": "ofac_sanctions.g11f_ofc_r2s_02_src",
+ "title": "Audit the editorial placement of licensing coverage",
+ "type": "query",
+ "persona_context": "You support sanctions research and operational planning.",
+ "question": "The editorial team is auditing where general-license coverage appeared in 2021. Among announcements whose headlines mention general licenses, report the distribution of their publication badges. Which publication badge appeared most often, how many announcements carried it, and what share did it account for? How many different badges were represented overall?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "leading_badge": {
+     "type": "string",
+     "desc": "Publication badge most often attached to the requested coverage.",
+     "allowed_values": [
+      "General Licenses",
+      "Sanctions List Updates",
+      "Regulations and Guidance",
+      "Miscellaneous",
+      "Enforcement Actions"
+     ],
+     "critical": true
+    },
+    "leading_badge_posts": {
+     "type": "number",
+     "desc": "Announcements carrying the most frequent badge.",
+     "unit": "announcements",
+     "tolerance": 0,
+     "rounding": "integer",
+     "critical": true
+    },
+    "leading_badge_share_pct": {
+     "type": "number",
+     "desc": "Share of the requested coverage carrying the most frequent badge.",
+     "unit": "percent",
+     "tolerance": 1e-06,
+     "rounding": "six decimal places"
+    },
+    "badge_groups": {
+     "type": "number",
+     "desc": "Different publication badges represented in the coverage.",
+     "unit": "badges",
+     "tolerance": 0,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

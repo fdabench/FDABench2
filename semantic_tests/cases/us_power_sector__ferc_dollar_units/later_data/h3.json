@@ -1,0 +1,6 @@
+{
+ "description": "Late 2022 filings: utilities 296 and 396, which filed 2021 but are missing from 2022, submit their 2022 operating revenue lines for all departments (cloned from their 2021 rows, new record_ids).",
+ "sql": [
+  "INSERT INTO fact_ferc1_income_statement SELECT * REPLACE (record_id || '_late2022' AS record_id, 2022 AS report_year, 2022 AS year) FROM fact_ferc1_income_statement WHERE report_year = 2021 AND income_type = 'operating_revenues' AND utility_id_ferc1 IN (296, 396)"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "Four new California private nonprofit institutions are added (cloned rows with new unitids), plus two Marshall Islands rows whose earnings are 'NA'; tests ordinary state growth and suppressed-earnings handling.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('7' || unitid AS unitid) FROM fact_scorecard_institution WHERE state = 'CA' AND control = '2' AND try_cast(earnings_md_10yr AS DOUBLE) IS NOT NULL ORDER BY unitid LIMIT 4",
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('7' || unitid AS unitid) FROM fact_scorecard_institution WHERE state = 'MH' ORDER BY unitid LIMIT 2"
+ ]
+}

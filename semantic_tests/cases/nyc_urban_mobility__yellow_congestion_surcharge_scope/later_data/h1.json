@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving March 2025 Manhattan trips that paid both the NYS surcharge (2.50) and the MTA CBD fee (0.75); re-submitted duplicates of existing records.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-03' AND congestion_surcharge = 2.5 AND cbd_congestion_fee = 0.75 LIMIT 30"
+ ]
+}

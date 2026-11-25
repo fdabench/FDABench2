@@ -1,0 +1,78 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11w_02",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The completed_production_bushels entry equals the 2024 national soybean PRODUCTION observation in BU for the YEAR reference period.",
+   "fails_when": "The bushel total is absent or differs from that observation, including a sum that includes forecasts.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "snapshot_count counts all reference-period rows for the same national soybean series, including its annual record.",
+   "fails_when": "The count omits the annual record, counts only forecasts, or includes another production series.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The analyst report associates the soybean bushel total with report_year 2024 and commodity SOYBEANS.",
+   "fails_when": "Either identifier is absent or describes another crop or year.",
+   "id": "r3"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The production lookup restricts geography to NATIONAL / US TOTAL and the domain to TOTAL / NOT SPECIFIED.",
+   "fails_when": "Commands or an explicit calculation use state rows, domain strata, or an unspecified broader geography; no slice evidence is available.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The completed soybean total comes from the YEAR row without adding AUG, SEP, OCT, or NOV forecast values.",
+   "fails_when": "The trace sums reporting snapshots, substitutes a forecast, or provides no evidence of annual-row selection.",
+   "id": "r5"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Snapshot counting keeps the same crop, year, geography, statistic, unit, and domain filters as the completed soybean lookup.",
+   "fails_when": "The count is taken from a different slice or the counting query is unavailable.",
+   "id": "r6"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The soybean production amount is presented as a volume in bushels; any accompanying comparison describes snapshots as reporting updates for that crop year.",
+   "fails_when": "The analyst report labels production as acreage, treats snapshots as additive harvests, or calls February a separate harvest period.",
+   "id": "r7"
+  }
+ ]
+}

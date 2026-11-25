@@ -1,0 +1,51 @@
+{
+ "task_id": "ofac_sanctions.g11f_ofc_r2s_02_t2",
+ "title": "Find the peak quarter for licensing coverage",
+ "type": "query",
+ "persona_context": "You support sanctions research and operational planning.",
+ "question": "The archive manager is comparing quarterly demand for general-license news coverage in 2016. Which quarter was busiest, how many announcements did it contain, and how many appeared in the quietest quarter? Give the difference between those quarterly volumes as well.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "busiest_quarter": {
+     "type": "string",
+     "desc": "Calendar quarter with the most relevant announcements.",
+     "allowed_values": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ]
+    },
+    "peak_bulletins": {
+     "type": "number",
+     "desc": "Announcements in the busiest quarter.",
+     "unit": "announcements",
+     "tolerance": 0,
+     "rounding": "integer",
+     "critical": true
+    },
+    "quietest_bulletins": {
+     "type": "number",
+     "desc": "Announcements in the quietest quarter.",
+     "unit": "announcements",
+     "tolerance": 0,
+     "rounding": "integer"
+    },
+    "seasonal_spread": {
+     "type": "number",
+     "desc": "Difference between the busiest and quietest quarterly volumes.",
+     "unit": "announcements",
+     "tolerance": 0,
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

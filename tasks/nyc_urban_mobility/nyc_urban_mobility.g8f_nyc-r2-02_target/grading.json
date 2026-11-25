@@ -1,0 +1,208 @@
+{
+ "det": [
+  {
+   "field": "mapping_rows",
+   "check": "numeric_tolerance",
+   "expected": 428,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "station_ids",
+   "check": "numeric_tolerance",
+   "expected": 428,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "matched_station_ids",
+   "check": "numeric_tolerance",
+   "expected": 382,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "unmatched_station_ids",
+   "check": "numeric_tolerance",
+   "expected": 46,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "borough_summary",
+   "check": "list_exact",
+   "expected": [
+    {
+     "borough": "Bronx",
+     "mapping_count": 65,
+     "station_count": 65,
+     "missing_catalogue_count": 0,
+     "distance_total": 24.14,
+     "distance_mean": 0.3713
+    },
+    {
+     "borough": "Brooklyn",
+     "mapping_count": 137,
+     "station_count": 137,
+     "missing_catalogue_count": 0,
+     "distance_total": 61.01,
+     "distance_mean": 0.4453
+    },
+    {
+     "borough": "Manhattan",
+     "mapping_count": 110,
+     "station_count": 110,
+     "missing_catalogue_count": 0,
+     "distance_total": 29.52,
+     "distance_mean": 0.2683
+    },
+    {
+     "borough": "Queens",
+     "mapping_count": 68,
+     "station_count": 68,
+     "missing_catalogue_count": 0,
+     "distance_total": 34.08,
+     "distance_mean": 0.5012
+    },
+    {
+     "borough": "Staten Island",
+     "mapping_count": 2,
+     "station_count": 2,
+     "missing_catalogue_count": 0,
+     "distance_total": 2.54,
+     "distance_mean": 1.272
+    },
+    {
+     "borough": "UNMAPPED",
+     "mapping_count": 46,
+     "station_count": 46,
+     "missing_catalogue_count": 46,
+     "distance_total": 17.93,
+     "distance_mean": 0.3898
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "bridge_distance_total",
+   "check": "numeric_tolerance",
+   "expected": 169.22,
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "bridge_distance_mean",
+   "check": "numeric_tolerance",
+   "expected": 0.3954,
+   "atol": 0.0001,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "coverage_reconciliation_rows",
+   "check": "numeric_tolerance",
+   "expected": 428,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r2-02_target.naive_catalogue_inner_join",
+   "ku_id": "nyc_urban_mobility.nyc-r2-02",
+   "kind": "naive",
+   "tag": "inner_join_discards_residual",
+   "description": "Dropping crosswalk identifiers absent from the station catalogue understates mappings.",
+   "detect": {
+    "field": "unmatched_station_ids",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r2-02_target.naive_distance_omission",
+   "ku_id": "nyc_urban_mobility.nyc-r2-02",
+   "kind": "naive",
+   "tag": "coverage_residual_omitted",
+   "description": "Leaving out the distance evidence prevents the crosswalk handoff from being audited.",
+   "detect": {
+    "field": "bridge_distance_total",
+    "value": 0.0,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "borough_summary": [
+    {
+     "borough": "Bronx",
+     "distance_mean": 0.3713,
+     "distance_total": 24.14,
+     "mapping_count": 65,
+     "missing_catalogue_count": 0,
+     "station_count": 65
+    },
+    {
+     "borough": "Brooklyn",
+     "distance_mean": 0.4453,
+     "distance_total": 61.01,
+     "mapping_count": 137,
+     "missing_catalogue_count": 0,
+     "station_count": 137
+    },
+    {
+     "borough": "Manhattan",
+     "distance_mean": 0.2683,
+     "distance_total": 29.52,
+     "mapping_count": 110,
+     "missing_catalogue_count": 0,
+     "station_count": 110
+    },
+    {
+     "borough": "Queens",
+     "distance_mean": 0.5012,
+     "distance_total": 34.08,
+     "mapping_count": 68,
+     "missing_catalogue_count": 0,
+     "station_count": 68
+    },
+    {
+     "borough": "Staten Island",
+     "distance_mean": 1.272,
+     "distance_total": 2.54,
+     "mapping_count": 2,
+     "missing_catalogue_count": 0,
+     "station_count": 2
+    },
+    {
+     "borough": "UNMAPPED",
+     "distance_mean": 0.3898,
+     "distance_total": 17.93,
+     "mapping_count": 46,
+     "missing_catalogue_count": 46,
+     "station_count": 46
+    }
+   ],
+   "bridge_distance_mean": 0.3954,
+   "bridge_distance_total": 169.22,
+   "coverage_reconciliation_rows": 428,
+   "mapping_rows": 428,
+   "matched_station_ids": 382,
+   "station_ids": 428,
+   "unmatched_station_ids": 46
+  },
+  "cross_check": "agree:crosswalk aggregation and independent residual reconciliation",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "task_id": "us_retail_banking_supervision.03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported offering count treats each nonblank token in State (Multiple) as a separate card-state availability.",
+   "fails_when": "Fails when a semicolon-delimited response is counted once at the product-row grain."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The geographic census keeps the card-survey rows whose State (Multiple) value is absent visible as a separate residual population.",
+   "fails_when": "Fails when missing multiple-state values are silently removed before the census is reconciled."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analysis queries fact_cc_terms_survey and tokenizes the State (Multiple) text after trimming each token.",
+   "fails_when": "Fails when it substitutes the single-state column or groups on the unsplit response string."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The ranking is produced from token-level state counts with a deterministic alphabetical tie rule.",
+   "fails_when": "Fails when the ranking is derived from product rows or an unstable tie order."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report reconciles the fact_cc_terms_survey source-row population with the tokenized State (Multiple) offering population before ranking states.",
+   "fails_when": "Fails when the source rows and tokenized State (Multiple) rows are never compared."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report connects the source-row census to the expanded availability census so reviewers can see the change in grain.",
+   "fails_when": "Fails when only the expanded total is supplied with no source-population reconciliation."
+  }
+ ]
+}

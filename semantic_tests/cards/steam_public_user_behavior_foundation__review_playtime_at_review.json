@@ -1,0 +1,181 @@
+{
+ "card_id": "steam_public_user_behavior_foundation__review_playtime_at_review",
+ "space": "steam_public_user_behavior_foundation",
+ "key_cols": [
+  "steam_appid"
+ ],
+ "metric": {
+  "name": "avg_reviewer_playtime_at_review_min",
+  "description": "Average total playtime, in minutes, that review authors had accumulated at the moment they wrote their review (author.playtime_at_review), emitted in the output column value. The metric reads only dim_review_author_public (one row per review author, no joins). Each eligible author row contributes exactly one playtime value, attributed to the game in source_appid_first_seen - the app on which that author was first seen reviewing. The value for a game is the mean playtime-at-review of that game's authors; the extra row with steam_appid = 'ALL' is the mean over all eligible authors regardless of game. It measures how experienced reviewers typically were when they wrote the review, not their lifetime playtime today.",
+  "unit": "minutes of playtime (Steam playtime fields are minutes; no unit conversion is applied)",
+  "grain": [
+   {
+    "column": "steam_appid",
+    "meaning": "Per-game rows: the value of dim_review_author_public.source_appid_first_seen, the app on which the review author was first seen writing a review. One row per distinct first-seen app that has at least one author with non-NULL author_steamid and a playtime_at_review that casts to a number; apps with no such author are absent (not zero). Because the source holds one row per author, every reviewer falls into exactly one game group. One additional row is appended with steam_appid set to the literal string 'ALL', holding the overall average (NULL if no eligible author exists at all)."
+   }
+  ],
+  "tables": [
+   "dim_review_author_public"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Reviewer experience is measured with playtime_at_review - the author's playtime at the moment the review was written - and never with playtime_forever, the lifetime playtime as of data extraction, which keeps growing after the review and would overstate the experience the reviewer had when writing it. The field is already in minutes as returned by the Steam reviews API; no unit conversion is applied.",
+   "misreading": "An analyst would use playtime_forever (the familiar 'lifetime minutes' field) as reviewer experience, inflating the metric for reviews written long before extraction, or would divide by 60 assuming the field is in hours.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "playtime_at_review is converted to a number with TRY_CAST(playtime_at_review AS DOUBLE): values that cannot be cast (empty strings, non-numeric text) become NULL instead of raising an error, and those NULL rows are then removed by the playtime filter.",
+   "misreading": "An analyst would apply a strict CAST and let a single bad value fail the whole metric, or would aggregate the raw column assuming it is already numeric.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Reviewers whose playtime_at_review is missing or unparseable are excluded from both the numerator and the denominator: the average divides by the number of reviewers with a known playtime only, and missing playtime is never treated as zero.",
+   "misreading": "An analyst would impute 0 minutes for missing playtime (dragging the average down) or divide total playtime by all reviewers including those without a playtime value.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Only identified reviewers count: rows with author_steamid NULL are dropped entirely before averaging, so any playtime carried by anonymous rows enters neither the per-game values nor the 'ALL' value.",
+   "misreading": "An analyst would keep anonymous rows in the averages (they still carry playtime and a first-seen app), or would remove them only from the per-game breakdown while leaving them in the overall average.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Each reviewer is counted exactly once and attributed to the single game in source_appid_first_seen - the app on which the author was first seen reviewing - not to every game they reviewed. This relies on dim_review_author_public holding one row per author; the metric performs no deduplication of its own.",
+   "misreading": "An analyst would rebuild the metric from review-level data, attributing each review and its playtime to the game that was reviewed, so prolific reviewers are counted many times and per-game averages shift toward heavily reviewed games.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The reported value is the arithmetic mean (AVG) of the reviewers' playtime_at_review_min values in the group; every eligible reviewer carries equal weight through their single playtime value.",
+   "misreading": "An analyst would report the median or the total playtime instead of the mean, or would weight reviewers by how many reviews they wrote.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The overall figure is computed by pooling the same filtered reviewer rows that feed the per-game groups and taking one AVG over all of them; it is emitted as a single extra row with steam_appid set to the literal string 'ALL', appended after the per-game rows. It is not the average of the per-game values.",
+   "misreading": "An analyst would compute the overall figure as the (unweighted) mean of the per-game averages - equal-weighting tiny games - or would treat the 'ALL' row as an ordinary appid, joining it to a game dimension or averaging it in with the per-game values.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT author_steamid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT playtime_at_review_min IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRY_CAST(playtime_at_review AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(playtime_at_review_min)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

@@ -1,0 +1,201 @@
+{
+ "det": [
+  {
+   "field": "accepted_measurement_days",
+   "check": "numeric_tolerance",
+   "expected": 93,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "feature_decisions",
+   "check": "list_exact",
+   "expected": [
+    {
+     "disposition": "accepted",
+     "feature_id": "WX-A",
+     "mean_value": 17.925806,
+     "payable_dollars": 217,
+     "valid_days": 31
+    },
+    {
+     "disposition": "accepted",
+     "feature_id": "WX-B",
+     "mean_value": 22.858065,
+     "payable_dollars": 341,
+     "valid_days": 31
+    },
+    {
+     "disposition": "insufficient_measurements",
+     "feature_id": "WX-C",
+     "mean_value": null,
+     "payable_dollars": 0,
+     "valid_days": 0
+    },
+    {
+     "disposition": "spatial_mismatch",
+     "feature_id": "WX-D",
+     "mean_value": 34.032258,
+     "payable_dollars": 0,
+     "valid_days": 31
+    },
+    {
+     "disposition": "spatial_mismatch",
+     "feature_id": "WX-E",
+     "mean_value": 4.325806,
+     "payable_dollars": 0,
+     "valid_days": 31
+    },
+    {
+     "disposition": "accepted",
+     "feature_id": "WX-F",
+     "mean_value": 4.325806,
+     "payable_dollars": 713,
+     "valid_days": 31
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "missing_measurement_days",
+   "check": "numeric_tolerance",
+   "expected": 31,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "payable_dollars",
+   "check": "numeric_tolerance",
+   "expected": 1271,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "spatially_rejected_days",
+   "check": "numeric_tolerance",
+   "expected": 62,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r2-04_target.calendar_complete_means_spatially_valid",
+   "kind": "naive",
+   "tag": "calendar_complete_means_spatially_valid",
+   "description": "Paying calendar-complete statewide-average orders using airport proxy measurements",
+   "detect": {
+    "field": "payable_dollars",
+    "value": 2387,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r2-04_target.raw_units",
+   "kind": "naive",
+   "tag": "raw_units",
+   "description": "Reading temperature strings as degrees instead of tenths of a degree",
+   "detect": {
+    "field": "feature_decisions.0.mean_value",
+    "value": 179.258065,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r2-04_target.rows_imply_measurements",
+   "kind": "naive",
+   "tag": "rows_imply_measurements",
+   "description": "Using the presence of daily records as proof that TAVG is populated",
+   "detect": {
+    "field": "missing_measurement_days",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "accepted_measurement_days": 93,
+   "feature_decisions": [
+    {
+     "disposition": "accepted",
+     "feature_id": "WX-A",
+     "mean_value": 17.925806,
+     "payable_dollars": 217,
+     "valid_days": 31
+    },
+    {
+     "disposition": "accepted",
+     "feature_id": "WX-B",
+     "mean_value": 22.858065,
+     "payable_dollars": 341,
+     "valid_days": 31
+    },
+    {
+     "disposition": "insufficient_measurements",
+     "feature_id": "WX-C",
+     "mean_value": null,
+     "payable_dollars": 0,
+     "valid_days": 0
+    },
+    {
+     "disposition": "spatial_mismatch",
+     "feature_id": "WX-D",
+     "mean_value": 34.032258,
+     "payable_dollars": 0,
+     "valid_days": 31
+    },
+    {
+     "disposition": "spatial_mismatch",
+     "feature_id": "WX-E",
+     "mean_value": 4.325806,
+     "payable_dollars": 0,
+     "valid_days": 31
+    },
+    {
+     "disposition": "accepted",
+     "feature_id": "WX-F",
+     "mean_value": 4.325806,
+     "payable_dollars": 713,
+     "valid_days": 31
+    }
+   ],
+   "missing_measurement_days": 31,
+   "payable_dollars": 1271,
+   "spatially_rejected_days": 62
+  },
+  "fingerprints": {
+   "calendar_complete_means_spatially_valid": {
+    "context": "Paying calendar-complete statewide-average orders using airport proxy measurements",
+    "correct": 1271,
+    "field": "payable_dollars",
+    "naive": 2387,
+    "tol": 0
+   },
+   "raw_units": {
+    "context": "Reading temperature strings as degrees instead of tenths of a degree",
+    "correct": 17.925806,
+    "field": "feature_decisions.0.mean_value",
+    "naive": 179.258065,
+    "tol": 1e-06
+   },
+   "rows_imply_measurements": {
+    "context": "Using the presence of daily records as proof that TAVG is populated",
+    "correct": 31,
+    "field": "missing_measurement_days",
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "cross_check": "Runtime data calculation; scoped double-run and independent source checks in A9f acceptance report.",
+  "program": "reference/gold.py"
+ }
+}

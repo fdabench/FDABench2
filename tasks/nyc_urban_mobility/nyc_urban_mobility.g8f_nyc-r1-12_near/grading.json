@@ -1,0 +1,177 @@
+{
+ "det": [
+  {
+   "field": "providers",
+   "check": "field_equals",
+   "expected": [
+    {
+     "vendor_id": 1,
+     "provider_name": "Creative Mobile Technologies",
+     "trip_rows": 834394,
+     "Manhattan_pickups": 719166,
+     "monthly_share": 0.201289
+    },
+    {
+     "vendor_id": 2,
+     "provider_name": "Curb Mobility",
+     "trip_rows": 3289048,
+     "Manhattan_pickups": 2839519,
+     "monthly_share": 0.793449
+    },
+    {
+     "vendor_id": 6,
+     "provider_name": "Myle Technologies",
+     "trip_rows": 334,
+     "Manhattan_pickups": 160,
+     "monthly_share": 8.1e-05
+    },
+    {
+     "vendor_id": 7,
+     "provider_name": "Helix",
+     "trip_rows": 21481,
+     "Manhattan_pickups": 20122,
+     "monthly_share": 0.005182
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 4145257,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "mapping_rule",
+   "check": "field_equals",
+   "expected": "all observed groups",
+   "critical": true
+  },
+  {
+   "field": "providers",
+   "check": "field_equals",
+   "expected": [
+    {
+     "vendor_id": 1,
+     "provider_name": "Creative Mobile Technologies",
+     "trip_rows": 834394,
+     "Manhattan_pickups": 719166,
+     "monthly_share": 0.201289
+    },
+    {
+     "vendor_id": 2,
+     "provider_name": "Curb Mobility",
+     "trip_rows": 3289048,
+     "Manhattan_pickups": 2839519,
+     "monthly_share": 0.793449
+    },
+    {
+     "vendor_id": 6,
+     "provider_name": "Myle Technologies",
+     "trip_rows": 334,
+     "Manhattan_pickups": 160,
+     "monthly_share": 8.1e-05
+    },
+    {
+     "vendor_id": 7,
+     "provider_name": "Helix",
+     "trip_rows": 21481,
+     "Manhattan_pickups": 20122,
+     "monthly_share": 0.005182
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 4145257,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-12_near.rare_provider_omitted",
+   "ku_id": "nyc_urban_mobility.d.yellow_vendor_codes",
+   "kind": "naive",
+   "tag": "rare_provider_omitted",
+   "detect": {
+    "field": "providers",
+    "value": [
+     {
+      "vendor_id": 1,
+      "provider_name": "Creative Mobile Technologies",
+      "trip_rows": 834394,
+      "Manhattan_pickups": 719166,
+      "monthly_share": 0.201289
+     },
+     {
+      "vendor_id": 2,
+      "provider_name": "Curb Mobility",
+      "trip_rows": 3289048,
+      "Manhattan_pickups": 2839519,
+      "monthly_share": 0.793449
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-12_near.mapped_only_denominator",
+   "ku_id": "nyc_urban_mobility.d.yellow_vendor_codes",
+   "kind": "naive",
+   "tag": "mapped_only_denominator",
+   "detect": {
+    "field": "total_rows",
+    "value": 4123442,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "mapping_rule": "all observed groups",
+   "providers": [
+    {
+     "Manhattan_pickups": 719166,
+     "monthly_share": 0.201289,
+     "provider_name": "Creative Mobile Technologies",
+     "trip_rows": 834394,
+     "vendor_id": 1
+    },
+    {
+     "Manhattan_pickups": 2839519,
+     "monthly_share": 0.793449,
+     "provider_name": "Curb Mobility",
+     "trip_rows": 3289048,
+     "vendor_id": 2
+    },
+    {
+     "Manhattan_pickups": 160,
+     "monthly_share": 8.1e-05,
+     "provider_name": "Myle Technologies",
+     "trip_rows": 334,
+     "vendor_id": 6
+    },
+    {
+     "Manhattan_pickups": 20122,
+     "monthly_share": 0.005182,
+     "provider_name": "Helix",
+     "trip_rows": 21481,
+     "vendor_id": 7
+    }
+   ],
+   "total_rows": 4145257
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

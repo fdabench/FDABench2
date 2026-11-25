@@ -1,0 +1,63 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.03",
+ "title": "Build the model-year applicability child extract",
+ "type": "prepare",
+ "question": "The bulletin-search team needs the 2025–2026 NHTSA manufacturer-notice companion extract for a quarterly archive review. Prepare it with enough notice and source context to support traceability, and summarize its volume and coverage relative to the supplied notices. Include the model-year 2024 portion and the coverage of notice and year combinations in your summary.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/communication_year_child.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "source_rows": {
+     "type": "number",
+     "desc": "Number of communication notices provided.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "applicability_rows": {
+     "type": "number",
+     "desc": "Rows in the manufacturer-notice companion extract.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "notice_coverage_count": {
+     "type": "number",
+     "desc": "Source notices represented in the companion extract.",
+     "unit": "notices",
+     "rounding": "integer"
+    },
+    "companion_rows_2024": {
+     "type": "number",
+     "desc": "Companion rows for model year 2024.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "notice_year_key_count": {
+     "type": "number",
+     "desc": "Distinct notice-year keys in the companion extract.",
+     "unit": "keys",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 31,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

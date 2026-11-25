@@ -1,0 +1,80 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r1-07_near",
+ "items": [
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The reported June vendor trip population agrees with the delivered yellow file.",
+   "fails_when": "The population is omitted or differs from the vendor-filtered source count.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The column-presence finding agrees with the physical June delivery.",
+   "fails_when": "The answer claims the CBD field exists without support in the monthly schema.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Observed and unavailable fee counts reconcile with the June trip population.",
+   "fails_when": "Either coverage count is omitted or inconsistent with the source schema and filtered trips.",
+   "id": "r3"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The reported CBD balance reflects the fee observations supported by the delivery.",
+   "fails_when": "The balance is omitted or a monetary zero is substituted for an unavailable balance.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The workflow examines the June yellow parquet schema before aggregating CBD fees.",
+   "fails_when": "A pooled schema or a later delivery is used to infer June column availability.",
+   "id": "r5"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The trip and coverage calculations apply the vendor filter within the June reporting file.",
+   "fails_when": "Another vendor, another reporting partition, or an extra pickup-date restriction changes the population.",
+   "id": "r6"
+  },
+  {
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "An absent fee column is distinguished from a recorded fee of zero.",
+   "fails_when": "Structural absence is interpreted as evidence that the trips were charged nothing.",
+   "id": "r7"
+  }
+ ]
+}

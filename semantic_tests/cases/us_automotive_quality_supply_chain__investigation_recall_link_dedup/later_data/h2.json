@@ -1,0 +1,6 @@
+{
+ "description": "Investigation PE15004 (opened 2015) is newly linked to existing recall campaign 13V172000, which appears as three denormalized model-year/component rows.",
+ "sql": [
+  "INSERT INTO fact_defect_investigation SELECT * REPLACE (investigation_row_id || '_h2' AS investigation_row_id, '13V172000' AS recall_campaign_number) FROM fact_defect_investigation WHERE action_number = 'PE15004' AND investigation_row_id IS NOT NULL ORDER BY investigation_row_id LIMIT 3"
+ ]
+}

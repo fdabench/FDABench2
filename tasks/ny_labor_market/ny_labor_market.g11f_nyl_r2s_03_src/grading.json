@@ -1,0 +1,79 @@
+{
+ "det": [
+  {
+   "id": "new_orders_balance",
+   "field": "new_orders_balance",
+   "check": "numeric_tolerance",
+   "expected": 1.3,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "higher_orders_pct",
+   "field": "higher_orders_pct",
+   "check": "numeric_tolerance",
+   "expected": 27.6,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "lower_orders_pct",
+   "field": "lower_orders_pct",
+   "check": "numeric_tolerance",
+   "expected": 26.2,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "unchanged_orders_pct",
+   "field": "unchanged_orders_pct",
+   "check": "numeric_tolerance",
+   "expected": 46.2,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_03_src.trap.new_orders_balance",
+   "kind": "naive",
+   "tag": "decrease_share_for_diffusion",
+   "detect": {
+    "field": "new_orders_balance",
+    "value": 26.2,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "higher_orders_pct": 27.6,
+   "lower_orders_pct": 26.2,
+   "new_orders_balance": 1.3,
+   "unchanged_orders_pct": 46.2
+  },
+  "naive": {
+   "higher_orders_pct": 27.6,
+   "lower_orders_pct": 26.2,
+   "new_orders_balance": 26.2,
+   "unchanged_orders_pct": 46.2
+  },
+  "fingerprints": {
+   "new_orders_balance": {
+    "context": "Empire NO current conditions, 2020; decreasing-response share mistaken for the diffusion index",
+    "correct": 1.3,
+    "naive": 26.2,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

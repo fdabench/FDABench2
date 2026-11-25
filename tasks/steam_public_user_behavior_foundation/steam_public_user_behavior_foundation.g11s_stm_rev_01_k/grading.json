@@ -1,0 +1,100 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "supported_languages",
+   "expected": 9,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "covered_reviews",
+   "expected": 1134860,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "coverage_pct",
+   "expected": 93.48,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "uncovered_languages",
+   "expected": 19,
+   "critical": false,
+   "atol": 0.1
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "tag": "expanded_support_on_archived_baseline",
+   "trap_id": "expanded_support_on_archived_baseline_supported_languages",
+   "field": "supported_languages",
+   "naive": 12,
+   "correct": 9,
+   "tol": 0.1,
+   "description": "Applies the expanded support list to the archived localization baseline.",
+   "detect": {
+    "field": "supported_languages",
+    "value": 12,
+    "atol": 0.1
+   }
+  },
+  {
+   "tag": "expanded_support_on_archived_baseline",
+   "trap_id": "expanded_support_on_archived_baseline_covered_reviews",
+   "field": "covered_reviews",
+   "naive": 1157388,
+   "correct": 1134860,
+   "tol": 0.1,
+   "description": "Applies the expanded support list to the archived localization baseline.",
+   "detect": {
+    "field": "covered_reviews",
+    "value": 1157388,
+    "atol": 0.1
+   }
+  },
+  {
+   "tag": "expanded_support_on_archived_baseline",
+   "trap_id": "expanded_support_on_archived_baseline_coverage_pct",
+   "field": "coverage_pct",
+   "naive": 95.34,
+   "correct": 93.48,
+   "tol": 0.01,
+   "description": "Applies the expanded support list to the archived localization baseline.",
+   "detect": {
+    "field": "coverage_pct",
+    "value": 95.34,
+    "atol": 0.01
+   }
+  },
+  {
+   "tag": "expanded_support_on_archived_baseline",
+   "trap_id": "expanded_support_on_archived_baseline_uncovered_languages",
+   "field": "uncovered_languages",
+   "naive": 16,
+   "correct": 19,
+   "tol": 0.1,
+   "description": "Applies the expanded support list to the archived localization baseline.",
+   "detect": {
+    "field": "uncovered_languages",
+    "value": 16,
+    "atol": 0.1
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "supported_languages": 9,
+   "covered_reviews": 1134860,
+   "coverage_pct": 93.48,
+   "uncovered_languages": 19
+  },
+  "program": "reference/gold.py"
+ }
+}

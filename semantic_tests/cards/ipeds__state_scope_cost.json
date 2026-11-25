@@ -1,0 +1,188 @@
+{
+ "card_id": "ipeds__state_scope_cost",
+ "space": "ipeds",
+ "key_cols": [
+  "control"
+ ],
+ "metric": {
+  "name": "Mean published cost of attendance by institutional control",
+  "description": "The arithmetic mean of the published cost of attendance, in US dollars, across all in-scope institutions sharing an institutional control type; the row labelled 'ALL' is the same mean pooled over every in-scope institution regardless of control. Scope is the entire fact_scorecard_institution snapshot (no year or date filter): every institution with a recorded state (50 states, DC, and all other jurisdictions) and an available (non-'NA') published cost. Each institution counts equally.",
+  "unit": "USD",
+  "grain": [
+   {
+    "column": "control",
+    "meaning": "One row per distinct value of the control column of fact_scorecard_institution after removing leading/trailing spaces (i.e., per institutional control type present in the data), plus one extra row where control is the literal 'ALL' that pools all in-scope institutions across control types. Each row's value is the mean of cost_attendance over the institutions of that group."
+   }
+  ],
+  "tables": [
+   "fact_scorecard_institution"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "National scope keeps every institution whose state is recorded: the 50 states, DC and all other jurisdictions appearing in the snapshot (PR, GU, VI, AS, MP, FM, MH, PW). The state field has leading/trailing spaces removed, and the only rows dropped are those whose state is NULL; no allow-list of state codes is applied, and even a blank state string would pass this NULL-only check.",
+   "misreading": "Define 'national' as just the 50 states plus DC and filter out the territory codes (PR, GU, VI, AS, MP, FM, MH, PW), or restrict to a hardcoded list of states, yielding a different average; or, at the other extreme, keep institutions with no state recorded at all.",
+   "sites": [
+    "s1",
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "cost_attendance is a text field converted to a double-precision number with a tolerant conversion: the sentinel 'NA', which means 'not available', and any other non-numeric text become NULL instead of raising an error. 'NA' is never treated as a number and never as zero.",
+   "misreading": "Assume cost_attendance is already numeric, or use a strict conversion that fails on 'NA'; or read 'NA' as a value of zero or as a category to be averaged.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only institutions with an available published cost (non-NULL after the conversion) enter the calculation, for the per-control rows and the 'ALL' row alike: unavailable costs are excluded from both the numerator and the denominator, not counted as zero and not imputed. As a consequence, a control type whose institutions are all filtered out produces no row at all rather than a row with a NULL value.",
+   "misreading": "Treat 'NA'/missing costs as 0 (dragging the mean down), impute them (e.g., with a group average), or report the mean over all institutions including those without a published cost.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The value is the simple unweighted arithmetic mean of cost_attendance: the sum of the available costs in the group divided by the number of institutions with an available cost in that group. Every institution counts equally; there is no weighting by enrollment or institution size, and no median or percentile.",
+   "misreading": "Weight the average by enrollment (a common choice for cost statistics) or report the median cost instead of the unweighted mean.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Besides one row per control value, the output appends one extra row where control is the literal 'ALL'; its value is the mean of cost_attendance over all in-scope institutions pooled across control types, not the average of the per-control means, so control types with more institutions carry more weight in the 'ALL' figure.",
+   "misreading": "Compute 'ALL' as the simple average of the per-control values, which is only correct when every control group happens to contain the same number of institutions.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT state IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m03"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT cost_attendance IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "TRY_CAST(cost_attendance AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(cost_attendance)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_scorecard_institution.state",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

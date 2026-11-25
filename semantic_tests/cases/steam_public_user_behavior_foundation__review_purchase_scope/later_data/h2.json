@@ -1,0 +1,7 @@
+{
+ "description": "Next cursor page adds 8 Steam-purchaser and 6 non-Steam-purchaser reviews for Civilization VI (289070) in 2026-04, cloned from existing rows with new review ids.",
+ "sql": [
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(recommendationid AS BIGINT) + 2 AS VARCHAR) AS recommendationid) FROM fact_steam_review t0 WHERE CAST(CAST(t0.recommendationid AS BIGINT) + 2 AS VARCHAR) NOT IN (SELECT recommendationid FROM fact_steam_review) AND steam_appid = '289070' AND review_created_month = '2026-04' AND steam_purchase = 'True' ORDER BY recommendationid LIMIT 8",
+  "INSERT INTO fact_steam_review SELECT * REPLACE (CAST(CAST(recommendationid AS BIGINT) + 2 AS VARCHAR) AS recommendationid) FROM fact_steam_review t0 WHERE CAST(CAST(t0.recommendationid AS BIGINT) + 2 AS VARCHAR) NOT IN (SELECT recommendationid FROM fact_steam_review) AND steam_appid = '289070' AND review_created_month = '2026-04' AND steam_purchase = 'False' ORDER BY recommendationid LIMIT 6"
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "task_id": "nyc_urban_mobility.06",
+ "title": "Validate station-hour grain",
+ "type": "quality",
+ "question": "Ridership is being reconciled to an hourly station series. Profile the delivered subway feed, report its raw and reconciled volumes and the largest hourly contribution, and record the quality finding needed before enrichment.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "raw_rows": {
+     "type": "number",
+     "desc": "Rows in the delivered MTA subway feed.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "station_hour_keys": {
+     "type": "number",
+     "desc": "Distinct station-hour observations in the delivered feed.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "additional_station_rows": {
+     "type": "number",
+     "desc": "Additional records in the station-hour reconciliation.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "largest_observation_rows": {
+     "type": "number",
+     "desc": "Largest record count for one reported observation.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "findings": {
+     "type": "list",
+     "desc": "The quality finding, its business location, and its supporting magnitude.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "defect_kind": {
+        "type": "string",
+        "desc": "Controlled quality finding label."
+       },
+       "location": {
+        "type": "string",
+        "desc": "Business location where the finding occurs."
+       },
+       "magnitude": {
+        "type": "object",
+        "properties": {
+         "raw_rows": {
+          "type": "integer",
+          "desc": "Rows in the delivered feed."
+         },
+         "distinct_station_hour_keys": {
+          "type": "integer",
+          "desc": "Distinct station-hour observations."
+         },
+         "duplicated_station_hour_keys": {
+          "type": "integer",
+          "desc": "Station-hour groups represented by more than one row."
+         },
+         "additional_station_rows": {
+          "type": "integer",
+          "desc": "Rows beyond one representative per station-hour group."
+         },
+         "largest_observation_rows": {
+          "type": "integer",
+          "desc": "Largest row count for one station-hour group."
+         }
+        }
+       }
+      }
+     },
+     "unit": "findings",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 30,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 20,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 20
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

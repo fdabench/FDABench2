@@ -1,0 +1,6 @@
+{
+ "description": "5 Regional top-25 products with first-fee + repeat-fee late fee selections are re-filed as nationally available (cloned rows, availability changed to an existing value).",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('National' AS \"Availability of Credit Card Plan\") FROM fact_cc_terms_survey WHERE \"Availability of Credit Card Plan\" = 'Regional' AND \"Issued by Top 25 Institution\" = 'True' AND \"Late Fee Types\" = '1. What is the amount of the first late fee on the account?; 2. What is the amount of late fees charged within six billing cycles of a previous late fee (repeat late fee)?' ORDER BY \"Institution Name\", \"Product Name\" LIMIT 5"
+ ]
+}

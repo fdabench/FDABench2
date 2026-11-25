@@ -1,0 +1,119 @@
+{
+ "task_id": "uk_gcloud_saas.08",
+ "title": "Reconstruct the framework timeline",
+ "type": "analyze",
+ "question": "The framework register team is preparing a transition card covering G-Cloud 10 through 14. Reconcile the announcement history with the register periods and identify discrepancies that could mislead a customer about availability. Include a dated chronology and the overlap reconciliation needed for the hand-off.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "chronology": {
+     "type": "list",
+     "desc": "Chronological list of distinct framework transition notices with their notice identifiers and event dates (or null when unavailable), followed by a reconciled copy of the companion event history. Each item carries the keys date, notice.",
+     "item_fields": {
+      "date": {
+       "type": "string",
+       "desc": "Date of the item."
+      },
+      "notice": {
+       "type": "string",
+       "desc": "Notice of the item."
+      }
+     }
+    },
+    "transition_notice_count": {
+     "type": "number",
+     "desc": "Number of transition notices represented in the chronology."
+    },
+    "launch_discrepancies": {
+     "type": "list",
+     "desc": "Objects {framework,register_start,announced_live,days} for go-live announcements whose event_date differs from the corresponding register start. ISO dates, days=announced_live minus register_start. Order announcement date then notice identifier. Each item carries the keys announced_live, days, framework, register_start.",
+     "item_fields": {
+      "announced_live": {
+       "type": "string",
+       "desc": "Announced live of the item."
+      },
+      "days": {
+       "type": "number",
+       "desc": "Days of the item."
+      },
+      "framework": {
+       "type": "string",
+       "desc": "Framework of the item."
+      },
+      "register_start": {
+       "type": "string",
+       "desc": "Register start of the item."
+      }
+     }
+    },
+    "overlap_days": {
+     "type": "number",
+     "desc": "Total number of calendar days during which framework periods overlap."
+    },
+    "register_overlap_pairs": {
+     "type": "list",
+     "desc": "Each overlapping pair of framework periods with the two framework identifiers and the overlap in calendar days, ordered by the first then second identifier. Each item carries the keys days, first, second.",
+     "item_fields": {
+      "days": {
+       "type": "number",
+       "desc": "Days of the item."
+      },
+      "first": {
+       "type": "string",
+       "desc": "First of the item."
+      },
+      "second": {
+       "type": "string",
+       "desc": "Second of the item."
+      }
+     }
+    },
+    "undated_notices": {
+     "type": "number",
+     "desc": "Notices without an event date."
+    },
+    "framework_periods": {
+     "type": "list",
+     "desc": "Framework register periods as objects {framework,start,end}, preserving the source date precision and ordering by framework. Each item carries the keys end, framework, start.",
+     "item_fields": {
+      "end": {
+       "type": "string",
+       "desc": "End of the item."
+      },
+      "framework": {
+       "type": "string",
+       "desc": "Framework of the item."
+      },
+      "start": {
+       "type": "string",
+       "desc": "Start of the item."
+      }
+     }
+    },
+    "history_adjustment_rows": {
+     "type": "number",
+     "desc": "Number of source-history rows included in the reconciliation adjustment population."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 16,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

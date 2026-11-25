@@ -1,0 +1,121 @@
+{
+ "det": [
+  {
+   "field": "actual_arrival_event",
+   "check": "field_equals",
+   "expected": "Gate-based arrival",
+   "critical": true
+  },
+  {
+   "field": "metric_implication",
+   "check": "field_equals",
+   "expected": "Gate-based delay",
+   "critical": true
+  },
+  {
+   "field": "gate_delay_observed_rows",
+   "check": "numeric_tolerance",
+   "expected": 20588134,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "wheels_on_pair_rows",
+   "check": "numeric_tolerance",
+   "expected": 20636492,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "documented_gate_delay_mean_minutes",
+   "check": "numeric_tolerance",
+   "expected": 7.413834,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "touchdown_delay_mean_minutes",
+   "check": "numeric_tolerance",
+   "expected": -2.123209,
+   "critical": false,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.touchdown_substitution",
+   "ku_id": "us_aviation_ops.gate_arrival_definition",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "actual_arrival_event",
+    "value": "Touchdown-based arrival",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.touchdown_metric",
+   "ku_id": "us_aviation_ops.gate_arrival_definition",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "metric_implication",
+    "value": "Touchdown-based delay",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.wrong_mean",
+   "ku_id": "us_aviation_ops.gate_arrival_definition",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "documented_gate_delay_mean_minutes",
+    "value": -2.123209,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "actual_arrival_event": "Gate-based arrival",
+   "documented_gate_delay_mean_minutes": 7.413834,
+   "gate_delay_observed_rows": 20588134,
+   "metric_implication": "Gate-based delay",
+   "touchdown_delay_mean_minutes": -2.123209,
+   "wheels_on_pair_rows": 20636492
+  },
+  "cross_check": "agree:independent source reconciliation",
+  "fingerprints": {
+   "documented_gate_delay_mean_minutes": {
+    "correct": 7.4138339103,
+    "naive": -2.1232088768,
+    "tol": 1e-06,
+    "context": "gate versus touchdown"
+   },
+   "touchdown_delay_mean_minutes": {
+    "correct": -2.1232088768,
+    "naive": 7.4138339103,
+    "tol": 1e-06,
+    "context": "touchdown reconstruction"
+   },
+   "gate_delay_observed_rows": {
+    "correct": 20588134,
+    "naive": null,
+    "tol": 0,
+    "context": "observed gate delay rows"
+   },
+   "wheels_on_pair_rows": {
+    "correct": 20636492,
+    "naive": null,
+    "tol": 0,
+    "context": "touchdown pair rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

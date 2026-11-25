@@ -1,0 +1,85 @@
+{
+ "det": [
+  {
+   "field": "matched_generation_mwh",
+   "check": "numeric_tolerance",
+   "expected": 29111337277.6,
+   "atol": 0,
+   "rtol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "matched_record_count",
+   "check": "numeric_tolerance",
+   "expected": 1308516,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unmatched_generation_mwh",
+   "check": "numeric_tolerance",
+   "expected": 4471764492.6,
+   "atol": 0,
+   "rtol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "unmatched_record_count",
+   "check": "numeric_tolerance",
+   "expected": 114012,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "coverage_percent",
+   "check": "numeric_tolerance",
+   "expected": 91.9853,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "field": "join_rule",
+   "check": "field_equals",
+   "expected": "Standard filing basis",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.02.plant_only_match",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "matched_generation_mwh",
+    "value": 228165055584.1,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_power_sector.02.plant_only_unmatched",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "unmatched_record_count",
+    "value": 42456,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "matched_generation_mwh": 29111337277.6,
+   "matched_record_count": 1308516,
+   "unmatched_generation_mwh": 4471764492.6,
+   "unmatched_record_count": 114012,
+   "coverage_percent": 91.9853,
+   "join_rule": "Standard filing basis"
+  },
+  "cross_check": "runtime database calculation and independent reconciliation",
+  "program": "reference/gold.py"
+ }
+}

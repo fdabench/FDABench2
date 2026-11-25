@@ -1,0 +1,69 @@
+{
+ "task_id": "ofac_sanctions.g9s_21",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Russia GL-1B coverage excludes SDN entities whose entity_type is vessel.",
+   "fails_when": "fails when every RUSSIA-EO14024-tagged entity is counted as covered."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report shows the vessel subset separately from the non-vessel covered population.",
+   "fails_when": "fails when vessels disappear without being quantified."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The analysis joins RUSSIA-EO14024 memberships to fact_sdn_entity before applying the vessel filter.",
+   "fails_when": "fails when entity type is inferred from names or ignored during the join."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The entity population is deduplicated by entity_uid before scope counting.",
+   "fails_when": "fails when multiple program rows create duplicate entities."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The explanation connects the vessel exclusion to the license scope rather than to a generic corporate-only filter.",
+   "fails_when": "fails when individuals or groups are removed simply because they are not companies."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The scope rule is explicit about which tagged entities remain covered.",
+   "fails_when": "fails when the report provides only the total tagged population with no carve-out."
+  }
+ ]
+}

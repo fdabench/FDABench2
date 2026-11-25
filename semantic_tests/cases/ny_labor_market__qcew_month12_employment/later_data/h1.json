@@ -1,0 +1,6 @@
+{
+ "description": "NYS DOL publishes the 2025 Q4 statewide total record (cloned from the 2025 Q3 statewide total row; monthly counts reuse published 2024 Q4 values). The newest month becomes December 2025 (month 3), whose value differs from the Q4 three-month average.",
+ "sql": [
+  "INSERT INTO fact_nys_qcew_quarterly SELECT * REPLACE ('4' AS QUARTER, '9829895' AS MNTH1EMP, '9864769' AS MNTH2EMP, '9866390' AS MNTH3EMP) FROM fact_nys_qcew_quarterly WHERE AREATYPE = 'State' AND AREA = 'New York State' AND Owner = 'Total Private and Government' AND TRY_CAST(CAST(YEAR AS VARCHAR) AS INTEGER) = 2025 AND QUARTER = '3' AND NAICS = '00' LIMIT 1"
+ ]
+}

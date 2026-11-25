@@ -1,0 +1,157 @@
+{
+ "det": [
+  {
+   "id": "latest_issue",
+   "field": "latest_issue",
+   "check": "field_equals",
+   "expected": "202615",
+   "critical": false
+  },
+  {
+   "id": "all_issue_rows",
+   "field": "all_issue_rows",
+   "check": "numeric_tolerance",
+   "expected": 16,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "latest_issue_rows",
+   "field": "latest_issue_rows",
+   "check": "numeric_tolerance",
+   "expected": 1,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "ili_visits",
+   "field": "ili_visits",
+   "check": "numeric_tolerance",
+   "expected": 2337,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "patient_visits",
+   "field": "patient_visits",
+   "check": "numeric_tolerance",
+   "expected": 35504,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "by_age",
+   "field": "by_age",
+   "check": "list_exact",
+   "expected": [
+    {
+     "age_label": "total",
+     "change_pp": -0.00723,
+     "first_ili_percent": 6.58959,
+     "latest_ili_percent": 6.58236
+    }
+   ],
+   "critical": false,
+   "numeric_atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-01_generalized.first_release_retained",
+   "ku_id": "us_respiratory_surveillance.ili_revision_snapshots",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "ili_visits",
+    "value": 2331,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-01_generalized.historical_ili_pooled",
+   "ku_id": "us_respiratory_surveillance.ili_revision_snapshots",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "ili_visits",
+    "value": 37386,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-01_generalized.historical_visits_pooled",
+   "ku_id": "us_respiratory_surveillance.ili_revision_snapshots",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "patient_visits",
+    "value": 567934,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-01_generalized.history_discarded",
+   "ku_id": "us_respiratory_surveillance.ili_revision_snapshots",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "all_issue_rows",
+    "value": 1,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "all_issue_rows": 16,
+   "by_age": [
+    {
+     "age_label": "total",
+     "change_pp": -0.00723,
+     "first_ili_percent": 6.58959,
+     "latest_ili_percent": 6.58236
+    }
+   ],
+   "ili_visits": 2337,
+   "latest_issue": "202615",
+   "latest_issue_rows": 1,
+   "patient_visits": 35504
+  },
+  "cross_check": "Issue-age keys unique; selected-issue totals agree with independent SQL aggregate",
+  "fingerprints": {
+   "first_release_retained": {
+    "correct": 2337,
+    "field": "ili_visits",
+    "naive": 2331,
+    "tol": 0
+   },
+   "historical_ili_pooled": {
+    "correct": 2337,
+    "field": "ili_visits",
+    "naive": 37386,
+    "tol": 0
+   },
+   "historical_visits_pooled": {
+    "correct": 35504,
+    "field": "patient_visits",
+    "naive": 567934,
+    "tol": 0
+   },
+   "history_discarded": {
+    "correct": 16,
+    "field": "all_issue_rows",
+    "naive": 1,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

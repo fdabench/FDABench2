@@ -1,0 +1,20 @@
+{
+ "case_id": "us_respiratory_surveillance__rsv_nowcast",
+ "space": "us_respiratory_surveillance",
+ "def_id": "us_respiratory_surveillance.doc.rsv_nowcast",
+ "rule": "For the most recent weeks of the RSV-NET US Overall weekly series, the CDC Nowcast rate (rate_type='Estimated') replaces that week's still-incomplete Observed rate, so each MMWR week contributes exactly one rate: the Nowcast where it exists, otherwise the Observed rate.",
+ "quote": "to estimate weekly respiratory virus-associated hospitalization rates for the most recent 3 weeks, before surveillance data are fully reported",
+ "doc_path": "output/documents/methodology/respiratory_data_methodology/raw/rsvnet_methods.html",
+ "db": "${DATA_ROOT}/us_respiratory_surveillance/output/duckdb/us_respiratory_surveillance.duckdb",
+ "tables": [
+  "fact_hospitalization_weekly"
+ ],
+ "key_cols": [
+  "season"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The RSV-NET methods say CDC's Nowcast estimates the rates of the latest 3 weeks before reports are complete. In the data those weeks have both an incomplete Observed row and an Estimated row. An analyst can break the rule in two ways: keep only Observed (undercounting recent weeks) or sum both row types (counting those weeks twice). Both change season totals."
+ },
+ "definition": "RSV-NET's most recent three weeks include modeled Nowcast estimates while reports are still arriving."
+}

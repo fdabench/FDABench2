@@ -1,0 +1,84 @@
+{
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "text": "Distinct strain identifiers across both formulations, alphabetized.",
+   "critical": false,
+   "evidence": [
+    "answer.glossary"
+   ],
+   "fails_when": "The reported result is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "text": "Number of distinct strain entries in the glossary.",
+   "critical": true,
+   "evidence": [
+    "answer.total_entries"
+   ],
+   "fails_when": "The reported result is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "text": "Number of influenza B entries in the glossary.",
+   "critical": true,
+   "evidence": [
+    "answer.b_entries"
+   ],
+   "fails_when": "The reported result is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "text": "Percentage of glossary entries devoted to influenza B.",
+   "critical": false,
+   "evidence": [
+    "answer.b_entry_share_pct"
+   ],
+   "fails_when": "The reported result is missing or differs from the source-derived reference beyond the grading tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "text": "Uses the ACIP recommendation applicable to the requested briefing or archived exhibit.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The analysis applies the other context’s recommendation or combines their strain rosters."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "text": "Derives the requested inventory from the relevant formulation rosters.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "Strains are omitted, invented, or counted at a different grain from the requested panels or glossary."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "text": "Provides a traceable source citation for the composition used.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The explanation gives no verifiable source for its strain inventory."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "text": "Explains the inventory in terms the communications team can use.",
+   "critical": false,
+   "evidence": [
+    "submission/explanation.md"
+   ],
+   "fails_when": "The explanation leaves the unit of counting unclear or contradicts the submitted results."
+  }
+ ]
+}

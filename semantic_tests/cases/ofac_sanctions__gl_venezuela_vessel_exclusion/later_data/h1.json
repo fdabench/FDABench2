@@ -1,0 +1,7 @@
+{
+ "description": "A new blocked vessel (cloned from an existing vessel record, new uid 57000) is designated under VENEZUELA-EO13850.",
+ "sql": [
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE ('57000' AS entity_uid) FROM fact_sdn_entity WHERE entity_type = 'vessel' ORDER BY entity_uid LIMIT 1",
+  "INSERT INTO fact_sdn_program_designation SELECT * REPLACE ('57000' AS entity_uid) FROM fact_sdn_program_designation WHERE program_code = 'VENEZUELA-EO13850' ORDER BY entity_uid LIMIT 1"
+ ]
+}

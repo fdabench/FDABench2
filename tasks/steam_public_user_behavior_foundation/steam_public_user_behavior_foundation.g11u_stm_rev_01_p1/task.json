@@ -1,0 +1,46 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11u_stm_rev_01_p1",
+ "title": "January localization baseline for planning",
+ "type": "analyze",
+ "persona_context": "You are an analyst supporting Steam Product Insights.",
+ "question": "The localization lead is preparing a January 20, 2026 planning note from the captured Terraria catalog. Reconstruct the language coverage used for that meeting from the catalog entry and the store review breakdown, then report how many covered language groups are represented, how many reviews they account for, what share of the displayed language breakdown that is, and how many displayed groups remain outside the coverage. Add a short calculation note and cite the source.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "supported_languages": {
+     "type": "number",
+     "desc": "Language groups represented in the coverage used for the January planning note.",
+     "unit": "languages",
+     "rounding": "integer",
+     "critical": true
+    },
+    "covered_reviews": {
+     "type": "number",
+     "desc": "Reviews associated with the covered language groups in the displayed store breakdown.",
+     "unit": "reviews",
+     "rounding": "integer",
+     "critical": true
+    },
+    "coverage_pct": {
+     "type": "number",
+     "desc": "Covered reviews as a percentage of the displayed language breakdown.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    },
+    "uncovered_languages": {
+     "type": "number",
+     "desc": "Displayed language groups outside the coverage used for the planning note.",
+     "unit": "languages",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

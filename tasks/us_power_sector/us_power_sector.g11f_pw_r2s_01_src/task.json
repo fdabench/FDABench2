@@ -1,0 +1,47 @@
+{
+ "task_id": "us_power_sector.g11f_pw_r2s_01_src",
+ "title": "Georgia supplier price comparison",
+ "type": "analysis",
+ "question": "Our procurement lead is reviewing Georgia’s 2022 subbituminous coal purchases. What was the overall delivered cost per short ton, which supplier had the highest volume-weighted cost per short ton, how much higher was that supplier’s rate than the overall rate, and what percentage of purchased tonnage came from that supplier?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "average_dollars_per_ton": {
+     "type": "number",
+     "description": "Overall delivered cost per short ton purchased.",
+     "critical": true,
+     "unit": "USD/short ton",
+     "rounding": "6 decimals",
+     "desc": "Average dollars per ton for the scope stated in the request."
+    },
+    "highest_cost_supplier": {
+     "type": "string",
+     "description": "Supplier with the highest volume-weighted delivered cost per short ton.",
+     "critical": false,
+     "desc": "Highest cost supplier for the scope stated in the request."
+    },
+    "supplier_premium_dollars_per_ton": {
+     "type": "number",
+     "description": "Difference between that supplier’s delivered cost per short ton and the overall rate.",
+     "critical": true,
+     "unit": "USD/short ton",
+     "rounding": "6 decimals",
+     "desc": "Supplier premium dollars per ton for the scope stated in the request."
+    },
+    "supplier_volume_share_pct": {
+     "type": "number",
+     "description": "Percentage of purchased tonnage supplied by that supplier.",
+     "critical": false,
+     "unit": "percent",
+     "rounding": "6 decimals",
+     "desc": "Supplier volume share percent for the scope stated in the request."
+    }
+   }
+  }
+ }
+}

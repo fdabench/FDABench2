@@ -1,0 +1,82 @@
+{
+ "task_id": "ipeds.17",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The repaired normalize_headers module recognizes the BOM-prefixed UNITID header in the 2023 HD parquet partition and produces the repaired population.",
+   "fails_when": "Fails when the module searches only for an unprefixed UNITID and yields no 2023 identifiers."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The repair preserves the original row totals for each clean HD year and reports the non-regression status as true.",
+   "fails_when": "Fails when any clean-year partition changes or the conservation status is false."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The result includes the repaired 2023 row count, distinct identifier count, duplicate count, and the aggregate clean-year total.",
+   "fails_when": "Fails when any of those audit outputs is omitted."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Header normalization strips the BOM before the module selects the identifier column for distinct counting.",
+   "fails_when": "Fails when counting occurs before normalization or depends on a positional column."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The validation compares both row count and distinct UNITID count for the repaired 2023 partition.",
+   "fails_when": "Fails when only row count is checked and duplicate identifiers could pass unnoticed."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The implementation treats the anomaly as a 2023 schema issue while leaving the other reporting-year schemas intact.",
+   "fails_when": "Fails when one assumed schema is imposed on every year."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The regression summary explicitly covers the five non-2023 partitions rather than using the repaired year as its sole evidence.",
+   "fails_when": "Fails when the clean-year claim is based only on the 2023 result."
+  }
+ ]
+}

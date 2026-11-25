@@ -1,0 +1,84 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_sdn_alias",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_alias\" VALUES ('26930', 'cbae8eb511be', 'a.k.a.', 'weak', 'JUI CHENG SHIPPING CO LTD', 'Latin', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_sdn_alias",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_alias\" VALUES ('27032', '35322a9c6de0', 'a.k.a.', 'weak', 'FAKHR ZADEH, Mohammad', 'Latin', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_sdn_alias",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_alias\" VALUES ('26930', 'cbae8eb511be', 'a.k.a.', 'strong', 'JUI CHENG SHIPPING CO LTD', 'Greek', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "entity|Greek": [
+    null,
+    1.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_sdn_alias",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_sdn_alias\" VALUES ('26930', 'cbae8eb511be', 'a.k.a.', 'strong', 'JUI CHENG SHIPPING CO LTD', 'other', 'ofac_sdn_list')"
+  ],
+  "expected_diff": {
+   "entity|other": [
+    null,
+    1.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_sdn_entity",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('tp_621760889', '2026-04-30', 'DOWNY', 'aircraft', '', '', 'ofac_sdn_list')",
+   "INSERT INTO \"fact_sdn_alias\" SELECT * REPLACE ('tp_621760889' AS \"entity_uid\") FROM \"fact_sdn_alias\" WHERE TRIM(CAST(\"entity_uid\" AS VARCHAR)) = TRIM(CAST('15048' AS VARCHAR))"
+  ],
+  "expected_diff": {
+   "aircraft|Latin": [
+    2.0,
+    3.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_sdn_entity",
+  "op": "entity",
+  "changes": [
+   "INSERT INTO \"fact_sdn_entity\" VALUES ('tp_334551094', '2026-04-30', 'KELMENDI, Liridon', 'aircraft', '', '', 'ofac_sdn_list')",
+   "INSERT INTO \"fact_sdn_alias\" SELECT * REPLACE ('tp_334551094' AS \"entity_uid\") FROM \"fact_sdn_alias\" WHERE TRIM(CAST(\"entity_uid\" AS VARCHAR)) = TRIM(CAST('17278' AS VARCHAR))"
+  ],
+  "expected_diff": {
+   "aircraft|Latin": [
+    2.0,
+    3.0
+   ]
+  }
+ }
+]

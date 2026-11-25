@@ -1,0 +1,79 @@
+{
+ "det": [
+  {
+   "field": "patched_path",
+   "check": "field_equals",
+   "expected": "submission/reviews_transform_fixed.py",
+   "critical": true
+  },
+  {
+   "field": "optional_hardware_rate",
+   "check": "numeric_tolerance",
+   "expected": 11.43,
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "field": "optional_deck_rate",
+   "check": "numeric_tolerance",
+   "expected": 2.44,
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "field": "patched_path",
+   "check": "field_equals",
+   "expected": "submission/reviews_transform_fixed.py",
+   "critical": false,
+   "check_id": "consistency_1"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.optional_hardware_default",
+   "ku_id": "steam_public_user_behavior_foundation.review_optional_schema",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "optional_hardware_rate",
+    "value": 100.0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.optional_deck_zero_fill",
+   "ku_id": "steam_public_user_behavior_foundation.review_optional_schema",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "optional_deck_rate",
+    "value": 100.0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.hardware_unconditional_access",
+   "ku_id": "steam_public_user_behavior_foundation.review_optional_schema",
+   "kind": "naive",
+   "tag": "schema_drift",
+   "detect": {
+    "field": "fp_hardware_omitted_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "patched_path": "submission/reviews_transform_fixed.py",
+   "optional_hardware_rate": 11.43,
+   "optional_deck_rate": 2.44
+  },
+  "cross_check": "agree:raw review capture and fact_steam_review row/identifier counts",
+  "program": "reference/gold.py"
+ }
+}

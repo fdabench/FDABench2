@@ -1,0 +1,179 @@
+{
+ "det": [
+  {
+   "field": "products",
+   "check": "list_exact",
+   "expected": [
+    {
+     "product": "fact_hospitalization_weekly",
+     "period_start": "2023-W01",
+     "period_end": "2026-W15",
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, pathogen_code, surveillance_network)"
+    },
+    {
+     "product": "fact_ili_weekly",
+     "period_start": "2023-W01",
+     "period_end": "2026-W15",
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, issue)"
+    },
+    {
+     "product": "fact_pi_mortality_weekly_natl",
+     "period_start": "2023-W01",
+     "period_end": "2026-W14",
+     "grain": "(state_code='US', mmwr_year, mmwr_week, pathogen_code, demographic_type, demographic_value)"
+    },
+    {
+     "product": "fact_pi_mortality_weekly_state",
+     "period_start": "2023-W01",
+     "period_end": "2023-W43",
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code)"
+    },
+    {
+     "product": "fact_vaccination_coverage_weekly",
+     "period_start": "2023-W39",
+     "period_end": "2026-W07",
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, pathogen_code, dose_class)"
+    },
+    {
+     "product": "fact_vaccination_coverage_weekly_2",
+     "period_start": "2023-W39",
+     "period_end": "2026-W07",
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, pathogen_code, dose_class)"
+    },
+    {
+     "product": "fact_vaccination_coverage_weekly_3",
+     "period_start": "2023-W39",
+     "period_end": "2026-W07",
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, pathogen_code, dose_class)"
+    },
+    {
+     "product": "fact_virology_weekly",
+     "period_start": "2023-W01",
+     "period_end": "2026-W15",
+     "grain": "(state_code, mmwr_year, mmwr_week, subtype_code)"
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "snapshot_key",
+   "check": "field_equals",
+   "expected": "issue",
+   "critical": true
+  },
+  {
+   "field": "coverage_record_difference",
+   "check": "numeric_tolerance",
+   "expected": 1122936,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "coverage_entity_count",
+   "check": "numeric_tolerance",
+   "expected": 19892,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "coverage_release_count",
+   "check": "numeric_tolerance",
+   "expected": 166,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "coverage_record_count",
+   "check": "numeric_tolerance",
+   "expected": 1142828,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "coverage_product_count",
+   "check": "numeric_tolerance",
+   "expected": 8,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.ili_revision_snapshots",
+   "ku_id": "us_respiratory_surveillance.ili_revision_snapshots",
+   "kind": "naive",
+   "detect": {
+    "field": "snapshot_key",
+    "value": "mmwr_week",
+    "atol": 0
+   },
+   "tag": "wrong_grain"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "coverage_record_difference": 1122936,
+   "coverage_entity_count": 19892,
+   "coverage_release_count": 166,
+   "coverage_record_count": 1142828,
+   "coverage_product_count": 8,
+   "products": [
+    {
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, pathogen_code, surveillance_network)",
+     "period_end": "2026-W15",
+     "period_start": "2023-W01",
+     "product": "fact_hospitalization_weekly"
+    },
+    {
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, issue)",
+     "period_end": "2026-W15",
+     "period_start": "2023-W01",
+     "product": "fact_ili_weekly"
+    },
+    {
+     "grain": "(state_code='US', mmwr_year, mmwr_week, pathogen_code, demographic_type, demographic_value)",
+     "period_end": "2026-W14",
+     "period_start": "2023-W01",
+     "product": "fact_pi_mortality_weekly_natl"
+    },
+    {
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code)",
+     "period_end": "2023-W43",
+     "period_start": "2023-W01",
+     "product": "fact_pi_mortality_weekly_state"
+    },
+    {
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, pathogen_code, dose_class)",
+     "period_end": "2026-W07",
+     "period_start": "2023-W39",
+     "product": "fact_vaccination_coverage_weekly"
+    },
+    {
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, pathogen_code, dose_class)",
+     "period_end": "2026-W07",
+     "period_start": "2023-W39",
+     "product": "fact_vaccination_coverage_weekly_2"
+    },
+    {
+     "grain": "(state_code, mmwr_year, mmwr_week, age_group_code, pathogen_code, dose_class)",
+     "period_end": "2026-W07",
+     "period_start": "2023-W39",
+     "product": "fact_vaccination_coverage_weekly_3"
+    },
+    {
+     "grain": "(state_code, mmwr_year, mmwr_week, subtype_code)",
+     "period_end": "2026-W15",
+     "period_start": "2023-W01",
+     "product": "fact_virology_weekly"
+    }
+   ],
+   "snapshot_key": "issue"
+  },
+  "cross_check": "agree:ili_duckdb_vs_parquet_mirror",
+  "program": "reference/gold.py"
+ }
+}

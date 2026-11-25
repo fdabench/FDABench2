@@ -1,0 +1,50 @@
+{
+ "task_id": "ipeds.g11f_ip_r2s_02_src",
+ "title": "Harvard historical cohort baseline",
+ "type": "analyze",
+ "question": "Harvard’s student-success team is tracing the bachelor’s cohort in its 2023 IPEDS GR200 release (institution 166027) back to the earlier 150%-time graduation return. Which collection year contains that return, and how large was its adjusted starting cohort? Include the cohort’s men and women counts for the historical baseline.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "earlier_collection_year": {
+     "type": "number",
+     "desc": "Collection year of the cohort’s earlier graduation return.",
+     "critical": true
+    },
+    "adjusted_cohort": {
+     "type": "number",
+     "desc": "Adjusted starting cohort in the earlier return.",
+     "critical": true
+    },
+    "cohort_men": {
+     "type": "number",
+     "desc": "Men in the earlier adjusted cohort.",
+     "critical": false
+    },
+    "cohort_women": {
+     "type": "number",
+     "desc": "Women in the earlier adjusted cohort.",
+     "critical": false
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  },
+  "efficiency": {
+   "max_tool_calls": 8
+  },
+  "capped": {
+   "max_tool_calls": 10
+  }
+ }
+}

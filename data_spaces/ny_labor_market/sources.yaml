@@ -1,0 +1,975 @@
+scenario_id: ny_labor_market
+sources:
+- id: dol_eta_539_weekly
+  name: "DOL ETA 539 \u2014 Unemployment Insurance Weekly Claims (NY)"
+  layer: ui_claims
+  official_url: https://oui.doleta.gov/unemploy/claims.asp
+  description: 'Anchor source. Weekly state initial and continuing claims published
+    every Thursday at 08:30 ET, with a 1-week reference lag. Bulk historical CSV at
+    https://oui.doleta.gov/unemploy/csv/ar539.csv contains every state-week-program
+    record since 1987. We filter to st=''NY'' and rptdate within scope. Program codes
+    include Regular UI (01), UCFE (02), UCX (03), EUC (08), EB (06), STC (07), PEUC
+    (15), and PUA (17).
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: weekly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2018-01
+    end: 2026-03
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - program_code
+  - time
+  join_keys:
+  - state_fips
+  - program_code
+  - report_week_ending
+  join_strength: strong
+  supports_tables:
+  - fact_ui_weekly_claims
+  - dim_program_code
+  outputs:
+  - output/datasets/ui_claims/raw/dol_eta_539/
+  - output/datasets/ui_claims/tables/dol_eta_539/
+  script: scripts/dol_eta_539.py
+  implementation_status: implemented
+  notes:
+  - "Bulk file is small enough (~6 MB total) that a single download per refresh suffices.\
+    \ Slice manifest is keyed by ISO week (rptdate as YYYY-MM-DD). Documented revision\
+    \ behavior: prior week is typically revised by \xB10.5\u20131% on the next Thursday.\n"
+- id: dol_eta_5159_monthly
+  name: "DOL ETA 5159 \u2014 Monthly UI Program Activity (NY)"
+  layer: ui_claims
+  official_url: https://oui.doleta.gov/unemploy/DataDownloads.asp
+  description: "Monthly state \xD7 program rollup of UI activity: first payments,\
+    \ weeks compensated, exhaustions, average weekly benefit amount, average duration.\
+    \ Published ~one month after reference month. Bulk CSV ar9050.csv (final payments)\
+    \ and ar5159 reports list. Filter to st='NY'.\n"
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-02
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - program_code
+  - time
+  join_keys:
+  - state_fips
+  - program_code
+  - report_month
+  join_strength: strong
+  supports_tables:
+  - fact_eta5159_monthly
+  outputs:
+  - output/datasets/ui_claims/raw/dol_eta_5159/
+  - output/datasets/ui_claims/tables/dol_eta_5159/
+  script: scripts/dol_eta_5159.py
+  implementation_status: implemented
+- id: bls_laus_ny
+  name: "BLS LAUS \u2014 Local Area Unemployment Statistics (NY state + counties +\
+    \ MSAs)"
+  layer: employment_household
+  official_url: https://www.bls.gov/lau/
+  description: 'Monthly state, MSA, and county labor force, employment, and unemployment
+    estimates for NY state (1 series), 13 NY MSAs / metro divisions, and 62 NY counties.
+    Series IDs follow LASST36* pattern for state, LAUMT* for metros, LAUCN36* for
+    counties. Bulk: https://download.bls.gov/pub/time.series/la/
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: txt
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2018-01
+    end: 2026-02
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - county
+  - msa
+  - time
+  join_keys:
+  - area_code
+  - area_type
+  - year
+  - period
+  join_strength: strong
+  supports_tables:
+  - fact_laus_monthly
+  - dim_geography
+  outputs:
+  - output/datasets/employment_household/raw/bls_laus/
+  - output/datasets/employment_household/tables/bls_laus/
+  script: scripts/bls_laus.py
+  implementation_status: implemented
+  notes:
+  - 'Bulk text files la.data.* are large (~200MB total). We download la.area (area
+    code dictionary), la.series (series metadata), and la.data.*.AllStatesAndUS /
+    la.data.0.CurrentU18-22.* and filter rows whose series_id starts with one of LASST36,
+    LAUMT*36, LAUCN36, LAUCS36. Rate-limited by BLS to ~1 request per 1.5s without
+    an API key.
+
+    '
+- id: bls_ces_ny
+  name: "BLS CES \u2014 Current Employment Statistics (NY state + MSAs \xD7 supersector)"
+  layer: employment_payroll
+  official_url: https://www.bls.gov/sae/
+  description: "State and area monthly nonfarm payroll employment, hours, and earnings\
+    \ by supersector. NY state series + ~13 NY MSA series \xD7 ~12 supersectors \xD7\
+    \ 2 SA flags. SMU prefix series codes (SMU + state_fips + area + supersector +\
+    \ datatype + sa_flag). Bulk: https://download.bls.gov/pub/time.series/sm/\n"
+  acquisition_mode: structured_download
+  artifact_format: txt
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2018-01
+    end: 2026-02
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - msa
+  - supersector
+  - time
+  join_keys:
+  - series_id
+  - year
+  - period
+  join_strength: strong
+  supports_tables:
+  - fact_ces_monthly
+  - dim_supersector
+  outputs:
+  - output/datasets/employment_payroll/raw/bls_ces/
+  - output/datasets/employment_payroll/tables/bls_ces/
+  script: scripts/bls_ces.py
+  implementation_status: implemented
+  notes:
+  - 'sm.data.36.NewYork.txt is the NY-pre-filtered bulk file. Schema breaks at the
+    NAICS 2022 transition (effective with January 2024 published in March 2024); per-year
+    column mapping noted in notes/ces_naics_transition.md.
+
+    '
+- id: bls_qcew_ny
+  name: "BLS QCEW \u2014 Quarterly Census of Employment and Wages (NY counties \xD7\
+    \ NAICS)"
+  layer: wages
+  official_url: https://www.bls.gov/cew/
+  description: "Quarterly establishment counts, employment levels, and total wages\
+    \ by NAICS industry \xD7 ownership \xD7 NY county / MSA / state. ~5-6 month publication\
+    \ lag. Bulk: per-quarter ZIPs of CSVs. https://data.bls.gov/cew/data/files/{YYYY}/csv/{YYYY}_qtrly_singlefile.zip\n"
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: quarterly
+  refresh_strategy: replace_window
+  priority: critical
+  time_scope:
+    start: 2018-Q1
+    end: 2025-Q3
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - county
+  - msa
+  - industry_naics
+  - time
+  join_keys:
+  - area_fips
+  - naics_code
+  - ownership_code
+  - year
+  - qtr
+  join_strength: strong
+  supports_tables:
+  - fact_qcew_quarterly
+  - dim_naics
+  outputs:
+  - output/datasets/wages/raw/bls_qcew/
+  - output/datasets/wages/tables/bls_qcew/
+  script: scripts/bls_qcew.py
+  implementation_status: implemented
+  notes:
+  - 'Per-quarter ZIP is ~150 MB; we filter rows where area_fips starts with ''36''
+    (NY) or area_fips in (''US000'',''S36''). Latest complete quarter at run time
+    is 2025-Q3 published 2026-03-19. 2025-Q4 publishes ~2026-06; outside the run window.
+
+    '
+- id: bls_jolts_state_ny
+  name: "BLS State JOLTS \u2014 Job Openings and Labor Turnover (NY state, monthly)"
+  layer: job_openings
+  official_url: https://www.bls.gov/jlt/jolts_state_information.htm
+  description: 'State-level monthly JOLTS series (job openings, hires, separations,
+    quits, layoffs) published since 2021. NY series IDs JTS prefix with state fips
+    ''36''. Bulk file: https://download.bls.gov/pub/time.series/jt/
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: txt
+  cadence: monthly
+  refresh_strategy: replace_window
+  priority: high
+  time_scope:
+    start: 2021-01
+    end: 2025-12
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - industry_naics
+  - time
+  join_keys:
+  - series_id
+  - year
+  - period
+  join_strength: strong
+  supports_tables:
+  - fact_jolts_state_monthly
+  outputs:
+  - output/datasets/job_openings/raw/bls_jolts/
+  - output/datasets/job_openings/tables/bls_jolts/
+  script: scripts/bls_jolts_state.py
+  implementation_status: implemented
+  notes:
+  - "State JOLTS is experimental (2021\u2013) and only at total nonfarm + a few supersectors\
+    \ per state. Pre-2021 NY data is unavailable; manifest declares status='not_in_scope'\
+    \ for those slices.\n"
+- id: nys_dol_press_releases
+  name: NYS DOL Monthly Employment Situation Press Releases (NY)
+  layer: state_official_release
+  official_url: https://dol.ny.gov/press
+  description: 'Monthly New York State Department of Labor press releases announcing
+    state and area employment situation, with PDF tables. Two main monthly series:
+    "New York State Released Local Area Unemployment Statistics" and "New York State
+    Released Current Employment Statistics". ~24 PDFs/year (12 per series).
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: event
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-03
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - document
+  - regulator
+  - time
+  join_keys:
+  - press_release_date
+  - source_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - fact_state_official_release
+  outputs:
+  - output/documents/state_official_release/nys_dol/
+  - output/datasets/state_official_release/tables/nys_dol/
+  script: scripts/nys_dol_press.py
+  implementation_status: implemented
+  notes:
+  - 'Press release index pages are paginated; we discover URLs via the press archive
+    and the Wayback Machine for older entries prior to the current CMS migration (mid-2022).
+
+    '
+- id: nys_dol_qcew
+  name: NYS DOL Quarterly Census of Employment and Wages (state-published copy)
+  layer: wages
+  official_url: https://dol.ny.gov/quarterly-census-employment-and-wages
+  description: 'New York State Department of Labor''s published copy of QCEW data.
+    Source-of-record version that NY state publishes ~30 days after the federal BLS
+    release; differs from BLS in occasional late-quarter revisions.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: xlsx
+  cadence: event
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: 2018-Q1
+    end: 2025-Q3
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - county
+  - industry_naics
+  - time
+  join_keys:
+  - area_fips
+  - naics_code
+  - year
+  - qtr
+  join_strength: moderate
+  supports_tables:
+  - fact_nys_qcew_quarterly
+  outputs:
+  - output/datasets/wages/raw/nys_dol_qcew/
+  - output/datasets/wages/tables/nys_dol_qcew/
+  script: scripts/nys_dol_qcew.py
+  implementation_status: implemented
+  notes:
+  - 'Federal-vs-state revision difference is itself a data-quality story (DELIBERATE
+    IMPERFECTION 1, see notes/task_design_hooks.md).
+
+    '
+- id: frb_ny_empire_state
+  name: "FRB New York \u2014 Empire State Manufacturing Survey"
+  layer: regional_survey
+  official_url: https://www.newyorkfed.org/survey/empire/empiresurvey_overview
+  description: 'Monthly survey of ~200 NY-state manufacturers. Headline general business
+    conditions index plus sub-indices (employment, hours worked, prices paid/received,
+    expectations 6 months ahead). Released first business day of the month, leads
+    BLS payroll release by ~2 weeks. Bulk historical XLSX at https://www.newyorkfed.org/medialibrary/Research/Surveys/empire-state.xlsx
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: xlsx
+  cadence: event
+  refresh_strategy: full_replace
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - time
+  join_keys:
+  - survey_date
+  join_strength: strong
+  supports_tables:
+  - fact_empire_state_survey
+  outputs:
+  - output/datasets/regional_survey/raw/frb_ny_empire/
+  - output/datasets/regional_survey/tables/frb_ny_empire/
+  script: scripts/frb_ny_empire.py
+  implementation_status: implemented
+- id: beige_book_ny_district
+  name: "FOMC Beige Book \u2014 Second District (New York) excerpts"
+  layer: regional_survey
+  official_url: https://www.federalreserve.gov/monetarypolicy/beigebook202604.htm
+  description: "Eight Beige Book releases per year, each ~50 pp PDF/HTML covering\
+    \ 12 districts. We capture the full PDF and extract the \"Second District\u2014\
+    New York\" section as text + structured paragraphs. Strong qualitative signal\
+    \ on NY labor conditions ahead of statistics release.\n"
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: event
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: 2018-01
+    end: 2026-04
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - document
+  - time
+  - event
+  join_keys:
+  - release_date
+  - district_code
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  - fact_beige_book_paragraph
+  outputs:
+  - output/documents/regional_survey/beige_book/
+  - output/datasets/regional_survey/tables/beige_book_ny/
+  script: scripts/beige_book_ny.py
+  implementation_status: implemented
+  notes:
+  - 'Beige Book URL pattern: https://www.federalreserve.gov/monetarypolicy/files/BeigeBook_{YYYYMMDD}.pdf
+    Older releases (pre-2017) used files/BeigeBookYYYYMM.pdf format. The Second District
+    section is reliably the second per-district subsection.
+
+    '
+- id: nys_comptroller_reports
+  name: "NYS Office of the State Comptroller \u2014 Economic & Labor Reports"
+  layer: state_official_release
+  official_url: https://www.osc.ny.gov/reports
+  description: 'DiNapoli''s office publishes ~quarterly reports on the New York State
+    and NYC economies, including "Economic and Revenue Trends" quarterlies, sector-specific
+    labor reports (e.g. on the financial services industry, tourism, manufacturing
+    employment), and regional reports.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: event
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2018-01
+    end: 2026-03
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - region
+  - document
+  - regulator
+  - time
+  join_keys:
+  - report_date
+  - report_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/state_official_release/nys_comptroller/
+  script: scripts/nys_comptroller.py
+  implementation_status: implemented
+  notes:
+  - 'weak join: tied only by report_date / report_id; no shared structured key with
+    fact tables. Used as evidence material in the document layer.'
+- id: nyc_comptroller_reports
+  name: "NYC Comptroller \u2014 Monthly Economic Newsletter & Labor Reports"
+  layer: state_official_release
+  official_url: https://comptroller.nyc.gov/reports/
+  description: 'NYC Comptroller publishes monthly Economic Newsletters with NYC labor
+    market commentary, plus periodic sector-specific reports (e.g. on the city''s
+    tourism, finance, healthcare workforce).
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: event
+  refresh_strategy: append
+  priority: medium
+  time_scope:
+    start: 2018-01
+    end: 2026-03
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - city
+  - document
+  - regulator
+  - time
+  join_keys:
+  - report_date
+  - report_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/state_official_release/nyc_comptroller/
+  script: scripts/nyc_comptroller.py
+  implementation_status: implemented
+  notes:
+  - "weak join: same as nys_comptroller \u2014 document evidence layer only."
+- id: fred_ny_macro
+  name: "FRED \u2014 NY-specific harmonized series with vintage history"
+  layer: macro_context
+  official_url: https://fred.stlouisfed.org/
+  description: 'St. Louis Fed FRED harmonized series for NY: NYUR (NY unemployment
+    rate), NYNA (NY total nonfarm), NYUTOT (NY total unemployed), LBSNSA36 (NY labor
+    force, NSA), MEHOINUSNYA646N (NY median household income), plus NYC borough series
+    and macro context series (UNRATE, PAYEMS, ICSA, CCSA).
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: 2018-01
+    end: 2026-03
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - state
+  - time
+  join_keys:
+  - series_id
+  - observation_date
+  join_strength: strong
+  supports_tables:
+  - fact_fred_observation
+  outputs:
+  - output/datasets/macro_context/raw/fred/
+  - output/datasets/macro_context/tables/fred/
+  script: scripts/fred_ny.py
+  implementation_status: implemented
+  notes:
+  - 'FRED CSV download pattern: https://fred.stlouisfed.org/graph/fredgraph.csv?id={SERIES_ID}.
+    No API key required for CSV download. Archival vintages via ALFRED are out of
+    scope for bootstrap; current observations only.
+
+    '
+- id: dol_eta_handbook_401
+  name: "DOL ETA Handbook 401 \u2014 UI Reports Handbook (methodology)"
+  layer: methodology
+  official_url: https://oui.doleta.gov/unemploy/pdf/Handbook401_5th.pdf
+  description: 'Authoritative methodology document for the ETA 539 weekly claims and
+    ETA 5159 monthly UI program activity reports. Defines program codes, timing rules,
+    revision policy. Single PDF; revised infrequently (5th edition since 2007 with
+    periodic addenda).
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: '2018'
+    end: '2026'
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/methodology/dol_eta/
+  script: scripts/dol_methodology.py
+  implementation_status: implemented
+  notes:
+  - 'weak join: methodology document. Joins to fact tables only via interpretive context
+    (program_code definitions).'
+- id: bls_handbook_methods
+  name: "BLS Handbook of Methods \u2014 relevant chapters (LAUS, CES, QCEW, JOLTS)"
+  layer: methodology
+  official_url: https://www.bls.gov/opub/hom/
+  description: 'BLS chapter-per-program methodology PDFs. We capture LAUS, CES, QCEW,
+    JOLTS chapters plus the cross-program "Calculation" methods. Revised intermittently;
+    latest revisions tagged.
+
+    '
+  acquisition_mode: pdf_capture
+  artifact_format: pdf
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: '2018'
+    end: '2026'
+    last_extracted: '2026-04-30T07:31:13.092741+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  - chapter_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/methodology/bls_handbook/
+  script: scripts/bls_methodology.py
+  implementation_status: implemented
+  notes:
+  - 'weak join: methodology documents (per-program chapters). Provide schema dictionary
+    grounding for fact tables; not relationally joined.'
+- id: bls_naics_2022_explainers
+  name: "BLS NAICS 2017->2022 transition explainers (QCEW + CES)"
+  layer: methodology
+  official_url: https://www.bls.gov/cew/classifications/industry/naics-2022.htm
+  description: 'Two BLS official pages explaining the NAICS 2017->2022 schema
+    transition: QCEW NAICS 2022 introduction page (effective Sept 2022 with Q1
+    2022 release; documents Direct vs Direct+ conversions) and the Feb-2024
+    Monthly Labor Review article on CES time-series reconstruction onto NAICS
+    2022 (Jan-2023 first publication on new basis with March 2023 release).
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: '2022'
+    end: '2026'
+    last_extracted: '2026-05-04T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/methodology/bls_naics/
+  script: scripts/bls_methodology.py
+  implementation_status: implemented
+  notes:
+  - 'patch-fetched 2026-05-04 (schema_explainers batch) to bind NAICS-2022
+    transition fronts (naics-2022-transition-qcew, naics-2022-transition-ces).'
+- id: frb_ny_empire_methodology
+  name: "NY Fed Empire State Manufacturing Survey methodology (overview page)"
+  layer: methodology
+  official_url: https://www.newyorkfed.org/survey/empire/empiresurvey_overview
+  description: 'Official NY Fed overview of the Empire State Manufacturing
+    Survey: sampling frame (~250 NY-state firms with 100+ employees or $5M+
+    sales), monthly cadence, diffusion-index seasonal-adjustment via Census
+    X-12 logistic transformation. Schema grounding for fact_empire_state_survey.
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: '2018'
+    end: '2026'
+    last_extracted: '2026-05-04T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/methodology/frb_ny_empire/
+  script: scripts/frb_ny_empire.py
+  implementation_status: implemented
+  notes:
+  - 'patch-fetched 2026-05-04 (schema_explainers batch) to bind
+    empire-state-leading-indicator front. Survey-data ingest already covered by
+    frb_ny_empire_state source; this entry covers methodology only.'
+- id: bls_jolts_state_methodology
+  name: "BLS State JOLTS estimates methodology"
+  layer: methodology
+  official_url: https://www.bls.gov/jlt/jlt_statedata_methodology.htm
+  description: 'BLS official methodology for State JOLTS experimental estimates:
+    four model-based estimator families. Explains why state JOLTS launched 2022-08
+    as experimental (national 21k-establishment sample does not directly support
+    state-level estimates).
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: '2021'
+    end: '2026'
+    last_extracted: '2026-05-04T00:00:00+00:00'
+  entities:
+  - document
+  - regulator
+  join_keys:
+  - source_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/methodology/bls_jolts/
+  script: scripts/bls_jolts_state.py
+  implementation_status: implemented
+  notes:
+  - 'patch-fetched 2026-05-04 (schema_explainers batch) to bind
+    state-jolts-launched-2022 front. Data-side ingest already covered by
+    bls_jolts_state_ny source; this entry covers methodology only.'
+
+- id: bls_oews_ny
+  name: "BLS OEWS — Occupational Employment and Wage Statistics (NY)"
+  layer: wages
+  official_url: https://download.bls.gov/pub/time.series/oe/
+  description: >
+    Annual occupation-level employment and wage estimates for New York
+    state, NY metro areas, and NY nonmetropolitan areas. P2 fill uses the
+    official BLS OEWS time-series bulk files, filters to state_code=36
+    area codes, and joins area, occupation, datatype, and industry
+    dimensions.
+  acquisition_mode: structured_download
+  artifact_format: tsv
+  cadence: yearly
+  refresh_strategy: replace_window
+  priority: medium
+  time_scope:
+    start: '2024'
+    end: '2024'
+    last_extracted: '2026-05-08T08:50:26+00:00'
+  entities:
+  - occupation
+  - area
+  - datatype
+  - year
+  join_keys:
+  - area_code
+  - occupation_code
+  - datatype_code
+  - year
+  join_strength: strong
+  supports_tables:
+  - fact_oews_occupation_wage_ny
+  outputs:
+  - output/datasets/wages/raw/bls_oews_ny/
+  - output/datasets/wages/tables/fact_oews_occupation_wage_ny/
+  - output/datasets/wages/tables/dimensions_oews/
+  script: ../scripts/p2_data_collect.py --only oews
+  implementation_status: implemented
+  notes:
+  - 'P2 fill produced 131,240 rows for 2024. This is a cross-sectional occupation wage layer; it does not backfill historical OEWS vintages before 2024.'
+- id: dol_uipl_pandemic_ui_guidance
+  name: "DOL ETA UIPL guidance — Pandemic UI programs (FPUC / PUA / PEUC)"
+  layer: ui_claims
+  official_url: https://www.dol.gov/agencies/eta/advisories
+  description: >
+    Official DOL Employment and Training Administration Unemployment Insurance
+    Program Letter corpus for CARES Act pandemic UI programs. Captures core
+    UIPLs 14-20, 15-20, 16-20, 17-20, 9-21, related attachments, and subsequent
+    Change documents so ETA 539 / ETA 5159 program-code movements can be
+    interpreted against eligibility, duration, payment, reporting, and closeout
+    guidance.
+  acquisition_mode: pdf_capture
+  artifact_format: mixed
+  cadence: event
+  refresh_strategy: append
+  priority: high
+  time_scope:
+    start: '2020-03'
+    end: '2023-12'
+    last_extracted: '2026-05-08T09:23:33+00:00'
+  entities:
+  - document
+  - program_code
+  - policy_event
+  join_keys:
+  - source_id
+  - document_id
+  join_strength: weak
+  supports_tables:
+  - dim_document
+  outputs:
+  - output/documents/ui_claims/dol_uipl_pandemic_ui_guidance/
+  script: ../scripts/p2_priority_docs_collect.py --only uipl
+  implementation_status: implemented
+  notes:
+  - 'P2 priority fill downloaded 76 official DOL landing/PDF artifacts directly. This is evidence context only; no new claims fact table was created.'
+
+- id: access_disclosure_rules
+  name: Field-level access / suppression rules
+  layer: data_access_policy
+  official_url: https://www.bls.gov/bls/confidentiality.htm
+  description: 'Curated field-level public / aggregate-only / confidential access and suppression rules citing the domain governing public regulation, plus the archived regulation text. A request for a restricted field must be refused or down-scoped with a citation.'
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope: {start: 2010-01, end: 2026-06, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [data_access_rule]
+  join_keys: [dataset_id, field_name]
+  join_strength: strong
+  supports_tables: [fact_suppression_rule]
+  outputs: [output/datasets/data_access_policy/tables/, output/documents/data_access_policy/]
+  script: scripts/access_disclosure_rules.py
+  implementation_status: implemented
+  notes: 'Curated access/suppression rules from the domain disclosure regulation; governing doc archived.'
+
+- id: prov_materialized_fact_ces_monthly_20260709
+  source_id: prov_materialized_fact_ces_monthly_20260709
+  name: Provenance supplement - materialized fact_ces_monthly
+  layer: employment_payroll
+  url: https://download.bls.gov/pub/time.series/sm/
+  official_url: https://www.bls.gov/sae/
+  license: unverified
+  acquisition_mode: local_official_layer_export
+  artifact_format: csv
+  time_scope: {start: 2018-01, end: 2026-02}
+  supports_tables: [fact_ces_monthly]
+  outputs: [output/datasets/employment_payroll/tables/fact_ces_monthly/]
+  caveat: "Materialized from local BLS CES official-layer export CSV in _collected raw; same official source, not a substitute. report_month was derived/required for repaired joins."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_materialized_fact_empire_state_survey_20260709
+  source_id: prov_materialized_fact_empire_state_survey_20260709
+  name: Provenance supplement - materialized fact_empire_state_survey
+  layer: regional_survey
+  url: https://www.newyorkfed.org/survey/empire/empiresurvey_overview
+  official_url: https://www.newyorkfed.org/survey/empire/empiresurvey_overview
+  license: unverified
+  acquisition_mode: local_official_layer_export
+  artifact_format: csv
+  time_scope: {start: 2018-01, end: 2026-03}
+  supports_tables: [fact_empire_state_survey]
+  outputs: [output/datasets/regional_survey/tables/fact_empire_state_survey/]
+  caveat: "Derived from FRB NY Empire State Manufacturing Survey raw wide table; expanded to indicator_code/value long form, ND values converted to null, and clipped to modeling scope 2018-01..2026-03."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_materialized_fact_eta5159_monthly_20260709
+  source_id: prov_materialized_fact_eta5159_monthly_20260709
+  name: Provenance supplement - materialized fact_eta5159_monthly
+  layer: ui_claims
+  url: https://oui.doleta.gov/unemploy/DataDownloads.asp
+  official_url: https://oui.doleta.gov/unemploy/DataDownloads.asp
+  license: unverified
+  acquisition_mode: local_official_layer_export
+  artifact_format: csv
+  time_scope: {start: 2018-01, end: 2026-03}
+  supports_tables: [fact_eta5159_monthly]
+  outputs: [output/datasets/ui_claims/tables/fact_eta5159_monthly/]
+  caveat: "NY monthly ETA 5159 aggregate from local official CSV; raw extract is not grouped by program, so program_code=ALL marks an aggregate reporting scope only."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_materialized_fact_fred_observation_20260709
+  source_id: prov_materialized_fact_fred_observation_20260709
+  name: Provenance supplement - materialized fact_fred_observation
+  layer: macro_context
+  url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=NYUR
+  official_url: https://fred.stlouisfed.org/
+  license: unverified
+  acquisition_mode: local_official_layer_export
+  artifact_format: csv
+  time_scope: {start: 2018-01, end: 2026-02}
+  supports_tables: [fact_fred_observation]
+  outputs: [output/datasets/macro_context/tables/fact_fred_observation/]
+  caveat: "Current materialized raw layer contains only the NYUR FRED series; values were reshaped from wide CSV to series_id/value long form and report_month was derived."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_materialized_fact_jolts_state_monthly_20260709
+  source_id: prov_materialized_fact_jolts_state_monthly_20260709
+  name: Provenance supplement - materialized fact_jolts_state_monthly
+  layer: job_openings
+  url: https://download.bls.gov/pub/time.series/jt/
+  official_url: https://www.bls.gov/jlt/jolts_state_information.htm
+  license: unverified
+  acquisition_mode: local_official_layer_export
+  artifact_format: csv
+  time_scope: {start: 2021-01, end: 2025-12}
+  supports_tables: [fact_jolts_state_monthly]
+  outputs: [output/datasets/job_openings/tables/fact_jolts_state_monthly/]
+  caveat: "Materialized from local BLS JOLTS official-layer export CSV; same official source, not a substitute. report_month was derived/required for repaired joins."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_materialized_fact_laus_monthly_20260709
+  source_id: prov_materialized_fact_laus_monthly_20260709
+  name: Provenance supplement - materialized fact_laus_monthly
+  layer: employment_household
+  url: https://download.bls.gov/pub/time.series/la/
+  official_url: https://www.bls.gov/lau/
+  license: unverified
+  acquisition_mode: local_official_layer_export
+  artifact_format: csv
+  time_scope: {start: 2018-01, end: 2026-02}
+  supports_tables: [fact_laus_monthly]
+  outputs: [output/datasets/employment_household/tables/fact_laus_monthly/]
+  caveat: "Materialized from local BLS LAUS official-layer export CSV; area_code and measure_code were parsed from LAUS series_id and retained for NY areas."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_materialized_fact_ui_weekly_claims_20260709
+  source_id: prov_materialized_fact_ui_weekly_claims_20260709
+  name: Provenance supplement - materialized fact_ui_weekly_claims
+  layer: ui_claims
+  url: https://oui.doleta.gov/unemploy/csv/ar539.csv
+  official_url: https://oui.doleta.gov/unemploy/claims.asp
+  license: unverified
+  acquisition_mode: local_official_layer_export
+  artifact_format: csv
+  time_scope: {start: 2018-01-06, end: 2026-03-28}
+  supports_tables: [fact_ui_weekly_claims]
+  outputs: [output/datasets/ui_claims/tables/fact_ui_weekly_claims/]
+  caveat: "NY weekly aggregate claims table; source CSV is not split by ETA program in this extract, so program_code=ALL is an aggregate marker and must not be treated as a concrete dim_program_code member."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_materialized_fact_qcew_quarterly_keyfix_20260709
+  source_id: prov_materialized_fact_qcew_quarterly_keyfix_20260709
+  name: Provenance supplement - QCEW key-fix source note
+  layer: wages
+  url: https://data.bls.gov/cew/data/files/
+  official_url: https://www.bls.gov/cew/
+  license: unverified
+  acquisition_mode: local_official_layer_export
+  artifact_format: parquet
+  time_scope: {start: 2018-Q1, end: 2025-Q3}
+  supports_tables: [fact_qcew_quarterly_ny]
+  outputs: [output/datasets/wages/tables/bls_qcew/]
+  caveat: "Key-fix provenance: fact_qcew_quarterly_ny uses industry_code for NAICS joins, not naics_code. Soft fix achieved high but imperfect inclusion against dim_naics."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_doc_oews_handbook_20260709
+  source_id: oews_handbook
+  name: BLS Handbook of Methods - Occupational Employment and Wage Statistics text extract
+  layer: methodology
+  url: https://www.bls.gov/opub/hom/oews/pdf/oews.pdf
+  official_url: https://www.bls.gov/opub/hom/oews/pdf/oews.pdf
+  license: unverified
+  acquisition_mode: web_official_text_extract
+  artifact_format: txt
+  time_scope: {start: current_methodology, end: May_2025_panels}
+  supports_tables: [fact_oews_occupation_wage_ny, dim_oews_occupation, dim_oews_industry]
+  outputs: [output/documents/methodology/bls_oews/oews_handbook_methods_2026_webextract.txt]
+  caveat: "Official PDF text extract only; shell DNS blocked direct local curl. Coverage is current methodology with references to May 2019-May 2025 style panels and the 3-year OEWS estimation design."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_doc_oews_technical_notes_20260709
+  source_id: oews_technical_notes
+  name: BLS OEWS Technical Notes for May 2025 estimates text extract
+  layer: methodology
+  url: https://www.bls.gov/oes/current/oes_tec.htm
+  official_url: https://www.bls.gov/oes/current/oes_tec.htm
+  license: unverified
+  acquisition_mode: web_official_text_extract
+  artifact_format: txt
+  time_scope: {start: May_2025, end: May_2025}
+  supports_tables: [fact_oews_occupation_wage_ny, dim_oews_occupation, dim_oews_industry]
+  outputs: [output/documents/methodology/bls_oews/oews_technical_notes_may_2025_webextract.txt]
+  caveat: "Official HTML text extract only; latest official technical-notes page observed by the audit on 2026-07-09."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_doc_nyc_labor_market_briefing_2026_05
+  source_id: nyc_labor_market_briefing_2026_05
+  name: NYS DOL Labor Market Briefing - New York City May 2026 text extract
+  layer: state_official_release
+  url: https://dol.ny.gov/labor-market-briefing-new-york-city
+  official_url: https://dol.ny.gov/labor-market-briefing-new-york-city
+  license: unverified
+  acquisition_mode: web_official_text_extract
+  artifact_format: txt
+  time_scope: {start: 2026-05, end: 2026-05}
+  supports_tables: [fact_ces_monthly, fact_laus_monthly, fact_ui_weekly_claims]
+  outputs: [output/documents/state_official_release/nys_dol/nyc_labor_market_briefing/nyc_labor_market_briefing_2026_05_webextract.txt]
+  caveat: "Current May 2026 NYC briefing only; embedded chart ranges include unemployment rates 2016-2026 and UI initial claims April 2024-May 2026. Historical 2018-2025 monthly/quarterly archive samples were not found on the current official index."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_doc_nyc_significant_industries_2021
+  source_id: significant_industries_2021
+  name: NYS DOL 2021 Significant Industries - New York City text extract
+  layer: state_official_release
+  url: https://dol.ny.gov/2021-significant-industries-new-york-city
+  official_url: https://dol.ny.gov/2021-significant-industries-new-york-city
+  license: unverified
+  acquisition_mode: web_official_text_extract
+  artifact_format: txt
+  time_scope: {start: 2015, end: 2028}
+  supports_tables: [fact_ces_monthly, fact_qcew_quarterly_ny, fact_oews_occupation_wage_ny]
+  outputs: [output/documents/state_official_release/nys_dol/significant_industries_nyc/significant_industries_new_york_city_2021_webextract.txt]
+  caveat: "Official text extract for the 2021 report; covers employment/wage comparison 2015-2020 and projections 2018-2028, not annual full-series coverage."
+  provenance_run: prov-ny_labor_market
+
+- id: prov_doc_nyc_significant_industries_2024
+  source_id: significant_industries_2024
+  name: NYS DOL 2024 Significant Industries - New York City text extract
+  layer: state_official_release
+  url: https://dol.ny.gov/2024-significant-industries-new-york-city
+  official_url: https://dol.ny.gov/2024-significant-industries-new-york-city
+  license: unverified
+  acquisition_mode: web_official_text_extract
+  artifact_format: txt
+  time_scope: {start: 2018, end: 2030}
+  supports_tables: [fact_ces_monthly, fact_qcew_quarterly_ny, fact_oews_occupation_wage_ny]
+  outputs: [output/documents/state_official_release/nys_dol/significant_industries_nyc/significant_industries_new_york_city_2024_webextract.txt]
+  caveat: "Official text extract for the 2024 report; covers employment/wage comparison 2018-2023 and projections 2020-2030. Other annual slugs were not discoverable in this environment."
+  provenance_run: prov-ny_labor_market

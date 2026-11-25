@@ -1,0 +1,43 @@
+{
+ "task_id": "ny_labor_market.g11k_nyl-r2-10_t2",
+ "title": "Routine capacity planning",
+ "type": "query",
+ "question": "The regional outlook team is reviewing the Empire State Survey future capital-spending indicator from January 2024 through March 2026. Report the share of readings at or above zero, a proportional routine capacity budget at 900,000 dollars, the median, and the upper quartile.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "stable_or_improving_share_pct": {
+     "type": "number",
+     "desc": "Share of readings at or above zero.",
+     "unit": "percent",
+     "rounding": "three decimals",
+     "critical": true
+    },
+    "routine_capacity_budget": {
+     "type": "number",
+     "desc": "Routine capacity budget proportional to that share.",
+     "unit": "dollars",
+     "rounding": "three decimals",
+     "critical": true
+    },
+    "median_index": {
+     "type": "number",
+     "desc": "Median of index readings.",
+     "unit": "index points",
+     "rounding": "three decimals"
+    },
+    "upper_quartile_index": {
+     "type": "number",
+     "desc": "Upper quartile of index readings.",
+     "unit": "index points",
+     "rounding": "three decimals"
+    }
+   }
+  }
+ }
+}

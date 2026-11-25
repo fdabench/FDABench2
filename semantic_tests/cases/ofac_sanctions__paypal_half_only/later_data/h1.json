@@ -1,0 +1,6 @@
+{
+ "description": "A re-ingest of PayPal's case writes the Cuba (CACR) violation row a second time with the same transaction value; the set must be counted once, so the base penalty does not change.",
+ "sql": [
+  "INSERT INTO fact_enforcement_violation SELECT * REPLACE (5 AS violation_seq) FROM fact_enforcement_violation WHERE case_id = '43720f7278a9daa3' AND program_code = 'CUBA' LIMIT 1"
+ ]
+}

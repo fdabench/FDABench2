@@ -1,0 +1,127 @@
+{
+ "det": [
+  {
+   "field": "flagged_rows",
+   "check": "numeric_tolerance",
+   "expected": 10842,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "flagged_fraction",
+   "check": "numeric_tolerance",
+   "expected": 23.874,
+   "atol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "numeric_rows",
+   "check": "numeric_tolerance",
+   "expected": 34572,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "treatment",
+   "check": "field_equals",
+   "expected": "Retain unavailable records",
+   "critical": true
+  },
+  {
+   "field": "findings",
+   "check": "findings_match",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "defect_kind",
+    "location"
+   ],
+   "magnitude_field": "magnitude",
+   "magnitude_rtol": 0.0,
+   "min_recall": 1.0,
+   "min_precision": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.trap.dot_to_zero",
+   "ku_id": "us_respiratory_surveillance.virology_dot_suppression",
+   "kind": "naive",
+   "detect": {
+    "field": "flagged_rows",
+    "value": 0,
+    "atol": 0
+   },
+   "tag": "scope_exclusion"
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.trap.drop_suppressed_from_denominator",
+   "ku_id": "us_respiratory_surveillance.virology_dot_suppression",
+   "kind": "naive",
+   "detect": {
+    "field": "flagged_fraction",
+    "value": 0.0,
+    "atol": 0.001
+   },
+   "tag": "wrong_denominator"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "findings": [
+    {
+     "defect_kind": "suppression_sentinel",
+     "location": "fact_virology_weekly.percent_positive",
+     "magnitude": 10842
+    },
+    {
+     "defect_kind": "paired_missing_counts",
+     "location": "fact_virology_weekly.total_specimens+positive_count",
+     "magnitude": 10842
+    }
+   ],
+   "flagged_fraction": 23.874,
+   "flagged_rows": 10842,
+   "numeric_rows": 34572,
+   "treatment": "Retain unavailable records"
+  },
+  "cross_check": "agree:trusted table and parquet sentinel counts",
+  "fingerprints": {
+   "numeric_rows_after_sentinel_handling": {
+    "context": "rows",
+    "correct": 34572,
+    "naive": 45414,
+    "tol": 0
+   },
+   "suppressed_fraction_percent": {
+    "context": "fraction",
+    "correct": 23.874,
+    "naive": 0.0,
+    "tol": 0.001
+   },
+   "suppressed_rows": {
+    "context": "rows",
+    "correct": 10842,
+    "naive": 0,
+    "tol": 0
+   },
+   "suppressed_rows_with_missing_counts": {
+    "context": "counts",
+    "correct": 10842,
+    "naive": 0,
+    "tol": 0
+   },
+   "virology_rows": {
+    "context": "rows",
+    "correct": 45414,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

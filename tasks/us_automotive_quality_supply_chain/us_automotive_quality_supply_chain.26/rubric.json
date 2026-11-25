@@ -1,0 +1,67 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.26",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Return the blended cohort vehicle count as an integer.",
+   "fails_when": "Fails when blended_vehicle_count is absent from answer.json, non-integer, or not equal to the mounted snapshot cohort count."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Return the greenhouse-gas availability fraction rounded to four decimals.",
+   "fails_when": "Fails when ghg_available_fraction is absent from answer.json, not numeric to four decimals, or differs from available-score records divided by all blended records."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Use only records classified as blended plug-ins for both measures.",
+   "fails_when": "Fails when the numerator or denominator includes a vehicle outside the blended plug-in cohort."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Treat a published greenhouse-gas score as available.",
+   "fails_when": "Fails when records lacking a score are counted as scored or scored records are omitted."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Identify the mounted snapshot as the data basis.",
+   "fails_when": "Fails when the report does not identify the mounted snapshot used for the calculation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Show the numerator and denominator behind the fraction.",
+   "fails_when": "Fails when the report omits either the scored blended count or total blended count used in the division."
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "det": [
+  {
+   "field": "audience_category_count",
+   "check": "numeric_tolerance",
+   "expected": 1345,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "content_category_count",
+   "check": "numeric_tolerance",
+   "expected": 616,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "audit_verdict",
+   "check": "field_equals",
+   "expected": "Category review complete",
+   "critical": true
+  },
+  {
+   "field": "audience_parent_count",
+   "check": "numeric_tolerance",
+   "expected": 213,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "content_parent_count",
+   "check": "numeric_tolerance",
+   "expected": 87,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.taxonomy_audience_all_nodes",
+   "ku_id": "terminal_search_ad_recommendation.taxonomy_internal_nodes",
+   "kind": "naive",
+   "detect": {
+    "field": "audience_category_count",
+    "value": 1558,
+    "atol": 0
+   },
+   "tag": "wrong_grain"
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.taxonomy_content_all_nodes",
+   "ku_id": "terminal_search_ad_recommendation.taxonomy_internal_nodes",
+   "kind": "naive",
+   "detect": {
+    "field": "content_category_count",
+    "value": 703,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "audience_category_count": 1345,
+   "content_category_count": 616,
+   "audit_verdict": "Category review complete",
+   "audience_parent_count": 213,
+   "content_parent_count": 87
+  },
+  "cross_check": "agree:SQL-anti-join-and-independent-set-difference",
+  "program": "reference/gold.py"
+ }
+}

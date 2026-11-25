@@ -1,0 +1,70 @@
+{
+ "task_id": "us_mortgage.g11w_30",
+ "items": [
+  {
+   "id": "m1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts every FEMA risk event row in the review extract.",
+   "fails_when": "Fails when this requirement is missing, unsupported, or incorrect."
+  },
+  {
+   "id": "m2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts rows whose date parses as a calendar date.",
+   "fails_when": "Fails when this requirement is missing, unsupported, or incorrect."
+  },
+  {
+   "id": "m3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Names events_fema and the date parsing rule.",
+   "fails_when": "Fails when this requirement is missing, unsupported, or incorrect."
+  },
+  {
+   "id": "m4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Shows SQL or equivalent aggregation for count, dated rows, categories, and year span.",
+   "fails_when": "Fails when this requirement is missing, unsupported, or incorrect."
+  },
+  {
+   "id": "m5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports category count plus earliest and latest event year.",
+   "fails_when": "Fails when this requirement is missing, unsupported, or incorrect."
+  },
+  {
+   "id": "m6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Labels each metric with row and date units.",
+   "fails_when": "Fails when this requirement is missing, unsupported, or incorrect."
+  }
+ ]
+}

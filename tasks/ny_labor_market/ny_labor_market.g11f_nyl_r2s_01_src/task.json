@@ -1,0 +1,41 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_01_src",
+ "title": "Trigger-rate audit",
+ "type": "compute",
+ "question": "The benefits policy team is auditing New York's ETA 539 filing for the report week ending March 28, 2020. Can you reconstruct the insured unemployment trigger rate and return it alongside the filed rate, the claims average behind it and the covered employment base?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "trigger_average": {
+     "type": "number",
+     "desc": "Claims average supporting the trigger calculation.",
+     "critical": true,
+     "unit": "claims"
+    },
+    "covered_jobs": {
+     "type": "number",
+     "desc": "Covered employment supporting the trigger calculation.",
+     "critical": false,
+     "unit": "jobs"
+    },
+    "reconstructed_rate": {
+     "type": "number",
+     "desc": "Reconstructed insured unemployment trigger rate.",
+     "critical": true,
+     "unit": "percent"
+    },
+    "filed_rate": {
+     "type": "number",
+     "desc": "Insured unemployment trigger rate in the filing.",
+     "critical": false,
+     "unit": "percent"
+    }
+   }
+  }
+ }
+}

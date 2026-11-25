@@ -1,0 +1,44 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_03_t1",
+ "title": "DFW morning dispatch budget",
+ "type": "query",
+ "question": "The DFW dispatch manager is costing American’s July 2024 morning service. For flights that took off and first pushed back from 06:00 up to 09:00 local time, how many departures, operating dates, and distinct aircraft did we serve? What budget covers them at $12 per departure?",
+ "deliverable": {
+  "kind": "answer",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "morning_pushbacks": {
+     "type": "number",
+     "desc": "American departures in the requested DFW morning service window.",
+     "unit": "departures",
+     "rounding": "integer",
+     "critical": true
+    },
+    "service_days": {
+     "type": "number",
+     "desc": "Distinct scheduled flight dates represented in the morning group.",
+     "unit": "days",
+     "rounding": "integer",
+     "critical": false
+    },
+    "aircraft_served": {
+     "type": "number",
+     "desc": "Distinct aircraft tails represented in the morning group.",
+     "unit": "aircraft",
+     "rounding": "integer",
+     "critical": false
+    },
+    "dispatch_budget_usd": {
+     "type": "number",
+     "desc": "Dispatch budget for the morning service group.",
+     "unit": "USD",
+     "rounding": "four decimal places",
+     "critical": true
+    }
+   }
+  }
+ }
+}

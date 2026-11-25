@@ -1,0 +1,69 @@
+{
+ "task_id": "uk_gcloud_saas.g11u_uk_rev_01_p2_p2",
+ "title": "Assess a digital services continuity budget",
+ "type": "audit",
+ "persona_context": "You support a public-sector procurement team with call-off duration decisions.",
+ "question": "It is 3 June 2019, and our council’s procurement team is preparing the digital services continuity budget for a G-Cloud award on 20 June. The proposed package starts with 22 months and includes two successive 10-month extension options, all specified at award. Please provide a duration decision for the budget sign-off, the total months cleared, and the remaining room for the initial commitment and further options. Include the longest overall call-off duration available to inform our replacement procurement schedule.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "term_clearance": {
+     "type": "enum",
+     "allowed_values": [
+      "Cleared",
+      "Requires revision"
+     ],
+     "critical": true,
+     "desc": "The procurement team’s decision on the proposed duration package."
+    },
+    "initial_term_headroom_months": {
+     "type": "number",
+     "unit": "months",
+     "tolerance": 0.01,
+     "desc": "Remaining room for the initial commitment, in months; show a negative balance if it is too long.",
+     "critical": true
+    },
+    "extension_option_balance": {
+     "type": "number",
+     "unit": "options",
+     "tolerance": 0.01,
+     "desc": "Remaining capacity for extension options; show a negative balance if too many options are proposed."
+    },
+    "cleared_commitment_months": {
+     "type": "number",
+     "unit": "months",
+     "critical": true,
+     "tolerance": 0.01,
+     "desc": "The total months cleared for this proposal, including every option; report zero when the package cannot be cleared."
+    },
+    "framework_horizon_months": {
+     "type": "number",
+     "unit": "months",
+     "desc": "The longest total call-off duration available under the applicable agreement, in months.",
+     "tolerance": 0.01
+    }
+   }
+  }
+ },
+ "split": "work",
+ "line": "g11u",
+ "control": false,
+ "inputs": [],
+ "revision_event": "UK-REV-01-P2",
+ "revision_role": "P",
+ "period": "old",
+ "term_request": {
+  "award_date": "2019-06-20",
+  "initial_months": 22,
+  "extension_months": [
+   10,
+   10
+  ],
+  "request_date": "2019-06-03"
+ }
+}

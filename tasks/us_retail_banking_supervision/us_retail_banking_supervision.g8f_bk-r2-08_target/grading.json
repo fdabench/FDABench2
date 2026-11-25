@@ -1,0 +1,126 @@
+{
+ "det": [
+  {
+   "check": "list_exact",
+   "field": "coverage_rows",
+   "expected": [
+    {
+     "complaint_rows": 2727424,
+     "coverage_group": "matched_state_code",
+     "eligible_response_rows": 0,
+     "state_code_count": 56,
+     "unavailable_response_rows": 2727424
+    },
+    {
+     "complaint_rows": 6869,
+     "coverage_group": "unmatched_state_code",
+     "eligible_response_rows": 0,
+     "state_code_count": 6,
+     "unavailable_response_rows": 6869
+    }
+   ],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "matched_complaints",
+   "expected": 2727424,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unmatched_complaints",
+   "expected": 6869,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unmatched_state_codes",
+   "expected": 6,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "eligible_rate",
+   "expected": 0.0,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "release_decision",
+   "expected": "do not publish",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g8f_bk-r2-08_target.naive_complete_coverage",
+   "ku_id": "us_retail_banking_supervision.consumer_disputed_unavailable",
+   "kind": "naive",
+   "tag": "missing_validation",
+   "detect": {
+    "field": "eligible_rate",
+    "value": 1.0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g8f_bk-r2-08_target.naive_inner_join",
+   "ku_id": "us_retail_banking_supervision.consumer_disputed_unavailable",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "unmatched_complaints",
+    "value": 0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g8f_bk-r2-08_target.naive_single_group",
+   "ku_id": "us_retail_banking_supervision.consumer_disputed_unavailable",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "coverage_rows",
+    "value": 1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "coverage_rows": [
+    {
+     "complaint_rows": 2727424,
+     "coverage_group": "matched_state_code",
+     "eligible_response_rows": 0,
+     "state_code_count": 56,
+     "unavailable_response_rows": 2727424
+    },
+    {
+     "complaint_rows": 6869,
+     "coverage_group": "unmatched_state_code",
+     "eligible_response_rows": 0,
+     "state_code_count": 6,
+     "unavailable_response_rows": 6869
+    }
+   ],
+   "eligible_rate": 0.0,
+   "matched_complaints": 2727424,
+   "release_decision": "do not publish",
+   "unmatched_complaints": 6869,
+   "unmatched_state_codes": 6
+  },
+  "cross_check": "agree:independent read-only SQL and projection checks",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "task_id": "uk_gcloud_saas.g11r_01",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The Central Government headline is a monetary share whose denominator is evidenced_spend across the complete G-Cloud 8 July–September 2017 slice.",
+   "fails_when": "Fails when the headline uses the Central Government line share or a denominator made from selected sectors."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Wider Public Sector is reported as its own exact sector subtotal, separate from Central Government and separate from the residual of all other sectors.",
+   "fails_when": "Fails when Wider Public Sector is inferred as total spend minus Central Government."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The reduction filters framework to g-cloud-8 and return_month_iso from 2017-07 through 2017-09 before calculating any sector totals.",
+   "fails_when": "Fails when rows from another framework or month are included, or when the date filter is applied after aggregation."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Sector membership uses exact equality for “Central Government” and “Wider Public Sector”, preserving other sector strings as separate categories.",
+   "fails_when": "Fails when partial text, buyer names, or a two-label whitelist assigns rows to a named sector."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Central Government activity is shown as a spend-line share alongside, and distinct from, its evidenced-spend share.",
+   "fails_when": "Fails when activity is represented by unique buyers or when the monetary and line denominators are conflated."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The all-sector reconciliation retains rows with unclassified or other sector labels in the population used for totals and sector-count reporting.",
+   "fails_when": "Fails when only Central Government and Wider Public Sector rows define the population."
+  }
+ ]
+}

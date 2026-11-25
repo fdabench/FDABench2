@@ -1,0 +1,62 @@
+{
+ "task_id": "ofac_sanctions.26",
+ "title": "Count 2021 settlement cases",
+ "type": "query",
+ "persona_context": "You plan license-review staffing for Legal Operations.",
+ "question": "Legal Operations is allocating review capacity for the general-license catalog represented in lifecycle records through 30 April 2026. Prepare a workload allocation by catalog program using a fifteen-minute review allowance per license. Show the overall staffing requirement and which program accounts for the largest share of licenses.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "program_workload": {
+     "type": "list",
+     "desc": "Alphabetical workload allocations for each catalog program, including its license count and the minutes of review time assigned. Include licenses represented by undated activity as well as activity through the cutoff. Each item carries the keys licenses, program, review_minutes.",
+     "item_fields": {
+      "licenses": {
+       "type": "number",
+       "desc": "Licenses of the item."
+      },
+      "program": {
+       "type": "string",
+       "desc": "Program of the item."
+      },
+      "review_minutes": {
+       "type": "number",
+       "desc": "Review minutes of the item."
+      }
+     }
+    },
+    "review_minutes": {
+     "type": "number",
+     "desc": "Total review time in minutes for the represented catalog."
+    },
+    "largest_program": {
+     "type": "string",
+     "desc": "Catalog program with the most licenses; break ties alphabetically."
+    },
+    "largest_program_share": {
+     "type": "number",
+     "desc": "Percentage of represented licenses assigned to the largest catalog program, rounded to four decimal places."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 9,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 7,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 7
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "rubric_id": "us_agriculture_commodities.g11w_09",
+ "items": [
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "matched_pairs counts consecutive-month wheat-series pairs with prices available at both endpoints, while unpriced_pairs counts the remaining pairs in the January–June window.",
+   "fails_when": "Either count differs from the endpoint availability of the matched source records.",
+   "id": "r1"
+  },
+  {
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "mean_change averages later-month minus earlier-month dollar-per-bushel movements over the usable pairs and is rounded to six decimals.",
+   "fails_when": "The analyst report uses unmatched monthly averages, includes unpriced movements, reverses the subtraction, or exceeds the rounding tolerance.",
+   "id": "r2"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "rising_pairs counts strictly positive movements among usable comparisons.",
+   "fails_when": "The count includes flat movements, unpriced comparisons, or declines.",
+   "id": "r3"
+  },
+  {
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "state_changes supplies each state’s usable-pair count, mean dollar movement, and count of increases from that state’s comparisons.",
+   "fails_when": "A state is missing or any statistic includes the other state’s records or disagrees with its matched comparisons.",
+   "id": "r4"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "The price comparison joins adjacent calendar months within the same state and published wheat series while retaining domain and production-practice distinctions.",
+   "fails_when": "Commands pair different series or states, bridge nonadjacent months, multiply rows through an incomplete join, or provide no pairing evidence.",
+   "id": "r5"
+  },
+  {
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "trajectory"
+   ],
+   "text": "Endpoint eligibility tests both source Values for missingness before calculating a movement.",
+   "fails_when": "The trace uses null_as_zero imputation, treats two missing prices as an observed flat movement, or does not establish endpoint eligibility.",
+   "id": "r6"
+  },
+  {
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The momentum estimates represent average price changes in dollars per bushel rather than price levels or percentage returns.",
+   "fails_when": "The analyst report describes a change as a price level or percentage return, or pools state summaries without respecting usable-pair counts.",
+   "id": "r7"
+  }
+ ]
+}

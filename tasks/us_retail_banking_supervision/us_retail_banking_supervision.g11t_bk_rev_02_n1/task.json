@@ -1,0 +1,42 @@
+{
+ "task_id": "us_retail_banking_supervision.g11t_bk_rev_02_n1",
+ "title": "Illinois escrow planning brief",
+ "type": "report",
+ "persona_context": "You are a bank-supervision analyst preparing asset-size screening exhibits for regulatory planning.",
+ "question": "The Illinois supervision lead needs a current planning brief on the insured-depository HPML escrow exemption. Please summarize the FDIC asset-size screen: how many institutions pass, their combined assets and deposits in dollars, and the percentage of all Illinois FDIC institution deposits they represent, reported to six decimal places.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "screened_institutions": {
+     "type": "number",
+     "desc": "Number of FDIC institutions passing the requested asset-size screen.",
+     "unit": "institutions",
+     "critical": true
+    },
+    "screened_assets_usd": {
+     "type": "number",
+     "desc": "Combined assets of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": false
+    },
+    "screened_deposits_usd": {
+     "type": "number",
+     "desc": "Combined deposits of the institutions passing the screen.",
+     "unit": "USD",
+     "critical": true
+    },
+    "screened_deposit_share_pct": {
+     "type": "number",
+     "desc": "Share of all Illinois FDIC institution deposits held by institutions passing the screen, reported as a percentage to six decimal places.",
+     "unit": "percent",
+     "critical": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "task_id": "us_aviation_ops.g11k_av-r2-14_t1",
+ "title": "2024 T-100 passengers cohort remediation budget",
+ "type": "query",
+ "persona_context": "Network data stewardship is costing reference remediation for its busiest passenger records.",
+ "question": "Network data stewardship is costing reference remediation for its busiest passenger records. Use 2024 T-100 records reporting at least five million passengers and the supplied airport crosswalk. For airport endpoints that cannot be resolved, estimate the workload and labor budget at 30 analyst minutes per endpoint and $80 per hour. Report the endpoints needing work, analyst hours, cost and percentage of endpoints already resolved.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "remediation_endpoints": {
+     "type": "number",
+     "desc": "Airport endpoints requiring reference remediation in the selected records.",
+     "unit": "endpoints",
+     "rounding": "integer",
+     "critical": true
+    },
+    "analyst_hours": {
+     "type": "number",
+     "desc": "Analyst time needed to complete the remediation work.",
+     "unit": "hours",
+     "rounding": "2 decimals"
+    },
+    "remediation_budget_usd": {
+     "type": "number",
+     "desc": "Labor budget for the remediation work.",
+     "unit": "USD",
+     "rounding": "2 decimals",
+     "critical": true
+    },
+    "reference_coverage_pct": {
+     "type": "number",
+     "desc": "Percentage of airport endpoints resolved by the supplied crosswalk.",
+     "unit": "percent",
+     "rounding": "4 decimals"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  }
+ }
+}

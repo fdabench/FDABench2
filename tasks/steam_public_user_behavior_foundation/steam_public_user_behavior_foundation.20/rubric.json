@@ -1,0 +1,97 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.20",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "text": "Reports the corrected funny-reaction total supported by the historical records.",
+   "fails_when": "The reported total includes invalid counters or differs from the independently recomputed corrected total.",
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "text": "Assigns the audit verdict from the comparison between the published and corrected funny-reaction totals.",
+   "fails_when": "The verdict accepts the raw published sum without validation or contradicts the comparison of the two totals.",
+   "evidence": [
+    "answer",
+    "submission/audit_notes.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "text": "Quantifies the published-minus-corrected difference in funny reactions.",
+   "fails_when": "The discrepancy has the wrong sign, uses different units, or does not reconcile the published figure to the corrected total.",
+   "evidence": [
+    "answer",
+    "submission/audit_notes.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "text": "Reports the number of historical reviews with funny counters requiring correction.",
+   "fails_when": "The count measures votes instead of review records, omits affected records, or counts valid records as defective.",
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": false,
+   "text": "Reconciles the submitted editorial figure to the raw historical funny-counter aggregation before assessing its correction.",
+   "fails_when": "The audit substitutes a current review extract or provides no source-backed comparison with the submitted figure.",
+   "evidence": [
+    "trajectory",
+    "submission/audit_notes.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "text": "Applies the documented treatment of anomalous funny counters when recomputing the historical total.",
+   "fails_when": "The calculation sums anomalous counters as ordinary reactions or removes otherwise valid counts without support.",
+   "evidence": [
+    "trajectory",
+    "submission/audit_notes.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "text": "Identifies the unsigned-counter wraparound artifact as the underlying issue in the audit notes.",
+   "fails_when": "The notes omit the issue classification or attribute the discrepancy to genuine reaction volume, missing reviews, or an unrelated metric.",
+   "evidence": [
+    "submission/audit_notes.md"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "text": "Distinguishes invalid funny-counter values from invalid review records when explaining the audit.",
+   "fails_when": "The notes claim that affected reviews should be deleted or that their other attributes are invalid solely because of the funny counter.",
+   "evidence": [
+    "submission/audit_notes.md"
+   ],
+   "scoring": "binary"
+  }
+ ]
+}

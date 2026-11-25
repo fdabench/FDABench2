@@ -1,0 +1,51 @@
+{
+ "task_id": "ofac_sanctions.g11k_ofc-r2-14_t1",
+ "title": "NPWMD multilingual-index quote",
+ "type": "query",
+ "persona_context": "You support Publication Finance with OFAC data analysis.",
+ "question": "Publication Finance is costing a multilingual index of NPWMD catalog titles with lifecycle activity from 1 through 25 April 2026 inclusive. The service costs $0.40 per title character, including spaces and punctuation. Report the character volume, quote, balance against a $30 allowance, and whether that allowance is sufficient.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "title_characters": {
+     "type": "number",
+     "desc": "Combined character volume of the qualifying NPWMD catalog titles submitted for the requested service.",
+     "unit": "characters",
+     "rounding": "integer",
+     "critical": true
+    },
+    "quoted_fee_usd": {
+     "type": "number",
+     "desc": "Vendor charge for the requested title work.",
+     "unit": "USD",
+     "rounding": "2 decimals",
+     "critical": true
+    },
+    "budget_balance_usd": {
+     "type": "number",
+     "desc": "Allowance remaining after the vendor charge; a negative balance indicates a shortfall.",
+     "unit": "USD",
+     "rounding": "2 decimals"
+    },
+    "budget_decision": {
+     "type": "enum",
+     "allowed_values": [
+      "Allowance covers quote",
+      "Quote exceeds allowance"
+     ],
+     "desc": "Whether the available allowance covers the vendor quote."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  }
+ }
+}

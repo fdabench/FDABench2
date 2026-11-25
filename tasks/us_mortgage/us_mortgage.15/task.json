@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.15",
+ "title": "Define the principal first-lien segment",
+ "type": "prepare",
+ "persona_context": "You lead mortgage analytics and are handing the annual lending segment to the review team.",
+ "question": "For the annual lending review, define the segment of closed-end consumer mortgages secured by a principal residence, one-unit property and first lien. Deliver the segment contract and its tabular export as a compact handoff.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/principal_first_lien_segment.json",
+    "submission/principal_first_lien_segment.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "segment_count": {
+     "type": "number",
+     "desc": "Number of distinct application records in the defined lending segment.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "occupancy_scope": {
+     "type": "string",
+     "desc": "Occupancy dimension for the lending segment.",
+     "unit": "category",
+     "rounding": "none"
+    },
+    "unit_scope": {
+     "type": "string",
+     "desc": "Property-unit dimension for the lending segment.",
+     "unit": "category",
+     "rounding": "none"
+    },
+    "lien_scope": {
+     "type": "string",
+     "desc": "Lien-position dimension for the lending segment.",
+     "unit": "category",
+     "rounding": "none"
+    },
+    "consumer_scope": {
+     "type": "string",
+     "desc": "Loan-purpose dimension for the lending segment.",
+     "unit": "rule",
+     "rounding": "none"
+    },
+    "open_end_scope": {
+     "type": "string",
+     "desc": "Credit-product dimension for the lending segment.",
+     "unit": "rule",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 35,
+   "basis": "P75 of 6 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(6 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

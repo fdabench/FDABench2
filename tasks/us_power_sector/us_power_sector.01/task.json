@@ -1,0 +1,72 @@
+{
+ "task_id": "us_power_sector.01",
+ "title": "Reconcile generation reporting grain",
+ "type": "reconcile",
+ "persona_context": "You are the generation-data lead signing an annual aggregation control for regulatory reporting.",
+ "question": "The generation-data lead is preparing the 2023 annual close for the reporting memo. Reconcile the year’s generation population, report the plant-month denominator, quantify the split between single-source and multi-source months and the resulting source-row burden, and state the business basis for publishing totals.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "plant_month_count": {
+     "type": "number",
+     "desc": "Distinct plant-month groups in filing year 2023, keyed by plant and calendar month.",
+     "unit": "groups",
+     "rounding": "integer"
+    },
+    "single_row_plant_months": {
+     "type": "number",
+     "desc": "Distinct 2023 plant-month groups represented by exactly one generation source row.",
+     "unit": "groups",
+     "rounding": "integer"
+    },
+    "multirow_plant_months": {
+     "type": "number",
+     "desc": "Distinct 2023 plant-month groups represented by more than one source row.",
+     "unit": "groups",
+     "rounding": "integer"
+    },
+    "average_source_rows": {
+     "type": "number",
+     "desc": "Mean number of generation source rows per distinct 2023 plant-month group.",
+     "unit": "rows per group",
+     "rounding": "4 decimals"
+    },
+    "additional_source_rows": {
+     "type": "number",
+     "desc": "Additional source-row count in the reporting-year summary",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "aggregation_key": {
+     "type": "string",
+     "desc": "Business basis for the reported generation totals.",
+     "unit": "label",
+     "rounding": "none",
+     "allowed_values": [
+      "grouped reporting basis",
+      "unaggregated source-row basis"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20,
+   "basis": "rebuild budget"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "rebuild budget"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

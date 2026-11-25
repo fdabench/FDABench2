@@ -1,0 +1,97 @@
+{
+ "det": [
+  {
+   "field": "usable_spend_total_gbp",
+   "check": "numeric_tolerance",
+   "expected": 3002859604.92,
+   "atol": 0.01,
+   "rtol": 0.001,
+   "critical": true
+  },
+  {
+   "field": "usable_amount_rows",
+   "check": "numeric_tolerance",
+   "expected": 13223,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 20097,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "followup_rows",
+   "check": "numeric_tolerance",
+   "expected": 6874,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "quality_observations",
+   "check": "findings_match",
+   "gold": "reference/gold_findings.json",
+   "match_on": [
+    "defect_kind",
+    "location"
+   ],
+   "magnitude_field": "magnitude",
+   "magnitude_rtol": 0.0,
+   "min_recall": 1.0,
+   "min_precision": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.trap.dept_direct_numeric_cast",
+   "ku_id": "uk_gcloud_saas.dept_spend_currency_parse",
+   "kind": "naive",
+   "detect": {
+    "field": "usable_spend_total_gbp",
+    "value": 11389.36,
+    "atol": 0.01
+   },
+   "tag": "unit_mismatch"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.trap.dept_direct_cast_coverage_denominator",
+   "ku_id": "uk_gcloud_saas.dept_spend_currency_parse",
+   "kind": "naive",
+   "detect": {
+    "field": "followup_rows",
+    "value": 20068,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "usable_spend_total_gbp": 3002859604.92,
+   "usable_amount_rows": 13223,
+   "total_rows": 20097,
+   "followup_rows": 6874,
+   "quality_observations": [
+    {
+     "defect_kind": "currency_formatted_amounts_rejected_by_direct_cast",
+     "location": "fact_dept_spend_over25k.amount_gbp",
+     "magnitude": 13194
+    },
+    {
+     "defect_kind": "missing_amount_values",
+     "location": "fact_dept_spend_over25k.amount_gbp",
+     "magnitude": 6874
+    }
+   ]
+  },
+  "cross_check": "agree:SQL cleaned parse and ordered Decimal recomputation",
+  "program": "reference/gold.py"
+ }
+}

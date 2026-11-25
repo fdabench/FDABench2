@@ -1,0 +1,46 @@
+{
+ "task_id": "us_aviation_ops.g11u_av_rev_01_p1",
+ "title": "Atlanta archived operations request",
+ "type": "analyze",
+ "persona_context": "Aviation operations analyst supporting compliance and station planning.",
+ "question": "Atlanta station manager is preparing the archived March 2023 resource review. For the opening month of that year, how many departures were scheduled and cancelled at Atlanta, what share of the schedule was cancelled, and how many departure-delay minutes accumulated? Include a short calculation note for the team.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "scheduled_flights": {
+     "type": "number",
+     "desc": "Departures scheduled at Atlanta during the requested month.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "cancelled_flights": {
+     "type": "number",
+     "desc": "Scheduled departures cancelled at Atlanta.",
+     "unit": "flights",
+     "rounding": "integer",
+     "critical": true
+    },
+    "cancellation_pct": {
+     "type": "number",
+     "desc": "Percentage of the Atlanta schedule that was cancelled.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "departure_delay_minutes": {
+     "type": "number",
+     "desc": "Accumulated departure delay for Atlanta departures.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": false
+    }
+   }
+  }
+ }
+}

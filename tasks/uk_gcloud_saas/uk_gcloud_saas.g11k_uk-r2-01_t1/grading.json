@@ -1,0 +1,41 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "total_reduction_months",
+   "expected": "hidden",
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "remediation_budget_gbp",
+   "expected": "hidden",
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "largest_reduction_months",
+   "expected": "hidden",
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "affected_annualised_proxy_gbp",
+   "expected": "hidden",
+   "atol": 0.01,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 1.0
+ }
+}

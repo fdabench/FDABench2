@@ -1,0 +1,81 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_06",
+ "title": "Compare planting domains for planning",
+ "type": "query",
+ "persona_context": "requester: planner when: 2024-06",
+ "question": "Machinery planning needs an acreage allocation for Iowa corn in 2024. Apply the published annual planting profile to the June acreage estimate to show the area represented by each equipment configuration. Provide allocations by row width and plant population, with totals and category coverage for each view so the equipment team can size its service plans.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "category_acreage": {
+     "type": "array",
+     "desc": "Estimated acres for each published planting category, ordered by domain and category.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "domain": {
+        "type": "string",
+        "desc": "Equipment planning view."
+       },
+       "category": {
+        "type": "string",
+        "desc": "Published planting category."
+       },
+       "acres": {
+        "type": "number",
+        "desc": "Estimated planted area for the category, in acres.",
+        "rounding": "nearest whole acre"
+       }
+      },
+      "required": [
+       "domain",
+       "category",
+       "acres"
+      ]
+     }
+    },
+    "domain_acreage": {
+     "type": "array",
+     "desc": "Total allocated area within each equipment planning view, ordered by domain.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "domain": {
+        "type": "string",
+        "desc": "Equipment planning view."
+       },
+       "acres": {
+        "type": "number",
+        "desc": "Total allocated acreage in this view.",
+        "rounding": "nearest whole acre"
+       },
+       "category_count": {
+        "type": "integer",
+        "desc": "Number of planting categories represented in this view."
+       }
+      },
+      "required": [
+       "domain",
+       "acres",
+       "category_count"
+      ]
+     }
+    },
+    "category_count": {
+     "type": "integer",
+     "desc": "Number of category allocations in the equipment plan."
+    },
+    "planning_acres": {
+     "type": "number",
+     "desc": "June estimate of Iowa corn planted acreage used as the planning base.",
+     "rounding": "nearest whole acre"
+    }
+   }
+  }
+ }
+}

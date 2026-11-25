@@ -1,0 +1,6 @@
+{
+ "description": "Ten Texas private nonprofit institutions enter the Scorecard snapshot (new UNITIDs, cloned from existing TX control='2' rows with reported earnings). They are private but not for-profit, so the for-profit average must not move while a pooled-private average does.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(CAST(unitid AS BIGINT) + 60000000 AS VARCHAR) AS unitid) FROM fact_scorecard_institution WHERE state = 'TX' AND control = '2' AND TRY_CAST(earnings_md_10yr AS DOUBLE) IS NOT NULL ORDER BY TRY_CAST(earnings_md_10yr AS DOUBLE) DESC, unitid LIMIT 10"
+ ]
+}

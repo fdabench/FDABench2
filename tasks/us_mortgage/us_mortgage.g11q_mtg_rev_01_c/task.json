@@ -1,0 +1,44 @@
+{
+ "task_id": "us_mortgage.g11q_mtg_rev_01_c",
+ "title": "Refresh the statewide LMI map baseline",
+ "type": "analyze",
+ "persona_context": "You are a mortgage data governance analyst preparing a fair-lending reporting workpaper.",
+ "question": "The fair-lending outreach team is refreshing its statewide LMI map for the 2025 planning brief. Review the ACS notice in the handoff, report the resident total and tract coverage for the release being used, and quantify how many archived tracts are no longer represented. Include the overlap between the two releases so the audit team can reconcile the change.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "tract_count": {
+     "type": "number",
+     "desc": "Distinct tracts supporting the refreshed statewide map.",
+     "unit": "tracts",
+     "rounding": "integer",
+     "critical": true
+    },
+    "resident_population": {
+     "type": "number",
+     "desc": "Residents represented in the refreshed statewide map.",
+     "unit": "residents",
+     "rounding": "integer",
+     "critical": true
+    },
+    "removed_tracts": {
+     "type": "number",
+     "desc": "Archived tracts absent from the refreshed release.",
+     "unit": "tracts",
+     "rounding": "integer"
+    },
+    "shared_tracts": {
+     "type": "number",
+     "desc": "Distinct tracts represented in both releases.",
+     "unit": "tracts",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

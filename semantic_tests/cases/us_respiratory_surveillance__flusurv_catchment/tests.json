@@ -1,0 +1,32 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_hospitalization_weekly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_hospitalization_weekly\" VALUES ('53', 2023, '8', 'Overall', 'FLU', 'FluSurv-NET', 'Overall', 'Overall', '0.2', '59', 'Observed', '2223', NULL, 'cdc_resp_net_flu')"
+  ],
+  "expected_diff": {
+   "2023": [
+    14.0,
+    15.0
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_hospitalization_weekly",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_hospitalization_weekly\" VALUES ('53', 2024, '41', 'Overall', 'FLU', 'FluSurv-NET', 'Overall', 'Overall', '0.2', '0', 'Observed', '2425', NULL, 'cdc_resp_net_flu')"
+  ],
+  "expected_diff": {
+   "2024": [
+    14.0,
+    15.0
+   ]
+  }
+ }
+]

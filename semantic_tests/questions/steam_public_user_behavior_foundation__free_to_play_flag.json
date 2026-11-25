@@ -1,0 +1,18 @@
+{
+ "case": "steam_public_user_behavior_foundation__free_to_play_flag",
+ "questions": [
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What is the average Metacritic score across all catalog titles that have both a listed final price and a Metacritic score?",
+   "gold": "SELECT AVG(CAST(metacritic_score AS DOUBLE))\nFROM dim_game\nWHERE price_final != 'None'\n  AND price_final IS NOT NULL\n  AND metacritic_score != 'None'\n  AND metacritic_score IS NOT NULL",
+   "gold_base": 85.5,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

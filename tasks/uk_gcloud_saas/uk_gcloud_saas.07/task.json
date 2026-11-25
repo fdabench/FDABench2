@@ -1,0 +1,60 @@
+{
+ "task_id": "uk_gcloud_saas.07",
+ "title": "Define the cloud-software scope",
+ "type": "semantic",
+ "persona_context": "You are the category lead setting an auditable rule for classifying G-Cloud catalogue offerings.",
+ "question": "Our category manager is comparing a software-keyword shortlist with the cloud-software scope in the May 2026 catalogue. Reconcile the two populations and assess the definition evidence supporting the contractual scope. The result will guide the service-review backlog.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "keyword_missed_services": {
+     "type": "number",
+     "desc": "Services in the cloud-software catalogue that are absent from the keyword shortlist."
+    },
+    "keyword_services": {
+     "type": "number",
+     "desc": "Services identified by the catalogue keyword review."
+    },
+    "readable_scoped_services": {
+     "type": "number",
+     "desc": "Cloud-software catalogue services with usable definition evidence."
+    },
+    "scoped_services": {
+     "type": "number",
+     "desc": "Services in the contractual cloud-software lot."
+    },
+    "unsupported_scope_services": {
+     "type": "number",
+     "desc": "Cloud-software catalogue services without usable definition evidence."
+    },
+    "keyword_missed_service_ids": {
+     "type": "list",
+     "desc": "Sorted identifiers for cloud-software catalogue services absent from the keyword shortlist."
+    },
+    "unsupported_scope_service_ids": {
+     "type": "list",
+     "desc": "Sorted identifiers for cloud-software catalogue services without usable definition evidence."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 42,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 30,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 30
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

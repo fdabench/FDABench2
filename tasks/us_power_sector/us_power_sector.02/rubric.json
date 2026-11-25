@@ -1,0 +1,70 @@
+{
+ "task_id": "us_power_sector.02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "A generation row is counted as covered only when its plant code is present in the plant directory snapshot for the same filing year.",
+   "fails_when": "Fails when a plant code matched to a different year is treated as covered."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The uncovered generation total and row count retain rows with no contemporaneous plant snapshot.",
+   "fails_when": "Fails when unmatched rows are silently assigned an older or newer directory record."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Coverage is calculated over every generation row in the requested eight-year filing window, including rows that remain unmatched.",
+   "fails_when": "Fails when the denominator is matched rows, directory rows, or a single filing year."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The enrichment compares the generation plant identifier and report year with the corresponding directory code and snapshot year.",
+   "fails_when": "Fails when the trajectory joins on plant identity alone."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Separate same-year matched and unmatched partitions reconcile to the full generation population without row multiplication.",
+   "fails_when": "Fails when a multi-snapshot join inflates counts or the two partitions do not sum to the source population."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The analyst describes the plant directory as time-indexed snapshots, so one plant code can legitimately have different historical records.",
+   "fails_when": "Fails when the directory is treated as a timeless lookup with one universal record per plant."
+  }
+ ]
+}

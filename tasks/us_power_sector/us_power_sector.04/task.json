@@ -1,0 +1,86 @@
+{
+ "task_id": "us_power_sector.04",
+ "title": "Check CEMS mapping grain",
+ "type": "audit",
+ "persona_context": "You are an emissions data analyst validating a historical monitoring handoff before release.",
+ "question": "Please validate the 2018–2025 emissions handoff before release. Compare its hourly coverage with the monitoring feed, summarize the bridge-mapping audit and monitored-identity coverage, and give the business release decision with a brief explanation.",
+ "deliverable": {
+  "kind": "report",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/audit_report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "reference_population_delta": {
+     "type": "number",
+     "desc": "Change in hourly observation count between the monitoring feed and the referenced handoff for 2018–2025.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "reference_population_rows": {
+     "type": "number",
+     "desc": "Hourly observations represented by the referenced handoff.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "bridge_key_audit_count": {
+     "type": "number",
+     "desc": "Count reported by the bridge-mapping audit",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "unmapped_observed_keys": {
+     "type": "number",
+     "desc": "Number of monitored EPA plant and unit identities with no bridge mapping.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "reference_population_change_percent": {
+     "type": "number",
+     "desc": "Percent difference between the referenced handoff and the monitoring feed.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    },
+    "reconciled_population_delta": {
+     "type": "number",
+     "desc": "Change in hourly observation count between the reconciled handoff and the monitoring feed.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "reconciled_population_change_percent": {
+     "type": "number",
+     "desc": "Percent difference between the reconciled handoff and the monitoring feed.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    },
+    "release_verdict": {
+     "type": "string",
+     "desc": "Business release decision for the historical emissions handoff.",
+     "unit": "enum",
+     "rounding": "none",
+     "allowed_values": [
+      "Hold release",
+      "Release"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(1 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

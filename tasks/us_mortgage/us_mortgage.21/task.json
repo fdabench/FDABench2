@@ -1,0 +1,82 @@
+{
+ "task_id": "us_mortgage.21",
+ "title": "Publish a defensible LTV mean",
+ "type": "quality",
+ "persona_context": "You are the portfolio analytics lead preparing a five-year HMDA risk metric for a review committee.",
+ "question": "For HMDA applications filed in 2020–2024, calculate the loan-to-value average for the risk report and record the related data-quality findings for the review team.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "mean_ltv": {
+     "type": "number",
+     "desc": "Mean LTV percentage for the 2020–2024 risk population",
+     "unit": "percent",
+     "rounding": "three decimals"
+    },
+    "findings": {
+     "type": "list",
+     "desc": "Registry of in-scope data-quality findings for the risk measures, with a business category, location, magnitude, and treatment note for each finding. Each item carries the keys defect_kind, expected_treatment, location, magnitude, naive_mean_ltv, valid_mean_ltv.",
+     "unit": "findings",
+     "rounding": "counts integer; LTV means six decimals; dollar totals nearest dollar",
+     "item_fields": {
+      "defect_kind": {
+       "type": "string",
+       "desc": "Defect kind of the item."
+      },
+      "expected_treatment": {
+       "type": "string",
+       "desc": "Expected treatment of the item."
+      },
+      "location": {
+       "type": "string",
+       "desc": "Location of the item."
+      },
+      "magnitude": {
+       "type": "number",
+       "desc": "Magnitude of the item."
+      },
+      "naive_mean_ltv": {
+       "type": "number",
+       "desc": "Naive mean ltv of the item."
+      },
+      "valid_mean_ltv": {
+       "type": "number",
+       "desc": "Valid mean ltv of the item."
+      }
+     }
+    },
+    "ltv_valid_count": {
+     "type": "number",
+     "desc": "Applications included in the reported LTV average.",
+     "rounding": "integer"
+    },
+    "ltv_excluded_count": {
+     "type": "number",
+     "desc": "Applications with numeric LTV values excluded under the risk reporting policy.",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 22,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

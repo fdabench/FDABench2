@@ -1,0 +1,296 @@
+{
+ "det": [
+  {
+   "field": "buyer_profile",
+   "expected": [
+    {
+     "awarded_notices": 14,
+     "buyer_name": "Crown Commercial Service",
+     "directory_match": true,
+     "notice_count": 14,
+     "retained_value_gbp": 1653172916.59
+    },
+    {
+     "awarded_notices": 15,
+     "buyer_name": "H M REVENUE &amp; CUSTOMS",
+     "directory_match": false,
+     "notice_count": 15,
+     "retained_value_gbp": 610212475.86
+    },
+    {
+     "awarded_notices": 12,
+     "buyer_name": "Home Office",
+     "directory_match": false,
+     "notice_count": 12,
+     "retained_value_gbp": 231851651.64
+    },
+    {
+     "awarded_notices": 13,
+     "buyer_name": "BANK OF ENGLAND",
+     "directory_match": false,
+     "notice_count": 13,
+     "retained_value_gbp": 201254550.38
+    },
+    {
+     "awarded_notices": 5,
+     "buyer_name": "Lincolnshire County Council",
+     "directory_match": true,
+     "notice_count": 5,
+     "retained_value_gbp": 193770381.0
+    },
+    {
+     "awarded_notices": 9,
+     "buyer_name": "Ministry of Justice",
+     "directory_match": false,
+     "notice_count": 9,
+     "retained_value_gbp": 186268585.11
+    },
+    {
+     "awarded_notices": 1,
+     "buyer_name": "BlueLight Commercial",
+     "directory_match": true,
+     "notice_count": 1,
+     "retained_value_gbp": 76000000.0
+    },
+    {
+     "awarded_notices": 3,
+     "buyer_name": "DVSA - Driver and Vehicle Standards Agency",
+     "directory_match": true,
+     "notice_count": 3,
+     "retained_value_gbp": 73631700.0
+    },
+    {
+     "awarded_notices": 7,
+     "buyer_name": "The National Archives",
+     "directory_match": false,
+     "notice_count": 7,
+     "retained_value_gbp": 51729207.0
+    },
+    {
+     "awarded_notices": 21,
+     "buyer_name": "NHS England",
+     "directory_match": true,
+     "notice_count": 21,
+     "retained_value_gbp": 43925941.16
+    }
+   ],
+   "critical": true,
+   "check": "field_equals"
+  },
+  {
+   "field": "directory_matched_buyers",
+   "expected": 323,
+   "critical": true,
+   "check": "numeric_tolerance",
+   "atol": 0
+  },
+  {
+   "field": "framework_event_kinds",
+   "expected": [
+    {
+     "event_kind": "application_window",
+     "event_rows": 1
+    },
+    {
+     "event_kind": "framework_delay",
+     "event_rows": 1
+    },
+    {
+     "event_kind": "framework_extension",
+     "event_rows": 1
+    },
+    {
+     "event_kind": "framework_go_live",
+     "event_rows": 2
+    }
+   ],
+   "critical": true,
+   "check": "field_equals"
+  },
+  {
+   "field": "panel_matching_rows",
+   "expected": 1189,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0
+  },
+  {
+   "field": "panel_rows",
+   "expected": 1189,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0
+  },
+  {
+   "field": "panel_verdict",
+   "expected": "panel_is_exact_duplicate",
+   "critical": false,
+   "check": "field_equals"
+  },
+  {
+   "field": "retained_notice_count",
+   "expected": 1186,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0
+  },
+  {
+   "field": "retained_value_gbp",
+   "expected": 4125271043.76,
+   "critical": false,
+   "check": "numeric_tolerance",
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-03_far.trap.directory_matched_buyers",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "directory_matched_buyers",
+    "value": 0,
+    "atol": 0
+   },
+   "description": "Buyer directory join omitted"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-03_far.trap.framework_event_kinds",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "framework_event_kinds",
+    "value": [],
+    "atol": 0
+   },
+   "description": "Framework event register omitted"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-03_far.trap.panel_matching_rows",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "panel_matching_rows",
+    "value": 0,
+    "atol": 0
+   },
+   "description": "Panel feed not compared before buyer profile"
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g8f_uk-r1-03_far.trap.retained_value_gbp",
+   "kind": "naive",
+   "tag": "definition_or_grain",
+   "detect": {
+    "field": "retained_value_gbp",
+    "value": 4127010820.26,
+    "atol": 0.01
+   },
+   "description": "Repeated snapshots retained in buyer roll-up"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "buyer_profile": [
+    {
+     "awarded_notices": 14,
+     "buyer_name": "Crown Commercial Service",
+     "directory_match": true,
+     "notice_count": 14,
+     "retained_value_gbp": 1653172916.59
+    },
+    {
+     "awarded_notices": 15,
+     "buyer_name": "H M REVENUE &amp; CUSTOMS",
+     "directory_match": false,
+     "notice_count": 15,
+     "retained_value_gbp": 610212475.86
+    },
+    {
+     "awarded_notices": 12,
+     "buyer_name": "Home Office",
+     "directory_match": false,
+     "notice_count": 12,
+     "retained_value_gbp": 231851651.64
+    },
+    {
+     "awarded_notices": 13,
+     "buyer_name": "BANK OF ENGLAND",
+     "directory_match": false,
+     "notice_count": 13,
+     "retained_value_gbp": 201254550.38
+    },
+    {
+     "awarded_notices": 5,
+     "buyer_name": "Lincolnshire County Council",
+     "directory_match": true,
+     "notice_count": 5,
+     "retained_value_gbp": 193770381.0
+    },
+    {
+     "awarded_notices": 9,
+     "buyer_name": "Ministry of Justice",
+     "directory_match": false,
+     "notice_count": 9,
+     "retained_value_gbp": 186268585.11
+    },
+    {
+     "awarded_notices": 1,
+     "buyer_name": "BlueLight Commercial",
+     "directory_match": true,
+     "notice_count": 1,
+     "retained_value_gbp": 76000000.0
+    },
+    {
+     "awarded_notices": 3,
+     "buyer_name": "DVSA - Driver and Vehicle Standards Agency",
+     "directory_match": true,
+     "notice_count": 3,
+     "retained_value_gbp": 73631700.0
+    },
+    {
+     "awarded_notices": 7,
+     "buyer_name": "The National Archives",
+     "directory_match": false,
+     "notice_count": 7,
+     "retained_value_gbp": 51729207.0
+    },
+    {
+     "awarded_notices": 21,
+     "buyer_name": "NHS England",
+     "directory_match": true,
+     "notice_count": 21,
+     "retained_value_gbp": 43925941.16
+    }
+   ],
+   "directory_matched_buyers": 323,
+   "framework_event_kinds": [
+    {
+     "event_kind": "application_window",
+     "event_rows": 1
+    },
+    {
+     "event_kind": "framework_delay",
+     "event_rows": 1
+    },
+    {
+     "event_kind": "framework_extension",
+     "event_rows": 1
+    },
+    {
+     "event_kind": "framework_go_live",
+     "event_rows": 2
+    }
+   ],
+   "panel_matching_rows": 1189,
+   "panel_rows": 1189,
+   "panel_verdict": "panel_is_exact_duplicate",
+   "retained_notice_count": 1186,
+   "retained_value_gbp": 4125271043.76
+  },
+  "script": "reference/gold.py"
+ }
+}

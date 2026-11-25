@@ -1,0 +1,20 @@
+{
+ "case_id": "ny_labor_market__ui_insured_rate_formula",
+ "space": "ny_labor_market",
+ "def_id": "ny_labor_market.doc.ui_insured_rate_formula",
+ "rule": "New York's weekly insured unemployment rate is continued claims (ETA 539 c17) times 100 divided by covered employment (c18), on the all-programs record; initial claims are never the numerator.",
+ "quote": "c19 = (c17 * 100) / c18",
+ "doc_path": "output/documents/methodology/dol_eta/eta_539_handbook_chapter.pdf",
+ "db": "${DATA_ROOT}/ny_labor_market/output/duckdb/ny_labor_market.duckdb",
+ "tables": [
+  "fact_ui_weekly_claims"
+ ],
+ "key_cols": [
+  "report_week_ending"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The weekly UI table carries both initial claims and continued claims next to covered employment; the documented ETA 539 rate uses continued claims, and an analyst who takes the more prominent initial-claims count gets a rate roughly an order of magnitude lower (0.15 vs 1.99 latest week; 3.67 vs 7.60 for 2020-04-04)."
+ },
+ "definition": "The ETA 539 insured unemployment rate is continued claims (c17) divided by covered employment (c18), times 100."
+}

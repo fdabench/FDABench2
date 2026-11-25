@@ -1,0 +1,119 @@
+{
+ "det": [
+  {
+   "field": "model_rows",
+   "check": "numeric_tolerance",
+   "expected": 93874,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "unavailable_speed_rows",
+   "check": "numeric_tolerance",
+   "expected": 80100,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "usable_speed_rows",
+   "check": "numeric_tolerance",
+   "expected": 13774,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "usable_mean_mph",
+   "check": "numeric_tolerance",
+   "expected": 100.9159,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "all_rows_mean_mph",
+   "check": "numeric_tolerance",
+   "expected": 14.8073,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "field": "unavailable_speed_share",
+   "check": "numeric_tolerance",
+   "expected": 0.853271,
+   "critical": false,
+   "atol": 1e-06
+  },
+  {
+   "field": "speed_scope",
+   "check": "field_equals",
+   "expected": "Usable-speed population",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.treat_zero_as_speed",
+   "ku_id": "us_aviation_ops.aircraft_speed_zero_sentinel",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "usable_mean_mph",
+    "value": 14.8073,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.look_for_nulls",
+   "ku_id": "us_aviation_ops.aircraft_speed_zero_sentinel",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "unavailable_speed_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "model_rows": 93874,
+   "unavailable_speed_rows": 80100,
+   "usable_speed_rows": 13774,
+   "usable_mean_mph": 100.9159,
+   "all_rows_mean_mph": 14.8073,
+   "unavailable_speed_share": 0.853271,
+   "speed_scope": "Usable-speed population"
+  },
+  "cross_check": "agree:independent source reconciliation",
+  "fingerprints": {
+   "unavailable_speed_rows": {
+    "correct": 80100,
+    "naive": 0,
+    "tol": 0,
+    "context": "unavailable-speed sentinel"
+   },
+   "usable_speed_rows": {
+    "correct": 13774,
+    "naive": 93874,
+    "tol": 0,
+    "context": "speed denominator"
+   },
+   "usable_mean_mph": {
+    "correct": 100.9159,
+    "naive": 14.8073,
+    "tol": 1e-06,
+    "context": "sentinel-excluded mean"
+   },
+   "unavailable_speed_share": {
+    "correct": 0.853271,
+    "naive": 0.0,
+    "tol": 1e-06,
+    "context": "sentinel fraction"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r1-03_far",
+ "title": "Prepare a buyer and framework-event profile",
+ "type": "report",
+ "persona_context": "You are a procurement assurance analyst supporting a migration review.",
+ "question": "The migration office is reviewing the second half of 2025 after a sudden publication increase. Prepare a buyer-level exception profile, reconcile it with the companion feed, and review the framework events so the audit lead can explain the publication increase.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "retained_notice_count": {
+     "type": "number",
+     "desc": "Number of awards represented in the reconciled review."
+    },
+    "retained_value_gbp": {
+     "type": "number",
+     "desc": "Award value in GBP for the reconciled review."
+    },
+    "buyer_profile": {
+     "type": "list",
+     "desc": "Leading buyer groups with their award activity, values, and directory coverage. Each item carries the keys awarded_notices, buyer_name, directory_match, notice_count, retained_value_gbp.",
+     "item_fields": {
+      "awarded_notices": {
+       "type": "number",
+       "desc": "Awarded notices of the item."
+      },
+      "buyer_name": {
+       "type": "string",
+       "desc": "Buyer name of the item."
+      },
+      "directory_match": {
+       "type": "string",
+       "desc": "Directory match of the item."
+      },
+      "notice_count": {
+       "type": "number",
+       "desc": "Notice count of the item."
+      },
+      "retained_value_gbp": {
+       "type": "number",
+       "desc": "Retained value gbp of the item."
+      }
+     }
+    },
+    "directory_matched_buyers": {
+     "type": "number",
+     "desc": "Buyer groups confirmed in the procurement directory."
+    },
+    "framework_event_kinds": {
+     "type": "list",
+     "desc": "Framework event categories with their observed activity counts. Each item carries the keys event_kind, event_rows.",
+     "item_fields": {
+      "event_kind": {
+       "type": "string",
+       "desc": "Event kind of the item."
+      },
+      "event_rows": {
+       "type": "number",
+       "desc": "Event rows of the item."
+      }
+     }
+    },
+    "panel_rows": {
+     "type": "number",
+     "desc": "Rows supplied by the companion feed for this review."
+    },
+    "panel_matching_rows": {
+     "type": "number",
+     "desc": "Companion-feed rows that agree with the source review."
+    },
+    "panel_verdict": {
+     "type": "string",
+     "desc": "Business conclusion on how the companion feed relates to the source review."
+    }
+   }
+  }
+ }
+}

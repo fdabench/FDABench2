@@ -1,0 +1,81 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r2-03_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The quarterly DE–LU result counts raw prices before UTC deduplication separately from distinct logical hours.",
+   "fails_when": "Fails when the answer presents the distinct-hour count as the physical-row count."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation groups prices_de_lu by ts_utc before creating the Germany and Luxembourg allocation rows.",
+   "fails_when": "Fails when each repeated physical price row is allocated independently."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The DE–LU bridge applies the bridge_zone_country shares to each logical hour so Germany and Luxembourg together preserve the source price.",
+   "fails_when": "Fails when the source price is copied unchanged to both countries without shares."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer distinguishes the weighted DE and LU totals from the unweighted two-country sum and reports their overstatement relationship.",
+   "fails_when": "Fails when one aggregate is reused for both weighted and unweighted totals."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The time filter covers only the second quarter of 2025 using the UTC timestamp boundary in prices_de_lu.",
+   "fails_when": "Fails when rows outside April through June 2025 enter the aggregation."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The validation reports bridge_share_sum, max_reconciliation_delta, and failed_hours as separate checks on the hourly allocation.",
+   "fails_when": "Fails when the report gives only a total and omits the hourly bridge validation measures."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The allocated-row count reflects one DE row and one LU row for every retained logical UTC hour.",
+   "fails_when": "Fails when allocated rows equal source hours or are based on raw duplicates."
+  }
+ ]
+}

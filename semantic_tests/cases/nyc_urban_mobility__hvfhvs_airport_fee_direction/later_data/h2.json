@@ -1,0 +1,7 @@
+{
+ "description": "Two additional Lyft February 2025 LaGuardia-to-JFK trips (airport at both ends, charged once) and two ordinary non-airport Lyft trips.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (138 AS pulocationid, 132 AS dolocationid, 2.5 AS airport_fee) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-02' AND hvfhs_license_num = 'HV0005' AND pulocationid = 138 AND dolocationid = 161 LIMIT 2",
+  "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (pulocationid AS pulocationid) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-02' AND hvfhs_license_num = 'HV0005' AND pulocationid = 161 AND dolocationid = 230 LIMIT 2"
+ ]
+}

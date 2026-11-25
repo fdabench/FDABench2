@@ -1,0 +1,287 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "common_dates",
+   "expected": 85,
+   "atol": 0,
+   "critical": true,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "common_panel_observations",
+   "expected": 510,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "common_panel_retention_pct",
+   "expected": 22.69,
+   "critical": true,
+   "atol": 0.005,
+   "rtol": 1e-06
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "long_format_observations",
+   "expected": 2248,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "field_equals",
+   "field": "recommended_denominator",
+   "expected": "Full-history basis",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "series_count",
+   "expected": 6,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "list_exact",
+   "field": "series_periods",
+   "expected": [
+    {
+     "first_month": "1985-01-01",
+     "last_month": "2026-01-01",
+     "observation_count": 165,
+     "series_name": "CORCCACBS"
+    },
+    {
+     "first_month": "1991-01-01",
+     "last_month": "2026-01-01",
+     "observation_count": 141,
+     "series_name": "DRCCLACBS"
+    },
+    {
+     "first_month": "1987-01-01",
+     "last_month": "2026-01-01",
+     "observation_count": 157,
+     "series_name": "DRCLACBS"
+    },
+    {
+     "first_month": "1968-01-01",
+     "last_month": "2026-04-01",
+     "observation_count": 700,
+     "series_name": "REVOLSL"
+    },
+    {
+     "first_month": "2005-01-01",
+     "last_month": "2026-01-01",
+     "observation_count": 85,
+     "series_name": "TDSP"
+    },
+    {
+     "first_month": "1943-01-01",
+     "last_month": "2026-04-01",
+     "observation_count": 1000,
+     "series_name": "TOTALSL"
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.trap.macro_inner_join_short_history",
+   "ku_id": "us_retail_banking_supervision.macro_series_date_coverage",
+   "kind": "naive",
+   "detect": {
+    "field": "series_periods",
+    "value": [
+     {
+      "series_name": "CORCCACBS",
+      "first_month": "2005-01-01",
+      "last_month": "2026-01-01",
+      "observation_count": 85
+     },
+     {
+      "series_name": "DRCCLACBS",
+      "first_month": "2005-01-01",
+      "last_month": "2026-01-01",
+      "observation_count": 85
+     },
+     {
+      "series_name": "DRCLACBS",
+      "first_month": "2005-01-01",
+      "last_month": "2026-01-01",
+      "observation_count": 85
+     },
+     {
+      "series_name": "REVOLSL",
+      "first_month": "2005-01-01",
+      "last_month": "2026-01-01",
+      "observation_count": 85
+     },
+     {
+      "series_name": "TDSP",
+      "first_month": "2005-01-01",
+      "last_month": "2026-01-01",
+      "observation_count": 85
+     },
+     {
+      "series_name": "TOTALSL",
+      "first_month": "2005-01-01",
+      "last_month": "2026-01-01",
+      "observation_count": 85
+     }
+    ],
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.trap.macro_all_dates_as_common",
+   "ku_id": "us_retail_banking_supervision.macro_series_date_coverage",
+   "kind": "naive",
+   "detect": {
+    "field": "common_dates",
+    "value": 1000,
+    "atol": 0
+   },
+   "tag": "coverage_denominator"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.trap.macro_common_panel_default",
+   "ku_id": "us_retail_banking_supervision.macro_series_date_coverage",
+   "kind": "naive",
+   "detect": {
+    "field": "recommended_denominator",
+    "value": "Common-date basis",
+    "atol": 0
+   },
+   "tag": "wrong_metric_definition"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "coverage_inventory",
+    "weight": 0.4,
+    "desc": "The coverage note inventories all six source series with their first month, last month, and observation count, preserving the series_id labels.",
+    "anchors": {
+     "1.0": "Lists CORCCACBS, DRCCLACBS, DRCLACBS, REVOLSL, TDSP, and TOTALSL with the corresponding periods and counts from answer.json.",
+     "0.5": "Covers most series or gives periods without all counts/labels.",
+     "0.0": "Collapses the six histories into one window or invents series labels."
+    }
+   },
+   {
+    "id": "common_date_coverage",
+    "weight": 0.35,
+    "desc": "The note distinguishes the per-series long-format denominator from the synchronized all-series overlap.",
+    "anchors": {
+     "1.0": "States that only 85 dates contain all six series, that this is 510 common-date observations, and that it is 22.69% of the 2,248 long-format observations.",
+     "0.5": "Reports 85 common dates but omits one of the row-count or retention comparisons.",
+     "0.0": "Treats all 1,000 distinct dates as common to every series or presents the 510-row panel as the full history."
+    }
+   },
+   {
+    "id": "denominator_recommendation",
+    "weight": 0.25,
+    "desc": "The note recommends a denominator appropriate to the briefing's goal and explains when a common-date panel is still useful.",
+    "anchors": {
+     "1.0": "Recommends the long-format denominator for coverage-aware summaries, while reserving the common-date panel for synchronized comparisons and explicitly notes the history trade-off.",
+     "0.5": "Chooses long-format or common-date panel with limited rationale but does not clearly describe the trade-off.",
+     "0.0": "Recommends an unexplained inner join or claims the common panel preserves all histories."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "common_dates": 85,
+   "common_panel_observations": 510,
+   "common_panel_retention_pct": 22.69,
+   "long_format_observations": 2248,
+   "recommended_denominator": "Full-history basis",
+   "series_count": 6,
+   "series_periods": [
+    {
+     "first_month": "1985-01-01",
+     "last_month": "2026-01-01",
+     "observation_count": 165,
+     "series_name": "CORCCACBS"
+    },
+    {
+     "first_month": "1991-01-01",
+     "last_month": "2026-01-01",
+     "observation_count": 141,
+     "series_name": "DRCCLACBS"
+    },
+    {
+     "first_month": "1987-01-01",
+     "last_month": "2026-01-01",
+     "observation_count": 157,
+     "series_name": "DRCLACBS"
+    },
+    {
+     "first_month": "1968-01-01",
+     "last_month": "2026-04-01",
+     "observation_count": 700,
+     "series_name": "REVOLSL"
+    },
+    {
+     "first_month": "2005-01-01",
+     "last_month": "2026-01-01",
+     "observation_count": 85,
+     "series_name": "TDSP"
+    },
+    {
+     "first_month": "1943-01-01",
+     "last_month": "2026-04-01",
+     "observation_count": 1000,
+     "series_name": "TOTALSL"
+    }
+   ]
+  },
+  "cross_check": "agree:SQL-period-aggregate-and-Python-date-intersection",
+  "fingerprints": {
+   "common_dates": {
+    "context": "common dates",
+    "correct": 85,
+    "naive": 1000,
+    "tol": 0
+   },
+   "common_panel_observations": {
+    "context": "common-date observations",
+    "correct": 510,
+    "naive": 2248,
+    "tol": 0
+   },
+   "common_panel_retention_pct": {
+    "context": "observation retention percent",
+    "correct": 22.69,
+    "naive": 100.0,
+    "tol": 0.01
+   },
+   "long_format_observations": {
+    "context": "macro observations",
+    "correct": 2248,
+    "naive": 510,
+    "tol": 0
+   },
+   "series_count": {
+    "context": "macro series",
+    "correct": 6,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

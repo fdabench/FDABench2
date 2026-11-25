@@ -1,0 +1,74 @@
+{
+ "task_id": "us_mortgage.19",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The observed-rate denominator equals the count of non-null interest rates among originated and approved-but-not-accepted applications in 2020–2024.",
+   "fails_when": "The denominator includes an application without an observed rate or omits an eligible observed rate."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "The pricing population reconciles to the sum of the observed-rate and missing-rate counts.",
+   "fails_when": "The three counts do not reconcile or a count is absent."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "commands"
+   ],
+   "text": "Rate coverage is the observed-rate count divided by the pricing population, expressed as a percentage to six decimals.",
+   "fails_when": "The percentage uses all HMDA applications or disagrees with the submitted counts."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The query or analysis applies the inclusive 2020–2024 window and includes both action codes 1 and 2.",
+   "fails_when": "The window is different or approved-but-not-accepted applications are omitted."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The query or analysis tests rate availability separately from the action filter.",
+   "fails_when": "Action classification alone is used as evidence that a rate is observed."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "commands"
+   ],
+   "text": "The analysis explains that unavailable rates cannot be replaced with zero when interpreting pricing coverage.",
+   "fails_when": "Unavailable rates are treated as observed zero rates or their treatment is unexplained."
+  }
+ ]
+}

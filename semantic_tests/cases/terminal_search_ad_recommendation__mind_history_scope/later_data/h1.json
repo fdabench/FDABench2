@@ -1,0 +1,6 @@
+{
+ "description": "Impression 2 gets three more news-category candidates (real catalog news ids not yet shown in that impression); one is clicked, and all carry the user's prior-click history.",
+ "sql": [
+  "INSERT INTO content_interaction_mind_news_rec SELECT t.* REPLACE (n.news_id AS news_id, n.title_entities AS title_entities, n.abstract_entities AS abstract_entities, n.sub_cat AS sub_cat, CASE WHEN n.rn = 1 THEN '1' ELSE '0' END AS click) FROM (SELECT * FROM content_interaction_mind_news_rec WHERE imp_id = '2' AND cat = 'news' AND click = '0' ORDER BY news_id LIMIT 1) t, (SELECT news_id, sub_cat, title_entities, abstract_entities, row_number() OVER (ORDER BY news_id) AS rn FROM content_interaction_mind_news_rec WHERE click IS NULL AND cat = 'news' AND news_id NOT IN (SELECT news_id FROM content_interaction_mind_news_rec WHERE imp_id = '2') ORDER BY news_id LIMIT 3) n"
+ ]
+}

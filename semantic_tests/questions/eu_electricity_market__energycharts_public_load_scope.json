@@ -1,0 +1,72 @@
+{
+ "case": "eu_electricity_market__energycharts_public_load_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What was the difference in total public-grid load in Germany (in MWh) between calendar year 2025 and calendar year 2024 (2025 minus 2024)?",
+   "gold": "WITH hourly_load AS (\n  SELECT ts_utc, MAX(load_mw) AS load_mw, MAX(year) AS year\n  FROM energycharts_de_2\n  WHERE country_iso2 = 'DE'\n    AND year IN (2024, 2025)\n  GROUP BY ts_utc\n)\nSELECT\n  SUM(CASE WHEN year = 2025 THEN load_mw ELSE 0 END)\n  - SUM(CASE WHEN year = 2024 THEN load_mw ELSE 0 END) AS diff_mwh\nFROM hourly_load",
+   "gold_base": 305458.02499961853,
+   "naive": "SELECT\n  SUM(CASE WHEN year = 2025 THEN load_mw ELSE 0 END)\n  - SUM(CASE WHEN year = 2024 THEN load_mw ELSE 0 END) AS diff_mwh\nFROM energycharts_de_2\nWHERE country_iso2 = 'DE'\n  AND year IN (2024, 2025)",
+   "naive_reason": "The analyst sums `load_mw` directly over all rows in `energycharts_de_2` without deduplicating to one observation per hour (`ts_utc`), inflating each hourly load observation by the duplicate factor in the raw table.",
+   "naive_base": 1527290.124973774,
+   "heldout": {
+    "description": "Late load feed appends duplicate hourly load observations for late December 2025 in `energycharts_de_2`.",
+    "sql": [
+     "INSERT INTO energycharts_de_2 SELECT * REPLACE (load_mw AS load_mw) FROM energycharts_de_2 WHERE year = 2025 AND ts_utc >= '2025-12-28T00:00:00Z' LIMIT 50"
+    ]
+   },
+   "gold_held": 305458.02499961853,
+   "naive_held": 4137079.2999739647
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In Q1 2026 (January through March 2026), during hours when Berlin's 2-meter air temperature was strictly below 0 °C, what was the average hourly public-grid load in Germany (in MW)?",
+   "gold": "WITH hourly_load AS (\n  SELECT ts_utc, MAX(load_mw) AS load_mw\n  FROM energycharts_de_2\n  WHERE country_iso2 = 'DE'\n    AND year = 2026\n  GROUP BY ts_utc\n),\ncold_hours AS (\n  SELECT DISTINCT ts_utc\n  FROM openmeteo_de\n  WHERE country_iso2 = 'DE'\n    AND year = 2026\n    AND temperature_2m < 0\n)\nSELECT AVG(l.load_mw) AS avg_cold_load_mw\nFROM hourly_load l\nJOIN cold_hours c USING (ts_utc)\nJOIN dim_time_hour t USING (ts_utc)\nWHERE t.year = 2026\n  AND t.quarter = 1",
+   "gold_base": 62583.77750875146,
+   "naive": "WITH hourly_gen AS (\n  SELECT ts_utc, production_type_code, MAX(generation_mw) AS generation_mw\n  FROM energycharts_de\n  WHERE country_iso2 = 'DE'\n    AND year = 2026\n  GROUP BY ts_utc, production_type_code\n),\nhourly_total_gen AS (\n  SELECT ts_utc, SUM(generation_mw) AS total_mw\n  FROM hourly_gen\n  GROUP BY ts_utc\n),\ncold_hours AS (\n  SELECT DISTINCT ts_utc\n  FROM openmeteo_de\n  WHERE country_iso2 = 'DE'\n    AND year = 2026\n    AND temperature_2m < 0\n)\nSELECT AVG(g.total_mw) AS avg_cold_load_mw\nFROM hourly_total_gen g\nJOIN cold_hours c USING (ts_utc)\nJOIN dim_time_hour t USING (ts_utc)\nWHERE t.year = 2026\n  AND t.quarter = 1",
+   "naive_reason": "Instead of using the published hourly public-grid load series in `energycharts_de_2` (one observation per hour), the analyst computes load by summing published generation across all production types in `energycharts_de` (including pumped-storage consumption and cross-border trading).",
+   "naive_base": 59845.3266627772,
+   "heldout": {
+    "description": "Revised load observation arrives for a sub-zero hour in Q1 2026 in `energycharts_de_2`.",
+    "sql": [
+     "INSERT INTO energycharts_de_2 SELECT * REPLACE (load_mw + 500.0 AS load_mw) FROM energycharts_de_2 WHERE ts_utc = '2026-01-01T13:00:00Z' LIMIT 1"
+    ]
+   },
+   "gold_held": 62583.77750875146,
+   "naive_held": 59845.3266627772
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "On 2026-02-14 between 17:00 UTC and 17:59 UTC (`ts_utc = '2026-02-14T17:00:00Z'`), what was the ratio of Germany's public-grid load to Berlin's 100-meter wind speed (in MW per km/h)?",
+   "gold": "WITH hourly_load AS (\n  SELECT ts_utc, MAX(load_mw) AS load_mw\n  FROM energycharts_de_2\n  WHERE country_iso2 = 'DE'\n    AND ts_utc = '2026-02-14T17:00:00Z'\n  GROUP BY ts_utc\n),\nhourly_wind AS (\n  SELECT ts_utc, MAX(wind_speed_100m) AS wind_speed_100m\n  FROM openmeteo_de\n  WHERE country_iso2 = 'DE'\n    AND ts_utc = '2026-02-14T17:00:00Z'\n  GROUP BY ts_utc\n)\nSELECT l.load_mw / w.wind_speed_100m AS load_per_wind_speed\nFROM hourly_load l\nJOIN hourly_wind w USING (ts_utc)",
+   "gold_base": 3618.3650568181815,
+   "naive": "WITH hourly_load AS (\n  SELECT ts_utc, MAX(load_mw) AS load_mw\n  FROM energycharts_de_2\n  WHERE country_iso2 = 'DE'\n    AND ts_utc = '2026-02-14T17:00:00Z'\n  GROUP BY ts_utc\n),\nhourly_psp AS (\n  SELECT ts_utc, MAX(ABS(generation_mw)) AS psp_mw\n  FROM energycharts_de\n  WHERE country_iso2 = 'DE'\n    AND production_type_code = 'Hydro pumped storage consumption'\n    AND ts_utc = '2026-02-14T17:00:00Z'\n  GROUP BY ts_utc\n),\nhourly_wind AS (\n  SELECT ts_utc, MAX(wind_speed_100m) AS wind_speed_100m\n  FROM openmeteo_de\n  WHERE country_iso2 = 'DE'\n    AND ts_utc = '2026-02-14T17:00:00Z'\n  GROUP BY ts_utc\n)\nSELECT (l.load_mw + p.psp_mw) / w.wind_speed_100m AS load_per_wind_speed\nFROM hourly_load l\nJOIN hourly_psp p USING (ts_utc)\nJOIN hourly_wind w USING (ts_utc)",
+   "naive_reason": "The analyst mistakenly adds hydro pumped-storage consumption (`Hydro pumped storage consumption` from `energycharts_de`) on top of the published load series in `energycharts_de_2`. Because pumped-storage consumption happens to be 0.0 MW at `2026-02-14T17:00:00Z` in the current data, both queries return the same number today, but they diverge once late metering reports non-zero pumped-storage consumption for that hour.",
+   "naive_base": 3618.3650568181815,
+   "heldout": {
+    "description": "Late metering update adds non-zero hydro pumped-storage consumption for 2026-02-14T17:00:00Z in `energycharts_de`.",
+    "sql": [
+     "INSERT INTO energycharts_de SELECT * REPLACE (-1250.5 AS generation_mw) FROM energycharts_de WHERE country_iso2 = 'DE' AND production_type_code = 'Hydro pumped storage consumption' AND ts_utc = '2026-02-14T17:00:00Z' LIMIT 1"
+    ]
+   },
+   "gold_held": 3618.3650568181815,
+   "naive_held": 3689.416193181818
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the total electricity consumed by hydro pumped storage in Germany in calendar year 2025 (expressed as a positive MWh value)?",
+   "gold": "WITH hourly_psp AS (\n  SELECT ts_utc, MAX(ABS(generation_mw)) AS psp_consumption_mw\n  FROM energycharts_de\n  WHERE country_iso2 = 'DE'\n    AND production_type_code = 'Hydro pumped storage consumption'\n    AND year = 2025\n  GROUP BY ts_utc\n)\nSELECT SUM(psp_consumption_mw) AS total_psp_consumption_mwh\nFROM hourly_psp",
+   "gold_base": 12736438.274999997,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

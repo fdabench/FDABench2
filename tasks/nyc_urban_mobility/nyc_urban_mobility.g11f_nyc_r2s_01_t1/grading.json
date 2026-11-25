@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "rebate_rides",
+   "check": "numeric_tolerance",
+   "expected": 118759,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "rebate_reach_pct",
+   "check": "numeric_tolerance",
+   "expected": 3.319569,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "rebate_budget_usd",
+   "check": "numeric_tolerance",
+   "expected": 356277.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "metered_fares_usd",
+   "check": "numeric_tolerance",
+   "expected": 7686748.97,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t1.naive_rebate_rides",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "rebate_rides",
+    "value": 157891,
+    "atol": 0
+   },
+   "fingerprint_ref": "rebate_rides",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t1.naive_rebate_reach_pct",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "rebate_reach_pct",
+    "value": 4.413392,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "rebate_reach_pct",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t1.naive_rebate_budget_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "rebate_budget_usd",
+    "value": 473673.0,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "rebate_budget_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g11f_nyc_r2s_01_t1.naive_metered_fares_usd",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "metered_fares_usd",
+    "value": 9025531.4,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "metered_fares_usd",
+   "rubric_item_ids": [
+    "r1",
+    "r2"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "metered_fares_usd": 7686748.97,
+   "rebate_budget_usd": 356277.0,
+   "rebate_reach_pct": 3.319569,
+   "rebate_rides": 118759
+  }
+ }
+}

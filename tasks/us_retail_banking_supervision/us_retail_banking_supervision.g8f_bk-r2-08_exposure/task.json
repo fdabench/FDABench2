@@ -1,0 +1,73 @@
+{
+ "task_id": "us_retail_banking_supervision.g8f_bk-r2-08_exposure",
+ "title": "Profile CFPB dispute-response coverage",
+ "type": "audit",
+ "persona_context": "You are a consumer-finance supervision analytics lead preparing a complaint-data review.",
+ "question": "Across CFPB complaints received from 2018-01-01 through 2026-04-17, count each Consumer disputed? category, report the usable Yes/No population and rate, and decide whether a dispute KPI can be released.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "total_complaints": {
+     "type": "number",
+     "desc": "Complaint rows in the requested received-date range.",
+     "unit": "complaints"
+    },
+    "na_count": {
+     "type": "number",
+     "desc": "Rows whose dispute response is N/A.",
+     "unit": "complaints"
+    },
+    "yes_count": {
+     "type": "number",
+     "desc": "Rows whose dispute response is Yes.",
+     "unit": "complaints"
+    },
+    "no_count": {
+     "type": "number",
+     "desc": "Rows whose dispute response is No.",
+     "unit": "complaints"
+    },
+    "null_count": {
+     "type": "number",
+     "desc": "Rows with a null dispute response.",
+     "unit": "complaints"
+    },
+    "eligible_response_count": {
+     "type": "number",
+     "desc": "Rows with a substantive Yes or No response.",
+     "unit": "complaints"
+    },
+    "eligible_rate": {
+     "type": "number",
+     "desc": "Usable Yes/No responses divided by all complaints.",
+     "unit": "fraction"
+    },
+    "release_decision": {
+     "type": "string",
+     "allowed_values": [
+      "publish",
+      "do not publish"
+     ],
+     "desc": "Whether the dispute KPI has enough substantive response coverage for release.",
+     "unit": "decision"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 20
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

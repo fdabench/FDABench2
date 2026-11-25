@@ -1,0 +1,131 @@
+{
+ "det": [
+  {
+   "field": "earliest_date",
+   "check": "field_equals",
+   "expected": "1996-03-29",
+   "critical": true
+  },
+  {
+   "field": "latest_date",
+   "check": "field_equals",
+   "expected": "2018-09-24",
+   "critical": true
+  },
+  {
+   "field": "timestamp_unit",
+   "check": "field_equals",
+   "expected": "seconds",
+   "critical": true
+  },
+  {
+   "field": "rating_observation_rows",
+   "check": "numeric_tolerance",
+   "expected": 100836,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.movielens_milliseconds",
+   "ku_id": "terminal_search_ad_recommendation.movielens_timestamp_seconds",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "earliest_date",
+    "value": "1970-01-10",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.movielens_milliseconds_latest",
+   "ku_id": "terminal_search_ad_recommendation.movielens_timestamp_seconds",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "latest_date",
+    "value": "1970-01-18",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "c1",
+    "weight": 0.5,
+    "desc": "The analysis treats the MovieLens timestamp as a Unix epoch measured in seconds.",
+    "anchors": {
+     "1.0": "Explicitly identifies Unix seconds and uses that unit for decoding.",
+     "0.5": "States seconds but does not clearly connect it to Unix epoch decoding.",
+     "0.0": "Uses milliseconds or another unit, or leaves the unit unresolved."
+    }
+   },
+   {
+    "id": "c2",
+    "weight": 0.5,
+    "desc": "The reported observation window is based on the non-null rating rows and is expressed as ISO calendar dates.",
+    "anchors": {
+     "1.0": "Identifies 1996-03-29 as earliest and 2018-09-24 as latest for the rating observations.",
+     "0.5": "Gets one boundary or the general window right but is incomplete or ambiguously formatted.",
+     "0.0": "Uses the mixed-grain union or a millisecond-decoded 1970 window."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "earliest_date": "1996-03-29",
+   "latest_date": "2018-09-24",
+   "rating_observation_rows": 100836,
+   "timestamp_unit": "seconds"
+  },
+  "cross_check": "agree:DuckDB ratings slice and delivered ratings.csv",
+  "fingerprints": {
+   "duplicate_rating_keys": {
+    "context": "duplicate rating keys",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   },
+   "earliest_date_year": {
+    "context": "date",
+    "correct": 1996,
+    "naive": 1970,
+    "tol": 0
+   },
+   "latest_date_year": {
+    "context": "date",
+    "correct": 2018,
+    "naive": 1970,
+    "tol": 0
+   },
+   "max_epoch_seconds": {
+    "context": "epoch seconds",
+    "correct": 1537799250,
+    "naive": 1537799,
+    "tol": 0
+   },
+   "min_epoch_seconds": {
+    "context": "epoch seconds",
+    "correct": 828124615,
+    "naive": 828124,
+    "tol": 0
+   },
+   "rating_observation_rows": {
+    "context": "rating rows",
+    "correct": 100836,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

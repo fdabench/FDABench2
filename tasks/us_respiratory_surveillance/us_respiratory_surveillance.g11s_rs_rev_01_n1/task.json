@@ -1,0 +1,48 @@
+{
+ "task_id": "us_respiratory_surveillance.g11s_rs_rev_01_n1",
+ "title": "Size the influenza handout",
+ "type": "audit",
+ "persona_context": "You support a U.S. clinic communications team preparing influenza materials.",
+ "question": "The clinic design team needs a layout estimate for the September 2024 influenza handout. It will have an egg-based panel and a cell or recombinant panel, with a row for each strain in each panel. How many rows should we budget overall and per panel, and how many of those rows, as a count and percentage, will describe influenza B?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "total_rows": {
+     "type": "number",
+     "desc": "Total strain rows across both handout panels.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "rows_per_panel": {
+     "type": "number",
+     "desc": "Strain rows needed in each panel.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": false
+    },
+    "b_rows": {
+     "type": "number",
+     "desc": "Influenza B rows across both panels.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "b_row_share_pct": {
+     "type": "number",
+     "desc": "Percentage of all handout rows devoted to influenza B.",
+     "unit": "percent",
+     "rounding": "two decimal places",
+     "critical": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "case": "eu_electricity_market__entsoe_generation_mw_average",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In Germany in January 2025, how many fossil-fuel production types (those classified under the fossil fuel class) had an actual generation exceeding 1,000 MW?",
+   "gold": "WITH mtu_level AS (\n  SELECT\n    e.production_type_code,\n    e.ts_utc,\n    AVG(e.generation_mw) AS mtu_mw\n  FROM energycharts_de e\n  JOIN dim_production_type p\n    ON e.production_type_code = p.production_type_code\n  WHERE e.country_iso2 = 'DE'\n    AND p.fuel_class = 'fossil'\n    AND e.ts_utc >= '2025-01-01T00:00:00Z'\n    AND e.ts_utc < '2025-02-01T00:00:00Z'\n  GROUP BY e.production_type_code, e.ts_utc\n),\nperiod_gen AS (\n  SELECT\n    production_type_code,\n    AVG(mtu_mw) AS actual_generation_mw\n  FROM mtu_level\n  GROUP BY production_type_code\n)\nSELECT COUNT(*) AS n_production_types\nFROM period_gen\nWHERE actual_generation_mw > 1000",
+   "gold_base": 3.0,
+   "naive": "SELECT COUNT(*) AS n_production_types\nFROM (\n  SELECT\n    e.production_type_code,\n    SUM(e.generation_mw) AS actual_generation_mw\n  FROM energycharts_de e\n  JOIN dim_production_type p\n    ON e.production_type_code = p.production_type_code\n  WHERE e.country_iso2 = 'DE'\n    AND p.fuel_class = 'fossil'\n    AND e.ts_utc >= '2025-01-01T00:00:00Z'\n    AND e.ts_utc < '2025-02-01T00:00:00Z'\n  GROUP BY e.production_type_code\n)\nWHERE actual_generation_mw > 1000",
+   "naive_reason": "Without the business rule, an analyst sums the hourly generation_mw records across January 2025 instead of computing the average of the instantaneous net-output values per logical market time unit over the period, causing smaller fossil categories like Fossil oil (~410 MW average) and Waste (~873 MW average) to exceed 1,000 MW when summed.",
+   "naive_base": 5.0,
+   "heldout": {
+    "description": "Late telemetry restatements add five instantaneous net-output readings for Fossil oil at the final January 2025 market time unit.",
+    "sql": [
+     "INSERT INTO energycharts_de SELECT * REPLACE (generation_mw + 10.0 AS generation_mw) FROM energycharts_de WHERE country_iso2 = 'DE' AND production_type_code = 'Fossil oil' AND ts_utc = '2025-01-31T23:00:00Z' LIMIT 5"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 5.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In Germany during January 2025, what was the difference in actual generation (in MW) between Hydro pumped storage and Hydro water reservoir (Hydro pumped storage minus Hydro water reservoir)?",
+   "gold": "WITH mtu_level AS (\n  SELECT\n    production_type_code,\n    ts_utc,\n    AVG(generation_mw) AS mtu_mw\n  FROM energycharts_de\n  WHERE country_iso2 = 'DE'\n    AND production_type_code IN ('Hydro pumped storage', 'Hydro water reservoir')\n    AND ts_utc >= '2025-01-01T00:00:00Z'\n    AND ts_utc < '2025-02-01T00:00:00Z'\n  GROUP BY production_type_code, ts_utc\n),\nperiod_gen AS (\n  SELECT\n    production_type_code,\n    AVG(mtu_mw) AS actual_generation_mw\n  FROM mtu_level\n  GROUP BY production_type_code\n)\nSELECT\n  MAX(CASE WHEN production_type_code = 'Hydro pumped storage' THEN actual_generation_mw END)\n  - MAX(CASE WHEN production_type_code = 'Hydro water reservoir' THEN actual_generation_mw END) AS diff_mw\nFROM period_gen",
+   "gold_base": 992.6609543010752,
+   "naive": "WITH period_gen AS (\n  SELECT\n    production_type_code,\n    SUM(generation_mw) AS actual_generation_mw\n  FROM energycharts_de\n  WHERE country_iso2 = 'DE'\n    AND production_type_code IN ('Hydro pumped storage', 'Hydro water reservoir')\n    AND ts_utc >= '2025-01-01T00:00:00Z'\n    AND ts_utc < '2025-02-01T00:00:00Z'\n  GROUP BY production_type_code\n)\nSELECT\n  MAX(CASE WHEN production_type_code = 'Hydro pumped storage' THEN actual_generation_mw END)\n  - MAX(CASE WHEN production_type_code = 'Hydro water reservoir' THEN actual_generation_mw END) AS diff_mw\nFROM period_gen",
+   "naive_reason": "An analyst who does not know that period actual generation in MW is the average across market time units sums generation_mw over all records in January 2025 for each production type before taking the difference.",
+   "naive_base": 3692698.75,
+   "heldout": {
+    "description": "Additional instantaneous settlement records arrive for Hydro pumped storage at the final January 2025 market time unit.",
+    "sql": [
+     "INSERT INTO energycharts_de SELECT * REPLACE (generation_mw + 10.0 AS generation_mw) FROM energycharts_de WHERE country_iso2 = 'DE' AND production_type_code = 'Hydro pumped storage' AND ts_utc = '2025-01-31T23:00:00Z' LIMIT 5"
+    ]
+   },
+   "gold_held": 992.6676747311826,
+   "naive_held": 3693415.125
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In Germany during the second half of April 2023 (from 16 April 2023 through 30 April 2023 UTC), on how many calendar days did daily Nuclear actual generation exceed 500 MW?",
+   "gold": "WITH mtu_level AS (\n  SELECT\n    substr(ts_utc, 1, 10) AS cal_day,\n    ts_utc,\n    AVG(generation_mw) AS mtu_mw\n  FROM energycharts_de\n  WHERE country_iso2 = 'DE'\n    AND production_type_code = 'Nuclear'\n    AND ts_utc >= '2023-04-16T00:00:00Z'\n    AND ts_utc < '2023-05-01T00:00:00Z'\n  GROUP BY substr(ts_utc, 1, 10), ts_utc\n),\ndaily_gen AS (\n  SELECT\n    cal_day,\n    AVG(mtu_mw) AS actual_generation_mw\n  FROM mtu_level\n  GROUP BY cal_day\n)\nSELECT COUNT(*) AS n_days\nFROM daily_gen\nWHERE actual_generation_mw > 500",
+   "gold_base": 0.0,
+   "naive": "WITH daily_gen AS (\n  SELECT\n    substr(ts_utc, 1, 10) AS cal_day,\n    SUM(generation_mw) AS actual_generation_mw\n  FROM energycharts_de\n  WHERE country_iso2 = 'DE'\n    AND production_type_code = 'Nuclear'\n    AND ts_utc >= '2023-04-16T00:00:00Z'\n    AND ts_utc < '2023-05-01T00:00:00Z'\n  GROUP BY substr(ts_utc, 1, 10)\n)\nSELECT COUNT(*) AS n_days\nFROM daily_gen\nWHERE actual_generation_mw > 500",
+   "naive_reason": "The analyst aggregates daily generation by summing generation_mw over the day instead of averaging instantaneous net-output values per logical market time unit. In the current data, Nuclear generation_mw values from 16 April 2023 onward are all NULL, so both queries return 0 days today; once post-shutdown coast-down readings of 270.9 MW arrive for two hours on 16 April 2023, the true daily average is 270.9 MW (below 500 MW) while the naive sum exceeds 500 MW.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Late post-shutdown coast-down metering readings arrive for Nuclear during the first two hours of 16 April 2023.",
+    "sql": [
+     "INSERT INTO energycharts_de SELECT * REPLACE ('2023-04-16T00:00:00Z' AS ts_utc) FROM energycharts_de WHERE country_iso2 = 'DE' AND production_type_code = 'Nuclear' AND ts_utc = '2023-04-15T21:00:00Z' LIMIT 5",
+     "INSERT INTO energycharts_de SELECT * REPLACE ('2023-04-16T01:00:00Z' AS ts_utc) FROM energycharts_de WHERE country_iso2 = 'DE' AND production_type_code = 'Nuclear' AND ts_utc = '2023-04-15T21:00:00Z' LIMIT 5"
+    ]
+   },
+   "gold_held": 0.0,
+   "naive_held": 1.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "Across the entire observation period from April 2023 through March 2026, by how many MW did Germany's peak instantaneous net-output reading for Solar exceed its peak instantaneous net-output reading for Wind onshore?",
+   "gold": "SELECT\n  MAX(CASE WHEN production_type_code = 'Solar' THEN generation_mw END)\n  - MAX(CASE WHEN production_type_code = 'Wind onshore' THEN generation_mw END) AS peak_diff_mw\nFROM energycharts_de\nWHERE country_iso2 = 'DE'\n  AND production_type_code IN ('Solar', 'Wind onshore')",
+   "gold_base": 1918.5999999999985,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

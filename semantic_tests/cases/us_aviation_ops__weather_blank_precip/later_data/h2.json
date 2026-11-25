@@ -1,0 +1,6 @@
+{
+ "description": "20 late KORD FM-16 special reports with trace precipitation 'T', cloned from existing KORD reports.",
+ "sql": [
+  "INSERT INTO fact_weather_hourly SELECT s.* EXCLUDE (rn) REPLACE (t.observation_datetime_utc AS observation_datetime_utc, 'T' AS hourly_precipitation_inches) FROM (SELECT *, row_number() OVER (ORDER BY observation_datetime_utc) AS rn FROM fact_weather_hourly WHERE airport_icao = 'KORD' AND report_type = 'FM-16' AND hourly_precipitation_inches = '0.00' AND observation_datetime_utc > '2024-01-01') s JOIN (SELECT observation_datetime_utc, row_number() OVER (ORDER BY observation_datetime_utc) AS rn FROM (SELECT DISTINCT observation_datetime_utc FROM fact_weather_hourly WHERE airport_icao <> 'KORD' AND observation_datetime_utc > '2024-01-01' EXCEPT SELECT observation_datetime_utc FROM fact_weather_hourly WHERE airport_icao = 'KORD')) t ON s.rn = t.rn WHERE s.rn <= 20"
+ ]
+}

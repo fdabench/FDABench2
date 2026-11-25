@@ -1,0 +1,81 @@
+{
+ "det": [
+  {
+   "id": "reporting_states",
+   "field": "reporting_states",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "id": "approved_states",
+   "field": "approved_states",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "id": "authorization_usd",
+   "field": "authorization_usd",
+   "check": "numeric_tolerance",
+   "expected": 45000,
+   "critical": true,
+   "atol": 0.1
+  },
+  {
+   "id": "budget_decision",
+   "field": "budget_decision",
+   "check": "exact",
+   "expected": "Additional funding needed",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r2-08_t2.trap.approved_states",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "approved_states",
+    "value": 0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r2-08_t2.trap.authorization_usd",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "authorization_usd",
+    "value": 0,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r2-08_t2.trap.budget_decision",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "budget_decision",
+    "value": "Within budget",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "reporting_states": 7,
+   "approved_states": 3,
+   "authorization_usd": 45000,
+   "budget_decision": "Additional funding needed"
+  },
+  "cross_check": "Ordered DuckDB records and deterministic Python aggregation; runtime naive computation uses the same records.",
+  "program": "reference/gold.py"
+ }
+}

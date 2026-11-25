@@ -1,0 +1,55 @@
+{
+ "case": "us_retail_banking_supervision__tccp_rewards_multiselect",
+ "questions": [
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the 2025-12-31 credit card terms survey, what percentage (from 0 to 100) of unsecured, nationally available credit card plans issued by Top 25 institutions offer cashback?",
+   "gold": "SELECT COUNT(*) FILTER (WHERE \"Rewards\" LIKE '%Cashback rewards%') * 100.0 / COUNT(*)\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND \"Issued by Top 25 Institution\" = 'True'\n  AND \"Availability of Credit Card Plan\" = 'National'\n  AND \"Secured Card\" = 'No'",
+   "gold_base": 29.395604395604394,
+   "naive": "SELECT COUNT(*) FILTER (WHERE \"Rewards\" = 'Cashback rewards') * 100.0 / COUNT(*)\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND \"Issued by Top 25 Institution\" = 'True'\n  AND \"Availability of Credit Card Plan\" = 'National'\n  AND \"Secured Card\" = 'No'",
+   "naive_reason": "The analyst checks for exact equality with 'Cashback rewards' rather than treating the Rewards column as a multi-select field, missing national unsecured cards that offer cashback alongside travel or other reward options.",
+   "naive_base": 16.483516483516482,
+   "heldout": {
+    "description": "Two additional national unsecured card plans from Top 25 institutions offering both cashback and travel-related rewards are reported for the 2025-12-31 survey.",
+    "sql": [
+     "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Platinum Rewards' AS \"Product Name\", 'Cashback rewards; Travel-related rewards' AS \"Rewards\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Capital One, National Association' AND \"Report Date\" = '2025-12-31' AND \"Issued by Top 25 Institution\" = 'True' AND \"Availability of Credit Card Plan\" = 'National' AND \"Secured Card\" = 'No' LIMIT 2"
+    ]
+   },
+   "gold_held": 29.781420765027324,
+   "naive_held": 16.39344262295082
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "Across all card products issued by First National Bank Of Omaha, Synchrony Financial, and American Express National Bank in the 2025-12-31 credit card terms survey, what percentage (from 0 to 100) offer cashback?",
+   "gold": "SELECT COUNT(*) FILTER (WHERE \"Rewards\" LIKE '%Cashback rewards%') * 100.0 / COUNT(*)\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND \"Institution Name\" IN ('First National Bank Of Omaha', 'Synchrony Financial', 'American Express National Bank')",
+   "gold_base": 14.285714285714286,
+   "naive": "SELECT COUNT(*) FILTER (WHERE \"Rewards\" = 'Cashback rewards') * 100.0 / COUNT(*)\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND \"Institution Name\" IN ('First National Bank Of Omaha', 'Synchrony Financial', 'American Express National Bank')",
+   "naive_reason": "The analyst uses an equality filter (`\"Rewards\" = 'Cashback rewards'`) instead of checking whether 'Cashback rewards' is one of the options in the multi-select Rewards field; in the current data all 14 cashback cards across these three issuers happen to list only 'Cashback rewards', masking the bug until multi-reward cards are added.",
+   "naive_base": 14.285714285714286,
+   "heldout": {
+    "description": "Subsequent survey filings add two hybrid card products from Synchrony Financial and American Express National Bank that offer both cashback and travel-related rewards.",
+    "sql": [
+     "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Platinum Mastercard' AS \"Product Name\", 'Cashback rewards; Travel-related rewards' AS \"Rewards\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Synchrony Financial' AND \"Report Date\" = '2025-12-31' LIMIT 1",
+     "INSERT INTO fact_cc_terms_survey SELECT * REPLACE ('Visa Platinum Rewards' AS \"Product Name\", 'Cashback rewards; Travel-related rewards' AS \"Rewards\") FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'American Express National Bank' AND \"Report Date\" = '2025-12-31' LIMIT 1"
+    ]
+   },
+   "gold_held": 16.0,
+   "naive_held": 14.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the 2025-12-31 credit card terms survey, how many secured credit card products are issued by a Top 25 institution?",
+   "gold": "SELECT COUNT(*)\nFROM fact_cc_terms_survey\nWHERE \"Report Date\" = '2025-12-31'\n  AND \"Issued by Top 25 Institution\" = 'True'\n  AND \"Secured Card\" = 'Yes'",
+   "gold_base": 27.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

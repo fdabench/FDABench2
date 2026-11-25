@@ -1,0 +1,364 @@
+{
+ "card_id": "us_agriculture_commodities__ers_asset_turnover_average_assets",
+ "space": "us_agriculture_commodities",
+ "key_cols": [
+  "Year"
+ ],
+ "metric": {
+  "name": "ERS farm-sector asset turnover, United States, by year",
+  "description": "Asset turnover of the US farm sector in a calendar year: gross revenue (value of production plus government payments) divided by the average of farm assets at the beginning and at the end of that year. A value of 0.30 means the sector generated 30 cents of gross revenue per dollar of farm assets held during the year. Input amounts are used exactly as stored in fact_farm_income_annual.Amount, in thousands of US dollars; numerator and denominator share that unit, so the ratio is unitless and no unit conversion is applied.",
+  "unit": "ratio, dollars of gross revenue per dollar of average farm assets (unitless, USD/USD)",
+  "grain": [
+   {
+    "column": "Year",
+    "meaning": "Calendar year taken from fact_farm_income_annual.Year cast to INTEGER; the data is grouped by Year so exactly one value is produced per year, returned in ascending Year order; only years in which value of production, government payments, ending assets and beginning assets all exist appear."
+   }
+  ],
+  "tables": [
+   "fact_farm_income_annual"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only the national aggregate is measured: keep the rows of fact_farm_income_annual whose State, with surrounding whitespace removed, equals 'US'. Every state-level row is excluded, and the US figure is never rebuilt by summing states.",
+   "misreading": "Sum the 50 state rows (or keep every State value) to obtain a US total, double-counting because the 'US' row already aggregates the states; or compare State to 'US' without trimming and silently drop rows whose State carries stray spaces.",
+   "sites": [
+    "s1",
+    "s15"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Value of production for a year is the Amount of the row whose artificialKey, with surrounding whitespace removed, equals 'FIAUSVPAS--P'; the Amount is read as a number in thousands of US dollars. If that series appears more than once for the same year (a repeated load), the largest Amount is kept.",
+   "misreading": "Pick the value-of-production figure by matching description text such as 'Value of production' instead of the artificialKey 'FIAUSVPAS--P' (which can select a state-level or otherwise different series), or combine duplicate loads by summing or averaging them.",
+   "sites": [
+    "s8",
+    "s11"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Government payments are identified by the description fields, not by artificialKey: the row whose VariableDescriptionPart1, trimmed, equals 'Government payments' and whose VariableDescriptionPart2, trimmed, equals 'Total'. The Amount is in thousands of US dollars, and duplicate loads collapse to the largest Amount.",
+   "misreading": "Match government payments by an artificialKey pattern (the code uses none for this series), or take a payments subcategory — any row whose part2 is not 'Total' — and understate the numerator.",
+   "sites": [
+    "s9",
+    "s13",
+    "s14"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "End-of-year farm assets are the Amount of the row whose artificialKey, trimmed, equals 'FAAUSFA--EXP'; this is a balance-sheet level (a stock at year end), read in thousands of US dollars, with duplicate loads collapsing to the largest Amount.",
+   "misreading": "Use a different assets series or a debt/net-worth line chosen by description text, or treat the annual assets level as a flow that must be summed over years.",
+   "sites": [
+    "s10",
+    "s12"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Beginning-of-year assets are the previous calendar year's end-of-year assets: each year is matched to the year whose Year equals its Year minus 1, and that prior year's farm assets figure becomes the beginning balance. The match keeps every year even when no prior year exists, leaving beginning assets NULL for such years (those years are then dropped by the completeness rule).",
+   "misreading": "Assume the assets figure reported for a year is already the beginning-of-year balance and use it for both points of the average, or hunt for a separate 'beginning assets' series keyed by artificialKey that does not exist.",
+   "sites": [
+    "s2",
+    "s16"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The denominator is the two-point average of assets: end-of-year assets plus beginning-of-year assets, divided by 2.0. It is deliberately not the end-of-year assets alone.",
+   "misreading": "Divide by end-of-year assets only — the common turnover shortcut — which misstates the ratio for any year in which assets changed.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "A year is reported only when all four inputs exist: value of production, government payments, end-of-year assets and beginning-of-year assets must all be present (non-NULL). A year missing any one of them — typically the first year, which has no prior balance sheet — is omitted from the output entirely rather than computed with a substitute.",
+   "misreading": "Publish the earliest year anyway, plugging its ending assets in place of the missing beginning assets (which quietly turns the average into the ending value), or emit NULL or partial values for incomplete years.",
+   "sites": [
+    "s3",
+    "s4",
+    "s5",
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r8",
+   "statement": "The numerator is gross revenue: value of production plus government payments, both already in thousands of US dollars, so the units cancel against the denominator and no scaling is applied. No other income concept enters the numerator.",
+   "misreading": "Use net farm income or cash receipts alone as the numerator, or leave government payments out of revenue, producing a different turnover level.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "TRIM(State) = 'US'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "LEFT JOIN series AS p ON p.Year = s.Year - 1",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT value_of_production IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m15"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT government_payments IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m16"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "NOT farm_assets_end IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m04",
+    "m12"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "NOT farm_assets_begin IS NULL /* years without a prior balance sheet are not rep",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "(farm_assets_end + farm_assets_begin) / 2.0",
+   "ops": [
+    "drop_unit_constant"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "CASE WHEN series_key = 'FIAUSVPAS--P' THEN amount_k_usd END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s9",
+   "fragment": "CASE WHEN part1 = 'Government payments' AND part2 = 'Total' THEN amount_k_usd EN",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s10",
+   "fragment": "CASE WHEN series_key = 'FAAUSFA--EXP' THEN amount_k_usd END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s11",
+   "fragment": "series_key = 'FIAUSVPAS--P'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m13"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "series_key = 'FAAUSFA--EXP'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m14"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s13",
+   "fragment": "part1 = 'Government payments'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m17"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s14",
+   "fragment": "part2 = 'Total'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m18"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s15",
+   "fragment": "fact_farm_income_annual.State",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s16",
+   "fragment": "fact_farm_income_annual.Year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.01",
+ "title": "Size the recall campaign universe",
+ "type": "query",
+ "persona_context": "You are a safety-team analyst preparing the campaign universe for an archive onboarding snapshot.",
+ "question": "For the onboarding snapshot, give safety leadership the size of the mounted recall archive: how many campaigns it contains and how many potential units they represent.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "campaign_count": {
+     "type": "number",
+     "desc": "Number of recall campaigns represented in the archive.",
+     "unit": "campaigns",
+     "rounding": "integer"
+    },
+    "affected_units": {
+     "type": "number",
+     "desc": "Campaign-level total potential units represented in the archive.",
+     "unit": "vehicles",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 18,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

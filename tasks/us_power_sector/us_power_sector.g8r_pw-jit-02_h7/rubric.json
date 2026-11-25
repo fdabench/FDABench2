@@ -1,0 +1,71 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_h7",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The February close identifies the New York plant-month population by state, plant, reporting vintage, and month before any fuel totals are made.",
+   "fails_when": "Fails when rows from another plant, vintage, or month enter the February population."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The tie-out keeps the two heat measures distinct and reports how unreadable source text affects coverage before calculating totals.",
+   "fails_when": "Fails when one heat measure substitutes for the other or an unreadable reading is silently treated as numeric."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The delivered reconciliation reports usable coverage for each heat measure and preserves both source-code and prime-mover grain.",
+   "fails_when": "Fails when coverage is collapsed to one count or either grain disappears behind a fuel aggregate."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The reported residual is arithmetically consistent with the total heat and electricity-use heat from the same February population.",
+   "fails_when": "Fails when residual use comes from another period, another population, or an independent third sum."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The source mix is grouped before ordering, and displayed shares are calculated from unrounded grouped heat against the full plant-month total.",
+   "fails_when": "Fails when row volume, lexical labels, or rounded subtotals determine the order or denominator."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The three-entry source mix accounts for every category required by the filtered ledger, including a zero-heat category when it is present, and ties shares to that ledger total.",
+   "fails_when": "Fails when a represented zero-heat category is omitted or shares use a broader state or national total."
+  }
+ ]
+}

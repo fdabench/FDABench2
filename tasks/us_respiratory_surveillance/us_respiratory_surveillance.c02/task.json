@@ -1,0 +1,76 @@
+{
+ "task_id": "us_respiratory_surveillance.c02",
+ "title": "Record seasonal flu timing",
+ "type": "semantic",
+ "persona_context": "You are a CDC immunization-program analyst preparing a seasonal vaccination timing note.",
+ "question": "The immunization desk is signing off its 2024–25 timing note. Extract the preferred vaccination guidance and the condition that governs late-season doses from the dated ACIP recommendation, then include verification checks so a reviewer can verify the wording and its placement in the source section.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "target_timing": {
+     "type": "string",
+     "allowed_values": [
+      "September or October",
+      "September only"
+     ],
+     "desc": "Preferred timing classification for most people needing one influenza-vaccine dose.",
+     "unit": "enum",
+     "rounding": "exact enum"
+    },
+    "late_timing": {
+     "type": "string",
+     "allowed_values": [
+      "Continue after October while virus circulating",
+      "Stop after October"
+     ],
+     "desc": "Guidance for vaccination later in the season.",
+     "unit": "enum",
+     "rounding": "exact enum"
+    },
+    "preferred_window_months": {
+     "type": "number",
+     "desc": "Number of months named in the preferred timing clause.",
+     "unit": "months",
+     "rounding": "integer"
+    },
+    "preferred_window_end_month": {
+     "type": "number",
+     "desc": "Calendar month at which the preferred timing clause ends.",
+     "unit": "month",
+     "rounding": "integer"
+    },
+    "late_guidance_word_count": {
+     "type": "number",
+     "desc": "Words in the extracted late-season guidance clause.",
+     "unit": "words",
+     "rounding": "integer"
+    },
+    "timing_section_word_count": {
+     "type": "number",
+     "desc": "Words in the cited timing recommendation page after whitespace normalization.",
+     "unit": "words",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 14,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "task_id": "us_respiratory_surveillance.27",
+ "title": "Describe a station lookup",
+ "type": "analyze",
+ "persona_context": "You are a data dictionary editor documenting the geographic coverage of a respiratory-surveillance weather table.",
+ "question": "We’re refreshing the weather appendix of the surveillance data dictionary. Please prepare a coverage summary for all states and territories represented in the station register and daily weather table. Show the breadth of station coverage and the volume of supporting observations, with a short explanation of what the series represents geographically.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/interpretation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "station_count": {
+     "type": "number",
+     "desc": "Number of stations serving the represented jurisdictions",
+     "unit": "stations",
+     "rounding": "integer"
+    },
+    "represented_entity_count": {
+     "type": "number",
+     "desc": "Number of jurisdictions represented in the station register",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "station_dimension_rows": {
+     "type": "number",
+     "desc": "Number of station-register records reviewed",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "daily_weather_rows": {
+     "type": "number",
+     "desc": "Number of daily observations supporting the coverage review",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "max_stations_per_entity": {
+     "type": "number",
+     "desc": "Maximum number of distinct stations attached to any represented entity.",
+     "unit": "stations per entity",
+     "rounding": "integer"
+    },
+    "interpretation_code": {
+     "type": "string",
+     "desc": "Geographic interpretation supported by the weather coverage review.",
+     "allowed_values": [
+      "Representative station series",
+      "Spatially averaged station series",
+      "Geographic listing without station observations"
+     ],
+     "unit": "enum",
+     "rounding": "exact enum"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 15,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

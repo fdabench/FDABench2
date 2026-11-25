@@ -1,0 +1,208 @@
+{
+ "det": [
+  {
+   "field": "available_ghg_rows",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "blended_cohort_rows",
+   "check": "numeric_tolerance",
+   "expected": 4,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "cohort_count_delta",
+   "check": "numeric_tolerance",
+   "expected": -14,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "ghg_mean_delta",
+   "check": "numeric_tolerance",
+   "expected": 0.0,
+   "critical": true,
+   "atol": 0.0005
+  },
+  {
+   "field": "range_mean_delta",
+   "check": "numeric_tolerance",
+   "expected": 281.778,
+   "critical": true,
+   "atol": 0.0005
+  },
+  {
+   "field": "text_screen_rows",
+   "check": "numeric_tolerance",
+   "expected": 18,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.fuel_text_heuristic_cohort",
+   "ku_id": "us_automotive_quality_supply_chain.doc_fuel_phev_blended",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "cohort_count_delta",
+    "value": 18,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.ghg_sentinel_included",
+   "ku_id": "us_automotive_quality_supply_chain.fuel_economy_zero_and_minus_one_are_sentinels",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "ghg_mean_delta",
+    "value": 2.75,
+    "atol": 0.0005
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "cohort_definition",
+    "weight": 0.4,
+    "desc": "The analysis reconciles the source-defined cohort with the independent planning screen.",
+    "anchors": {
+     "1.0": "Reports the cohort-count difference as -14 and explains the two comparison populations.",
+     "0.5": "Reports a difference but does not explain the comparison populations.",
+     "0.0": "Reports only one cohort size."
+    }
+   },
+   {
+    "id": "sentinel_handling",
+    "weight": 0.4,
+    "desc": "The analysis applies source availability guidance consistently to both measurement means.",
+    "anchors": {
+     "1.0": "Explains the availability treatment for both measures and reports deltas based on the resulting means.",
+     "0.5": "Applies availability treatment to only one measure.",
+     "0.0": "Averages unavailable values as ordinary measurements."
+    }
+   },
+   {
+    "id": "rounded_results",
+    "weight": 0.2,
+    "desc": "The reported deltas are rounded to three decimals and supported by both comparison means.",
+    "anchors": {
+     "1.0": "Reports 281.778 for the range difference and 0.000 for the greenhouse-gas difference with supporting calculations.",
+     "0.5": "Reports the correct deltas without supporting calculations.",
+     "0.0": "Reports materially different deltas or uses a different rounding rule."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "available_ghg_rows": 3,
+   "blended_cohort_rows": 4,
+   "cohort_count_delta": -14,
+   "ghg_mean_delta": 0.0,
+   "range_mean_delta": 281.778,
+   "text_screen_rows": 18
+  },
+  "cross_check": "agree:typed fuel columns and raw_record_json field extraction",
+  "fingerprints": {
+   "available_ghg_mean": {
+    "context": "blended score",
+    "correct": 10.0,
+    "naive": 7.25,
+    "tol": 0.001
+   },
+   "available_ghg_rows": {
+    "context": "blended score rows",
+    "correct": 3,
+    "naive": 4,
+    "tol": 0
+   },
+   "available_ghg_sum": {
+    "context": "blended score",
+    "correct": 30.0,
+    "naive": 29.0,
+    "tol": 0.001
+   },
+   "available_range_mean": {
+    "context": "miles",
+    "correct": 545.0,
+    "naive": 263.22222222222223,
+    "tol": 0.001
+   },
+   "available_range_rows": {
+    "context": "range rows",
+    "correct": 4,
+    "naive": 18,
+    "tol": 0
+   },
+   "available_range_sum": {
+    "context": "miles",
+    "correct": 2180.0,
+    "naive": 4738.0,
+    "tol": 0.001
+   },
+   "blended_cohort_rows": {
+    "context": "vehicles",
+    "correct": 4,
+    "naive": 18,
+    "tol": 0
+   },
+   "blended_flag_rows": {
+    "context": "vehicles",
+    "correct": 4,
+    "naive": 18,
+    "tol": 0
+   },
+   "ghg_mean_delta": {
+    "context": "score difference",
+    "correct": 0.0,
+    "naive": 2.75,
+    "tol": 0.0005
+   },
+   "source_rows": {
+    "context": "rows",
+    "correct": 2500,
+    "naive": null,
+    "tol": 0
+   },
+   "text_available_ghg_mean": {
+    "context": "text-screen score",
+    "correct": 10.0,
+    "naive": 4.5,
+    "tol": 0.001
+   },
+   "text_available_ghg_rows": {
+    "context": "text-screen score rows",
+    "correct": 9,
+    "naive": 18,
+    "tol": 0
+   },
+   "text_available_ghg_sum": {
+    "context": "text-screen score",
+    "correct": 90.0,
+    "naive": 81.0,
+    "tol": 0.001
+   },
+   "text_screen_rows": {
+    "context": "vehicles",
+    "correct": 18,
+    "naive": 4,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

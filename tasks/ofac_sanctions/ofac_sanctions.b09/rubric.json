@@ -1,0 +1,79 @@
+{
+ "task_id": "ofac_sanctions.b09",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "Legal effectiveness is tied to Entity_Regulation_EntryIntoForceDate, while Entity_DesignationDate is used only to reconstruct the prior dashboard's alternative cohort.",
+   "fails_when": "Designation, publication, or file-generation dates determine the legally effective population."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Entity_LogicalId is deduplicated after applying the entity-regulation cutoff to the semicolon-delimited EU release.",
+   "fails_when": "NameAlias_LogicalId or a count of flat-file name rows supplies the sanctioned-entity population."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Wrong inclusion and wrong omission are obtained from opposite logical-ID set differences between the designation and effective cohorts.",
+   "fails_when": "The net difference in cohort sizes is reported as either directional error count."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "A blank Entity_DesignationDate cannot enter the prior dashboard cohort even when that entity has a qualifying regulation entry-into-force date.",
+   "fails_when": "Missing designation dates are filled from regulation dates before measuring the dashboard's omissions."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The cutoff comparison parses the EU ISO dates and retains records effective on the last day of the requested year.",
+   "fails_when": "A strict less-than comparison excludes the cutoff day or a British day/month parser is applied to ISO strings."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Supporting release-row volume is measured before logical-ID collapse and is explicitly distinguished from the effective entity cohort.",
+   "fails_when": "An entity-deduplicated table is used to report the original qualifying row workload."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The reconstruction is qualified as a cutoff cohort represented in the current EU release, without claiming to recover entities that have since disappeared from that release.",
+   "fails_when": "The result is described as a complete historical snapshot of all entities ever effective at the cutoff."
+  }
+ ]
+}

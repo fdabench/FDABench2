@@ -1,0 +1,76 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r2-04_target",
+ "title": "Approve a respiratory model's weather feature invoice",
+ "type": "analyze",
+ "question": "The respiratory modelling team needs to approve the weather-feature onboarding invoice. Please review all orders in the inbox for their intended uses and prepare a payment recommendation under the supplied terms. Support each decision with the usable coverage and average reading in the requested units, and explain any charges we should withhold.",
+ "inputs": [
+  "inbox/feature_orders.csv",
+  "inbox/onboarding_terms.md"
+ ],
+ "deliverable": {
+  "kind": "answer_json_plus_analysis",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "feature_decisions": {
+     "type": "list",
+     "desc": "Review outcome for each weather-feature order, including coverage, average reading, disposition, and charge. Each item carries the keys disposition, feature_id, mean_value, payable_dollars, valid_days.",
+     "item_fields": {
+      "disposition": {
+       "type": "string",
+       "desc": "Disposition of the item."
+      },
+      "feature_id": {
+       "type": "string",
+       "desc": "Feature id of the item."
+      },
+      "mean_value": {
+       "type": "number",
+       "desc": "Mean value of the item."
+      },
+      "payable_dollars": {
+       "type": "number",
+       "desc": "Payable dollars of the item."
+      },
+      "valid_days": {
+       "type": "number",
+       "desc": "Valid days of the item."
+      }
+     }
+    },
+    "payable_dollars": {
+     "type": "number",
+     "desc": "Total charges authorized for payment."
+    },
+    "accepted_measurement_days": {
+     "type": "number",
+     "desc": "Measurement days accepted for payment."
+    },
+    "spatially_rejected_days": {
+     "type": "number",
+     "desc": "Measurement days rejected because the coverage was geographically unsuitable."
+    },
+    "missing_measurement_days": {
+     "type": "number",
+     "desc": "Requested days without an available measurement."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

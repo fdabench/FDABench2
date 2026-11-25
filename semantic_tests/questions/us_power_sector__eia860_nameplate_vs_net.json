@@ -1,0 +1,73 @@
+{
+ "case": "us_power_sector__eia860_nameplate_vs_net",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In report year 2024, how many plants in the TRE NERC region had at least 500 MW of total operable generator capacity?",
+   "gold": "WITH plant_cap AS (\n    SELECT g.\"Plant Code\",\n           SUM(TRY_CAST(g.\"Nameplate Capacity (MW)\" AS DOUBLE)) AS cap_mw\n    FROM dim_generator_yearly_operable g\n    JOIN dim_plant_yearly p\n      ON g.\"Plant Code\" = p.\"Plant Code\"\n     AND g.report_year = p.report_year\n    WHERE g.report_year = 2024\n      AND p.\"NERC Region\" = 'TRE'\n    GROUP BY g.\"Plant Code\"\n)\nSELECT COUNT(*)\nFROM plant_cap\nWHERE cap_mw >= 500",
+   "gold_base": 77.0,
+   "naive": "WITH plant_cap AS (\n    SELECT g.\"Plant Code\",\n           SUM(TRY_CAST(g.\"Summer Capacity (MW)\" AS DOUBLE)) AS cap_mw\n    FROM dim_generator_yearly_operable g\n    JOIN dim_plant_yearly p\n      ON g.\"Plant Code\" = p.\"Plant Code\"\n     AND g.report_year = p.report_year\n    WHERE g.report_year = 2024\n      AND p.\"NERC Region\" = 'TRE'\n    GROUP BY g.\"Plant Code\"\n)\nSELECT COUNT(*)\nFROM plant_cap\nWHERE cap_mw >= 500",
+   "naive_reason": "An analyst unfamiliar with the rule that generator capacity is defined as EIA-860 nameplate capacity in AC MW would plausibly sum net summer capacity (\"Summer Capacity (MW)\"), which is standard in grid reliability and resource adequacy reporting, yielding 69 plants instead of 77.",
+   "naive_base": 69.0,
+   "heldout": {
+    "description": "A late-reported combustion turbine generator (CTG-9) at HO Clarke Generating (Plant Code 63335) in the TRE region for 2024 adds 60.5 MW of nameplate capacity and 44.5 MW of net summer capacity, bringing the plant's total nameplate capacity above 500 MW while its net summer capacity remains below 500 MW.",
+    "sql": [
+     "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('CTG-9' AS \"Generator ID\", '60.5' AS \"Nameplate Capacity (MW)\", '44.5' AS \"Summer Capacity (MW)\") FROM dim_generator_yearly_operable WHERE report_year = 2024 AND \"Plant Code\" = '63335' AND \"Generator ID\" = 'CTG-8' LIMIT 1"
+    ]
+   },
+   "gold_held": 78.0,
+   "naive_held": 69.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "By how many MW did the total operable generator capacity of Oklahoma Gas & Electric Co change from report year 2018 to report year 2024?",
+   "gold": "SELECT \n    SUM(CASE WHEN report_year = 2024 THEN TRY_CAST(\"Nameplate Capacity (MW)\" AS DOUBLE) ELSE 0 END) -\n    SUM(CASE WHEN report_year = 2018 THEN TRY_CAST(\"Nameplate Capacity (MW)\" AS DOUBLE) ELSE 0 END) AS cap_diff_mw\nFROM dim_generator_yearly_operable\nWHERE \"Utility Name\" = 'Oklahoma Gas & Electric Co'\n  AND report_year IN (2018, 2024)",
+   "gold_base": 338.89999999999964,
+   "naive": "SELECT \n    SUM(CASE WHEN report_year = 2024 THEN TRY_CAST(\"Summer Capacity (MW)\" AS DOUBLE) ELSE 0 END) -\n    SUM(CASE WHEN report_year = 2018 THEN TRY_CAST(\"Summer Capacity (MW)\" AS DOUBLE) ELSE 0 END) AS cap_diff_mw\nFROM dim_generator_yearly_operable\nWHERE \"Utility Name\" = 'Oklahoma Gas & Electric Co'\n  AND report_year IN (2018, 2024)",
+   "naive_reason": "Without knowing the business rule that generator capacity is measured as EIA-860 nameplate capacity in AC MW, an analyst would plausibly compute the change using net summer capacity (\"Summer Capacity (MW)\").",
+   "naive_base": 309.4599999999991,
+   "heldout": {
+    "description": "A late 2024 filing for Oklahoma Gas & Electric Co adds combustion turbine unit GT8 at Plant Code 2953 with 66 MW nameplate capacity and 57 MW net summer capacity.",
+    "sql": [
+     "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('GT8' AS \"Generator ID\", '66' AS \"Nameplate Capacity (MW)\", '57' AS \"Summer Capacity (MW)\") FROM dim_generator_yearly_operable WHERE report_year = 2024 AND \"Plant Code\" = '2953' AND \"Generator ID\" = 'GT7' LIMIT 1"
+    ]
+   },
+   "gold_held": 404.89999999999964,
+   "naive_held": 366.4599999999991
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In report year 2024, what was the average operable generator capacity (in MW) per generator across all operable battery generators (Technology 'Batteries') in Arizona?",
+   "gold": "SELECT AVG(TRY_CAST(\"Nameplate Capacity (MW)\" AS DOUBLE)) AS avg_cap_mw\nFROM dim_generator_yearly_operable\nWHERE report_year = 2024\n  AND State = 'AZ'\n  AND Technology = 'Batteries'",
+   "gold_base": 64.27272727272727,
+   "naive": "SELECT AVG(TRY_CAST(\"Summer Capacity (MW)\" AS DOUBLE)) AS avg_cap_mw\nFROM dim_generator_yearly_operable\nWHERE report_year = 2024\n  AND State = 'AZ'\n  AND Technology = 'Batteries'",
+   "naive_reason": "An analyst who does not know the business rule would use net summer capacity (\"Summer Capacity (MW)\") instead of nameplate capacity (\"Nameplate Capacity (MW)\"). For all 33 operable battery generators in Arizona in 2024, net summer capacity happens to equal nameplate capacity, so both queries currently return 64.272727 MW.",
+   "naive_base": 64.27272727272727,
+   "heldout": {
+    "description": "A late 2024 EIA-860 revision adds two operable battery storage generators (BA2 and BA3 at Plant Code 60996) in Arizona that experience summer thermal derating (100 MW nameplate capacity vs. 85 MW net summer capacity).",
+    "sql": [
+     "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('BA2' AS \"Generator ID\", '100' AS \"Nameplate Capacity (MW)\", '85' AS \"Summer Capacity (MW)\", '95' AS \"Winter Capacity (MW)\") FROM dim_generator_yearly_operable WHERE report_year = 2024 AND State = 'AZ' AND \"Plant Code\" = '60996' AND \"Generator ID\" = 'BA1' LIMIT 1",
+     "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('BA3' AS \"Generator ID\", '100' AS \"Nameplate Capacity (MW)\", '85' AS \"Summer Capacity (MW)\", '95' AS \"Winter Capacity (MW)\") FROM dim_generator_yearly_operable WHERE report_year = 2024 AND State = 'AZ' AND \"Plant Code\" = '60996' AND \"Generator ID\" = 'BA1' LIMIT 1"
+    ]
+   },
+   "gold_held": 66.31428571428572,
+   "naive_held": 65.45714285714286
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In report year 2024, what was the total net summer capacity (in MW) of operable generators in Arizona?",
+   "gold": "SELECT SUM(TRY_CAST(\"Summer Capacity (MW)\" AS DOUBLE)) AS total_summer_cap_mw\nFROM dim_generator_yearly_operable\nWHERE report_year = 2024\n  AND State = 'AZ'",
+   "gold_base": 32876.500000000015,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

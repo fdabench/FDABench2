@@ -1,0 +1,190 @@
+{
+ "card_id": "ny_labor_market__qcew_wage_scope",
+ "space": "ny_labor_market",
+ "key_cols": [
+  "area_fips",
+  "year",
+  "qtr"
+ ],
+ "metric": {
+  "name": "QCEW total covered wages — New York, all ownerships, all industries, per quarter",
+  "description": "One value is the total compensation paid during a single calendar quarter to Unemployment-Insurance-covered workers in one New York area (New York State or one of its counties), across every ownership sector (private plus federal, state and local government), every industry, and every establishment size. It is the full wages paid in the quarter — not the UI-taxable portion — in nominal US dollars, not annualized, seasonally adjusted or inflation adjusted. It is read from the pre-aggregated 'total' row of the QCEW fact table, so normally one source row per area-quarter, with the sum acting only as a guard against duplicates.",
+  "unit": "US dollars (nominal, per calendar quarter)",
+  "grain": [
+   {
+    "column": "area_fips",
+    "meaning": "Copied unchanged from fact_qcew_quarterly_ny.area_fips (FIPS code: '36' plus county code); because only values starting with '36' are kept, the rows are New York State (3610000) and its counties. One output row per distinct area_fips, year, qtr combination."
+   },
+   {
+    "column": "year",
+    "meaning": "Calendar year of the quarter, taken from fact_qcew_quarterly_ny.year and converted to a text string (e.g. '2023'); used only as a grouping key, never summed or filtered."
+   },
+   {
+    "column": "qtr",
+    "meaning": "Calendar quarter number 1–4, taken from fact_qcew_quarterly_ny.qtr and converted to a text string (e.g. '2'); used only as a grouping key, never summed or filtered."
+   }
+  ],
+  "tables": [
+   "fact_qcew_quarterly_ny"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Geographic scope is New York only: keep rows of fact_qcew_quarterly_ny whose area_fips begins with the literal '36' (the FIPS prefix for New York State), which selects the state total and every New York county; areas of any other state are dropped. The area identity used for both filtering and the output key is the raw area_fips code, not an area name, title or area-type column, and there is no join — the whole metric reads this single table.",
+   "misreading": "An analyst would compute the figure for every area present in the table (a national or multi-state result), or filter areas by name/state abbreviation instead of the '36' FIPS prefix, silently including non-New York areas.",
+   "sites": [
+    "s1",
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Ownership scope uses the pre-aggregated ownership total: keep only rows where own_code equals the exact string '0' (QCEW 'total covered, all ownerships'). That row already adds up private industry plus federal, state and local government, so the individual ownership codes (e.g. '5' private) must not be added on top. The comparison is a text comparison: a numeric 0 or any other value does not match, and rows with NULL own_code are dropped.",
+   "misreading": "An analyst would keep only private ownership (own_code '5') and report private wages as if they were total wages, or sum rows across all own_code values, double counting because the '0' rows already equal the sum of the separate ownerships.",
+   "sites": [
+    "s2",
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Industry scope uses the all-industry total: keep only rows where industry_code equals the exact string '10', QCEW's aggregation code meaning 'total, all industries' (an aggregation-level code, not a NAICS industry code). That row already covers every industry in the area, so no individual industry rows are added to it.",
+   "misreading": "An analyst would mistake '10' for a NAICS sector code, sum wages across all industry_code values (double counting, since '10' already equals their total), or filter to a single sector and present it as the area total.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Establishment-size scope uses the all-sizes row: keep only rows where size_code equals the exact string '0' ('all establishment sizes'). The fact table also contains per-size-class breakdown rows, which this filter excludes and which must never be added to the '0' rows.",
+   "misreading": "An analyst would ignore size_code and sum across every size class, double counting the same wages, or keep one size class (e.g. only large establishments) believing it was the total.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The measure is total compensation, summed: after the four filters, group the surviving rows by area_fips, year and qtr and take the sum of total_qtrly_wages, converted to a decimal number (double) before adding. total_qtrly_wages is the full compensation paid in the quarter; taxable_qtrly_wages (only the UI-taxable portion, capped by the taxable wage base) is deliberately not used. The sum skips NULL wage cells, and a group whose rows are all NULL yields NULL rather than 0; no currency or unit conversion is applied — the source dollars are reported as-is. Because the other rules leave only the pre-aggregated total row, the sum normally adds a single row per group and merely guards against duplicates.",
+   "misreading": "An analyst would use taxable_qtrly_wages, understating payroll because wages above the UI taxable wage base are excluded, or would average the rows instead of summing them.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "area_fips LIKE '36%' /* New York State and its counties */",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "own_code = '0' /* total covered, all ownerships */",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m01",
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "industry_code = '10' /* total, all industries */",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m02",
+    "m11"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "size_code = '0' /* all establishment sizes */",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m03",
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "SUM(total_qtrly_wages)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "fact_qcew_quarterly_ny.area_fips",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_qcew_quarterly_ny.own_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

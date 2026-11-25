@@ -1,0 +1,86 @@
+{
+ "det": [
+  {
+   "id": "unmatched_lender_ids",
+   "field": "unmatched_lender_ids",
+   "check": "list_exact",
+   "expected": [
+    "427",
+    "958"
+   ],
+   "critical": true
+  },
+  {
+   "id": "unlinked_originations",
+   "field": "unlinked_originations",
+   "check": "numeric_tolerance",
+   "expected": 22,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "unlinked_principal_usd",
+   "field": "unlinked_principal_usd",
+   "check": "numeric_tolerance",
+   "expected": 4180000.0,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "annual_asset_coverage_pct",
+   "field": "annual_asset_coverage_pct",
+   "check": "numeric_tolerance",
+   "expected": 99.9928,
+   "critical": false,
+   "atol": 0.0001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_03_src.naive.unlinked_originations",
+   "kind": "naive",
+   "tag": "An inner join silently removes applications without annual lender records.",
+   "detect": {
+    "field": "unlinked_originations",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_03_src.naive.unlinked_principal_usd",
+   "kind": "naive",
+   "tag": "An inner join silently removes applications without annual lender records.",
+   "detect": {
+    "field": "unlinked_principal_usd",
+    "value": 0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11f_mtg_r2s_03_src.naive.annual_asset_coverage_pct",
+   "kind": "naive",
+   "tag": "An inner join silently removes applications without annual lender records.",
+   "detect": {
+    "field": "annual_asset_coverage_pct",
+    "value": 100.0,
+    "atol": 0.0001
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "unmatched_lender_ids": [
+    "427",
+    "958"
+   ],
+   "unlinked_originations": 22,
+   "unlinked_principal_usd": 4180000.0,
+   "annual_asset_coverage_pct": 99.9928
+  },
+  "program": "reference/gold.py"
+ }
+}

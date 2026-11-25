@@ -1,0 +1,72 @@
+{
+ "case": "terminal_search_ad_recommendation__audience_tier1_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "Across the 'Health and Medical Services', 'Real Estate', and 'Pharmaceuticals, Conditions, and Symptoms' Tier 2 categories in the IAB Audience Taxonomy, what percentage of the total Purchase-intent audience segment count is accounted for by 'Health and Medical Services'?",
+   "gold": "SELECT 100.0 * COUNT(*) FILTER (WHERE tier_2 = 'Health and Medical Services') / COUNT(*)\nFROM audience_taxonomy_iab_audience_taxonomy\nWHERE tier_1 = 'Purchase Intent*'\n  AND tier_2 IN ('Health and Medical Services', 'Real Estate', 'Pharmaceuticals, Conditions, and Symptoms')",
+   "gold_base": 72.0,
+   "naive": "SELECT 100.0 * COUNT(*) FILTER (WHERE tier_2 = 'Health and Medical Services') / COUNT(*)\nFROM audience_taxonomy_iab_audience_taxonomy\nWHERE tier_2 IN ('Health and Medical Services', 'Real Estate', 'Pharmaceuticals, Conditions, and Symptoms')",
+   "naive_reason": "A careful analyst who does not know the rule counts all audience taxonomy segments in the specified Tier 2 categories without filtering to `tier_1 = 'Purchase Intent*'`, inadvertently including the 'Interest' segments that share those exact Tier 2 category names.",
+   "naive_base": 64.40677966101696,
+   "heldout": {
+    "description": "New Purchase-intent sub-segments for telemedicine and home diagnostics arrive under 'Health and Medical Services'.",
+    "sql": [
+     "INSERT INTO audience_taxonomy_iab_audience_taxonomy SELECT * REPLACE (CAST(CAST(unique_id AS INT) + 10000 AS VARCHAR) AS unique_id) FROM audience_taxonomy_iab_audience_taxonomy WHERE tier_1 = 'Purchase Intent*' AND tier_2 = 'Health and Medical Services' LIMIT 5"
+    ]
+   },
+   "gold_held": 76.66666666666667,
+   "naive_held": 67.1875
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the IAB Audience Taxonomy, how many Tier 2 categories have a Purchase-intent audience segment count of at least 20?",
+   "gold": "SELECT COUNT(*)\nFROM (\n    SELECT tier_2\n    FROM audience_taxonomy_iab_audience_taxonomy\n    WHERE tier_1 = 'Purchase Intent*'\n      AND tier_2 IS NOT NULL\n    GROUP BY tier_2\n    HAVING COUNT(*) >= 20\n) t",
+   "gold_base": 9.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n    SELECT tier_2\n    FROM audience_taxonomy_iab_audience_taxonomy\n    WHERE tier_2 IS NOT NULL\n    GROUP BY tier_2\n    HAVING COUNT(*) >= 20\n) t",
+   "naive_reason": "Without knowing the rule that Purchase-intent audience segment counts only include rows where Tier 1 is 'Purchase Intent*', the analyst aggregates all taxonomy rows by Tier 2 and counts every Tier 2 category with at least 20 rows across Demographic, Interest, and Purchase Intent segments combined.",
+   "naive_base": 18.0,
+   "heldout": {
+    "description": "Additional Purchase-intent software sub-segments are added to the 'Software' Tier 2 category in the next taxonomy release, pushing its count to 20.",
+    "sql": [
+     "INSERT INTO audience_taxonomy_iab_audience_taxonomy SELECT * REPLACE (CAST(CAST(unique_id AS INT) + 20000 AS VARCHAR) AS unique_id) FROM audience_taxonomy_iab_audience_taxonomy WHERE tier_1 = 'Purchase Intent*' AND tier_2 = 'Software' LIMIT 3"
+    ]
+   },
+   "gold_held": 10.0,
+   "naive_held": 19.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the 'Consumer Electronics' Tier 2 category of the IAB Audience Taxonomy, what is the ratio of the Purchase-intent audience segment count that has a defined Tier 4 label to the total Purchase-intent audience segment count in that Tier 2 category?",
+   "gold": "SELECT CAST(COUNT(tier_4) AS DOUBLE) / COUNT(*)\nFROM audience_taxonomy_iab_audience_taxonomy\nWHERE tier_1 = 'Purchase Intent*'\n  AND tier_2 = 'Consumer Electronics'",
+   "gold_base": 0.26666666666666666,
+   "naive": "SELECT CAST(COUNT(tier_4) AS DOUBLE) / COUNT(*)\nFROM audience_taxonomy_iab_audience_taxonomy\nWHERE tier_2 = 'Consumer Electronics'",
+   "naive_reason": "The analyst filters only by `tier_2 = 'Consumer Electronics'` without applying the `tier_1 = 'Purchase Intent*'` restriction. Because all 30 rows in 'Consumer Electronics' currently belong to 'Purchase Intent*', the naive query happens to return the exact same ratio today.",
+   "naive_base": 0.26666666666666666,
+   "heldout": {
+    "description": "A taxonomy update introduces general Interest-based audience segments under the 'Consumer Electronics' Tier 2 category.",
+    "sql": [
+     "INSERT INTO audience_taxonomy_iab_audience_taxonomy SELECT * REPLACE (CAST(CAST(unique_id AS INT) + 30000 AS VARCHAR) AS unique_id, 'Interest' AS tier_1, NULL AS tier_4, NULL AS \"*extension_notes\") FROM audience_taxonomy_iab_audience_taxonomy WHERE tier_2 = 'Consumer Electronics' LIMIT 5"
+    ]
+   },
+   "gold_held": 0.26666666666666666,
+   "naive_held": 0.22857142857142856
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the IAB Audience Taxonomy, what is the difference between the total number of Interest audience segments and the total number of Demographic audience segments that have a defined Tier 4 label?",
+   "gold": "SELECT COUNT(*) FILTER (WHERE tier_1 = 'Interest') - COUNT(*) FILTER (WHERE tier_1 = 'Demographic')\nFROM audience_taxonomy_iab_audience_taxonomy\nWHERE tier_4 IS NOT NULL",
+   "gold_base": 52.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

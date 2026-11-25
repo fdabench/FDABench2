@@ -1,0 +1,6 @@
+{
+ "description": "A supplementary energy-sector own-use (NRG_E, coal mines) line for German other bituminous coal 2023 (TJ) is back-filled with 1111.292 TJ, a value already present in the column (Poland's 2023 NRG_E for the same coal). Germany's 2023 statistical difference falls by 1111.292 TJ, so the 2023-to-2024 change grows by the same amount; the 2024 figures are unchanged.",
+ "sql": [
+  "INSERT INTO regulation_eurostat SELECT * REPLACE ('1111.292' AS value_terajoule) FROM regulation_eurostat WHERE country_iso2 = 'DE' AND year = '2023' AND siec = 'C0129' AND unit = 'TJ' AND freq = 'A' AND nrg_bal = 'NRG_E' ORDER BY value_terajoule LIMIT 1"
+ ]
+}

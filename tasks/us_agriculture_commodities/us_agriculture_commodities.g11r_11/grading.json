@@ -1,0 +1,56 @@
+{
+ "det": [
+  {
+   "field": "snapshot_date",
+   "check": "exact",
+   "expected": "2025-01-07",
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "jurisdiction_count",
+   "check": "exact",
+   "expected": 52,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "average_d1_or_worse",
+   "check": "numeric_tolerance",
+   "expected": 38.46,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "field": "average_d2_or_worse",
+   "check": "numeric_tolerance",
+   "expected": 13.84,
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11r_11.trap.naive",
+   "kind": "naive",
+   "tag": "unit_mismatch",
+   "detect": {
+    "field": "jurisdiction_count",
+    "value": 1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "snapshot_date": "2025-01-07",
+   "jurisdiction_count": 52,
+   "average_d1_or_worse": 38.46,
+   "average_d2_or_worse": 13.84
+  },
+  "program": "reference/gold.py"
+ }
+}

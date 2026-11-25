@@ -1,0 +1,75 @@
+{
+ "case": "eu_electricity_market__eurostat_statistical_difference",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In 2024, how many countries in our Eurostat energy balance dataset had a strictly positive total statistical difference (in TJ) across all primary coal products combined?",
+   "gold": "SELECT COUNT(*)\nFROM (\n  SELECT country_iso2\n  FROM regulation_eurostat\n  WHERE year = '2024'\n    AND unit = 'TJ'\n    AND siec IN ('C0110', 'C0121', 'C0129', 'C0210', 'C0220')\n  GROUP BY country_iso2\n  HAVING SUM(CASE WHEN nrg_bal = 'GIC' THEN CAST(value_terajoule AS DECIMAL(18,3))\n                  WHEN nrg_bal IN ('FC_E', 'TI_E', 'NRG_E', 'DL') THEN -CAST(value_terajoule AS DECIMAL(18,3))\n                  ELSE 0 END) > 0\n)",
+   "gold_base": 5.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n  SELECT country_iso2\n  FROM regulation_eurostat\n  WHERE year = '2024'\n    AND unit = 'TJ'\n    AND siec IN ('C0110', 'C0121', 'C0129', 'C0210', 'C0220')\n    AND nrg_bal = 'STATDIFF'\n  GROUP BY country_iso2\n  HAVING SUM(CAST(value_terajoule AS DECIMAL(18,3))) > 0\n)",
+   "naive_reason": "A careful analyst who does not know the rule will directly sum the pre-reported `STATDIFF` balance row in `regulation_eurostat`, which also subtracts non-energy consumption (`FC_NE`), rather than computing calculated inland consumption (`GIC`) minus the four specified energy-use observed gross consumption components (`FC_E`, `TI_E`, `NRG_E`, `DL`).",
+   "naive_base": 4.0,
+   "heldout": {
+    "description": "Late 2024 Eurostat filing adds non-energy final consumption and an updated GIC revision for primary coal in Belgium.",
+    "sql": [
+     "INSERT INTO regulation_eurostat SELECT * REPLACE ('250.0' AS value_terajoule) FROM regulation_eurostat WHERE country_iso2 = 'BE' AND year = '2024' AND siec = 'C0110' AND unit = 'TJ' AND nrg_bal = 'GIC' LIMIT 1",
+     "INSERT INTO regulation_eurostat SELECT * REPLACE ('250.0' AS value_terajoule) FROM regulation_eurostat WHERE country_iso2 = 'BE' AND year = '2024' AND siec = 'C0110' AND unit = 'TJ' AND nrg_bal = 'FC_NE' LIMIT 1"
+    ]
+   },
+   "gold_held": 6.0,
+   "naive_held": 4.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For Germany, what was the year-over-year change from 2023 to 2024 (i.e., 2024 minus 2023) in the total statistical difference (in TJ) across all primary coal products?",
+   "gold": "SELECT SUM(CASE WHEN year = '2024' THEN stat_diff ELSE -stat_diff END)\nFROM (\n  SELECT year,\n    SUM(CASE WHEN nrg_bal = 'GIC' THEN CAST(value_terajoule AS DECIMAL(18,3))\n             WHEN nrg_bal IN ('FC_E', 'TI_E', 'NRG_E', 'DL') THEN -CAST(value_terajoule AS DECIMAL(18,3))\n             ELSE 0 END) AS stat_diff\n  FROM regulation_eurostat\n  WHERE country_iso2 = 'DE'\n    AND year IN ('2023', '2024')\n    AND unit = 'TJ'\n    AND siec IN ('C0110', 'C0121', 'C0129', 'C0210', 'C0220')\n  GROUP BY year\n)",
+   "gold_base": 12363.411,
+   "naive": "SELECT SUM(CASE WHEN year = '2024' THEN stat_diff ELSE -stat_diff END)\nFROM (\n  SELECT year,\n    SUM(CAST(value_terajoule AS DECIMAL(18,3))) AS stat_diff\n  FROM regulation_eurostat\n  WHERE country_iso2 = 'DE'\n    AND year IN ('2023', '2024')\n    AND unit = 'TJ'\n    AND siec IN ('C0110', 'C0121', 'C0129', 'C0210', 'C0220')\n    AND nrg_bal = 'STATDIFF'\n  GROUP BY year\n)",
+   "naive_reason": "Without knowing the business rule defining statistical difference for primary coal products as `GIC` minus (`FC_E` + `TI_E` + `NRG_E` + `DL`), an analyst will simply query the `STATDIFF` balance line item directly.",
+   "naive_base": 12409.772,
+   "heldout": {
+    "description": "Late 2024 revision for Germany records additional calculated gross inland consumption balanced by non-energy final consumption of anthracite.",
+    "sql": [
+     "INSERT INTO regulation_eurostat SELECT * REPLACE ('500.0' AS value_terajoule) FROM regulation_eurostat WHERE country_iso2 = 'DE' AND year = '2024' AND siec = 'C0110' AND unit = 'TJ' AND nrg_bal = 'GIC' LIMIT 1",
+     "INSERT INTO regulation_eurostat SELECT * REPLACE ('500.0' AS value_terajoule) FROM regulation_eurostat WHERE country_iso2 = 'DE' AND year = '2024' AND siec = 'C0110' AND unit = 'TJ' AND nrg_bal = 'FC_NE' LIMIT 1"
+    ]
+   },
+   "gold_held": 12863.411,
+   "naive_held": 12409.772
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What was the combined statistical difference (in TJ) across all primary coal products for Spain and Sweden in 2023?",
+   "gold": "SELECT SUM(CASE WHEN nrg_bal = 'GIC' THEN CAST(value_terajoule AS DECIMAL(18,3))\n                WHEN nrg_bal IN ('FC_E', 'TI_E', 'NRG_E', 'DL') THEN -CAST(value_terajoule AS DECIMAL(18,3))\n                ELSE 0 END)\nFROM regulation_eurostat\nWHERE country_iso2 IN ('ES', 'SE')\n  AND year = '2023'\n  AND unit = 'TJ'\n  AND siec IN ('C0110', 'C0121', 'C0129', 'C0210', 'C0220')",
+   "gold_base": 3951.603,
+   "naive": "SELECT SUM(CAST(value_terajoule AS DECIMAL(18,3)))\nFROM regulation_eurostat\nWHERE country_iso2 IN ('ES', 'SE')\n  AND year = '2023'\n  AND unit = 'TJ'\n  AND siec IN ('C0110', 'C0121', 'C0129', 'C0210', 'C0220')\n  AND nrg_bal = 'STATDIFF'",
+   "naive_reason": "In 2023, neither Spain nor Sweden had any non-energy consumption (`FC_NE` or `TI_NE`) for primary coal products, so the reported `STATDIFF` rows equal `GIC` minus (`FC_E` + `TI_E` + `NRG_E` + `DL`) today. If a late filing introduces non-energy coal consumption balanced in `GIC`, the naive `STATDIFF` query diverges from the rule-based calculation.",
+   "naive_base": 3951.603,
+   "heldout": {
+    "description": "Late 2023 revision for Sweden reports additional gross inland consumption of coking coal used for non-energy final consumption.",
+    "sql": [
+     "INSERT INTO regulation_eurostat SELECT * REPLACE ('150.0' AS value_terajoule) FROM regulation_eurostat WHERE country_iso2 = 'SE' AND year = '2023' AND siec = 'C0121' AND unit = 'TJ' AND nrg_bal = 'GIC' LIMIT 1",
+     "INSERT INTO regulation_eurostat SELECT * REPLACE ('150.0' AS value_terajoule) FROM regulation_eurostat WHERE country_iso2 = 'SE' AND year = '2023' AND siec = 'C0121' AND unit = 'TJ' AND nrg_bal = 'FC_NE' LIMIT 1"
+    ]
+   },
+   "gold_held": 4101.603,
+   "naive_held": 3951.603
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the combined primary production (in TJ) across all primary coal products for Germany and Poland in 2024?",
+   "gold": "SELECT SUM(CAST(value_terajoule AS DECIMAL(18,3)))\nFROM regulation_eurostat\nWHERE country_iso2 IN ('DE', 'PL')\n  AND year = '2024'\n  AND unit = 'TJ'\n  AND siec IN ('C0110', 'C0121', 'C0129', 'C0210', 'C0220')\n  AND nrg_bal = 'PPRD'",
+   "gold_base": 2218999.843,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

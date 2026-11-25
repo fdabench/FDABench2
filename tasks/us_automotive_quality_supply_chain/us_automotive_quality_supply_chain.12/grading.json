@@ -1,0 +1,185 @@
+{
+ "det": [
+  {
+   "field": "in_scope_rows",
+   "check": "numeric_tolerance",
+   "expected": 216402,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "excluded_rows",
+   "check": "numeric_tolerance",
+   "expected": 4621,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "cohort_2020_vehicle_rows",
+   "check": "numeric_tolerance",
+   "expected": 49611,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "cohort_2025_vehicle_rows",
+   "check": "numeric_tolerance",
+   "expected": 4669,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.recall_unknown_year_9999",
+   "ku_id": "us_automotive_quality_supply_chain.doc_recall_unknown_year",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "in_scope_rows",
+    "value": 216407,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.recall_type_suffix_scope",
+   "ku_id": "us_automotive_quality_supply_chain.doc_recall_type_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "in_scope_rows",
+    "value": 221023,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.recall_exclusion_double_count",
+   "ku_id": "us_automotive_quality_supply_chain.doc_recall_unknown_year",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "excluded_rows",
+    "value": 8066,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "type_rule",
+    "weight": 0.45,
+    "desc": "The methods note defines vehicle recall scope from recall type codes ending in V and does not treat equipment, tire, or child-restraint codes as vehicle rows.",
+    "anchors": {
+     "1.0": "Names the literal V suffix rule, contrasts the out-of-scope code families, and ties it to the 216402-row result.",
+     "0.5": "Uses a vehicle-type filter but leaves the suffix or excluded code families implicit.",
+     "0.0": "Counts every recall row or treats all recall types as vehicles."
+    }
+   },
+   {
+    "id": "unknown_year_rule",
+    "weight": 0.35,
+    "desc": "The methods note treats model year 9999 as unknown or not applicable and excludes it from known-year vehicle rows.",
+    "anchors": {
+     "1.0": "Explicitly identifies 9999 as the unknown/N/A sentinel, excludes it, and notes the five vehicle-type rows affected by this final filter.",
+     "0.5": "Excludes an unknown-year sentinel but does not clearly identify 9999 or its interaction with the type rule.",
+     "0.0": "Treats 9999 as a valid model year or includes those rows in scope."
+    }
+   },
+   {
+    "id": "count_conservation",
+    "weight": 0.2,
+    "desc": "The reported in-scope and excluded counts form a disjoint partition of the archive.",
+    "anchors": {
+     "1.0": "Reports 216402 in-scope and 4621 excluded rows, explains that the overlapping exclusion predicates form a union counted once, and shows they sum to 221023.",
+     "0.5": "Reports both correct counts but does not explain the partition or overlap handling.",
+     "0.0": "Uses a double-counted exclusion total or gives counts that do not conserve the archive population."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "cohort_2020_vehicle_rows": 49611,
+   "cohort_2025_vehicle_rows": 4669,
+   "excluded_rows": 4621,
+   "in_scope_rows": 216402
+  },
+  "cross_check": "agree:SQL suffix/year predicates and independent Python row scan",
+  "fingerprints": {
+   "archive_recall_rows": {
+    "context": "recall rows",
+    "correct": 221023,
+    "naive": null,
+    "tol": 0
+   },
+   "cohort_2020_vehicle_rows": {
+    "context": "2020 vehicle recall rows",
+    "correct": 49611,
+    "naive": 49614,
+    "tol": 0
+   },
+   "cohort_2025_vehicle_rows": {
+    "context": "2025 vehicle recall rows",
+    "correct": 4669,
+    "naive": 4739,
+    "tol": 0
+   },
+   "duplicate_recall_row_ids": {
+    "context": "duplicate recall row ids",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   },
+   "excluded_recall_rows": {
+    "context": "excluded recall rows",
+    "correct": 4621,
+    "naive": 8066,
+    "tol": 0
+   },
+   "model_year_2019_vehicle_rows": {
+    "context": "2019 vehicle recall rows",
+    "correct": 23051,
+    "naive": 23103,
+    "tol": 0
+   },
+   "model_year_2024_vehicle_rows": {
+    "context": "2024 vehicle recall rows",
+    "correct": 10589,
+    "naive": 10606,
+    "tol": 0
+   },
+   "non_vehicle_recall_rows": {
+    "context": "non-vehicle recall rows",
+    "correct": 4616,
+    "naive": 221023,
+    "tol": 0
+   },
+   "unknown_model_year_rows": {
+    "context": "unknown model-year rows",
+    "correct": 3450,
+    "naive": null,
+    "tol": 0
+   },
+   "vehicle_known_year_rows": {
+    "context": "known-year vehicle recall rows",
+    "correct": 216402,
+    "naive": 216407,
+    "tol": 0
+   },
+   "vehicle_type_rows": {
+    "context": "vehicle recall rows",
+    "correct": 216407,
+    "naive": 221023,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

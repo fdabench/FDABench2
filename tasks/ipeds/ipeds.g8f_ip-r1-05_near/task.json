@@ -1,0 +1,70 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-05_near",
+ "title": "2023 C_A filtered-grain summary",
+ "type": "audit",
+ "persona_context": "You are an IPEDS data steward supporting institutional research and quality reporting.",
+ "question": "Institutional research needs a summary of the designated 2023 reporting extract for award levels 2 through 5. Show its reporting-cell volume and institutional and classification coverage, assess whether institution identifiers are unique, and identify the institution contributing the most reporting cells along with its contribution.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_rows": {
+     "type": "number",
+     "desc": "The number of reporting cells in the designated 2023 reporting extract after retaining award levels two through five."
+    },
+    "institutions": {
+     "type": "number",
+     "desc": "The number of institutions represented in those filtered 2023 reporting cells."
+    },
+    "max_cells_per_institution": {
+     "type": "number",
+     "desc": "The largest number of filtered reporting cells contributed by one institution."
+    },
+    "distinct_CIPCODE": {
+     "type": "number",
+     "desc": "The number of distinct program classifications in the filtered reporting cells."
+    },
+    "distinct_MAJORNUM": {
+     "type": "number",
+     "desc": "The number of distinct major-number categories in the filtered reporting cells."
+    },
+    "distinct_AWLEVEL": {
+     "type": "number",
+     "desc": "The number of award levels represented after the 2023 extract is filtered to levels two through five."
+    },
+    "unitid_is_unique": {
+     "type": "boolean",
+     "desc": "Whether each institution appears in only one filtered reporting cell."
+    },
+    "max_contributing_cells": {
+     "type": "number",
+     "desc": "The number of filtered reporting cells contributed by that institution."
+    },
+    "largest_contributor_institution_id": {
+     "type": "string",
+     "desc": "The institution identifier for the largest contributor of filtered reporting cells."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 17,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 12,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 12
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

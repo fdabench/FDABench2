@@ -1,0 +1,43 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_03_src",
+ "title": "Prepare documentary catalog matching",
+ "type": "analyze",
+ "question": "Archive Operations is preparing TMDB enrichment for MovieLens films classified solely as Documentary. Using the delivered links, how many titles need manual matching, which titles are they, and how many of those came out in 1994? What fraction of this documentary catalog is ready for a direct lookup?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "unmatched_documentaries": {
+     "type": "number",
+     "desc": "Documentary-only titles needing manual matching.",
+     "critical": true,
+     "rounding": "integer"
+    },
+    "unmatched_1994": {
+     "type": "number",
+     "desc": "Titles in the manual-matching queue that were released in 1994.",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "manual_research_titles": {
+     "type": "array",
+     "desc": "Titles needing manual matching, in alphabetical order.",
+     "critical": false,
+     "items": {
+      "type": "string"
+     }
+    },
+    "documentary_readiness": {
+     "type": "number",
+     "desc": "Fraction of the documentary-only catalog ready for direct lookup.",
+     "critical": false,
+     "rounding": "six decimal places"
+    }
+   }
+  }
+ }
+}

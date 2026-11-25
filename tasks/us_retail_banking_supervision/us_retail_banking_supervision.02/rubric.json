@@ -1,0 +1,71 @@
+{
+ "task_id": "us_retail_banking_supervision.02",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer preserves separate populations for the earlier and later credit-reporting labels.",
+   "fails_when": "Fails when the earlier label is discarded as obsolete or both labels are collapsed before counting."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The combined family count is reconciled as the sum of the two label populations.",
+   "fails_when": "Fails when the family total equals only the successor-label population."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The overlap_days value is derived from the observed date windows rather than from rows that happen to share a date.",
+   "fails_when": "Fails when overlap is calculated as a row intersection or assumes a one-day transition."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report identifies the complaint Product value as the versioned source and checks first and last received dates for each label.",
+   "fails_when": "Fails when dates are inferred from a different complaint field or from taxonomy names alone."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The trajectory shows separate counts before the family aggregation.",
+   "fails_when": "Fails when only a final family total is produced with no label-level reconciliation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer treats a taxonomy rename as a continuity issue for trend denominators, not as evidence that the earlier complaints should be removed.",
+   "fails_when": "Fails when historical rows are excluded solely because their label is no longer current."
+  }
+ ]
+}

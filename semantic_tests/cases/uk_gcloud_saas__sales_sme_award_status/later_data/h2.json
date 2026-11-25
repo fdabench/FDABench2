@@ -1,0 +1,6 @@
+{
+ "description": "Additional 2018 returns from large suppliers (Large at award and now): 15 cloned 2018 rows re-filed against another existing central-government customer.",
+ "sql": [
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('Ministry of Justice' AS customer_name) FROM fact_gcloud_sales_pre2019 WHERE year(return_month_start) = 2018 AND sme_status_at_time = 'Large' AND current_sme_status = 'Large' ORDER BY evidenced_spend DESC, supplier_name LIMIT 15"
+ ]
+}

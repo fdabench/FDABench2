@@ -1,0 +1,40 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11f_tsa_r2s_02_src",
+ "title": "Select a Utilities customer-support case",
+ "type": "analyze",
+ "question": "Customer Support needs a starting point for an App Store Utilities quality review. Which app in our captured catalog has the lowest customer score, what score did customers give it, how many reviews support that score, and in what year did it first launch? If scores tie, choose the smaller numeric store ID.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "triage_app": {
+     "type": "string",
+     "desc": "App selected to start the Utilities quality review.",
+     "critical": true
+    },
+    "observed_score": {
+     "type": "number",
+     "desc": "Customer score of the selected app.",
+     "critical": false,
+     "rounding": "six decimal places"
+    },
+    "supporting_reviews": {
+     "type": "number",
+     "desc": "Reviews supporting the selected score.",
+     "critical": false,
+     "rounding": "integer"
+    },
+    "debut_year": {
+     "type": "number",
+     "desc": "Calendar year of the selected app's first release.",
+     "critical": false,
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

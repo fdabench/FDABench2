@@ -1,0 +1,70 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r1-02_generalized",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The zone breakdown distinguishes type-one street hail, type-two dispatch, and missing trip type as separate rows.",
+   "fails_when": "fails when missing trip types are merged into either coded category."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The street-hail indicator is one for the street-hail row, zero for dispatch, and undefined for the missing row.",
+   "fails_when": "fails when a semantic rate is assigned to the missing category or dispatch is labeled as street hail."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The output reports category count, total rows, non-missing rows, missing rows, and separate street-hail and dispatch counts.",
+   "fails_when": "fails when the missing population or one coded population is absent from the reconciliation."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The computation restricts the March green source to pickup zone 95 before classifying trip types.",
+   "fails_when": "fails when all green pickup zones or a different period are aggregated."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Null trip_type values are retained in the grouping and are not removed by a non-null filter.",
+   "fails_when": "fails when the missing category disappears from the output."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report applies the green dictionary semantics that code one is street hail and code two is dispatch rather than inferring meanings from frequency.",
+   "fails_when": "fails when the two code meanings are reversed or guessed from the counts."
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "field": "applicability_rows",
+   "check": "numeric_tolerance",
+   "expected": 14930,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "companion_rows_2024",
+   "check": "numeric_tolerance",
+   "expected": 2110,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "notice_year_key_count",
+   "check": "numeric_tolerance",
+   "expected": 14930,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "notice_coverage_count",
+   "check": "numeric_tolerance",
+   "expected": 2236,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "source_rows",
+   "check": "numeric_tolerance",
+   "expected": 6000,
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.multi_valued_communication_year",
+   "ku_id": "us_automotive_quality_supply_chain.manufacturer_communication_model_year_is_multivalue",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "applicability_rows",
+    "value": 6000,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "applicability_rows": 14930,
+   "companion_rows_2024": 2110,
+   "notice_year_key_count": 14930,
+   "notice_coverage_count": 2236,
+   "source_rows": 6000
+  },
+  "cross_check": "agree: source count, split-token count, and distinct child key count",
+  "fingerprints": {
+   "source_rows": {
+    "correct": 6000,
+    "naive": null,
+    "tol": 0,
+    "context": "rows"
+   },
+   "multi_year_source_rows": {
+    "correct": 2236,
+    "naive": null,
+    "tol": 0,
+    "context": "rows"
+   },
+   "applicability_rows_after_split": {
+    "correct": 14930,
+    "naive": 6000,
+    "tol": 0,
+    "context": "rows"
+   },
+   "distinct_child_keys": {
+    "correct": 14930,
+    "naive": 6000,
+    "tol": 0,
+    "context": "rows"
+   },
+   "companion_rows_2024": {
+    "correct": 2110,
+    "naive": 610,
+    "tol": 0,
+    "context": "rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

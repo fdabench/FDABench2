@@ -1,0 +1,179 @@
+{
+ "card_id": "ofac_sanctions__nonlatin_latin_duplicate",
+ "space": "ofac_sanctions",
+ "key_cols": [
+  "alias_script"
+ ],
+ "metric": {
+  "name": "Distinct SDN entities with non-Latin alias representations",
+  "description": "For a given alias_script (or the 'ALL' row), value is the number of distinct SDN entities (entity_uid) in fact_sdn_alias that have at least one alias name written in that non-Latin script; the 'ALL' row counts entities with at least one non-Latin alias in any script. Each entity contributes at most 1 to a script's value and at most 1 to 'ALL', no matter how many alias rows it has.",
+  "unit": "count of distinct entities (entity_uid), returned as DOUBLE",
+  "grain": [
+   {
+    "column": "alias_script",
+    "meaning": "One row per non-Latin script plus one added 'ALL' row. Script values are the distinct values of fact_sdn_alias.alias_script after trimming whitespace and replacing NULL with '', excluding the exact value 'Latin', taken only over rows where entity_uid is not NULL. 'ALL' is a literal label for the row aggregating all non-Latin scripts together. Rows are returned ordered alphabetically by alias_script."
+   }
+  ],
+  "tables": [
+   "fact_sdn_alias"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only alias rows linked to a known entity are counted: any fact_sdn_alias row with entity_uid NULL is dropped before anything else, so orphan aliases never affect any script's value.",
+   "misreading": "An analyst would plausibly count every alias row in fact_sdn_alias, including unlinked aliases with entity_uid NULL (or treat NULL as one entity key), inflating the counts.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only non-Latin representations are measured: rows whose alias_script equals the literal 'Latin' (exact, case-sensitive match after trimming) are excluded, because the Latin form is the base version paired with every non-Latin name. Any other script string, including a lowercase 'latin', is treated as non-Latin and kept.",
+   "misreading": "An analyst would plausibly exclude Latin case-insensitively or drop any script containing the word Latin (e.g., 'latin', 'Latin-ASCII'), or assume the metric covers all scripts including Latin; here only the exact string 'Latin' is dropped.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Unknown script is kept, not dropped: a NULL alias_script is replaced by the empty string '' before the Latin filter, and '' is not 'Latin', so those rows count as non-Latin and form their own group, appearing in the output as a row with a blank alias_script value.",
+   "misreading": "An analyst would plausibly add an 'alias_script is not NULL' filter or silently drop unknown-script aliases, undercounting entities and losing the blank-script row; others might assume a NULL script means Latin and exclude it.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Script classification is taken exactly as stored in the fact_sdn_alias.alias_script column; the metric never re-detects or re-derives the script from the alias name text.",
+   "misreading": "An analyst would plausibly reclassify scripts by inspecting the characters of the alias name (e.g., Unicode ranges) instead of trusting the stored column, producing different script groupings than the certified numbers.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Counting is by underlying entity, never per alias row: duplicate (entity_uid, alias_script) pairs are collapsed first, then within each script the value is the number of distinct entity_uid values, delivered as a DOUBLE. entity_uid is compared as text trimmed of surrounding whitespace, so the same identifier with stray spaces counts once; an entity with many alias rows (paired or repeated name forms) in one script still adds only 1 to that script's value.",
+   "misreading": "An analyst would plausibly count alias rows (alias_uid) or raw fact_sdn_alias rows per script instead of distinct entities, overstating coverage because each SDN typically has several alias rows in the same script.",
+   "sites": [
+    "s3",
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The 'ALL' row counts each entity once overall: an entity with aliases in several non-Latin scripts contributes 1, not one per script, so the 'ALL' value is the number of distinct entity_uid values across all non-Latin scripts and can be smaller than the sum of the per-script values.",
+   "misreading": "An analyst would plausibly expect 'ALL' to equal the sum of the per-script rows and treat the lower number as an error, or compute the overall figure by adding up the script-level values.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT entity_uid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "alias_script <> 'Latin'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "COALESCE(alias_script, '')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "COUNT(DISTINCT entity_uid)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "fact_sdn_alias.alias_script",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

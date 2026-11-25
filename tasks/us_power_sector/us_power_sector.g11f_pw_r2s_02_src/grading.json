@@ -1,0 +1,69 @@
+{
+ "det": [
+  {
+   "field": "shortest_remaining_months",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "longest_remaining_months",
+   "check": "numeric_tolerance",
+   "expected": 96,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "renewal_span_months",
+   "check": "numeric_tolerance",
+   "expected": 96,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "distinct_expiration_months",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_02_src.shortest_remaining_months",
+   "kind": "naive",
+   "tag": "numeric_expiration_order",
+   "detect": {
+    "field": "shortest_remaining_months",
+    "value": 1,
+    "atol": 0,
+    "rtol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11f_pw_r2s_02_src.renewal_span_months",
+   "kind": "naive",
+   "tag": "numeric_expiration_order",
+   "detect": {
+    "field": "renewal_span_months",
+    "value": 95,
+    "atol": 0,
+    "rtol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "distinct_expiration_months": 7,
+   "longest_remaining_months": 96,
+   "renewal_span_months": 96,
+   "shortest_remaining_months": 0
+  }
+ }
+}

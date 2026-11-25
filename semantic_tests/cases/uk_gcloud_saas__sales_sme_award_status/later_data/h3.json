@@ -1,0 +1,6 @@
+{
+ "description": "2017 returns from suppliers that were Large when awarded but have since been reclassified as SMEs (Small/Medium/Micro): 12 cloned rows.",
+ "sql": [
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * FROM fact_gcloud_sales_pre2019 WHERE year(return_month_start) = 2017 AND sme_status_at_time = 'Large' AND current_sme_status IN ('Small','Medium','Micro') ORDER BY evidenced_spend DESC, supplier_name LIMIT 12"
+ ]
+}

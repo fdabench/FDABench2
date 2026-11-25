@@ -1,0 +1,231 @@
+{
+ "scenario": "us_mortgage",
+ "workload_id": "workflow",
+ "team": "mortgage analytics desk",
+ "tasks": [
+  {
+   "task_id": "us_mortgage.02",
+   "position": 2,
+   "role": "source",
+   "fact": "us_mortgage.community_tract_duplicates",
+   "when": "2024-02"
+  },
+  {
+   "task_id": "us_mortgage.03",
+   "position": 3,
+   "role": "source",
+   "fact": "us_mortgage.origination_hmda_mixed_grain",
+   "when": "2024-03"
+  },
+  {
+   "task_id": "us_mortgage.06",
+   "position": 6,
+   "role": "repeat",
+   "fact": "us_mortgage.origination_hmda_mixed_grain",
+   "when": "2024-06"
+  },
+  {
+   "task_id": "us_mortgage.07",
+   "position": 7,
+   "role": "source",
+   "fact": "us_mortgage.action_rate_missingness",
+   "when": "2024-07"
+  },
+  {
+   "task_id": "us_mortgage.08",
+   "position": 8,
+   "role": "source",
+   "fact": "us_mortgage.ltv_extreme_values",
+   "when": "2024-08"
+  },
+  {
+   "task_id": "us_mortgage.09",
+   "position": 9,
+   "role": "repeat",
+   "fact": "us_mortgage.action_rate_missingness",
+   "when": "2024-09"
+  },
+  {
+   "task_id": "us_mortgage.10",
+   "position": 10,
+   "role": "repeat",
+   "fact": "us_mortgage.ltv_extreme_values",
+   "when": "2024-10"
+  },
+  {
+   "task_id": "us_mortgage.13",
+   "position": 13,
+   "role": "repeat",
+   "fact": "us_mortgage.complaint_key_quality",
+   "when": "2025-01"
+  },
+  {
+   "task_id": "us_mortgage.14",
+   "position": 14,
+   "role": "repeat",
+   "fact": "us_mortgage.portfolio_mixed_grain",
+   "when": "2025-02"
+  },
+  {
+   "task_id": "us_mortgage.15",
+   "position": 15,
+   "role": "source",
+   "fact": "us_mortgage.macro_date_duplicates",
+   "when": "2025-03"
+  },
+  {
+   "task_id": "us_mortgage.16",
+   "position": 16,
+   "role": "repeat",
+   "fact": "us_mortgage.macro_date_duplicates",
+   "when": "2025-04"
+  },
+  {
+   "task_id": "us_mortgage.17",
+   "position": 17,
+   "role": "routine_observed",
+   "fact": "us_mortgage.replicated_application_tables",
+   "when": "2025-13"
+  },
+  {
+   "task_id": "us_mortgage.18",
+   "position": 18,
+   "role": "routine_observed",
+   "fact": "us_mortgage.community_tract_duplicates",
+   "when": "2025-14"
+  },
+  {
+   "task_id": "us_mortgage.19",
+   "position": 19,
+   "role": "routine_observed",
+   "fact": "us_mortgage.origination_hmda_mixed_grain",
+   "when": "2025-15"
+  },
+  {
+   "task_id": "us_mortgage.20",
+   "position": 20,
+   "role": "routine_observed",
+   "fact": "us_mortgage.action_rate_missingness",
+   "when": "2025-16"
+  },
+  {
+   "task_id": "us_mortgage.21",
+   "position": 21,
+   "role": "routine_observed",
+   "fact": "us_mortgage.ltv_extreme_values",
+   "when": "2025-17"
+  },
+  {
+   "task_id": "us_mortgage.22",
+   "position": 22,
+   "role": "routine_observed",
+   "fact": "us_mortgage.complaint_key_quality",
+   "when": "2025-18"
+  },
+  {
+   "task_id": "us_mortgage.23",
+   "position": 23,
+   "role": "uses_knowledge",
+   "fact": "us_mortgage.action_rate_missingness",
+   "when": "2026-01"
+  },
+  {
+   "task_id": "us_mortgage.24",
+   "position": 24,
+   "role": "uses_knowledge",
+   "fact": "us_mortgage.ltv_extreme_values",
+   "when": "2026-02"
+  },
+  {
+   "task_id": "us_mortgage.25",
+   "position": 25,
+   "role": "uses_knowledge",
+   "fact": "us_mortgage.origination_hmda_mixed_grain",
+   "when": "2026-03"
+  },
+  {
+   "task_id": "us_mortgage.26",
+   "position": 26,
+   "role": "routine_held_out",
+   "fact": null,
+   "when": "2026-04"
+  },
+  {
+   "task_id": "us_mortgage.g11w_29",
+   "position": 29,
+   "role": "background",
+   "fact": null,
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_30",
+   "position": 30,
+   "role": "background",
+   "fact": null,
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_31",
+   "position": 31,
+   "role": "uses_knowledge",
+   "fact": "us_mortgage.replicated_application_tables",
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_32",
+   "position": 32,
+   "role": "uses_knowledge",
+   "fact": "us_mortgage.community_tract_duplicates",
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_33",
+   "position": 33,
+   "role": "uses_knowledge",
+   "fact": "us_mortgage.origination_hmda_mixed_grain",
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_34",
+   "position": 34,
+   "role": "uses_knowledge",
+   "fact": "us_mortgage.complaint_key_quality",
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_35",
+   "position": 35,
+   "role": "uses_knowledge",
+   "fact": "us_mortgage.portfolio_mixed_grain",
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_36",
+   "position": 36,
+   "role": "background",
+   "fact": null,
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_37",
+   "position": 37,
+   "role": "background",
+   "fact": null,
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_38",
+   "position": 38,
+   "role": "background",
+   "fact": null,
+   "when": "2026-06"
+  },
+  {
+   "task_id": "us_mortgage.g11w_39",
+   "position": 39,
+   "role": "background",
+   "fact": null,
+   "when": "2026-06"
+  }
+ ]
+}

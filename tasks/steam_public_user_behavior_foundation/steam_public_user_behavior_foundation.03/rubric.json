@@ -1,0 +1,71 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.03",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provides the reusable Parquet artifact at the requested submission location.",
+   "fails_when": "The submission fails this item when it does not provides the reusable Parquet artifact at the requested submission location.."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Represents one row for each sampled title at title level.",
+   "fails_when": "The submission fails this item when it does not represents one row for each sampled title at title level.."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Summarizes the number of sampled titles represented in the artifact.",
+   "fails_when": "The submission fails this item when it does not summarizes the number of sampled titles represented in the artifact.."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Summarizes the distinct title-genre relationships without duplicating review records.",
+   "fails_when": "The submission fails this item when it does not summarizes the distinct title-genre relationships without duplicating review records.."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the total review coverage represented by the title rows.",
+   "fails_when": "The submission fails this item when it does not reports the total review coverage represented by the title rows.."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Demonstrates artifact integrity with its schema, keys, and reproducible checks.",
+   "fails_when": "The submission fails this item when it does not demonstrates artifact integrity with its schema, keys, and reproducible checks.."
+  }
+ ]
+}

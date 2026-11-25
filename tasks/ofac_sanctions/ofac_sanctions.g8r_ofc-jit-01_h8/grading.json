@@ -1,0 +1,61 @@
+{
+ "det": [
+  {
+   "field": "document_rows",
+   "check": "numeric_tolerance",
+   "expected": 62541,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "finite_numeric_values",
+   "check": "numeric_tolerance",
+   "expected": 16019,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "finite_identifier_pct",
+   "check": "numeric_tolerance",
+   "expected": 25.6136,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "field": "null_values",
+   "check": "numeric_tolerance",
+   "expected": 46349,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "infinite_values",
+   "check": "numeric_tolerance",
+   "expected": 173,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "exact_match_ready",
+   "check": "field_equals",
+   "expected": false,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "document_rows": 62541,
+   "finite_numeric_values": 16019,
+   "null_values": 46349,
+   "infinite_values": 173,
+   "exact_match_ready": false,
+   "finite_identifier_pct": 25.6136
+  },
+  "program": "reference/gold.py"
+ }
+}

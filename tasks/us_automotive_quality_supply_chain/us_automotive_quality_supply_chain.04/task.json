@@ -1,0 +1,56 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.04",
+ "title": "Profile unavailable fuel measurements",
+ "type": "quality",
+ "persona_context": "You are a data-quality analyst preparing a measurement-availability profile for an EPA fuel-economy snapshot.",
+ "question": "The EPA snapshot is going into a planning brief. Summarize the typical published range and greenhouse-gas score, and flag how much of the vehicle record set does not support each measure according to the source’s published definitions.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "range_mean_available": {
+     "type": "number",
+     "desc": "Mean driving range among records with an available published value.",
+     "unit": "miles",
+     "rounding": "3 decimals"
+    },
+    "ghg_mean_available": {
+     "type": "number",
+     "desc": "Mean greenhouse-gas score among records with an available published value.",
+     "unit": "score",
+     "rounding": "3 decimals"
+    },
+    "range_unavailable_count": {
+     "type": "number",
+     "desc": "Records for which the published driving-range measure is unavailable under the source’s published definitions.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "ghg_unavailable_count": {
+     "type": "number",
+     "desc": "Records for which the published greenhouse-gas score is unavailable under the source’s published definitions.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

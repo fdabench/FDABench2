@@ -1,0 +1,79 @@
+{
+ "det": [
+  {
+   "field": "catalog_products",
+   "check": "numeric_tolerance",
+   "expected": 31,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "field": "charged_products",
+   "check": "numeric_tolerance",
+   "expected": 31,
+   "critical": true,
+   "atol": 0.01
+  },
+  {
+   "field": "uncharged_products",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "critical": false,
+   "atol": 0.01
+  },
+  {
+   "field": "charged_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 100.0,
+   "critical": false,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.g11f_bk_r2s_02_t2.charged_products",
+   "kind": "naive",
+   "tag": "Restricting transfer-fee analysis to products with promotional pricing",
+   "detect": {
+    "field": "charged_products",
+    "value": 5,
+    "atol": 0.01
+   },
+   "event_id": "BK-R2S-02"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11f_bk_r2s_02_t2.uncharged_products",
+   "kind": "naive",
+   "tag": "Restricting transfer-fee analysis to products with promotional pricing",
+   "detect": {
+    "field": "uncharged_products",
+    "value": 26,
+    "atol": 0.01
+   },
+   "event_id": "BK-R2S-02"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.g11f_bk_r2s_02_t2.charged_share_pct",
+   "kind": "naive",
+   "tag": "Restricting transfer-fee analysis to products with promotional pricing",
+   "detect": {
+    "field": "charged_share_pct",
+    "value": 16.129032,
+    "atol": 0.01
+   },
+   "event_id": "BK-R2S-02"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "catalog_products": 31,
+   "charged_products": 31,
+   "charged_share_pct": 100.0,
+   "uncharged_products": 0
+  }
+ }
+}

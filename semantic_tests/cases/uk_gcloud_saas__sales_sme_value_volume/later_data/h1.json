@@ -1,0 +1,6 @@
+{
+ "description": "The five largest 2017 spend lines from Large suppliers are re-reported (cloned, same values): SME value share falls noticeably while the SME line-count share barely moves.",
+ "sql": [
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * FROM fact_gcloud_sales_pre2019 WHERE year(return_month_start) = 2017 AND sme_status_at_time = 'Large' ORDER BY evidenced_spend DESC, supplier_name, customer_name LIMIT 5"
+ ]
+}

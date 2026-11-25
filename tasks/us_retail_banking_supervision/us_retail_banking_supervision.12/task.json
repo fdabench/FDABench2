@@ -1,0 +1,74 @@
+{
+ "task_id": "us_retail_banking_supervision.12",
+ "title": "Test the enforcement-to-bank bridge",
+ "type": "query",
+ "persona_context": "You are a bank-supervision analyst checking whether enforcement records can be carried into quarterly financial analysis.",
+ "question": "The team wants to carry OCC actions into quarterly financial analysis. Check the match using the institution identifier shared by the enforcement and banking filings, report the connected action rows and distinct institutions, and say whether any connected rows continue into financial history.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "matched_action_rows": {
+     "type": "number",
+     "desc": "Action records connected to the institution reference through the shared identifier.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "distinct_institutions": {
+     "type": "number",
+     "desc": "Distinct institutions represented among the connected action records.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "financially_linked_rows": {
+     "type": "number",
+     "desc": "Connected action records whose institution also has a usable identifier for the quarterly financial history.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "coverage_statement": {
+     "type": "string",
+     "desc": "Classification of whether the connected action population can continue into the quarterly financial history.",
+     "unit": "",
+     "rounding": ""
+    },
+    "occ_action_rows": {
+     "type": "number",
+     "desc": "Total action rows in the OCC enforcement source population used for reconciliation.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "certificate_missing_rows": {
+     "type": "number",
+     "desc": "Connected action rows whose matched institution lacks a nonblank FDIC certificate.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "bridge_row_delta": {
+     "type": "number",
+     "desc": "Difference between connected bridge rows and source OCC action rows.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 15,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 11,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 11
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

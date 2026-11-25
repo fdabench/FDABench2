@@ -1,0 +1,160 @@
+{
+ "det": [
+  {
+   "field": "covered_institutions",
+   "check": "numeric_tolerance",
+   "expected": 6273,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "proposed_denominator_rows",
+   "check": "numeric_tolerance",
+   "expected": 6119,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "omitted_institution_rows",
+   "check": "numeric_tolerance",
+   "expected": 154,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "jurisdiction_code_count",
+   "check": "numeric_tolerance",
+   "expected": 59,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "omitted_jurisdictions",
+   "check": "list_exact",
+   "expected": [
+    "AS",
+    "FM",
+    "GU",
+    "MH",
+    "MP",
+    "PR",
+    "PW",
+    "VI"
+   ],
+   "critical": true
+  },
+  {
+   "field": "verdict",
+   "check": "field_equals",
+   "expected": "Coverage review needed",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ipeds.trap.states_only_earnings_denominator",
+   "ku_id": "ipeds.doc.state_scope_earnings",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "covered_institutions",
+    "value": 6119,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ipeds.trap.states_only_omitted_list",
+   "ku_id": "ipeds.doc.state_scope_earnings",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "omitted_jurisdictions",
+    "value": [],
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "scope_and_reconciliation",
+    "weight": 0.6,
+    "desc": "The audit note states that all covered jurisdictions are required and reconciles the complete population to the proposed states-plus-DC denominator.",
+    "anchors": {
+     "1.0": "Explicitly identifies the 50 states plus DC proposal, states that other covered jurisdictions are required, and shows 6273 versus 6119 with a 154-row gap.",
+     "0.5": "Recognizes the broader scope and gives a denominator comparison but omits one reconciliation number.",
+     "0.0": "Accepts the states-plus-DC denominator or gives no checkable comparison."
+    }
+   },
+   {
+    "id": "omission_identification",
+    "weight": 0.4,
+    "desc": "The audit note identifies the omitted covered jurisdiction codes and connects them to the verdict.",
+    "anchors": {
+     "1.0": "Lists AS, FM, GU, MH, MP, PR, PW, and VI (or their unambiguous names) and labels the verdict as omitted coverage.",
+     "0.5": "Identifies that territories are omitted but gives an incomplete or partly ambiguous list.",
+     "0.0": "Claims Coverage complete or does not identify omissions."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "covered_institutions": 6273,
+   "proposed_denominator_rows": 6119,
+   "omitted_institution_rows": 154,
+   "jurisdiction_code_count": 59,
+   "omitted_jurisdictions": [
+    "AS",
+    "FM",
+    "GU",
+    "MH",
+    "MP",
+    "PR",
+    "PW",
+    "VI"
+   ],
+   "verdict": "Coverage review needed"
+  },
+  "cross_check": "agree:duckdb_population_and_python_state_set",
+  "fingerprints": {
+   "complete_population_rows": {
+    "correct": 6273,
+    "naive": 6119,
+    "tol": 0,
+    "context": "institutions"
+   },
+   "jurisdiction_code_count": {
+    "correct": 59,
+    "naive": 51,
+    "tol": 0,
+    "context": "jurisdictions"
+   },
+   "proposed_denominator_rows": {
+    "correct": 6119,
+    "naive": 6273,
+    "tol": 0,
+    "context": "institutions"
+   },
+   "omitted_institution_rows": {
+    "correct": 154,
+    "naive": 0,
+    "tol": 0,
+    "context": "institutions"
+   },
+   "omitted_jurisdiction_count": {
+    "correct": 8,
+    "naive": 0,
+    "tol": 0,
+    "context": "jurisdictions"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

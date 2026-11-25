@@ -1,0 +1,20 @@
+{
+ "case_id": "us_automotive_quality_supply_chain__tsb_distinct_communication",
+ "space": "us_automotive_quality_supply_chain",
+ "def_id": "us_automotive_quality_supply_chain.doc.tsb_distinct_communication",
+ "rule": "Manufacturer communications are counted once per TSB/Document ID (NHTSA ID number); the multiple product/component rows of a communication are not separate communications.",
+ "quote": "The CSV file contains one record per TSB/Document ID per product (Make, Model, Model Year).",
+ "doc_path": "output/documents/nhtsa_manufacturer_comms_flat/tsb_dictionary.txt",
+ "db": "${DATA_ROOT}/us_automotive_quality_supply_chain/output/duckdb/us_automotive_quality_supply_chain.duckdb",
+ "tables": [
+  "fact_manufacturer_communication"
+ ],
+ "key_cols": [
+  "make"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The flat NHTSA file repeats each communication once per covered product, so a row count inflates communication volume ~14x overall (6000 rows vs 441 communications) and reorders makes; an analyst counting rows breaks the documented one-communication-per-ID rule."
+ },
+ "definition": "Manufacturer-communication counts use one record per TSB/Document ID; product/component rows are repeated representations of the same communication."
+}

@@ -1,0 +1,152 @@
+{
+ "card_id": "ipeds__cost_mean",
+ "space": "ipeds",
+ "key_cols": [
+  "control"
+ ],
+ "metric": {
+  "name": "Average published cost of attendance (sticker price) by institution control",
+  "description": "For one control label (the institution's sector, e.g. public vs. private) — or for the added 'ALL' row covering the nation — the value is the average full published cost of attendance, i.e. the sticker price before any financial aid, in US dollars, across the institutions of that sector that report a numeric cost. Each qualifying institution counts once and equally; institutions whose cost_attendance is missing or a non-numeric token such as 'NA' are excluded from the sector averages and from the 'ALL' average alike. The metric reads a single table, fact_scorecard_institution, with no joins.",
+  "unit": "USD (US dollars, exactly as stored in cost_attendance; no unit conversion is applied)",
+  "grain": [
+   {
+    "column": "control",
+    "meaning": "One row per distinct value of fact_scorecard_institution.control after stripping leading and trailing whitespace; the label is otherwise kept exactly as stored. One additional row is appended whose control is the literal string 'ALL' — a label invented by the metric, not a value present in the source — carrying the national average computed over all qualifying institutions pooled across every control label."
+   }
+  ],
+  "tables": [
+   "fact_scorecard_institution"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "cost_attendance is stored as text and is converted to a floating-point number in a fault-tolerant way: any value that is not a valid number — in particular the 'NA' token — silently becomes NULL instead of raising an error or being read as zero. All downstream logic operates on this converted number, cost_attendance_usd.",
+   "misreading": "An analyst might treat cost_attendance as already numeric, use a strict conversion that fails on 'NA', or count 'NA' or blank as 0, which would pull the averages toward zero.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "An institution enters the metric only if its converted cost_attendance_usd is present (not NULL) — that is, only institutions that publish a numeric cost of attendance. This is the only filter in the metric (no year, sector, size, or other conditions; every row of fact_scorecard_institution is otherwise in scope), and it applies equally to each per-control average and to the 'ALL' national average. Every average's denominator is therefore the number of reporting institutions, not the total number of institutions.",
+   "misreading": "An analyst might include all institutions — treating missing costs as zero, or dividing the total cost by the count of all institutions — which understates the average, or might assume the national 'ALL' figure is computed before or without this filter.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "value is the plain, unweighted arithmetic mean of cost_attendance_usd over institutions: every filtered row contributes once and equally — there is no deduplication on unitid, no weighting by enrollment or student count, and no median or other statistic.",
+   "misreading": "An analyst might compute an enrollment-weighted average (cost per student), a median, a sum divided by the count of all rows including non-reporters, or might deduplicate on unitid before averaging.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The 'ALL' row is a fresh national average: the same unweighted arithmetic mean is recomputed over the entire qualifying population with all control labels pooled together, and the result is appended to the per-control rows under the literal label 'ALL'. It is not the average of the per-control averages, and 'ALL' never appears as a control value in fact_scorecard_institution.",
+   "misreading": "An analyst might derive 'ALL' by averaging the per-control values (correct only if every control group had the same number of institutions), or might look for 'ALL' as a real sector in the source data.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Institutions are grouped on the control label after removing leading and trailing whitespace, so labels that differ only by padding (e.g. 'Public' vs. 'Public ') belong to the same group and produce a single row.",
+   "misreading": "An analyst might group on the raw control text and split one sector into several near-duplicate rows.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT cost_attendance_usd IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m02"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "TRY_CAST(cost_attendance AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "AVG(cost_attendance_usd)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

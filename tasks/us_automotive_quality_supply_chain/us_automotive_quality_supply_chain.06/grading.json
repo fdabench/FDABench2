@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "linkage_rows",
+   "expected": 1813,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "links_requiring_review",
+   "expected": 1803,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "value_disagreements",
+   "expected": 1787,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "us_campaigns_linked",
+   "expected": 58,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "additive_ok",
+   "expected": false,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.crossjurisdiction_additive",
+   "ku_id": "us_automotive_quality_supply_chain.crossjurisdiction_bridge_is_weak_and_nonreconciling",
+   "kind": "naive",
+   "tag": "wrong_source",
+   "detect": {
+    "field": "additive_ok",
+    "value": true,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "r1",
+    "weight": 0.5,
+    "desc": "The analysis treats the bridge as candidate evidence and uses the weak-link and disagreement counts to support the conclusion.",
+    "anchors": {
+     "1.0": "Counts are explicitly tied to the candidate-link interpretation.",
+     "0.5": "Counts are present but the candidate-link limitation is only implicit.",
+     "0.0": "The bridge is presented as confirmed identity."
+    }
+   },
+   {
+    "id": "r2",
+    "weight": 0.5,
+    "desc": "The additive verdict is consistent with retaining separate US and Canadian measures.",
+    "anchors": {
+     "1.0": "additive_ok is false and aligns with the disagreement evidence.",
+     "0.5": "Verdict is false but no evidence linkage is apparent.",
+     "0.0": "additive_ok is true or jurisdiction totals are treated as one exposure."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "linkage_rows": 1813,
+   "links_requiring_review": 1803,
+   "value_disagreements": 1787,
+   "us_campaigns_linked": 58,
+   "additive_ok": false
+  },
+  "cross_check": "agree:linkage counts via independent row aggregation; separate US/Canada unit sums",
+  "program": "reference/gold.py"
+ }
+}

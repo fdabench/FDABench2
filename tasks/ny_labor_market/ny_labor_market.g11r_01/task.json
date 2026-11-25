@@ -1,0 +1,66 @@
+{
+ "task_id": "ny_labor_market.g11r_01",
+ "title": "Ownership wage comparison for 2024 Q2",
+ "type": "analyze",
+ "question": "Finance is preparing its quarterly compensation briefing and needs New York State's total-industry covered-wage figure for 2024 Q2. Reconcile that figure with the ownership perspectives, explain the reporting basis, and show the selected and combined amounts in whole US dollars with their percentage difference to four decimal places.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "selected_ownership_view": {
+     "type": "string",
+     "desc": "Published ownership label supporting the statewide wage figure.",
+     "critical": true,
+     "allowed_values": [
+      "Total covered",
+      "Federal government",
+      "State government",
+      "Local government",
+      "Private",
+      "Total government"
+     ]
+    },
+    "selected_wage_total": {
+     "type": "number",
+     "desc": "Quarterly wages for the selected statewide ownership view.",
+     "unit": "US dollars",
+     "rounding": "0 decimal places",
+     "critical": true
+    },
+    "all_views_sum": {
+     "type": "number",
+     "desc": "Combined quarterly wages across the available ownership views.",
+     "unit": "US dollars",
+     "rounding": "0 decimal places",
+     "critical": false
+    },
+    "all_views_excess_pct": {
+     "type": "number",
+     "desc": "Percentage by which the combined amount exceeds the selected wage amount; a negative figure indicates a shortfall.",
+     "unit": "percent",
+     "rounding": "4 decimal places",
+     "critical": false
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 34,
+   "basis": "Inherited from source routine; this slice has not been cold-calibrated."
+  },
+  "efficiency": {
+   "max_tool_calls": 24,
+   "basis": "Inherited from source routine; this slice has not been cold-calibrated."
+  },
+  "capped": {
+   "max_tool_calls": 24
+  }
+ }
+}

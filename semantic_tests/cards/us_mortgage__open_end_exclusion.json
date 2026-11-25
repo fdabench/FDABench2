@@ -1,0 +1,196 @@
+{
+ "card_id": "us_mortgage__open_end_exclusion",
+ "space": "us_mortgage",
+ "key_cols": [
+  "activity_year",
+  "action_taken"
+ ],
+ "metric": {
+  "name": "Closed-end mortgage loan dollars by activity year and action taken",
+  "description": "Total reported loan amount, in dollars, of closed-end mortgage applications in HMDA data. One value answers: 'Of the applications in this activity year with this action taken code that were NOT open-end lines of credit, how many dollars of loan amount were reported in total?' The value is the sum of loan_amount over the qualifying applications.",
+  "unit": "US dollars (fact_hmda_applications.loan_amount as reported, cast to a double-precision number and summed)",
+  "grain": [
+   {
+    "column": "activity_year",
+    "meaning": "The HMDA activity (reporting) year of the application, taken from fact_hmda_applications.activity_year with leading/trailing whitespace trimmed; each distinct trimmed year is one row of the output."
+   },
+   {
+    "column": "action_taken",
+    "meaning": "The disposition code of the application, taken from fact_hmda_applications.action_taken with leading/trailing whitespace trimmed, kept as the raw HMDA code (e.g., 1 = loan originated, 3 = application denied, 4 = application withdrawn). No action code is filtered out; each distinct trimmed code is a separate row."
+   }
+  ],
+  "tables": [
+   "fact_hmda_applications",
+   "dim_loan_features"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The value is a dollar total, not a count or an average: for each activity_year and action_taken group, add up fact_hmda_applications.loan_amount of every qualifying application. loan_amount is cast from its stored type to a double-precision number before summing, and each application record contributes its full amount exactly once.",
+   "misreading": "An analyst who does not know this might report the number of applications or the average loan size instead of the summed dollars, or sum only a subset such as originated loans.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Applications where fact_hmda_applications.loan_amount is NULL are dropped before aggregation. They are excluded from every group entirely; a NULL loan amount is never treated as zero dollars and never coalesced to another value.",
+   "misreading": "An analyst might keep NULL-loan-amount records and treat them as $0, or coalesce NULLs to zero; the certified behavior is strict exclusion, so such records contribute nothing to any group.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Every application must be matched to the loan-features dimension: fact_hmda_applications is inner-joined to dim_loan_features on equality of loan_feature_id (fact_hmda_applications.loan_feature_id = dim_loan_features.loan_feature_id). Only applications with a matching dimension row are kept; an application whose loan_feature_id is NULL or has no match in dim_loan_features is dropped. loan_feature_id is the dimension's key, so a matched application is never duplicated by the join.",
+   "misreading": "An analyst might use a left join so that applications without a loan-feature match are still counted, or might look for the open-end flag as a column on the application fact table instead of in dim_loan_features.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Only closed-end loans are included: dim_loan_features.open_end_line_of_credit, after trimming leading/trailing whitespace, must equal the literal string '2' (the HMDA code for 'not an open-end line of credit'). Open-end lines of credit (code '1', HELOC-type products) are excluded, and so is any record whose open_end_line_of_credit is NULL, blank after trimming, or any other value.",
+   "misreading": "An analyst might include all mortgage applications regardless of the open-end flag, treat records with a missing or blank open_end_line_of_credit value as if they were closed-end, or invert the codes and keep '1' instead of '2'.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t10"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The output grain is activity year × action taken with no filter on action: activity_year and action_taken are both taken from fact_hmda_applications, trimmed of surrounding whitespace, and used as-is as grouping keys. Every HMDA action code is retained as its own row — loan originated, approved but not accepted, denied, withdrawn, closed for incompleteness, purchased loan, and preapproval actions all appear. 'Closed-end' refers to the loan product type (open_end_line_of_credit = '2'), not to the action taken.",
+   "misreading": "An analyst might read 'closed-end' as being about the action taken and keep only completed or originated applications (e.g., action_taken = '1'), or assume denied and withdrawn applications are excluded from the metric.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(loan_amount)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT loan_amount IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m08"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "JOIN stg_loan_features AS lf ON lf.loan_feature_id = a.loan_feature_id",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "lf.open_end_line_of_credit = '2' /* exclude open-end lines of credit (code 1) */",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m07",
+    "m09"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t10"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "fact_hmda_applications.action_taken",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 11,
+  "tests_run": 11
+ }
+}

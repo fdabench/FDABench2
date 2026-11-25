@@ -1,0 +1,87 @@
+{
+ "det": [
+  {
+   "id": "quarterly_employment",
+   "field": "quarterly_employment",
+   "check": "numeric_tolerance",
+   "expected": 7643358,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "id": "timing_reference",
+   "field": "timing_reference",
+   "check": "field_equals",
+   "expected": "first_month_pay_period_containing_12th",
+   "critical": true
+  },
+  {
+   "id": "quarterly_employment_repeat",
+   "field": "quarterly_employment",
+   "check": "numeric_tolerance",
+   "expected": 7643358,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "id": "timing_reference_repeat",
+   "field": "timing_reference",
+   "check": "field_equals",
+   "expected": "first_month_pay_period_containing_12th",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.trap.quarterly_employment_mean",
+   "ku_id": "ny_labor_market.doc.qcew_month12_employment",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "quarterly_employment",
+    "value": 7882956,
+    "atol": 0
+   }
+  }
+ ],
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "timing_rule",
+    "weight": 0.7,
+    "desc": "submission/explanation.md states that QCEW covered employment is measured in the pay period containing the 12th day and identifies April (the first month of Q2) as the selected observation.",
+    "anchors": {
+     "1.0": "Explicitly names the pay period containing April 12, 2020 (or the first month of Q2) and explains that it is the covered-worker reference point.",
+     "0.5": "Mentions the pay period containing the 12th but does not clearly tie it to April/first-month Q2.",
+     "0.0": "Uses a different date/month or gives no defensible timing explanation."
+    }
+   },
+   {
+    "id": "no_averaging",
+    "weight": 0.3,
+    "desc": "The explanation distinguishes the selected observation from an arithmetic average of the three monthly fields.",
+    "anchors": {
+     "1.0": "Clearly says the three monthly values are not averaged and why the timing rule selects month 1.",
+     "0.5": "Indicates month 1 is used but does not explicitly reject averaging.",
+     "0.0": "Describes or endorses a three-month average as the reported figure."
+    }
+   }
+  ]
+ },
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "quarterly_employment": 7643358,
+   "timing_reference": "first_month_pay_period_containing_12th"
+  },
+  "cross_check": "agree:NYS table and year-partitioned parquet; federal comparison delta retained",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Credit One Bank reports two more 'Annual; Monthly' cards cloned from its existing ones with a 75 USD annual plus 8.25 USD monthly fee.",
+ "sql": [
+  "INSERT INTO fact_cc_terms_survey SELECT * FROM fact_cc_terms_survey WHERE \"Institution Name\" = 'Credit One Bank, National Association' AND \"Monthly Fee\" IS NOT NULL LIMIT 2"
+ ]
+}

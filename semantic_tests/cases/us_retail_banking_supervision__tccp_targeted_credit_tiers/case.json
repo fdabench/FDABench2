@@ -1,0 +1,21 @@
+{
+ "case_id": "us_retail_banking_supervision__tccp_targeted_credit_tiers",
+ "space": "us_retail_banking_supervision",
+ "def_id": "us_retail_banking_supervision.doc.tccp_targeted_credit_tiers",
+ "rule": "Targeted Credit Tiers is a multiple-selection field, so a card product counts toward every tier listed in the cell, including 620-719 when that tier is listed together with others.",
+ "quote": "Credit tiers towards which the card product is primarily targeted",
+ "doc_path": "output/documents/card_terms/tccp_data_dictionary.html",
+ "db": "${DATA_ROOT}/us_retail_banking_supervision/output/duckdb/us_retail_banking_supervision.duckdb",
+ "tables": [
+  "fact_cc_terms_survey"
+ ],
+ "key_cols": [
+  "credit_tier",
+  "issued_by_top25"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The data dictionary defines Targeted Credit Tiers as a multi-select; counting products per tier requires token membership, and an analyst who filters by whole-cell equality undercounts the 620-719 tier by over 90%."
+ },
+ "definition": "Targeted Credit Tiers is a multiple-selection field, so a product belongs to every listed credit tier, including 620–719 when that tier appears with others."
+}

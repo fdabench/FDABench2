@@ -1,0 +1,42 @@
+{
+ "task_id": "us_mortgage.g11w_33",
+ "title": "Tract affordability context",
+ "type": "analyze",
+ "persona_context": "You support Housing Strategy Research.",
+ "question": "Housing Strategy Research is preparing an affordability exhibit from community records. Please assess how common households below $75,000 are and summarize typical household income and home value across the available coverage, noting which records are represented in the population.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "tract_observations": {
+     "type": "number",
+     "desc": "Community tract-year observations represented in the exhibit.",
+     "unit": "observations",
+     "rounding": "integer"
+    },
+    "lower_income_share_pct": {
+     "type": "number",
+     "desc": "Percentage of community observations with reported median household income below $75,000; the denominator is all community observations.",
+     "unit": "percent",
+     "rounding": "two decimals"
+    },
+    "median_household_income": {
+     "type": "number",
+     "desc": "Median of the reported tract-level median household incomes.",
+     "unit": "dollars",
+     "rounding": "two decimals"
+    },
+    "mean_home_value": {
+     "type": "number",
+     "desc": "Mean of the reported tract-level median home values.",
+     "unit": "dollars",
+     "rounding": "two decimals"
+    }
+   }
+  }
+ }
+}

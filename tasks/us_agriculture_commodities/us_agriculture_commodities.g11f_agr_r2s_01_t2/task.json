@@ -1,0 +1,37 @@
+{
+ "task_id": "us_agriculture_commodities.g11f_agr_r2s_01_t2",
+ "title": "Cotton short-side monitoring",
+ "type": "query",
+ "question": "The cotton risk team wants to review its 2024 managed-money short-side concentration in ICE Cotton No. 2 futures. How often did holdings exceed 40% of market open interest, both as a week count and a percentage of reports? Give the highest concentration and its report date, using the earliest date if there is a tie.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "weeks_above_limit": {
+     "type": "integer",
+     "desc": "Number of weekly reports above the concentration limit.",
+     "critical": true
+    },
+    "breach_frequency_pct": {
+     "type": "number",
+     "desc": "Percentage of weekly reports above the limit.",
+     "critical": false
+    },
+    "peak_short_share_pct": {
+     "type": "number",
+     "desc": "Highest short-side concentration, in percent.",
+     "critical": false
+    },
+    "peak_report_date": {
+     "type": "string",
+     "desc": "Date of the highest concentration.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

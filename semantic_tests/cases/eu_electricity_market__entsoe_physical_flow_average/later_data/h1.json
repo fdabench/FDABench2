@@ -1,0 +1,6 @@
+{
+ "description": "Re-delivery of the DE->AT value for 2023-12-31 23:00 UTC with the calendar year assigned by local time (CET: 2024-01-01 00:00), so that hour is also filed under year 2024. Same value as the original record; only the year attribution differs.",
+ "sql": [
+  "INSERT INTO energycharts_de_3 SELECT * REPLACE (2024 AS year) FROM energycharts_de_3 WHERE country_from_iso2 = 'DE' AND country_to_iso2 = 'AT' AND ts_utc = '2023-12-31T23:00:00Z'"
+ ]
+}

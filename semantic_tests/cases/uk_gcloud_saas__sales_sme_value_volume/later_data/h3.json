@@ -1,0 +1,7 @@
+{
+ "description": "A handful of 2017 and 2018 lines from Medium suppliers are reported a second time (cloned, same values), and some TBC-status lines are added for 2017.",
+ "sql": [
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * FROM fact_gcloud_sales_pre2019 WHERE year(return_month_start) IN (2017, 2018) AND sme_status_at_time = 'Medium' ORDER BY evidenced_spend DESC, supplier_name, customer_name LIMIT 10",
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * FROM fact_gcloud_sales_pre2019 WHERE year(return_month_start) = 2017 AND sme_status_at_time = 'TBC' ORDER BY evidenced_spend DESC, supplier_name, customer_name LIMIT 10"
+ ]
+}

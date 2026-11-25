@@ -1,0 +1,4 @@
+import contextlib,io,json,runpy
+b=io.StringIO()
+with contextlib.redirect_stdout(b): runpy.run_path(__file__.replace("gold.py","gold_impl.py"),run_name="__main__")
+o=json.loads([x for x in b.getvalue().splitlines() if x.strip()][-1]); a=o["answer"]; fp=o.get("fingerprints",{}); a["numeric_rows"]=fp["numeric_rows_after_sentinel_handling"]["correct"]; a["treatment"]={"retain_suppressed_exclude_from_numeric_rates":"Retain unavailable records","convert_suppressed_to_zero_include_in_numeric_rates":"Treat unavailable records as zero","drop_suppressed_rows_before_reporting":"Remove unavailable records"}.get(a["treatment"],a["treatment"]); o["answer"]={k:a[k] for k in ["flagged_rows","flagged_fraction","numeric_rows","treatment","findings"]}; print(json.dumps(o,sort_keys=True,separators=(",",":")))

@@ -1,0 +1,117 @@
+{
+ "det": [
+  {
+   "field": "source_rows",
+   "check": "numeric_tolerance",
+   "expected": 162814,
+   "critical": false
+  },
+  {
+   "field": "measure_one_unavailable_rows",
+   "check": "numeric_tolerance",
+   "expected": 561,
+   "critical": false
+  },
+  {
+   "field": "measure_one_zero_rows",
+   "check": "numeric_tolerance",
+   "expected": 51,
+   "critical": true
+  },
+  {
+   "field": "measure_two_unavailable_rows",
+   "check": "numeric_tolerance",
+   "expected": 704,
+   "critical": false
+  },
+  {
+   "field": "measure_two_zero_rows",
+   "check": "numeric_tolerance",
+   "expected": 52,
+   "critical": true
+  },
+  {
+   "field": "measure_three_unavailable_rows",
+   "check": "numeric_tolerance",
+   "expected": 561,
+   "critical": false
+  },
+  {
+   "field": "measure_three_zero_rows",
+   "check": "numeric_tolerance",
+   "expected": 556,
+   "critical": false
+  },
+  {
+   "field": "numeric_denominators",
+   "check": "field_equals",
+   "expected": {
+    "NETINC": 162253,
+    "ROE": 162110,
+    "NUMEMP": 162253
+   },
+   "critical": false
+  },
+  {
+   "field": "denominator_rule",
+   "check": "field_equals",
+   "expected": "Observed-value denominator",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.08.trap_1",
+   "kind": "naive",
+   "tag": "coercing NETINC nulls to zero",
+   "detect": {
+    "field": "measure_one_zero_rows",
+    "value": 612,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.08.trap_2",
+   "kind": "naive",
+   "tag": "coercing ROE nulls to zero",
+   "detect": {
+    "field": "measure_two_zero_rows",
+    "value": 756,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.08.trap_3",
+   "kind": "naive",
+   "tag": "coercing NUMEMP nulls to zero",
+   "detect": {
+    "field": "measure_three_zero_rows",
+    "value": 1117,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "source_rows": 162814,
+   "measure_one_unavailable_rows": 561,
+   "measure_one_zero_rows": 51,
+   "measure_two_unavailable_rows": 704,
+   "measure_two_zero_rows": 52,
+   "measure_three_unavailable_rows": 561,
+   "measure_three_zero_rows": 556,
+   "numeric_denominators": {
+    "NETINC": 162253,
+    "ROE": 162110,
+    "NUMEMP": 162253
+   },
+   "denominator_rule": "Observed-value denominator"
+  },
+  "cross_check": "agree:explicit casts with separate null and numeric-zero counts",
+  "program": "reference/gold.py"
+ }
+}

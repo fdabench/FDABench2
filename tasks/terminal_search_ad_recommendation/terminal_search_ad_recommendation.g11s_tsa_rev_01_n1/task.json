@@ -1,0 +1,46 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11s_tsa_rev_01_n1",
+ "title": "Picker QA staffing brief",
+ "type": "report",
+ "persona_context": "You support campaign taxonomy operations and QA planning.",
+ "question": "QA Operations needs a July 2022 staffing brief for the category 150 picker. Each selectable choice needs a check in four locales on three device types. Reviews take seven minutes per check, with room for thirty checks per batch. How many checks and batches should we schedule, how many reviewer hours will that take, and how much batch capacity will remain?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "test_cases": {
+     "type": "number",
+     "unit": "checks",
+     "rounding": "integer",
+     "desc": "Total checks to schedule for the requested coverage.",
+     "critical": true
+    },
+    "review_batches": {
+     "type": "number",
+     "unit": "batches",
+     "rounding": "integer",
+     "desc": "Batches needed to accommodate the planned checks.",
+     "critical": false
+    },
+    "reviewer_hours": {
+     "type": "number",
+     "unit": "hours",
+     "rounding": "2 decimal places",
+     "desc": "Reviewer time needed for the planned checks.",
+     "critical": false
+    },
+    "unused_batch_capacity": {
+     "type": "number",
+     "unit": "checks",
+     "rounding": "integer",
+     "desc": "Space left for additional checks in the scheduled batches.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

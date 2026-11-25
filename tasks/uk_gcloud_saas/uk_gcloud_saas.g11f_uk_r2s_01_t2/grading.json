@@ -1,0 +1,92 @@
+{
+ "det": [
+  {
+   "field": "monthly_cash_run_rate_gbp",
+   "check": "numeric_tolerance",
+   "expected": 119256734.89,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "months_affordable",
+   "check": "numeric_tolerance",
+   "expected": 2.52,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "complete_months_affordable",
+   "check": "numeric_tolerance",
+   "expected": 2,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "cash_after_complete_months_gbp",
+   "check": "numeric_tolerance",
+   "expected": 61486530.21,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_01_t2.naive.monthly_cash_run_rate_gbp",
+   "tag": "VAT basis",
+   "kind": "naive",
+   "description": "The sales amount is mistaken for a VAT-inclusive cash amount.",
+   "detect": {
+    "field": "monthly_cash_run_rate_gbp",
+    "value": 99380612.41,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_01_t2.naive.months_affordable",
+   "tag": "VAT basis",
+   "kind": "naive",
+   "description": "The sales amount is mistaken for a VAT-inclusive cash amount.",
+   "detect": {
+    "field": "months_affordable",
+    "value": 3.02,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_01_t2.naive.complete_months_affordable",
+   "tag": "VAT basis",
+   "kind": "naive",
+   "description": "The sales amount is mistaken for a VAT-inclusive cash amount.",
+   "detect": {
+    "field": "complete_months_affordable",
+    "value": 3,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_01_t2.naive.cash_after_complete_months_gbp",
+   "tag": "VAT basis",
+   "kind": "naive",
+   "description": "The sales amount is mistaken for a VAT-inclusive cash amount.",
+   "detect": {
+    "field": "cash_after_complete_months_gbp",
+    "value": 1858162.77,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "monthly_cash_run_rate_gbp": 119256734.89,
+   "months_affordable": 2.52,
+   "complete_months_affordable": 2,
+   "cash_after_complete_months_gbp": 61486530.21
+  },
+  "program": "reference/gold.py"
+ }
+}

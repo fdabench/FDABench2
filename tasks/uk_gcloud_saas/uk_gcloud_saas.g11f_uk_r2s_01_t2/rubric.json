@@ -1,0 +1,77 @@
+{
+ "task_id": "uk_gcloud_saas.g11f_uk_r2s_01_t2",
+ "items": [
+  {
+   "id": "result_monthly_cash_run_rate_gbp",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Average monthly cash needed at the historical purchasing pace. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when monthly_cash_run_rate_gbp is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "result_months_affordable",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Months of purchasing supported by the cash budget, including a partial month. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when months_affordable is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "result_complete_months_affordable",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Complete months of purchasing supported by the cash budget. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when complete_months_affordable is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "result_cash_after_complete_months_gbp",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Cash remaining after funding all affordable complete months. The reported result agrees with the reference calculation.",
+   "fails_when": "Fails when cash_after_complete_months_gbp is missing or differs from the reference beyond the answer contract tolerance."
+  },
+  {
+   "id": "procedure",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "commands",
+    "answer"
+   ],
+   "text": "The calculation uses the annual monthly average without intermediate rounding and funds only complete months before computing remaining cash.",
+   "fails_when": "Fails when the executed calculation or answer contradicts this procedure."
+  },
+  {
+   "id": "scope",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "commands"
+   ],
+   "text": "The executed calculation uses the period and business population requested in the question.",
+   "fails_when": "Fails when another period, buyer, sales population, or procurement feed contributes to the result."
+  },
+  {
+   "id": "understanding",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "commands",
+    "answer"
+   ],
+   "text": "The computation uses the sales publication's tax basis when deriving the requested provision or cash requirement.",
+   "fails_when": "Fails when recorded spend is treated as tax-inclusive, or tax is added more than once."
+  }
+ ]
+}

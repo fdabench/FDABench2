@@ -1,0 +1,86 @@
+{
+ "task_id": "us_respiratory_surveillance.13",
+ "title": "Bound provisional mortality counts",
+ "type": "query",
+ "persona_context": "You are a mortality-surveillance analyst checking a provisional NCHS extract before reporting a defensible total.",
+ "question": "Using the provisional weekly mortality extract for represented jurisdictions, including the US aggregate, across all age groups and MMWR weeks 2023-W01 through 2023-W43, calculate and defend the COVID death total. Explain figure completeness and its effect on the total.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "lower_bound_deaths": {
+     "type": "number",
+     "desc": "Defensible lower-bound COVID death count for the published provisional window",
+     "unit": "deaths",
+     "rounding": "integer"
+    },
+    "blank_meaning": {
+     "type": "string",
+     "desc": "Interpretation of blank provisional mortality cells under the published reporting convention",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_expected_mortality_grid_rows": {
+     "type": "number",
+     "desc": "Expected number of observations for the requested population and period.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_lower_bound_covid_deaths": {
+     "type": "number",
+     "desc": "Lower endpoint of the COVID death estimate in the reconciliation.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_mortality_entities": {
+     "type": "number",
+     "desc": "Number of represented geographic entities.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_mortality_table_rows": {
+     "type": "number",
+     "desc": "Number of mortality records reviewed.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_mortality_weeks": {
+     "type": "number",
+     "desc": "Number of reporting weeks represented.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_observed_covid_deaths": {
+     "type": "number",
+     "desc": "Total of the published COVID death counts.",
+     "unit": "",
+     "rounding": "none"
+    },
+    "audit_unavailable_mortality_cells": {
+     "type": "number",
+     "desc": "Mortality observations without a published count.",
+     "unit": "",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 28,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 21,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 21
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

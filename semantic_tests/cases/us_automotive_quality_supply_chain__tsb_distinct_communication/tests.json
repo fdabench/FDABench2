@@ -1,0 +1,52 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_manufacturer_communication",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_manufacturer_communication\" VALUES ('tp_206046331', '11011970', 'doc_5e0b65ae636ac8c1', '11011970', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'TRIUMPH', 'ROCKET III CLASSIC TOURIN', '2004,2005,2006,2007,2008,2013', NULL, 'https://static.nhtsa.gov/odi/tsbs//MC-11011970-0001.pdf', 'output/datasets/nhtsa_manufacturer_comms_flat/raw/MFR_COMMS_RECEIVED_2025-2026_extracted/MFR_COMMS_RECEIVED_2025-2026.csv', 'https://static.nhtsa.gov/odi/ffdd/tsbs/MFR_COMMS_RECEIVED_2025-2026.zip', '2026-05-21T16:20:05.687190+00:00', '{\"Concise Summary\": \"Dealer notice announcing the availability of Diagnostic software 2024-14 and that dealers should begin using it immediately.\", \"Make\": \"TRIUMPH\", \"Model\": \"ROCKET III CLASSIC TOURIN\", \"Model Year\": \"2004,2005,2006,2007,2008,2013\", \"TSB/Document ID\": \"11011970\"}', 'strong')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_manufacturer_communication",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_manufacturer_communication\" VALUES ('tp_883650878', '11012061', 'doc_2b3e9a55c72eb7dd', '11012061', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'MERCEDES-BENZ', 'AMG A35', '2020,2021', NULL, 'https://static.nhtsa.gov/odi/tsbs//MC-11012061-0001.pdf', 'output/datasets/nhtsa_manufacturer_comms_flat/raw/MFR_COMMS_RECEIVED_2025-2026_extracted/MFR_COMMS_RECEIVED_2025-2026.csv', 'https://static.nhtsa.gov/odi/ffdd/tsbs/MFR_COMMS_RECEIVED_2025-2026.zip', '2026-05-21T16:20:05.687190+00:00', '{\"Concise Summary\": \"Complaint There may be creaking noises when steering while stationary or driving slowly. See Example Noise attachment Cause The vehicle level of the front axle may be too low. The noises when steering can be caused by continuous contact of the end stop buffer with the damper tube. Remedy The vehicle level must first be measured using the romess inclinometer (follow WIS instructions!) and the measured values should be compared with the target values in the Wheel Alignment online tool. If the vehicle level is out of tolerance, then the springs on the front axle must be replaced in order to correct the level. The currently installed springs can be pulled up in the XENTRY Parts Information tool through the corresponding selection. Verify currently installed spring in vehicle with use of color dots. NOTE: If no dots or color markings, please check the parts label that is affixed to the spring. If the MB part number is listed, continue with process listed in the paragraph below. If the part label does not contain an MB part number, is missing or illegible, please open a TIPS case. In order to find the correct or next highest spring, the spring filter must be removed in the XENTRY Parts Information tool. The spring item numbers are normally listed in sequence (observe and verify valid SA code for vehicle). The next strongest spring is selected by the ascending, next highest item number. IMPORTANT: Do not apply document to vehicles outside of the listed validity range.\", \"Make\": \"MERCEDES-BENZ\", \"Model\": \"AMG A35\", \"Model Year\": \"2020,2021\", \"TSB/Document ID\": \"11012061\"}', 'strong')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "fact_manufacturer_communication",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_manufacturer_communication\" VALUES ('tp_206046331', '11012104', 'doc_5e0b65ae636ac8c1', '11011970', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'TRIUMPH', 'ROCKET III CLASSIC TOURIN', '2004,2005,2006,2007,2008,2013', NULL, 'https://static.nhtsa.gov/odi/tsbs//MC-11011970-0001.pdf', 'output/datasets/nhtsa_manufacturer_comms_flat/raw/MFR_COMMS_RECEIVED_2025-2026_extracted/MFR_COMMS_RECEIVED_2025-2026.csv', 'https://static.nhtsa.gov/odi/ffdd/tsbs/MFR_COMMS_RECEIVED_2025-2026.zip', '2026-05-21T16:20:05.687190+00:00', '{\"Concise Summary\": \"Dealer notice announcing the availability of Diagnostic software 2024-14 and that dealers should begin using it immediately.\", \"Make\": \"TRIUMPH\", \"Model\": \"ROCKET III CLASSIC TOURIN\", \"Model Year\": \"2004,2005,2006,2007,2008,2013\", \"TSB/Document ID\": \"11011970\"}', 'strong')"
+  ],
+  "expected_diff": {
+   "TRIUMPH": [
+    5.0,
+    6.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_manufacturer_communication",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_manufacturer_communication\" VALUES ('tp_206046331', '11011970', 'doc_5e0b65ae636ac8c1', '11011970', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'BRINKLEY RV', 'ROCKET III CLASSIC TOURIN', '2004,2005,2006,2007,2008,2013', NULL, 'https://static.nhtsa.gov/odi/tsbs//MC-11011970-0001.pdf', 'output/datasets/nhtsa_manufacturer_comms_flat/raw/MFR_COMMS_RECEIVED_2025-2026_extracted/MFR_COMMS_RECEIVED_2025-2026.csv', 'https://static.nhtsa.gov/odi/ffdd/tsbs/MFR_COMMS_RECEIVED_2025-2026.zip', '2026-05-21T16:20:05.687190+00:00', '{\"Concise Summary\": \"Dealer notice announcing the availability of Diagnostic software 2024-14 and that dealers should begin using it immediately.\", \"Make\": \"TRIUMPH\", \"Model\": \"ROCKET III CLASSIC TOURIN\", \"Model Year\": \"2004,2005,2006,2007,2008,2013\", \"TSB/Document ID\": \"11011970\"}', 'strong')"
+  ],
+  "expected_diff": {
+   "BRINKLEY RV": [
+    1.0,
+    2.0
+   ]
+  }
+ }
+]

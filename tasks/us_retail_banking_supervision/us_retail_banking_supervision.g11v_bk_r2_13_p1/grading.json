@@ -1,0 +1,66 @@
+{
+ "det": [
+  {
+   "atol": 0,
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 22,
+   "field": "exempt_institutions"
+  },
+  {
+   "atol": 0,
+   "check": "numeric_tolerance",
+   "critical": true,
+   "expected": 623061000,
+   "field": "exempt_deposits_usd"
+  },
+  {
+   "atol": 0,
+   "check": "numeric_tolerance",
+   "critical": false,
+   "expected": 829855000,
+   "field": "exempt_assets_usd"
+  },
+  {
+   "check": "json_equals",
+   "critical": false,
+   "expected": "2020-01-01",
+   "field": "rule_effective_on"
+  },
+  {
+   "check": "json_equals",
+   "critical": false,
+   "expected": "2019-12-31",
+   "field": "filing_date"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "detect": {
+    "atol": 0,
+    "field": "exempt_institutions",
+    "value": 36
+   },
+   "kind": "naive",
+   "rubric_item_ids": [
+    "r1"
+   ],
+   "tag": "other_rule",
+   "trap_id": "us_retail_banking_supervision.g11v_bk_r2_13_p1.naive"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "exempt_assets_usd": 829855000,
+   "exempt_deposits_usd": 623061000,
+   "exempt_institutions": 22,
+   "filing_date": "2019-12-31",
+   "rule_effective_on": "2020-01-01"
+  },
+  "program": "reference/gold.py"
+ }
+}

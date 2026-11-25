@@ -1,0 +1,104 @@
+{
+ "det": [
+  {
+   "field": "rain_delay_days",
+   "check": "numeric_tolerance",
+   "expected": 34,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "rain_delay_pct",
+   "check": "numeric_tolerance",
+   "expected": 9.289617,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "below_trigger_days",
+   "check": "numeric_tolerance",
+   "expected": 332,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "field": "observation_days",
+   "check": "numeric_tolerance",
+   "expected": 366,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_01_t1.rain_delay_days",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Reading the stored precipitation numbers as millimetres without converting the GHCN scale",
+   "detect": {
+    "field": "rain_delay_days",
+    "value": 137,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_01_t1.rain_delay_pct",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Reading the stored precipitation numbers as millimetres without converting the GHCN scale",
+   "detect": {
+    "field": "rain_delay_pct",
+    "value": 37.431694,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_respiratory_surveillance.g11f_rs_r2s_01_t1.below_trigger_days",
+   "kind": "naive",
+   "tag": "r2_semantics",
+   "description": "Reading the stored precipitation numbers as millimetres without converting the GHCN scale",
+   "detect": {
+    "field": "below_trigger_days",
+    "value": 229,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "rain_delay_days": 34,
+   "rain_delay_pct": 9.289617,
+   "below_trigger_days": 332,
+   "observation_days": 366
+  },
+  "fingerprints": {
+   "rain_delay_days": {
+    "correct": 34,
+    "naive": 137,
+    "tol": 0,
+    "context": "Reading the stored precipitation numbers as millimetres without converting the GHCN scale"
+   },
+   "rain_delay_pct": {
+    "correct": 9.289617,
+    "naive": 37.431694,
+    "tol": 1e-06,
+    "context": "Reading the stored precipitation numbers as millimetres without converting the GHCN scale"
+   },
+   "below_trigger_days": {
+    "correct": 332,
+    "naive": 229,
+    "tol": 0,
+    "context": "Reading the stored precipitation numbers as millimetres without converting the GHCN scale"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

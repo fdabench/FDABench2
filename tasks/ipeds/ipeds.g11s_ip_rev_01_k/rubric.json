@@ -1,0 +1,89 @@
+{
+ "task_id": "ipeds.g11s_ip_rev_01_k",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The R1 institution count agrees with the requested classification baseline and territory.",
+   "fails_when": "The R1 count is absent or differs from the reference beyond tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The R2 institution count agrees with the requested classification baseline and territory.",
+   "fails_when": "The R2 count is absent or differs from the reference beyond tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The public R1 count uses the same peer pool as the overall R1 result.",
+   "fails_when": "The public R1 result is missing or does not match the reference."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The private nonprofit R1 count uses the same peer pool as the overall R1 result.",
+   "fails_when": "The private nonprofit R1 result is missing or does not match the reference."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation applies the archived classification baseline to the current directory roster.",
+   "fails_when": "The calculation substitutes the later classification or changes the roster to a historical extract."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation counts directory institutions once within the requested territory and groups R1 institutions by control.",
+   "fails_when": "Duplicate institutions, an incorrect territory, or a different control grouping affects the results."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation note identifies the directory and the classification baseline used for the requested context.",
+   "fails_when": "The note does not identify the source directory and applicable classification."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The explanation interprets the directory's research categories and institution-control categories consistently.",
+   "fails_when": "The explanation confuses R1 with R2, institutional control with research status, or private nonprofit with all private institutions."
+  }
+ ]
+}

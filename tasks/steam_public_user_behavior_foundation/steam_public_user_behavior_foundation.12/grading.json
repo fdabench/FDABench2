@@ -1,0 +1,146 @@
+{
+ "det": [
+  {
+   "field": "free_to_play_titles",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "free_acquisition_reviews",
+   "check": "numeric_tolerance",
+   "expected": 616,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "free_to_play_titles",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_1"
+  },
+  {
+   "field": "free_acquisition_reviews",
+   "check": "numeric_tolerance",
+   "expected": 616,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_2"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.free_to_play_missing_price",
+   "ku_id": "steam_public_user_behavior_foundation.doc.free_to_play_flag",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "free_to_play_titles",
+    "value": 9,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.free_reviews_nonpurchase",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_free_flag",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "free_acquisition_reviews",
+    "value": 1993,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "catalog_definition",
+    "weight": 0.5,
+    "desc": "The free-access note identifies the catalog is_free flag as the free-to-play rule and distinguishes it from a missing price.",
+    "anchors": {
+     "1.0": "Explicitly names is_free as authoritative and rejects missing price as a substitute.",
+     "0.5": "States a catalog free-to-play rule but leaves the missing-price distinction incomplete.",
+     "0.0": "Defines free-to-play solely from a null or absent price."
+    }
+   },
+   {
+    "id": "review_definition",
+    "weight": 0.5,
+    "desc": "The free-access note identifies received_for_free as an explicit reviewer disclosure and distinguishes it from steam_purchase=false.",
+    "anchors": {
+     "1.0": "Explicitly names received_for_free and explains that non-purchase is a different population.",
+     "0.5": "Recognizes a reviewer disclosure but does not clearly reject the non-purchase inverse.",
+     "0.0": "Counts every non-purchased review as a free-acquisition disclosure."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "free_to_play_titles": 7,
+   "free_acquisition_reviews": 616
+  },
+  "cross_check": "agree:dim_game is_free and appid enumeration; review fact and purchase-signal projection",
+  "fingerprints": {
+   "catalog_title_rows": {
+    "correct": 20,
+    "naive": 9,
+    "tol": 0,
+    "context": "catalog titles"
+   },
+   "catalog_free_to_play_titles": {
+    "correct": 7,
+    "naive": 9,
+    "tol": 0,
+    "context": "free-to-play titles"
+   },
+   "catalog_free_2013_2017_titles": {
+    "correct": 4,
+    "naive": 5,
+    "tol": 0,
+    "context": "free-to-play titles"
+   },
+   "review_rows": {
+    "correct": 15999,
+    "naive": null,
+    "tol": 0,
+    "context": "review rows"
+   },
+   "review_free_acquisition_disclosures": {
+    "correct": 616,
+    "naive": 1993,
+    "tol": 0,
+    "context": "free-acquisition reviews"
+   },
+   "review_free_2026_04": {
+    "correct": 22,
+    "naive": 200,
+    "tol": 0,
+    "context": "free-acquisition reviews"
+   },
+   "review_free_2026_05": {
+    "correct": 594,
+    "naive": 1793,
+    "tol": 0,
+    "context": "free-acquisition reviews"
+   },
+   "review_projection_mismatches": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "review flag mismatches"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "det": [
+  {
+   "id": "valued_states",
+   "field": "valued_states",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "critical": false,
+   "atol": 0.1
+  },
+  {
+   "id": "median_production_value_usd",
+   "field": "median_production_value_usd",
+   "check": "numeric_tolerance",
+   "expected": 613277000.0,
+   "critical": true,
+   "atol": 0.005
+  },
+  {
+   "id": "reserve_usd",
+   "field": "reserve_usd",
+   "check": "numeric_tolerance",
+   "expected": 12265540.0,
+   "critical": true,
+   "atol": 0.005
+  },
+  {
+   "id": "budget_decision",
+   "field": "budget_decision",
+   "check": "exact",
+   "expected": "Additional funding needed",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-05_t1.trap.valued_states",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "valued_states",
+    "value": 6,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-05_t1.trap.median_production_value_usd",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "median_production_value_usd",
+    "value": 270774500.0,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-05_t1.trap.reserve_usd",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "reserve_usd",
+    "value": 5415490.0,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "us_agriculture_commodities.g11k_agr-r1-05_t1.trap.budget_decision",
+   "kind": "naive",
+   "tag": "null_as_zero",
+   "detect": {
+    "field": "budget_decision",
+    "value": "Within budget",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "valued_states": 3,
+   "median_production_value_usd": 613277000.0,
+   "reserve_usd": 12265540.0,
+   "budget_decision": "Additional funding needed"
+  },
+  "cross_check": "Ordered DuckDB records and deterministic Python aggregation; runtime naive computation uses the same records.",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_32",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Combined and leading-state corn receipts reproduce the ERS estimates in whole US dollars.",
+   "fails_when": "either receipt amount is incorrect or left in the stored thousand-dollar unit."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The leading state and its percentage share are correct for the Iowa, Illinois, and Nebraska comparison.",
+   "fails_when": "the wrong state leads or the share uses national receipts as its denominator."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The combined receipts change correctly compares 2024 with 2023 at the requested precision.",
+   "fails_when": "the change uses current-year receipts as the denominator, reverses the years, or uses different states between years."
+  },
+  {
+   "id": "p1",
+   "type": "process",
+   "critical": true,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The ERS indicator selection identifies corn cash receipts and matches facts to indicator descriptions by their artificial key.",
+   "fails_when": "another receipt category is used or a description-only join duplicates observations."
+  },
+  {
+   "id": "p2",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The supporting calculation reconciles one corn receipt estimate per selected state and year before forming regional totals.",
+   "fails_when": "national totals or component receipt categories are added to the selected state estimates, or a selected state is omitted."
+  },
+  {
+   "id": "p3",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The conversion into dollars is supported by the ERS unit label, and the same monetary basis is used for both years.",
+   "fails_when": "the monetary scale is assumed incorrectly or changes between years."
+  },
+  {
+   "id": "f1",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The source note describes these figures as annual corn cash receipts from the archived ERS estimates.",
+   "fails_when": "the figures are described as production quantities, farm profits, or newly observed August receipts."
+  },
+  {
+   "id": "f2",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The explanation places the leading state’s share within the selected region and the annual change within the same three-state comparison.",
+   "fails_when": "a regional share is presented as a national share or the comparison is described as covering different geographic populations."
+  }
+ ]
+}

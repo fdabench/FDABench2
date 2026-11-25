@@ -1,0 +1,93 @@
+{
+ "task_id": "us_retail_banking_supervision.g11t_bk_rev_02_p1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary",
+   "text": "The institution count matches the requested asset-size screen.",
+   "fails_when": "The count is missing, outside tolerance, or matches the other rule."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary",
+   "text": "Combined deposits match the institutions passing the screen.",
+   "fails_when": "Deposits are missing, outside tolerance, or match the other rule."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary",
+   "text": "The reported asset ceiling and combined assets reproduce the committee baseline.",
+   "fails_when": "The ceiling or combined assets are missing or differ from the evidence."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trace"
+   ],
+   "scoring": "binary",
+   "text": "The calculation uses one filing per institution at the applicable year-end and the requested geography.",
+   "fails_when": "The calculation duplicates institutions or uses another filing date or geography."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trace"
+   ],
+   "scoring": "binary",
+   "text": "The asset-size comparison follows the insured-depository provision and the balances are expressed in dollars.",
+   "fails_when": "The calculation substitutes another exemption category, applies the boundary incorrectly, or mis-scales balances."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trace"
+   ],
+   "scoring": "binary",
+   "text": "The asset ceiling is supported by the applicable notice or by documented experience grounded in that notice.",
+   "fails_when": "The ceiling is unsupported or comes from a notice that does not govern the requested context."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trace"
+   ],
+   "scoring": "binary",
+   "text": "The financial figures are grounded in the FDIC institution filings.",
+   "fails_when": "The result relies on unsupported balances or another institution universe."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trace"
+   ],
+   "scoring": "binary",
+   "text": "The interpretation remains an asset-size screen for the requested business context.",
+   "fails_when": "Passing the asset screen is presented as proof that all conditions for the escrow exemption have been met."
+  }
+ ]
+}

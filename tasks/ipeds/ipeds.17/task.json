@@ -1,0 +1,73 @@
+{
+ "task_id": "ipeds.17",
+ "title": "Restore the 2023 institution join",
+ "type": "repair",
+ "persona_context": "You are repairing an IPEDS ingestion utility before an annual institutional reporting release.",
+ "question": "The annual institution directory feed needs a 2023 repair while the surrounding years remain unchanged. Repair the ingestion module, report the repaired 2023 population and key uniqueness, give the conserved total for the other years, and summarize the regression result.",
+ "inputs": [
+  "inbox/submission/pipelines/normalize_headers.py"
+ ],
+ "deliverable": {
+  "kind": "patched_file",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/pipelines/normalize_headers.py"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "patched": {
+     "type": "boolean",
+     "desc": "Whether the repaired ingestion module passes the directory validation suite.",
+     "unit": "boolean",
+     "rounding": "exact"
+    },
+    "directory_rows_2023": {
+     "type": "number",
+     "desc": "Rows in the repaired 2023 institution directory partition.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "distinct_unitid_2023": {
+     "type": "number",
+     "desc": "Distinct institution identifiers in the repaired 2023 partition.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "duplicate_unitids_2023": {
+     "type": "number",
+     "desc": "Duplicate institution rows in the repaired 2023 partition.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "other_years_row_total": {
+     "type": "number",
+     "desc": "Total directory rows across the 2019, 2020, 2021, 2022, and 2024 partitions after repair.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "other_years_status": {
+     "type": "boolean",
+     "desc": "Whether every clean-year partition retains its original row count.",
+     "unit": "boolean",
+     "rounding": "exact"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 28,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

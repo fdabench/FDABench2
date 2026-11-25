@@ -1,0 +1,96 @@
+{
+ "det": [
+  {
+   "field": "generation_row_count",
+   "check": "numeric_tolerance",
+   "expected": 1422528,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "exception_rows",
+   "check": "numeric_tolerance",
+   "expected": 48072,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "exception_share_percent",
+   "check": "numeric_tolerance",
+   "expected": 3.3793,
+   "critical": false,
+   "atol": 0.0001
+  },
+  {
+   "field": "exception_occurrences",
+   "check": "numeric_tolerance",
+   "expected": 288432,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "exception_token",
+   "check": "string_exact",
+   "expected": ".",
+   "critical": true,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_power_sector.g11r_01.exception_rows",
+   "ku_id": "us_power_sector.doc.eia_numeric_sentinel",
+   "kind": "naive",
+   "tag": "exception_rows",
+   "detect": {
+    "field": "exception_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11r_01.exception_share_percent",
+   "ku_id": "us_power_sector.doc.eia_numeric_sentinel",
+   "kind": "naive",
+   "tag": "exception_share_percent",
+   "detect": {
+    "field": "exception_share_percent",
+    "value": 0.0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11r_01.exception_occurrences",
+   "ku_id": "us_power_sector.doc.eia_numeric_sentinel",
+   "kind": "naive",
+   "tag": "exception_occurrences",
+   "detect": {
+    "field": "exception_occurrences",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_power_sector.g11r_01.exception_token",
+   "ku_id": "us_power_sector.doc.eia_numeric_sentinel",
+   "kind": "naive",
+   "tag": "exception_token",
+   "detect": {
+    "field": "exception_token",
+    "value": "",
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "generation_row_count": 1422528,
+   "exception_rows": 48072,
+   "exception_share_percent": 3.3793,
+   "exception_occurrences": 288432,
+   "exception_token": "."
+  },
+  "program": "reference/gold.py"
+ }
+}

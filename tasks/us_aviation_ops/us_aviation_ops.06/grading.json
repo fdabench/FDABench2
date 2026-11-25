@@ -1,0 +1,137 @@
+{
+ "det": [
+  {
+   "field": "weather_years",
+   "check": "field_equals",
+   "expected": [
+    2024
+   ],
+   "critical": true
+  },
+  {
+   "field": "flight_years",
+   "check": "field_equals",
+   "expected": [
+    2023,
+    2024,
+    2025
+   ],
+   "critical": true
+  },
+  {
+   "field": "uncovered_flight_years",
+   "check": "field_equals",
+   "expected": [
+    2023,
+    2025
+   ],
+   "critical": true
+  },
+  {
+   "field": "weather_observation_rows",
+   "check": "numeric_tolerance",
+   "expected": 325783,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "distinct_station_hours",
+   "check": "numeric_tolerance",
+   "expected": 210494,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "flight_year_coverage",
+   "check": "numeric_tolerance",
+   "expected": 0.333333,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "coverage_verdict",
+   "check": "field_equals",
+   "expected": "Partial support",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.assume_full_span",
+   "ku_id": "us_aviation_ops.weather_temporal_coverage",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "flight_year_coverage",
+    "value": 1.0,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.raw_weather_rows",
+   "ku_id": "us_aviation_ops.weather_temporal_coverage",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "distinct_station_hours",
+    "value": 325783,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "weather_years": [
+    2024
+   ],
+   "flight_years": [
+    2023,
+    2024,
+    2025
+   ],
+   "uncovered_flight_years": [
+    2023,
+    2025
+   ],
+   "weather_observation_rows": 325783,
+   "distinct_station_hours": 210494,
+   "flight_year_coverage": 0.333333,
+   "coverage_verdict": "Partial support"
+  },
+  "cross_check": "agree:independent source reconciliation",
+  "fingerprints": {
+   "weather_observation_rows": {
+    "correct": 325783,
+    "naive": 210494,
+    "tol": 0,
+    "context": "rows versus station-hours"
+   },
+   "distinct_station_hours": {
+    "correct": 210494,
+    "naive": 325783,
+    "tol": 0,
+    "context": "station-hour grain"
+   },
+   "flight_year_coverage": {
+    "correct": 0.333333,
+    "naive": 1.0,
+    "tol": 1e-06,
+    "context": "flight-year coverage"
+   },
+   "uncovered_flight_years": {
+    "correct": [
+     2023,
+     2025
+    ],
+    "naive": [],
+    "tol": 0,
+    "context": "missing flight years"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,80 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '1', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100601095367', 'Theological Seminary of the Reformed Episcopal Church', 'PA', '2', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100108127101', 'American College of Financial Services', 'PA', '2', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100354546567', 'South University-West Palm Beach', 'FL', '1', '0.1818', '34421', '29798', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '2', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    42814.7565519419,
+    42821.905934343435
+   ],
+   "CA": [
+    46648.36119402985,
+    46704.36011904762
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '3', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    42814.7565519419,
+    42821.905934343435
+   ],
+   "CA": [
+    46648.36119402985,
+    46704.36011904762
+   ]
+  }
+ }
+]

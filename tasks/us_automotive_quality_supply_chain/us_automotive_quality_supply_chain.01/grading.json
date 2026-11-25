@@ -1,0 +1,57 @@
+{
+ "det": [
+  {
+   "field": "campaign_count",
+   "check": "numeric_tolerance",
+   "expected": 3814,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "affected_units",
+   "check": "numeric_tolerance",
+   "expected": 155453602,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "source_rows",
+   "check": "numeric_tolerance",
+   "expected": 221023,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "duplicate_product_rows",
+   "check": "numeric_tolerance",
+   "expected": 217209,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.recall_row_sum",
+   "ku_id": "us_automotive_quality_supply_chain.recall_campaign_is_campaign_model_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "affected_units",
+    "value": 119491854287,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "campaign_count": 3814,
+   "affected_units": 155453602
+  },
+  "cross_check": "agree:campaign MAX units and deterministic row-number selection",
+  "program": "reference/gold.py"
+ }
+}

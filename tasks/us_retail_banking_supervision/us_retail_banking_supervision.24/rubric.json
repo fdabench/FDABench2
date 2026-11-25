@@ -1,0 +1,71 @@
+{
+ "task_id": "us_retail_banking_supervision.24",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The crosswalk has one row for every distinct notice and cited regulation-part combination, including rows whose part is unavailable.",
+   "fails_when": "fails when duplicate notice-part keys appear or notices without a parsed part are omitted"
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Each row marks a regulation reference as matched only when that part exists in the modeled regulation-version dimension.",
+   "fails_when": "fails when every cited part is labeled matched regardless of dimension presence"
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "For a matched part, the selected rule date is the latest version effective on or before the notice effective date, falling back to publication date when effective date is absent.",
+   "fails_when": "fails when the first version, a future version, or publication date is used despite an available effective date"
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The regulation lookup is constrained to title twelve versions and compares dates before choosing a snapshot.",
+   "fails_when": "fails when versions from other titles or dates after the notice are eligible"
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The unmatched-notice metric is computed over the full notice population, including notices that have no parsed citation row.",
+   "fails_when": "fails when unmatched notices are counted only among parsed references"
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Rows are ordered by publication date, then notice identifier, then numeric regulation part with a deterministic status tie-break.",
+   "fails_when": "fails when the artifact is unsorted or ordering changes between equivalent runs"
+  }
+ ]
+}

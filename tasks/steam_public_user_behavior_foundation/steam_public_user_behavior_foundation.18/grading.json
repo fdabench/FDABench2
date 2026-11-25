@@ -1,0 +1,170 @@
+{
+ "det": [
+  {
+   "field": "free_acquisition_positive_rate",
+   "check": "numeric_tolerance",
+   "expected": 72.24,
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "field": "free_disclosure_count",
+   "check": "numeric_tolerance",
+   "expected": 616,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "free_positive_count",
+   "check": "numeric_tolerance",
+   "expected": 445,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "nonfree_review_count",
+   "check": "numeric_tolerance",
+   "expected": 15383,
+   "atol": 0
+  },
+  {
+   "field": "review_population_count",
+   "check": "numeric_tolerance",
+   "expected": 15999,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.18.inverse_purchase_denominator",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_free_flag",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "free_acquisition_positive_rate",
+    "value": 81.33,
+    "atol": 0.005
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.18.helpfulness_as_sentiment",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_positive_flag",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "free_acquisition_positive_rate",
+    "value": 8.77,
+    "atol": 0.005
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "disclosure_denominator",
+    "weight": 0.5,
+    "desc": "The analysis defines the denominator as reviews with an explicit received_for_free disclosure and distinguishes it from the inverse of steam_purchase.",
+    "anchors": {
+     "1.0": "Explicitly names received_for_free, gives the 616-row disclosure cohort, and rejects non-purchase as a synonym.",
+     "0.5": "Uses the disclosure field but does not clearly distinguish the inverse-purchase proxy.",
+     "0.0": "Uses all non-purchased reviews or all captured reviews as the free-acquisition denominator."
+    }
+   },
+   {
+    "id": "recommendation_semantics",
+    "weight": 0.5,
+    "desc": "The analysis defines a positive recommendation with voted_up and does not substitute votes_up helpfulness counts.",
+    "anchors": {
+     "1.0": "Names voted_up as the sentiment flag, gives the 445 positive disclosures, and distinguishes votes_up helpfulness.",
+     "0.5": "Uses voted_up but omits the helpfulness distinction or a reproducible numerator.",
+     "0.0": "Uses votes_up/helpful votes as recommendation sentiment."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "free_acquisition_positive_rate": 72.24,
+   "free_disclosure_count": 616,
+   "free_positive_count": 445,
+   "nonfree_review_count": 15383,
+   "review_population_count": 15999
+  },
+  "cross_check": "agree:conditional disclosure aggregation and independent grouped positive-share calculation",
+  "fingerprints": {
+   "fp_free_disclosures": {
+    "context": "free-acquisition reviews",
+    "correct": 616,
+    "naive": 1993,
+    "tol": 0
+   },
+   "fp_free_positive_recommendations": {
+    "context": "positive free reviews",
+    "correct": 445,
+    "naive": 1621,
+    "tol": 0
+   },
+   "fp_free_rate_percent": {
+    "context": "percent rate",
+    "correct": 72.24,
+    "naive": 81.33,
+    "tol": 0.005
+   },
+   "fp_helpful_vote_rate_percent": {
+    "context": "percent rate",
+    "correct": 72.24,
+    "naive": 8.77,
+    "tol": 0.005
+   },
+   "fp_nonfree_reviews": {
+    "context": "non-free reviews",
+    "correct": 15383,
+    "naive": null,
+    "tol": 0
+   },
+   "fp_review_rows": {
+    "context": "review rows",
+    "correct": 15999,
+    "naive": null,
+    "tol": 0
+   },
+   "free_acquisition_positive_rate": {
+    "correct": 72.24,
+    "naive": null,
+    "tol": 0.005,
+    "context": "free_acquisition_positive_rate"
+   },
+   "free_disclosure_count": {
+    "correct": 616,
+    "naive": null,
+    "tol": 0,
+    "context": "free_disclosure_count"
+   },
+   "free_positive_count": {
+    "correct": 445,
+    "naive": null,
+    "tol": 0,
+    "context": "free_positive_count"
+   },
+   "nonfree_review_count": {
+    "correct": 15383,
+    "naive": null,
+    "tol": 0,
+    "context": "nonfree_review_count"
+   },
+   "review_population_count": {
+    "correct": 15999,
+    "naive": null,
+    "tol": 0,
+    "context": "review_population_count"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "det": [
+  {
+   "field": "boundary_status",
+   "check": "field_equals",
+   "expected": "Part of a calendar year",
+   "critical": true
+  },
+  {
+   "field": "coverage_pct",
+   "check": "numeric_tolerance",
+   "expected": 100.0,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "expected_hours",
+   "check": "numeric_tolerance",
+   "expected": 2160,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "missing_hours",
+   "check": "numeric_tolerance",
+   "expected": 0,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "observed_hours",
+   "check": "numeric_tolerance",
+   "expected": 2160,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "quarterly_coverage",
+   "check": "list_exact",
+   "expected": [
+    {
+     "expected_hours": 2160,
+     "missing_hours": 0,
+     "observed_hours": 2160,
+     "quarter": 1
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r1-03_near.naive",
+   "ku_id": "eu_electricity_market.hourly_window_is_partial_first_last_year",
+   "kind": "naive",
+   "tag": "boundary_denominator",
+   "detect": {
+    "field": "boundary_status",
+    "value": "naive full-calendar, zero-imputed, mixed-unit, or old-vocabulary result"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "boundary_status": "Part of a calendar year",
+   "coverage_pct": 100.0,
+   "expected_hours": 2160,
+   "missing_hours": 0,
+   "observed_hours": 2160,
+   "quarterly_coverage": [
+    {
+     "expected_hours": 2160,
+     "missing_hours": 0,
+     "observed_hours": 2160,
+     "quarter": 1
+    }
+   ]
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "fingerprints": {
+   "coverage_pct": {
+    "context": "percent",
+    "correct": 100.0,
+    "naive": 24.657534,
+    "tol": 1e-06
+   },
+   "expected_hours": {
+    "context": "spine hours",
+    "correct": 2160,
+    "naive": 8760,
+    "tol": 0
+   },
+   "missing_hours": {
+    "context": "hours",
+    "correct": 0,
+    "naive": 6600,
+    "tol": 0
+   },
+   "observed_hours": {
+    "context": "UTC hours",
+    "correct": 2160,
+    "naive": 8760,
+    "tol": 0
+   },
+   "quarter_count": {
+    "context": "quarters",
+    "correct": 1,
+    "naive": 4,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

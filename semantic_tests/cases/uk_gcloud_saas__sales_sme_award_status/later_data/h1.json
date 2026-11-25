@@ -1,0 +1,6 @@
+{
+ "description": "Late 2017 sales returns for suppliers that were Medium-sized when awarded but are now registered as Large: 20 cloned 2017 rows (Medium at award, Large now) re-filed against another existing central-government customer.",
+ "sql": [
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * REPLACE ('Ministry of Justice' AS customer_name) FROM fact_gcloud_sales_pre2019 WHERE year(return_month_start) = 2017 AND sme_status_at_time = 'Medium' AND current_sme_status = 'Large' ORDER BY evidenced_spend DESC, supplier_name LIMIT 20"
+ ]
+}

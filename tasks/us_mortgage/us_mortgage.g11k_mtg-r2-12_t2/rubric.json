@@ -1,0 +1,71 @@
+{
+ "task_id": "us_mortgage.g11k_mtg-r2-12_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports every requested measure for the stated review slice.",
+   "fails_when": "A requested result is missing or uses a different population."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Uses the source rows and period defined by the business request.",
+   "fails_when": "The calculation cannot be traced to the stated source or period."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Presents counts and amounts with their business meaning and units.",
+   "fails_when": "A value is mislabeled, uses an unsupported unit, or cannot be interpreted."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Keeps the reported population internally reconcilable.",
+   "fails_when": "The component measures do not reconcile or mix incompatible populations."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "States the aggregation method sufficiently for an analyst to reproduce it.",
+   "fails_when": "The method is absent or relies on an unexplained transformation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Uses a concise business explanation alongside the structured answer.",
+   "fails_when": "The explanation is absent or does not support the answer."
+  }
+ ]
+}

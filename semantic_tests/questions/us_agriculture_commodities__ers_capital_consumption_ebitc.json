@@ -1,0 +1,55 @@
+{
+ "case": "us_agriculture_commodities__ers_capital_consumption_ebitc",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What was the change in farm sector EBITC (excluding operator dwellings, in $1,000) in Iowa from 2022 to 2024 (i.e., 2024 minus 2022)?",
+   "gold": "WITH yearly_components AS (\n    SELECT\n        Year,\n        MAX(CASE WHEN VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income' THEN Amount END) AS net_farm_income,\n        MAX(CASE WHEN VariableDescriptionPart1 = 'Interest expenses' AND VariableDescriptionPart2 = 'All' AND artificialKey LIKE '%EXP' THEN Amount END) AS interest_expense,\n        MAX(CASE WHEN VariableDescriptionPart1 = 'Capital consumption' AND VariableDescriptionPart2 = 'All' AND artificialKey LIKE '%EXP' THEN Amount END) AS capital_consumption\n    FROM fact_farm_income_annual\n    WHERE State = 'IA' AND Year IN (2022, 2024)\n    GROUP BY Year\n    HAVING net_farm_income IS NOT NULL\n       AND interest_expense IS NOT NULL\n       AND capital_consumption IS NOT NULL\n)\nSELECT\n    SUM(CASE WHEN Year = 2024 THEN net_farm_income + interest_expense + capital_consumption ELSE -(net_farm_income + interest_expense + capital_consumption) END) AS ebitc_change\nFROM yearly_components",
+   "gold_base": -8089749.0,
+   "naive": "WITH yearly_components AS (\n    SELECT\n        Year,\n        MAX(CASE WHEN VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income' THEN Amount END) AS net_farm_income,\n        MAX(CASE WHEN VariableDescriptionPart1 = 'Interest expenses' AND VariableDescriptionPart2 = 'All' AND artificialKey LIKE '%EXP' THEN Amount END) AS interest_expense\n    FROM fact_farm_income_annual\n    WHERE State = 'IA' AND Year IN (2022, 2024)\n    GROUP BY Year\n)\nSELECT\n    SUM(CASE WHEN Year = 2024 THEN net_farm_income + interest_expense ELSE -(net_farm_income + interest_expense) END) AS ebitc_change\nFROM yearly_components",
+   "naive_reason": "Because state-level rows do not have a pre-calculated 'EBITC' row in the Profitability category and the table has no 'Depreciation' variable, an analyst who does not know the ERS capital consumption rule omits capital consumption and computes only EBIT (net farm income plus interest expense).",
+   "naive_base": -7364413.0,
+   "heldout": {
+    "description": "Preliminary 2024 revision updates Iowa capital consumption excluding operator dwellings.",
+    "sql": [
+     "INSERT INTO fact_farm_income_annual SELECT * REPLACE (Amount + 100000.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'IA' AND Year = 2024 AND artificialKey = 'EXAIACC--EXP' LIMIT 1"
+    ]
+   },
+   "gold_held": -7989749.0,
+   "naive_held": -7364413.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What is the cumulative farm sector EBITC (excluding operator dwellings, in $1,000) for Iowa across all reported years from 2022 onward?",
+   "gold": "WITH yearly_components AS (\n    SELECT\n        Year,\n        MAX(CASE WHEN VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income' THEN Amount END) AS net_farm_income,\n        MAX(CASE WHEN VariableDescriptionPart1 = 'Interest expenses' AND VariableDescriptionPart2 = 'All' AND artificialKey LIKE '%EXP' THEN Amount END) AS interest_expense,\n        MAX(CASE WHEN VariableDescriptionPart1 = 'Capital consumption' AND VariableDescriptionPart2 = 'All' AND artificialKey LIKE '%EXP' THEN Amount END) AS capital_consumption\n    FROM fact_farm_income_annual\n    WHERE State = 'IA' AND Year >= 2022\n    GROUP BY Year\n    HAVING net_farm_income IS NOT NULL\n       AND interest_expense IS NOT NULL\n       AND capital_consumption IS NOT NULL\n)\nSELECT SUM(net_farm_income + interest_expense + capital_consumption) AS cumulative_ebitc\nFROM yearly_components",
+   "gold_base": 44438581.0,
+   "naive": "SELECT SUM(Amount) AS cumulative_ebitc\nFROM fact_farm_income_annual\nWHERE State = 'IA'\n  AND Year >= 2022\n  AND (\n    (VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income')\n    OR (VariableDescriptionPart1 = 'Interest expenses' AND VariableDescriptionPart2 = 'All' AND artificialKey LIKE '%EXP')\n    OR (VariableDescriptionPart1 = 'Capital consumption' AND VariableDescriptionPart2 = 'All' AND artificialKey LIKE '%EXP')\n  )",
+   "naive_reason": "The analyst knows the three components of EBITC (net farm income, interest expense, and ERS capital consumption) and sums them across all years >= 2022, but fails to enforce the completeness rule that EBITC is counted only for years where all three components are reported. Currently Iowa has all three components reported for every year present (2022–2024), so both queries return the same total.",
+   "naive_base": 44438581.0,
+   "heldout": {
+    "description": "Early 2025 state release loads Iowa net farm income and interest expenses before ERS capital consumption is reported for 2025.",
+    "sql": [
+     "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year, 12000000.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'IA' AND Year = 2024 AND artificialKey = 'FIAIANTFI--P' LIMIT 1",
+     "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year, 2100000.0 AS Amount) FROM fact_farm_income_annual WHERE State = 'IA' AND Year = 2024 AND artificialKey = 'EXAIAIN--EXP' LIMIT 1"
+    ]
+   },
+   "gold_held": 44438581.0,
+   "naive_held": 58538581.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the change in farm sector net cash income (in $1,000) in Iowa from 2022 to 2024 (i.e., 2024 minus 2022)?",
+   "gold": "SELECT\n    SUM(CASE WHEN Year = 2024 THEN Amount ELSE -Amount END) AS net_cash_income_change\nFROM fact_farm_income_annual\nWHERE State = 'IA'\n  AND Year IN (2022, 2024)\n  AND VariableDescriptionPart1 = 'Net income'\n  AND VariableDescriptionPart2 = 'Cash income'",
+   "gold_base": -8000819.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,370 @@
+{
+ "card_id": "us_respiratory_surveillance__ili_population_weighted",
+ "space": "us_respiratory_surveillance",
+ "key_cols": [
+  "mmwr_year",
+  "mmwr_week"
+ ],
+ "metric": {
+  "name": "National ILINet influenza-like illness percentage (population-weighted)",
+  "description": "For one MMWR week, the nationwide percentage of ILINet surveillance visits that meet the influenza-like illness definition. It is computed from state-level ILI percentages, each weighted by that state's total population from the ACS vintage that applies to the MMWR year, so larger states count more. The metric value is in the output column named value, one row per MMWR year and week.",
+  "unit": "percent (same scale as the source ili column; no scaling or rounding applied)",
+  "grain": [
+   {
+    "column": "mmwr_year",
+    "meaning": "MMWR year of the report week, copied unchanged from fact_ili_weekly.mmwr_year. Output has one row per (mmwr_year, mmwr_week) that has at least one qualifying state report."
+   },
+   {
+    "column": "mmwr_week",
+    "meaning": "MMWR week number within that year, copied unchanged from fact_ili_weekly.mmwr_week."
+   }
+  ],
+  "tables": [
+   "fact_ili_weekly",
+   "dim_acs_population_yearly"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only the all-ages total row is used. From fact_ili_weekly, keep only rows whose age_group_code is exactly the literal 'total'. Rows for individual age groups are ignored.",
+   "misreading": "Average or sum all age-group rows together, or take whichever age-group row comes first, which gives a rate that is not the all-ages ILI percentage.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Pre-aggregated rows are excluded so that no state is counted twice. Drop the row whose state_code is the literal 'US' (the national rollup, which is the output itself, not an input). Also drop any row whose state_code begins with the literal prefix 'HHS' (HHS regional aggregates; the match is case-sensitive). Only individual state codes remain.",
+   "misreading": "Keep the 'US' row or the HHS region rows as inputs, or average them with the states. This double counts states and makes the national value circular.",
+   "sites": [
+    "s5",
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Each state-week is counted once, using its latest report. ILI data is revised, so a state can have several rows for the same MMWR year and week. Group rows by state_code, mmwr_year and mmwr_week, and keep the row with the highest issue value (read as an integer). If issue ties, keep the row with the smallest lag value (read as an integer). The ili value is read as a number.",
+   "misreading": "Take the first row returned, the earliest issue, or the average of all revisions. Each of these uses stale or duplicated state data.",
+   "sites": [
+    "s7",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Population weights come from the most recent ACS vintage that is not later than the MMWR year. For each MMWR year present in the surviving ILI data, take the largest acs_year in dim_acs_population_yearly that is less than or equal to that year (both read as integers). That one vintage is used for every week of that MMWR year. If no vintage exists on or before a given year, that year drops out of the metric entirely, because the join is an inner join and nothing is filled in.",
+   "misreading": "Use the newest ACS year for every year, use the vintage with the same number as the MMWR year, or use the following year's vintage. Each assumes a vintage exists for every year, which changes the weights or silently removes the early years.",
+   "sites": [
+    "s8",
+    "s9",
+    "s13",
+    "s14"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "A state's weight is its total population in the chosen vintage. Match each state's state_code in the ILI data to the state_code in dim_acs_population_yearly, and match acs_year to the vintage chosen in r4. Population is total_population read as a number. A state with no population row for that vintage is dropped from that week's calculation, with no fallback value. The code does not remove duplicates, so it assumes exactly one population row per state_code and acs_year.",
+   "misreading": "Use the state's population from a different year, fill missing states with zero or an average, or keep states that have no population row. Each changes the weights or the set of states being averaged.",
+   "sites": [
+    "s10",
+    "s11",
+    "s12",
+    "s20",
+    "s21"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The national value for a week is the population-weighted average of state ILI percentages. Multiply each state's ili value by that state's population, add these products across the states in that week, and divide by the sum of those states' populations. Null handling: if a state's ili value is null, its product is ignored in the numerator, but its population is still included in the denominator. That state therefore pulls the national value down rather than being excluded. If every state's ili value is null for a week, the value is null. No rounding is applied.",
+   "misreading": "Take a simple unweighted mean of state percentages. Or use the weighted formula but exclude states with null ili from both sums, which gives a different result. Or round the value to a fixed number of decimals.",
+   "sites": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(ili_pct * population) / SUM(population)",
+   "ops": [
+    "ratio_of_sums_to_mean_ratio"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "SUM(ili_pct * population)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "SUM(population)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m05",
+    "m06",
+    "m07",
+    "m08"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "age_group_code = 'total'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m09",
+    "m22"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "state_code <> 'US' /* national rollup row is the output, not an input */",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m10"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "state_code NOT LIKE 'HHS%' /* HHS regions would double count states */",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m11"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "rn = 1",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m12",
+    "m18"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "JOIN (SELECT DISTINCT acs_year FROM pop_staged) AS p ON p.acs_year <= CAST(y.mmw",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m13"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "JOIN pop_vintage AS v ON v.mmwr_year = l.mmwr_year",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m14"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s10",
+   "fragment": "p.state_code = l.state_code",
+   "ops": [
+    "drop_join_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m15",
+    "m20"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "p.acs_year = v.acs_year",
+   "ops": [
+    "drop_join_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m16",
+    "m21"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "JOIN pop_staged AS p ON p.state_code = l.state_code AND p.acs_year = v.acs_year",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m17"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s13",
+   "fragment": "p.acs_year <= CAST(y.mmwr_year AS INT)",
+   "ops": [
+    "flip_bound"
+   ],
+   "mids": [
+    "m19"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s14",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m23",
+    "m24"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s15",
+   "fragment": "fact_ili_weekly.issue",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s16",
+   "fragment": "fact_ili_weekly.lag",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s17",
+   "fragment": "fact_ili_weekly.mmwr_week",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s18",
+   "fragment": "fact_ili_weekly.mmwr_year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s03"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s19",
+   "fragment": "fact_ili_weekly.state_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s20",
+   "fragment": "dim_acs_population_yearly.state_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s05"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s21",
+   "fragment": "dim_acs_population_yearly.total_population",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s06"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

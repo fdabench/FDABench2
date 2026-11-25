@@ -1,0 +1,77 @@
+{
+ "det": [
+  {
+   "field": "nonlatin_alias_rows",
+   "check": "field_equals",
+   "expected": 256,
+   "critical": false
+  },
+  {
+   "field": "nonlatin_entities",
+   "check": "field_equals",
+   "expected": 218,
+   "critical": true
+  },
+  {
+   "field": "nonlatin_script_count",
+   "check": "field_equals",
+   "expected": 1,
+   "critical": false
+  },
+  {
+   "field": "counting_rule",
+   "check": "field_equals",
+   "expected": "Party-level view",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11r_05.trap.nonlatin_population",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "nonlatin_entities",
+    "value": 256,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11r_05.trap.script_inventory",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "nonlatin_script_count",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "nonlatin_alias_rows": 256,
+   "nonlatin_entities": 218,
+   "nonlatin_script_count": 1,
+   "counting_rule": "Party-level view"
+  },
+  "fingerprints": {
+   "nonlatin_population": {
+    "correct": 218,
+    "naive": 256,
+    "tol": 0,
+    "context": "Arabic entities"
+   },
+   "script_inventory": {
+    "correct": 1,
+    "naive": 0,
+    "tol": 0,
+    "context": "Arabic script labels"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

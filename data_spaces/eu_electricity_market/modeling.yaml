@@ -1,0 +1,447 @@
+scenario_id: eu_electricity_market
+objective: >
+  Maintain a relation-friendly EU electricity-market data foundation. Hourly
+  load / generation / day-ahead price / cross-border flow form the four
+  primary fact tables, all keyed by ts_utc + (country | bidding_zone). Annual
+  installed-capacity and Eurostat energy-balance facts pair with the hourly
+  spine. Weather is a moderate-join contextual fact (one capital-city point
+  per country).
+
+time_scope:
+  start: "2023-04"
+  end: "2026-03"
+  last_extracted: null
+
+anchor_model:
+  primary_source: energycharts_load
+  primary_keys:
+    bidding_zone: bidding_zone_id   # business key from ENTSO-E EIC market codes (e.g. DE-LU)
+    country: country_iso2
+    production_type: production_type_code
+    interconnector: interconnector_id  # canonical: sorted(country_a, country_b)
+    weather_station: weather_station_id  # capital-city representative point
+    document: document_id
+    regulator: regulator_id
+    time_hour: ts_utc            # hourly UTC timestamp; conformed dim_time_hour
+  supporting_modules:
+    - market_load
+    - market_generation
+    - market_prices
+    - cross_border
+    - capacity_dimension
+    - weather_drivers
+    - regulation_documents
+
+core_entities:
+
+  - name: bidding_zone
+    natural_keys: [bidding_zone_id]
+    alternate_keys: [eic_zone_code]
+    surrogate_key: bidding_zone_pk
+    scd_type: snapshot
+    notes:
+      - >
+        EU bidding-zone boundaries change on long timescales (DE/AT split
+        Oct 2018, IT zone reconfig 2021). Within our 2023-04 → 2026-03
+        window the boundaries are stable, so a single snapshot dim is
+        fine. If the window is later extended back past 2018, re-evaluate
+        as SCD2 keyed by effective_date.
+      - >
+        bidding_zone_id is the human-readable code (DE-LU, FR, IT-NORD,
+        ...); eic_zone_code is the 16-character ENTSO-E EIC code preserved
+        for cross-source joining.
+
+  - name: country
+    natural_keys: [country_iso2]
+    alternate_keys: [country_iso3, country_name_en]
+    surrogate_key: country_pk
+    scd_type: static
+    notes:
+      - >
+        ISO 3166-1 alpha-2. UK = GB. Some bidding zones span multiple
+        countries (DE-LU → DE + LU); a country may host multiple zones
+        (IT → IT-NORD plus 6 others not in scope here). Bridge
+        bridge_zone_country handles the many-to-many.
+
+  - name: production_type
+    natural_keys: [production_type_code]
+    alternate_keys: [production_type_label_en]
+    surrogate_key: production_type_pk
+    scd_type: additive
+    notes:
+      - >
+        Energy-Charts production-type strings (e.g. "Fossil brown coal /
+        lignite", "Wind onshore", "Solar"). Bootstrap derives the union
+        across countries × cycles to populate dim_production_type. New
+        types occasionally added (e.g. battery storage discharge); track
+        first_seen_year per code.
+
+  - name: interconnector
+    natural_keys: [interconnector_id]
+    alternate_keys: [country_a_iso2, country_b_iso2]
+    surrogate_key: interconnector_pk
+    scd_type: snapshot
+    notes:
+      - >
+        Canonical id = "{country_a}-{country_b}" with lexicographic order
+        (e.g. "DE-FR", not "FR-DE"). Direction recorded in fact rows via
+        sign of net_flow_mw. Bootstrap derives dim_interconnector from
+        the union of country pairs observed in cbpf data.
+
+  - name: weather_station
+    natural_keys: [weather_station_id]
+    surrogate_key: weather_station_pk
+    scd_type: static
+    notes:
+      - >
+        One representative point per country (capital city). station_id
+        format: "{country_iso2}-CAP" (e.g. DE-CAP at 52.52, 13.41 for
+        Berlin). Latitude/longitude stored as columns; open-meteo may
+        snap to nearest grid point — preserve both requested and returned
+        coords.
+
+  - name: time_hour
+    natural_keys: [ts_utc]
+    surrogate_key: time_hour_pk
+    scd_type: static
+    notes:
+      - >
+        UTC hourly timestamps. Conformed dimension across load /
+        generation / prices / flows / weather. Includes derived columns
+        year, month, day, hour, dow, is_dst_local for typical analyses.
+        Generated as the dense hour-grid of [2023-04-01 00:00, 2026-04-01
+        00:00) UTC = 26,304 hours.
+
+  - name: regulator
+    natural_keys: [regulator_id]
+    surrogate_key: regulator_pk
+    scd_type: snapshot
+    notes:
+      - >
+        Set: {ENTSOE, ACER, EU_COMMISSION, CRE, BNETZA, OFGEM, CNMC}.
+
+  - name: document
+    natural_keys: [document_id]
+    surrogate_key: document_pk
+    scd_type: snapshot
+    notes:
+      - >
+        document_id = sha1(canonical_url)[:12]. Each retrieval is one
+        document row; supersession captured by amendment_chain (linking
+        to predecessor document_id).
+
+dimension_tables:
+
+  - name: dim_bidding_zone
+    pk: bidding_zone_id
+    columns: [bidding_zone_id, eic_zone_code, country_iso2_primary, zone_name_en, opened_date, closed_date]
+    notes:
+      - one row per bidding zone in scope (10 rows)
+
+  - name: dim_country
+    pk: country_iso2
+    columns: [country_iso2, country_iso3, country_name_en, eu_member, currency]
+    notes:
+      - one row per country in scope (10 rows)
+
+  - name: dim_production_type
+    pk: production_type_code
+    columns: [production_type_code, production_type_label_en, fuel_class, renewable_flag, first_seen_year]
+    notes:
+      - "fuel_class ∈ {fossil, nuclear, hydro, wind, solar, biomass, storage, trade, other}"
+
+  - name: dim_interconnector
+    pk: interconnector_id
+    columns: [interconnector_id, country_a_iso2, country_b_iso2, in_scope]
+
+  - name: dim_weather_station
+    pk: weather_station_id
+    columns: [weather_station_id, country_iso2, station_name, latitude_req, longitude_req, latitude_resp, longitude_resp, elevation_m]
+
+  - name: dim_time_hour
+    pk: ts_utc
+    columns: [ts_utc, year, quarter, month, day, hour_of_day, day_of_week, iso_week, is_weekend]
+    notes:
+      - dense hour-grid 2023-04-01T00 UTC through 2026-03-31T23 UTC inclusive (26,304 rows)
+
+  - name: dim_regulator
+    pk: regulator_id
+    columns: [regulator_id, regulator_name, country_iso2, scope]
+
+  - name: dim_document
+    pk: document_id
+    columns: [document_id, source_id, canonical_url, retrieved_at, sha256_16, mime_type, layer, regulator_id, effective_date, amendment_of_document_id]
+    fks:
+      - column: regulator_id
+        references: dim_regulator.regulator_id
+        discovered: true
+        strength: soft
+        optional: true
+        evidence: "Stage-1 final SQL recheck: parent dim_regulator.regulator_id is unique (7/7 distinct); valid dim_document.regulator_id values have row/key inclusion=1.0 and zero valid orphans, but only 8/75 dim_document rows are non-null (10.7% coverage), so this is a partial optional FK, not a hard coverage claim."
+    notes:
+      - amendment_of_document_id is a self-FK forming amendment_chain
+
+bridge_tables:
+
+  - name: bridge_zone_country
+    columns: [bidding_zone_id, country_iso2, share_pct]
+    fks:
+      - bidding_zone_id → dim_bidding_zone.bidding_zone_id
+      - country_iso2   → dim_country.country_iso2
+    notes:
+      - many-to-many; e.g. DE-LU → (DE, 0.97) + (LU, 0.03) by approx load share
+      - share_pct is informational; for our 10-zone scope only DE-LU is multi-country
+
+  - name: xw_bidding_zone_country
+    columns: [bidding_zone_id, country_iso2, country_iso3, country_name_en, country_iso2_primary, eic_zone_code, zone_name_en, share_pct, bidding_zone_to_country_cardinality, source_note]
+    physical_tables:
+      duckdb: output/duckdb/eu_electricity_market.duckdb::xw_bidding_zone_country
+      csv: output/datasets/_reference/xw_bidding_zone_country.csv
+    source: derived_from_existing_dimensions
+    derived_from: [bridge_zone_country, dim_bidding_zone, dim_country]
+    cardinality: M:N bridge; most bidding zones map 1:1 to country, DE-LU maps to DE and LU
+    coverage_gate:
+      metric: child non-null rows whose bidding_zone_id maps through xw_bidding_zone_country to a non-null target-domain value
+      keep_threshold: 0.9
+      decision_detail: output/audit/stage1_crosswalk_decisions_eu_electricity_market.jsonl
+      kept_edges: 192
+      dropped_partial_edges: 228
+      kept_coverage: "all kept CROSSWALK_JOIN edges measured at coverage=1.0"
+    notes:
+      - >
+        Stage-1 landed bidding-zone to country-code/name crosswalk candidates
+        only when coverage >= 0.9. Partial neighbour-domain candidates such
+        as bidding_zone_id → country_to_iso2 on country-specific flow tables
+        were marked DROPPED_PARTIAL and are not counted as dependencies.
+
+facts:
+
+  - name: fact_load_hourly
+    grain: (country_iso2, ts_utc)
+    pk: [country_iso2, ts_utc]
+    time_key: ts_utc
+    measures: [load_mw]
+    fks:
+      - country_iso2 → dim_country.country_iso2
+      - ts_utc       → dim_time_hour.ts_utc
+    source: energycharts_load
+    notes:
+      - Aggregated to hourly from native 15-min where applicable (DE-LU); raw 15-min preserved.
+
+  - name: fact_generation_hourly
+    grain: (country_iso2, production_type_code, ts_utc)
+    pk: [country_iso2, production_type_code, ts_utc]
+    time_key: ts_utc
+    measures: [generation_mw]
+    fks:
+      - country_iso2          → dim_country.country_iso2
+      - production_type_code  → dim_production_type.production_type_code
+      - ts_utc                → dim_time_hour.ts_utc
+    source: energycharts_generation
+    notes:
+      - >
+        Production types vary by country — the same (country, ts_utc) row set
+        will have a different number of production_type rows depending on
+        national fuel mix. Preserved deliberately; hook documented in
+        notes/task_design_hooks.md.
+
+  - name: fact_price_hourly
+    grain: (bidding_zone_id, ts_utc)
+    pk: [bidding_zone_id, ts_utc]
+    time_key: ts_utc
+    measures: [day_ahead_price_eur_mwh]
+    fks:
+      - bidding_zone_id → dim_bidding_zone.bidding_zone_id
+      - ts_utc          → dim_time_hour.ts_utc
+    source: energycharts_prices
+    notes:
+      - Negative prices preserved; no clipping. Currency: EUR/MWh always.
+
+  - name: fact_cross_border_flow_hourly
+    grain: (interconnector_id, country_from_iso2, country_to_iso2, ts_utc)
+    pk: [country_from_iso2, country_to_iso2, ts_utc]
+    time_key: ts_utc
+    measures: [net_flow_mw]
+    fks:
+      - interconnector_id     → dim_interconnector.interconnector_id
+      - country_from_iso2     → dim_country.country_iso2
+      - country_to_iso2       → dim_country.country_iso2
+      - ts_utc                → dim_time_hour.ts_utc
+    source: energycharts_cbpf
+    notes:
+      - >
+        Both directions of each interconnector are stored as separate rows;
+        net_flow_mw on (A→B) row is the negative of the (B→A) row. This
+        preserves the per-country provenance but produces 2x rows; bridge
+        in modeling.yaml documents the canonicalization rule.
+
+  - name: fact_installed_capacity_yearly
+    grain: (country_iso2, production_type_code, year)
+    pk: [country_iso2, production_type_code, year]
+    time_key: year
+    measures: [installed_capacity_gw]
+    fks:
+      - country_iso2          → dim_country.country_iso2
+      - production_type_code  → dim_production_type.production_type_code
+    source: energycharts_installed_power
+    notes:
+      - 4 yearly cycles in scope (2023, 2024, 2025, 2026 — 2026 may be partial during bootstrap).
+      - >
+        Energy-Charts publishes installed_power values in GW (verified 2026-04-29
+        against DE nuclear 23.6 in 2002, FR nuclear 63.13 in 2014). Column name
+        is `installed_capacity_gw` to preserve the source unit. Convert to MW
+        downstream as `value * 1000`.
+      - >
+        Raw payload also returns historical years prior to 2023 and planned
+        future years out to 2030 — preserved as-is in raw/ + tables/. Filter
+        by year ∈ {2023, 2024, 2025, 2026} for the in-scope facts.
+
+  - name: fact_weather_hourly
+    grain: (weather_station_id, ts_utc)
+    pk: [weather_station_id, ts_utc]
+    time_key: ts_utc
+    measures: [temperature_2m_c, wind_speed_10m_ms, wind_speed_100m_ms, surface_solar_radiation_wm2, precipitation_mm]
+    fks:
+      - weather_station_id  → dim_weather_station.weather_station_id
+      - ts_utc              → dim_time_hour.ts_utc
+    source: openmeteo_era5
+    notes:
+      - One station per country = 10 stations. Coarse spatial resolution; flagged join_strength=moderate.
+
+  - name: fact_energy_balance_yearly
+    grain: (country_iso2, balance_indicator_code, energy_product_code, year)
+    pk: [country_iso2, balance_indicator_code, energy_product_code, year]
+    time_key: year
+    measures: [value_terajoule]
+    fks:
+      - country_iso2 → dim_country.country_iso2
+    source: eurostat_energy_balances
+    notes:
+      - 3 yearly cycles 2023-2025; 2025 may be partial.
+
+join_map:
+
+  - description: hourly load to weather (country level)
+    join: fact_load_hourly.country_iso2 = fact_weather_hourly.weather_station.country_iso2 AND ts_utc = ts_utc
+    strength: moderate
+    note: weather is one-point-per-country; not site-level
+
+  - description: hourly generation to installed capacity
+    join: (country_iso2, production_type_code) on fact_generation_hourly to fact_installed_capacity_yearly + year(ts_utc)
+    strength: strong
+    note: capacity factor = generation_mw / installed_capacity_mw
+
+  - description: zone price to country load
+    join: fact_price_hourly.bidding_zone → bridge_zone_country → fact_load_hourly.country_iso2
+    strength: moderate
+    note: many zones map 1:1 to country; DE-LU is the multi-country case
+
+  - description: cross-border flow to neighbour load/generation
+    join: fact_cross_border_flow_hourly.country_from + .country_to → fact_load_hourly / fact_generation_hourly via country_iso2
+    strength: strong
+
+  - description: cross-border flow to interconnector dimension
+    left: fact_cross_border_flow_hourly
+    right: dim_interconnector
+    "on": [["interconnector_id", "interconnector_id"]]
+    strength: strong
+    note: >
+      interconnector_id is the materialized canonical sorted country pair;
+      country_from_iso2/country_to_iso2 preserve reported direction and are
+      not the dimensional join key.
+
+  - description: Stage-1 landed bidding-zone to country crosswalk
+    join: "<child>.bidding_zone_id → xw_bidding_zone_country.bidding_zone_id → target country_iso2/country_iso3/country_name_en/country_iso2_primary"
+    strength: conditional
+    cardinality: M:N via xw_bidding_zone_country; DE-LU is the only multi-country bidding zone in scope
+    coverage: "KEEP only for measured coverage >= 0.9; 192 kept / 228 DROPPED_PARTIAL"
+    audit: output/audit/stage1_land_eu_electricity_market.json
+    note: >
+      Use this crosswalk for retained Stage-1 CROSSWALK_JOIN edges. Do not
+      infer dependencies from partial neighbour subsets or target domains that
+      cover only a minority of the bidding-zone population.
+
+er_sketch: |
+  erDiagram
+    DIM_COUNTRY            ||--o{ FACT_LOAD_HOURLY            : "country_iso2"
+    DIM_COUNTRY            ||--o{ FACT_GENERATION_HOURLY      : "country_iso2"
+    DIM_COUNTRY            ||--o{ FACT_INSTALLED_CAPACITY_YEARLY : "country_iso2"
+    DIM_COUNTRY            ||--o{ FACT_ENERGY_BALANCE_YEARLY  : "country_iso2"
+    DIM_BIDDING_ZONE       ||--o{ FACT_PRICE_HOURLY           : "bidding_zone_id"
+    DIM_BIDDING_ZONE       ||--o{ BRIDGE_ZONE_COUNTRY         : "bidding_zone_id"
+    DIM_COUNTRY            ||--o{ BRIDGE_ZONE_COUNTRY         : "country_iso2"
+    DIM_PRODUCTION_TYPE    ||--o{ FACT_GENERATION_HOURLY      : "production_type_code"
+    DIM_PRODUCTION_TYPE    ||--o{ FACT_INSTALLED_CAPACITY_YEARLY : "production_type_code"
+    DIM_INTERCONNECTOR     ||--o{ FACT_CROSS_BORDER_FLOW_HOURLY : "interconnector_id"
+    DIM_WEATHER_STATION    ||--o{ FACT_WEATHER_HOURLY          : "weather_station_id"
+    DIM_TIME_HOUR          ||--o{ FACT_LOAD_HOURLY            : "ts_utc"
+    DIM_TIME_HOUR          ||--o{ FACT_GENERATION_HOURLY      : "ts_utc"
+    DIM_TIME_HOUR          ||--o{ FACT_PRICE_HOURLY           : "ts_utc"
+    DIM_TIME_HOUR          ||--o{ FACT_CROSS_BORDER_FLOW_HOURLY : "ts_utc"
+    DIM_TIME_HOUR          ||--o{ FACT_WEATHER_HOURLY          : "ts_utc"
+    DIM_REGULATOR          ||--o{ DIM_DOCUMENT                 : "regulator_id"
+
+integrity_checks:
+
+  - check: no orphan country_iso2 in any hourly fact
+    sql: |
+      SELECT COUNT(*) FROM fact_load_hourly f
+      LEFT JOIN dim_country c ON f.country_iso2 = c.country_iso2
+      WHERE c.country_iso2 IS NULL
+
+  - check: no duplicate (country_iso2, ts_utc) in fact_load_hourly
+    sql: |
+      SELECT country_iso2, ts_utc, COUNT(*) FROM fact_load_hourly
+      GROUP BY 1, 2 HAVING COUNT(*) > 1 LIMIT 1
+
+  - check: ts_utc coverage matches dim_time_hour
+    sql: |
+      SELECT COUNT(*) FROM dim_time_hour t
+      LEFT JOIN fact_load_hourly f ON t.ts_utc = f.ts_utc AND f.country_iso2 = 'DE'
+      WHERE f.ts_utc IS NULL
+      -- expected: tolerance ≤ 0.5% (sub-hourly outages or publication holes)
+
+  - check: cross_border_flow consistency (sum across (from_country, *) ≈ −sum across (*, from_country))
+    sql: |
+      SELECT
+        country_from_iso2,
+        ts_utc,
+        SUM(CASE WHEN country_from_iso2 < country_to_iso2 THEN net_flow_mw ELSE -net_flow_mw END) AS sym_check
+      FROM fact_cross_border_flow_hourly
+      GROUP BY 1,2
+      HAVING ABS(sym_check) > 1.0
+      LIMIT 5
+      -- expected: zero rows; if non-zero, indicates per-country reporting drift
+
+  - check: null rate of core FK columns < 5%
+    description: country_iso2 / bidding_zone_id / ts_utc null rate per fact table
+
+# ---------------------------------------------------------------------------
+# Round-3 patch-fetch additions (2026-05-08)
+# ---------------------------------------------------------------------------
+
+round3_additions:
+  facts:
+    - name: fact_ttf_daily
+      grain: one row per (date, symbol) — Dutch TTF natural gas front-month daily
+      primary_key: [date, symbol]
+      source: ttf_natural_gas_yahoo
+      physical_table: output/datasets/prices/tables/fact_ttf_daily/part-0.parquet
+      schema_sidecar: output/datasets/prices/tables/fact_ttf_daily/_schema.json
+      pairs_with: [fact_price_hourly, fact_generation_hourly]
+      notes:
+        - "Critical for fuel-switch / gas-marginal pricing analyses on EU electricity day-ahead. price_event family (4 fronts) and fleet_availability (2) gain gas-pass-through evidence."
+
+    - name: fact_eua_proxy_daily
+      grain: one row per (date, symbol) — EUA carbon allowance daily proxies (ETF/ETN)
+      primary_key: [date, symbol]
+      source: eua_carbon_proxy_yahoo
+      physical_table: output/datasets/prices/tables/fact_eua_proxy_daily/part-0.parquet
+      schema_sidecar: output/datasets/prices/tables/fact_eua_proxy_daily/_schema.json
+      pairs_with: [fact_price_hourly, fact_generation_hourly]
+      proxy_kind: ETF/ETN substitute (not direct EUA Dec future settlement)
+      symbols:
+        - KRBN: KraneShares Global Carbon ETF — broad basket EUA + RGGI + others
+        - GRN: iPath Series B Carbon ETN — closer EUA proxy, tracks EUA Dec future
+      notes:
+        - "Direct EUA settlement deferred (paid feed required). For carbon pass-through analyses GRN is the narrower proxy."

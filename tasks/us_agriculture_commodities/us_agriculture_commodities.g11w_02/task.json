@@ -1,0 +1,34 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_02",
+ "title": "Soybeans annual production snapshots",
+ "type": "query",
+ "persona_context": "You are an agricultural market analyst preparing a production benchmark for the commodities desk.",
+ "question": "Repeat the annual production analysis for soybeans for the February 2024 market update. Return the completed national production result and context for comparing reporting snapshots.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "commodity": {
+     "type": "string",
+     "desc": "Commodity covered by the production report."
+    },
+    "report_year": {
+     "type": "integer",
+     "desc": "Calendar year represented by the report."
+    },
+    "completed_production_bushels": {
+     "type": "number",
+     "desc": "Completed national production in bushels."
+    },
+    "snapshot_count": {
+     "type": "integer",
+     "desc": "Number of reporting snapshots available."
+    }
+   }
+  }
+ }
+}

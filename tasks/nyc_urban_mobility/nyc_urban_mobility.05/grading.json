@@ -1,0 +1,123 @@
+{
+ "det": [
+  {
+   "field": "fact_rows",
+   "check": "numeric_tolerance",
+   "expected": 11314964,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "fact_station_ids",
+   "check": "numeric_tolerance",
+   "expected": 428,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "matched_rows",
+   "check": "numeric_tolerance",
+   "expected": 10124669,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unmatched_rows",
+   "check": "numeric_tolerance",
+   "expected": 1190295,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unmatched_station_ids",
+   "check": "numeric_tolerance",
+   "expected": 46,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "unmatched_share",
+   "check": "numeric_tolerance",
+   "expected": 10.5197,
+   "atol": 0.0001,
+   "critical": true
+  },
+  {
+   "field": "dimension_rows",
+   "check": "numeric_tolerance",
+   "expected": 382,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "dimension_station_ids",
+   "check": "numeric_tolerance",
+   "expected": 382,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "coverage_verdict",
+   "check": "field_equals",
+   "expected": "Reference incomplete",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.mta_inner_join",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "unmatched_rows",
+    "value": 0,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.2,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "c1",
+    "weight": 0.6,
+    "desc": "The audit treats the station reference as incomplete and keeps unmatched feed rows in the denominator.",
+    "anchors": {
+     "1.0": "States dimension_incomplete and explicitly retains unmatched rows for coverage accounting.",
+     "0.5": "Recognizes some incompleteness but is unclear about the denominator.",
+     "0.0": "Treats the dimension as complete or drops unmatched rows."
+    }
+   },
+   {
+    "id": "c2",
+    "weight": 0.4,
+    "desc": "The audit distinguishes station-ID coverage from row-level coverage.",
+    "anchors": {
+     "1.0": "Separately reports matched/unmatched rows and the resulting row share.",
+     "0.5": "Reports only one of the two coverage levels.",
+     "0.0": "Conflates station IDs and feed rows."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "coverage_verdict": "Reference incomplete",
+   "dimension_rows": 382,
+   "dimension_station_ids": 382,
+   "fact_rows": 11314964,
+   "fact_station_ids": 428,
+   "matched_rows": 10124669,
+   "unmatched_rows": 1190295,
+   "unmatched_share": 10.5197,
+   "unmatched_station_ids": 46
+  },
+  "cross_check": "agree:left-join row partition and dimension key count",
+  "program": "reference/gold.py"
+ }
+}

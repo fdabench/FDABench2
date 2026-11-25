@@ -1,0 +1,118 @@
+{
+ "det": [
+  {
+   "id": "coverage_rate_pct",
+   "field": "coverage_rate_pct",
+   "check": "numeric_tolerance",
+   "expected": 82.609,
+   "atol": 0.0005,
+   "critical": true
+  },
+  {
+   "id": "matched_applications",
+   "field": "matched_applications",
+   "check": "numeric_tolerance",
+   "expected": 596645,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "matched_rows",
+   "field": "matched_rows",
+   "check": "numeric_tolerance",
+   "expected": 596645,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "unmatched_applications",
+   "field": "unmatched_applications",
+   "check": "numeric_tolerance",
+   "expected": 125610,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "coverage_rate_pct": 82.609,
+   "matched_applications": 596645,
+   "matched_rows": 596645,
+   "unmatched_applications": 125610
+  },
+  "fingerprints": {
+   "base_application_rows": {
+    "context": "application rows",
+    "correct": 722255,
+    "naive": 2166765,
+    "tol": 0
+   },
+   "community_distinct_tracts": {
+    "context": "community tracts",
+    "correct": 5396,
+    "naive": 6593,
+    "tol": 0
+   },
+   "community_duplicate_rows": {
+    "context": "duplicate community rows",
+    "correct": 1197,
+    "naive": 0,
+    "tol": 0
+   },
+   "community_profile_rows": {
+    "context": "community profile rows",
+    "correct": 6593,
+    "naive": null,
+    "tol": 0
+   },
+   "coverage_conservation_rows": {
+    "context": "coverage rows",
+    "correct": 722255,
+    "naive": null,
+    "tol": 0
+   },
+   "coverage_rate_pct": {
+    "context": "coverage percent",
+    "correct": 82.609,
+    "naive": null,
+    "tol": 0
+   },
+   "matched_application_entities": {
+    "context": "matched applications",
+    "correct": 596645,
+    "naive": null,
+    "tol": 0
+   },
+   "matched_rows_after_dedup": {
+    "context": "matched association rows",
+    "correct": 596645,
+    "naive": 649505,
+    "tol": 0
+   },
+   "prefixed_key_matched_rows": {
+    "context": "tract-key matched rows",
+    "correct": 596645,
+    "naive": 0,
+    "tol": 0
+   },
+   "triple_union_matched_rows": {
+    "context": "matched application rows",
+    "correct": 596645,
+    "naive": 1789935,
+    "tol": 0
+   },
+   "unmatched_application_entities": {
+    "context": "unmatched applications",
+    "correct": 125610,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

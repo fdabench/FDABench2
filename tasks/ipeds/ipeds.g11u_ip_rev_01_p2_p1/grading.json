@@ -1,0 +1,81 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "r1_institutions",
+   "expected": 40,
+   "critical": true,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "r2_institutions",
+   "expected": 33,
+   "critical": true,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "public_r1",
+   "expected": 17,
+   "critical": false,
+   "atol": 0.1,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "private_nonprofit_r1",
+   "expected": 23,
+   "critical": false,
+   "atol": 0.1,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "r1_institutions": 40,
+   "r2_institutions": 33,
+   "public_r1": 17,
+   "private_nonprofit_r1": 23
+  },
+  "fingerprints": {
+   "r1_institutions": {
+    "field": "r1_institutions",
+    "correct": 40,
+    "naive": 51,
+    "tol": 0.1,
+    "context": "Research-peer census under the classification used for the December 2024 planning request"
+   },
+   "r2_institutions": {
+    "field": "r2_institutions",
+    "correct": 33,
+    "naive": 35,
+    "tol": 0.1,
+    "context": "Research-peer census under the classification used for the December 2024 planning request"
+   },
+   "public_r1": {
+    "field": "public_r1",
+    "correct": 17,
+    "naive": 22,
+    "tol": 0.1,
+    "context": "Research-peer census under the classification used for the December 2024 planning request"
+   },
+   "private_nonprofit_r1": {
+    "field": "private_nonprofit_r1",
+    "correct": 23,
+    "naive": 29,
+    "tol": 0.1,
+    "context": "Research-peer census under the classification used for the December 2024 planning request"
+   }
+  },
+  "cross_check": "The gold code derives classification labels, region codes, and both classification baselines from the directory dictionary and counts the requested roster at runtime.",
+  "program": "reference/gold.py"
+ }
+}

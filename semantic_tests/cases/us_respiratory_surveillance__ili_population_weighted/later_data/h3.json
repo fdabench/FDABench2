@@ -1,0 +1,7 @@
+{
+ "description": "Backfills missing older issue 202540 (lag 40) for Texas 2024 week 52 total-age, and Texas's 0-4 age-group row in issue 202615, both with extreme ILI. Neither is the latest total-age report, so q1 must not change.",
+ "sql": [
+  "INSERT INTO fact_ili_weekly SELECT * REPLACE ('202540' AS issue, '40' AS lag, '9.9653' AS ili, '9.9653' AS wili) FROM fact_ili_weekly WHERE state_code = '48' AND mmwr_year = '2024' AND mmwr_week = '52' AND age_group_code = 'total' AND issue = '202538' LIMIT 1",
+  "INSERT INTO fact_ili_weekly SELECT * REPLACE (CAST(CAST(lag AS INTEGER) - 1 AS VARCHAR) AS lag, '0.0' AS ili, '0.0' AS wili) FROM fact_ili_weekly WHERE state_code = '48' AND mmwr_year = '2024' AND mmwr_week = '52' AND age_group_code = '0-4' AND issue = '202615' LIMIT 1"
+ ]
+}

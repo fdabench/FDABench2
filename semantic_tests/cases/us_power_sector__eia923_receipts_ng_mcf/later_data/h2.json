@@ -1,0 +1,6 @@
+{
+ "description": "Additional 2024 Texas coal (BIT) receipts reported in tons: 15 cloned BIT rows; should not affect natural-gas receipt totals.",
+ "sql": [
+  "INSERT INTO fact_eia923_fuel_receipts SELECT * REPLACE ('TX' AS \"Plant State\") FROM fact_eia923_fuel_receipts WHERE energy_source_code = 'BIT' AND report_year = 2024 LIMIT 15"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "description": "Mixed release: 3 new Sectoral Sanctions Identifications entities and 3 new CMIC entities on the non-SDN consolidated list, plus 2 new SDN vessels (new UIDs). Only the SDN vessels enter the blocking population.",
+ "sql": [
+  "INSERT INTO fact_consolidated_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 91000 AS VARCHAR) AS entity_uid, primary_name || ' (NEW LISTING)' AS primary_name) FROM fact_consolidated_entity WHERE list_code IN ('SECTORAL_SANCTIONS_IDENTIFICATIONS') ORDER BY entity_uid LIMIT 3",
+  "INSERT INTO fact_consolidated_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 92000 AS VARCHAR) AS entity_uid, primary_name || ' (NEW LISTING)' AS primary_name) FROM fact_consolidated_entity WHERE list_code IN ('NON-SDN_CMIC') ORDER BY entity_uid LIMIT 3",
+  "INSERT INTO fact_sdn_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 81000 AS VARCHAR) AS entity_uid) FROM fact_sdn_entity WHERE entity_type = 'vessel' ORDER BY entity_uid LIMIT 2"
+ ]
+}

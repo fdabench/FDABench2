@@ -1,0 +1,78 @@
+{
+ "det": [
+  {
+   "field": "metadata_rows",
+   "check": "numeric_tolerance",
+   "expected": 714,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "link_rows",
+   "check": "numeric_tolerance",
+   "expected": 714,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "rating_rows",
+   "check": "numeric_tolerance",
+   "expected": 16088,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "tag_rows",
+   "check": "numeric_tolerance",
+   "expected": 458,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 17974,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.all_rows_as_ratings",
+   "ku_id": "terminal_search_ad_recommendation.movielens_row_types",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "rating_rows",
+    "value": 124003,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "terminal_search_ad_recommendation.trap.distinct_movies_as_records",
+   "ku_id": "terminal_search_ad_recommendation.movielens_row_types",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "total_rows",
+    "value": 9742,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "metadata_rows": 714,
+   "link_rows": 714,
+   "rating_rows": 16088,
+   "tag_rows": 458,
+   "total_rows": 17974
+  },
+  "cross_check": "agree:union relation and four raw MovieLens CSV files",
+  "program": "reference/gold.py"
+ }
+}

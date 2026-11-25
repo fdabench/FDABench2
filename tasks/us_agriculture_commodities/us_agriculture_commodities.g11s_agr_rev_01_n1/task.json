@@ -1,0 +1,46 @@
+{
+ "task_id": "us_agriculture_commodities.g11s_agr_rev_01_n1",
+ "title": "Corn purchase scale for the procurement desk",
+ "type": "analyze",
+ "persona_context": "U.S. agriculture commodities analyst supporting the grain planning team.",
+ "question": "Our procurement desk is considering a 100-million-bushel U.S. corn purchase for its January 20, 2026 planning call. For 2025/26, how large would that purchase be relative to the crop and to projected exports under the outlook now in effect? Put exports in perspective against the crop too, and tell the buyers how much crop remains after exports. Include a short calculation note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "report": "submission/report.md"
+  },
+  "answer_spec": {
+   "fields": {
+    "purchase_share_of_crop_pct": {
+     "type": "number",
+     "desc": "The proposed purchase as a percentage of expected corn production.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": true
+    },
+    "purchase_share_of_exports_pct": {
+     "type": "number",
+     "desc": "The proposed purchase as a percentage of projected corn exports.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "exports_share_of_crop_pct": {
+     "type": "number",
+     "desc": "Projected corn exports as a percentage of expected production.",
+     "unit": "percent",
+     "rounding": "6 decimal places",
+     "critical": false
+    },
+    "crop_after_exports_mbu": {
+     "type": "number",
+     "desc": "Expected crop remaining after projected exports.",
+     "unit": "million bushels",
+     "rounding": "Source precision",
+     "critical": false
+    }
+   }
+  }
+ }
+}

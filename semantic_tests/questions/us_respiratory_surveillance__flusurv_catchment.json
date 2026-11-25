@@ -1,0 +1,36 @@
+{
+ "case": "us_respiratory_surveillance__flusurv_catchment",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the South Atlantic and East North Central census divisions combined, what proportion (as a decimal between 0 and 1) of the total 2024 ACS state population resides in states within the FluSurv-NET coverage catchment during the 2024-25 flu season?",
+   "gold": "SELECT\n    SUM(CAST(p.total_population AS DOUBLE)) FILTER (\n        WHERE s.state_code IN (\n            SELECT DISTINCT state_code\n            FROM fact_hospitalization_weekly\n            WHERE surveillance_network = 'FluSurv-NET'\n              AND season = '2425'\n        )\n    ) / SUM(CAST(p.total_population AS DOUBLE)) AS flusurv_net_population_share\nFROM dim_acs_population_yearly p\nJOIN dim_state s ON p.state_code = s.state_code\nWHERE p.acs_year = '2024'\n  AND s.census_division IN ('South Atlantic', 'East North Central')",
+   "gold_base": 0.43227214174176737,
+   "naive": "SELECT\n    SUM(CAST(p.total_population AS DOUBLE)) FILTER (\n        WHERE s.in_flusurv_net = '1'\n    ) / SUM(CAST(p.total_population AS DOUBLE)) AS flusurv_net_population_share\nFROM dim_acs_population_yearly p\nJOIN dim_state s ON p.state_code = s.state_code\nWHERE p.acs_year = '2024'\n  AND s.census_division IN ('South Atlantic', 'East North Central')",
+   "naive_reason": "The analyst relies solely on the static `in_flusurv_net = '1'` flag in `dim_state` rather than determining the FluSurv-NET catchment from the states that actually report FluSurv-NET hospitalization data in `fact_hospitalization_weekly` (which additionally includes North Carolina and Ohio in the 2024-25 season).",
+   "naive_base": 0.2364771121602161,
+   "heldout": {
+    "description": "Late FluSurv-NET hospitalization filings arrive for Virginia (state_code '51', South Atlantic) for the 2024-25 season.",
+    "sql": [
+     "INSERT INTO fact_hospitalization_weekly SELECT * REPLACE ('51' AS state_code) FROM fact_hospitalization_weekly WHERE surveillance_network = 'FluSurv-NET' AND season = '2425' AND state_code = '24' LIMIT 5"
+    ]
+   },
+   "gold_held": 0.5078877723348424,
+   "naive_held": 0.2364771121602161
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the South Atlantic and East North Central census divisions combined, what is the total 2024 ACS population across all states in the state dimension that participate in ILINet?",
+   "gold": "SELECT\n    SUM(CAST(p.total_population AS BIGINT)) AS total_ilinet_population\nFROM dim_acs_population_yearly p\nJOIN dim_state s ON p.state_code = s.state_code\nWHERE p.acs_year = '2024'\n  AND s.census_division IN ('South Atlantic', 'East North Central')\n  AND s.in_ilinet = '1'\n  AND s.state_postal IS NOT NULL",
+   "gold_base": 115123949.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

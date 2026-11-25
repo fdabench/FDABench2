@@ -1,0 +1,219 @@
+{
+ "card_id": "us_automotive_quality_supply_chain__fuel_ghg_missing",
+ "space": "us_automotive_quality_supply_chain",
+ "key_cols": [
+  "make"
+ ],
+ "metric": {
+  "name": "Average EPA greenhouse-gas score by make",
+  "description": "One row's value (output column `value`) is the arithmetic mean of the EPA greenhouse-gas score over the vehicle records of that make in the single table fact_fuel_economy_vehicle (no joins, and no other filters such as model year or fuel type). Each table row counts once - there is no deduplication on fuel_vehicle_id - and only records with a valid numeric score contribute to the mean; the result is returned unrounded at full numeric precision. The row with make = 'ALL' is the same mean taken over all valid records regardless of make.",
+  "unit": "EPA greenhouse-gas score points (unitless index; valid scores are non-negative, typically on a 0-10 scale)",
+  "grain": [
+   {
+    "column": "make",
+    "meaning": "Grouping key taken from fact_fuel_economy_vehicle.make with leading/trailing spaces trimmed. One output row per distinct trimmed make value among records that have a valid score (records with a NULL make form their own group keyed by NULL), plus one extra row whose make is the literal string 'ALL' holding the fleet-wide average over all makes."
+   }
+  ],
+  "tables": [
+   "fact_fuel_economy_vehicle"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The score is read from fact_fuel_economy_vehicle.greenhouse_gas_score, where -1 is the documented sentinel meaning 'Not available' - it is a flag, not a score. After parsing, any negative value (not only exactly -1) is rewritten to NULL and thereby excluded from the metric.",
+   "misreading": "An analyst unaware of the sentinel might average the -1s in, dragging make averages toward zero, or special-case only the exact value -1 while leaving other negatives (e.g. -2) in the data.",
+   "sites": [
+    "s3",
+    "s5",
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "greenhouse_gas_score arrives as text and is parsed leniently: leading and trailing spaces are trimmed, then the remainder is converted to a number (double). Text that cannot be converted - empty strings, 'N/A', letters - silently becomes NULL instead of raising an error; numeric text such as '6' or '6.5' converts to that number.",
+   "misreading": "An analyst might convert strictly and let one dirty value fail the whole query, treat unparseable text as 0, or skip the trim so a value like ' 6 ' fails to convert and is silently lost.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only records whose score is a non-NULL number enter the calculation: the 'score is not NULL' filter runs before grouping, so missing or not-available scores are excluded from both the numerator (sum of scores) and the denominator (record count). A make with no valid-score record at all produces no output row - not a row with 0 or NULL.",
+   "misreading": "An analyst might treat missing scores as 0 in the average (deflating makes with many not-available records), keep missing records in the denominator, or emit 0/NULL rows for makes that have no valid scores.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The value is the simple arithmetic mean of the per-record scores: sum of ghg_score divided by the number of contributing records, computed within each make group and, for the 'ALL' row, over all contributing records at once. Every record weighs equally (no weighting and no dedup on fuel_vehicle_id), and the result is returned at full double precision with no rounding.",
+   "misreading": "An analyst might compute a median, round the average, weight records (e.g. by sales volume or model year), or deduplicate on fuel_vehicle_id before averaging.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Records are grouped by make after trimming leading/trailing spaces from fact_fuel_economy_vehicle.make, so 'Ford ' and 'Ford' are the same make. Grouping is otherwise case-sensitive - 'TOYOTA' and 'Toyota' remain separate rows - and records with a NULL make form their own group keyed by NULL.",
+   "misreading": "An analyst might skip the trim and split one make into several rows, or over-normalize by upper-casing makes and thereby merge groups the certified metric keeps apart.",
+   "sites": [
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Besides the per-make rows, one extra row with make set to the literal string 'ALL' is appended to the output (added alongside the make rows, not merged with them). Its value is the average over all records with a valid score across every make - i.e. weighted by record count - not the unweighted mean of the per-make averages. If a real make's trimmed name is itself 'ALL', the output simply contains two 'ALL' rows.",
+   "misreading": "An analyst might omit the fleet row entirely, compute it as the average of the make-level averages, or mistake the 'ALL' row for a sentinel or data artifact and filter it out.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT ghg_score IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "TRY_CAST(TRIM(greenhouse_gas_score) AS DOUBLE)",
+   "ops": [
+    "cast_null_to_zero"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "CASE WHEN ghg_raw >= 0 THEN ghg_raw END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "AVG(ghg_score)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "ghg_raw >= 0",
+   "ops": [
+    "flip_bound"
+   ],
+   "mids": [
+    "m14"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "fact_fuel_economy_vehicle.greenhouse_gas_score",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "fact_fuel_economy_vehicle.make",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

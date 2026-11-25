@@ -1,0 +1,75 @@
+{
+ "task_id": "us_mortgage.g11f_mtg_r2s_03_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Reports the lender identifiers requiring reconciliation.",
+   "fails_when": "The required lender identifiers or supporting evidence are missing or incorrect."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Originations requiring lender-record reconciliation agrees with the runtime reference.",
+   "fails_when": "The submitted measure is absent or differs from the reference beyond its grading tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Principal associated with the reconciliation workload agrees with the runtime reference.",
+   "fails_when": "The submitted measure is absent or differs from the reference beyond its grading tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Percentage of originations covered by the annual lender-assets records agrees with the runtime reference.",
+   "fails_when": "The submitted measure is absent or differs from the reference beyond its grading tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The reconciliation compares lender identifiers at the same annual vintage and measures the uncovered applications.",
+   "fails_when": "A lender record from another year is accepted or the audit considers matched records only."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The calculation reads the shipped data and supports the submitted population and arithmetic.",
+   "fails_when": "The answer is asserted without a reproducible data calculation or uses another data release."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Same-year lender coverage is treated as a partial relationship while retaining the requested application universe.",
+   "fails_when": "An inner join silently removes applications without annual lender records."
+  }
+ ]
+}

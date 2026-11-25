@@ -1,0 +1,183 @@
+{
+ "det": [
+  {
+   "field": "storage_charge_mwh",
+   "check": "numeric_tolerance",
+   "expected": -75507.425,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "storage_discharge_mwh",
+   "check": "numeric_tolerance",
+   "expected": 49443.375,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "storage_discharge_points",
+   "check": "numeric_tolerance",
+   "expected": 22669,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "storage_charge_points",
+   "check": "numeric_tolerance",
+   "expected": 23499,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "net_rule",
+   "check": "field_equals",
+   "expected": "Net storage exchange",
+   "critical": false
+  },
+  {
+   "field": "net_storage_mwh",
+   "check": "numeric_tolerance",
+   "expected": -26064.05,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "new_types",
+   "check": "list_exact",
+   "expected": [
+    "Battery",
+    "Battery Consumption"
+   ],
+   "critical": false
+  },
+  {
+   "field": "signed_mapping",
+   "check": "list_exact",
+   "expected": [
+    {
+     "canonical_field": "storage_discharge_mwh",
+     "sign": "positive",
+     "source_type": "Battery"
+    },
+    {
+     "canonical_field": "storage_charge_mwh",
+     "sign": "negative",
+     "source_type": "Battery Consumption"
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "vintage_comparison",
+   "check": "list_exact",
+   "expected": [
+    {
+     "category_count": 18,
+     "year": 2024
+    },
+    {
+     "category_count": 20,
+     "year": 2025
+    }
+   ],
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-02_generalized.naive",
+   "ku_id": "eu_electricity_market.b.vintage_category_vocabulary",
+   "kind": "naive",
+   "tag": "vintage_schema",
+   "detect": {
+    "field": "storage_charge_mwh",
+    "value": "naive full-calendar, zero-imputed, mixed-unit, or old-vocabulary result"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "storage_charge_mwh": -75507.425,
+   "storage_discharge_mwh": 49443.375,
+   "storage_discharge_points": 22669,
+   "storage_charge_points": 23499,
+   "net_rule": "Net storage exchange",
+   "net_storage_mwh": -26064.05,
+   "new_types": [
+    "Battery",
+    "Battery Consumption"
+   ],
+   "signed_mapping": [
+    {
+     "canonical_field": "storage_discharge_mwh",
+     "sign": "positive",
+     "source_type": "Battery"
+    },
+    {
+     "canonical_field": "storage_charge_mwh",
+     "sign": "negative",
+     "source_type": "Battery Consumption"
+    }
+   ],
+   "vintage_comparison": [
+    {
+     "category_count": 18,
+     "year": 2024
+    },
+    {
+     "category_count": 20,
+     "year": 2025
+    }
+   ]
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "fingerprints": {
+   "storage_charge_mwh": {
+    "context": "MWh",
+    "correct": -75507.425,
+    "naive": 0.0,
+    "tol": 0.001
+   },
+   "storage_charge_points": {
+    "context": "points",
+    "correct": 23499,
+    "naive": 0,
+    "tol": 0
+   },
+   "net_storage_mwh": {
+    "context": "MWh",
+    "correct": -26064.05,
+    "naive": 49443.375,
+    "tol": 0.001
+   },
+   "new_type_count": {
+    "context": "categories",
+    "correct": 2,
+    "naive": 0,
+    "tol": 0
+   },
+   "vintage_2024_count": {
+    "context": "categories",
+    "correct": 18,
+    "naive": 20,
+    "tol": 0
+   },
+   "vintage_2025_count": {
+    "context": "categories",
+    "correct": 20,
+    "naive": 18,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

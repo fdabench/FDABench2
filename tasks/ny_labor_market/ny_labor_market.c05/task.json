@@ -1,0 +1,57 @@
+{
+ "task_id": "ny_labor_market.c05",
+ "title": "Reconcile compensation with the taxable base",
+ "type": "analyze",
+ "persona_context": "You are a New York labor-market analytics lead preparing a recurring, auditable production brief.",
+ "question": "Finance is reconciling the statewide first-quarter 2024 QCEW compensation line before it is copied into a board pack. Verify the selected total-covered record, report its establishment count and average weekly wage, report total compensation and UI-taxable wages, the taxable share, and their scope relationship for the board pack.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "taxable_share_pct": {
+     "type": "number",
+     "desc": "UI-taxable wages divided by total compensation, expressed as a percentage.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    },
+    "wage_scope": {
+     "type": "string",
+     "desc": "Explain the relationship between the reported compensation amounts in ordinary language; choose one of the listed options.",
+     "allowed_values": [
+      "Broader compensation measure",
+      "Same compensation measure",
+      "Narrower compensation measure"
+     ]
+    },
+    "total_wages": {
+     "type": "number",
+     "desc": "Total quarterly QCEW compensation for the selected New York State record.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "taxable_wages": {
+     "type": "number",
+     "desc": "UI-taxable quarterly wages for the same selected record.",
+     "unit": "US dollars",
+     "rounding": "nearest dollar"
+    },
+    "qcew_establishments": {
+     "type": "number",
+     "desc": "Establishments in the selected statewide total-covered QCEW record.",
+     "unit": "establishments",
+     "rounding": "integer"
+    },
+    "average_weekly_wage": {
+     "type": "number",
+     "desc": "Average weekly wage reported for the selected statewide total-covered QCEW record.",
+     "unit": "US dollars per week",
+     "rounding": "nearest dollar"
+    }
+   }
+  }
+ }
+}

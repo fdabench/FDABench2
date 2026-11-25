@@ -1,0 +1,82 @@
+{
+ "task_id": "ofac_sanctions.g11w_05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Revision families retain their separate program contexts and every represented event through the review cutoff.",
+   "fails_when": "Fails if repeated license identifiers collapse different programs or any represented revision is missing."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The multi-program family count matches families represented under more than one distinct program.",
+   "fails_when": "Fails if the count measures repeated license identifiers instead of families spanning programs."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The event total and program-context total reconcile to the detailed revision chains.",
+   "fails_when": "Fails if either total is omitted or disagrees with the represented revisions or family-program combinations."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The reconstruction joins license metadata to lifecycle events by license identifier and applies the inclusive cutoff while retaining undated events.",
+   "fails_when": "Fails if only the license dimension is used, later events enter the summary, or undated events are dropped."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Within each family and program, the revision sequence follows effective date and event sequence, with replacement references consistent with that sequence.",
+   "fails_when": "Fails if revisions are ordered only by label or replacement links cross program contexts."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The report distinguishes document-named predecessors from revisions actually represented in lifecycle data.",
+   "fails_when": "Fails if a document-only predecessor is invented as a structured event or an explicit predecessor in a reviewed document is omitted."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Governing and superseded designations are interpreted as of the requested cutoff.",
+   "fails_when": "Fails if a later release status is substituted for the status implied by the review date."
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "case": "nyc_urban_mobility__hvfhvs_airport_fee_direction",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In January 2025, by how many dollars did Uber's total HVFHS airport-fee exposure exceed Lyft's?",
+   "gold": "WITH airport_zones AS (\n    SELECT CAST(locationid AS BIGINT) AS locationid\n    FROM dim_taxi_zone\n    WHERE zone IN ('LaGuardia Airport', 'Newark Airport', 'JFK Airport')\n),\noperator_exposure AS (\n    SELECT\n        o.operator_name,\n        COUNT(*) * 2.50 AS exposure\n    FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" f\n    JOIN dim_hvfhs_operator o ON f.hvfhs_license_num = o.hvfhs_license_num\n    WHERE f.report_year_month = '2025-01'\n      AND (f.pulocationid IN (SELECT locationid FROM airport_zones)\n           OR f.dolocationid IN (SELECT locationid FROM airport_zones))\n    GROUP BY o.operator_name\n)\nSELECT\n    MAX(CASE WHEN operator_name = 'Uber' THEN exposure END) -\n    MAX(CASE WHEN operator_name = 'Lyft' THEN exposure END) AS exposure_diff\nFROM operator_exposure",
+   "gold_base": 2044622.5,
+   "naive": "WITH airport_zones AS (\n    SELECT CAST(locationid AS BIGINT) AS locationid\n    FROM dim_taxi_zone\n    WHERE zone IN ('LaGuardia Airport', 'Newark Airport', 'JFK Airport')\n),\noperator_exposure AS (\n    SELECT\n        o.operator_name,\n        COUNT(*) * 2.50 AS exposure\n    FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" f\n    JOIN dim_hvfhs_operator o ON f.hvfhs_license_num = o.hvfhs_license_num\n    WHERE f.report_year_month = '2025-01'\n      AND f.pulocationid IN (SELECT locationid FROM airport_zones)\n    GROUP BY o.operator_name\n)\nSELECT\n    MAX(CASE WHEN operator_name = 'Uber' THEN exposure END) -\n    MAX(CASE WHEN operator_name = 'Lyft' THEN exposure END) AS exposure_diff\nFROM operator_exposure",
+   "naive_reason": "The analyst assumes airport-fee exposure only applies to trips picking up at an airport (similar to yellow taxi airport surcharges historically or standard origin-based fee assumptions) and ignores airport drop-offs.",
+   "naive_base": 1008387.5,
+   "heldout": {
+    "description": "Late-arriving January 2025 Uber trip records dropping off at JFK Airport are ingested from a delayed batch.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (pickup_datetime + INTERVAL '1 second' AS pickup_datetime, 132 AS dolocationid, 100 AS pulocationid) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-01' AND hvfhs_license_num = 'HV0003' LIMIT 10"
+    ]
+   },
+   "gold_held": 2044647.5,
+   "naive_held": 1008387.5
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "Across the first four days of January 2025 (pickup dates January 1 through January 4, 2025), how many operator-days for active HVFHS operators had an HVFHS airport-fee exposure strictly greater than $80,000?",
+   "gold": "WITH airport_zones AS (\n    SELECT CAST(locationid AS BIGINT) AS locationid\n    FROM dim_taxi_zone\n    WHERE zone IN ('LaGuardia Airport', 'Newark Airport', 'JFK Airport')\n),\ndaily_exposure AS (\n    SELECT\n        f.hvfhs_license_num,\n        CAST(f.pickup_datetime AS DATE) AS pickup_date,\n        COUNT(*) * 2.50 AS exposure\n    FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" f\n    JOIN dim_hvfhs_operator o ON f.hvfhs_license_num = o.hvfhs_license_num\n    WHERE f.report_year_month = '2025-01'\n      AND f.pickup_datetime >= '2025-01-01'\n      AND f.pickup_datetime < '2025-01-05'\n      AND o.operator_status = 'active'\n      AND (f.pulocationid IN (SELECT locationid FROM airport_zones)\n           OR f.dolocationid IN (SELECT locationid FROM airport_zones))\n    GROUP BY f.hvfhs_license_num, CAST(f.pickup_datetime AS DATE)\n)\nSELECT COUNT(*)\nFROM daily_exposure\nWHERE exposure > 80000",
+   "gold_base": 4.0,
+   "naive": "WITH airport_zones AS (\n    SELECT CAST(locationid AS BIGINT) AS locationid\n    FROM dim_taxi_zone\n    WHERE zone IN ('LaGuardia Airport', 'Newark Airport', 'JFK Airport')\n),\ndaily_exposure AS (\n    SELECT\n        f.hvfhs_license_num,\n        CAST(f.pickup_datetime AS DATE) AS pickup_date,\n        COUNT(*) * 2.50 AS exposure\n    FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" f\n    JOIN dim_hvfhs_operator o ON f.hvfhs_license_num = o.hvfhs_license_num\n    WHERE f.report_year_month = '2025-01'\n      AND f.pickup_datetime >= '2025-01-01'\n      AND f.pickup_datetime < '2025-01-05'\n      AND o.operator_status = 'active'\n      AND f.pulocationid IN (SELECT locationid FROM airport_zones)\n    GROUP BY f.hvfhs_license_num, CAST(f.pickup_datetime AS DATE)\n)\nSELECT COUNT(*)\nFROM daily_exposure\nWHERE exposure > 80000",
+   "naive_reason": "The analyst only counts airport pickups when computing the $2.50 per-trip airport-fee exposure, causing all 4 of Uber's daily totals (which are between $82,062.50 and $90,410.00 under the full rule, but around $39,745 to $45,505 when counting only pickups) to fall below the $80,000 threshold.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Additional late-reported Lyft drop-off trips to LaGuardia Airport on January 2, 2025 are loaded.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (pickup_datetime + INTERVAL '2 seconds' AS pickup_datetime, 138 AS dolocationid, 100 AS pulocationid) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-01' AND pickup_datetime >= '2025-01-02' AND pickup_datetime < '2025-01-03' AND hvfhs_license_num = 'HV0005' LIMIT 5"
+    ]
+   },
+   "gold_held": 4.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "On January 11, 2025, what was the ratio of HVFHS airport-fee exposure (in dollars) to total trips for originating base B02026?",
+   "gold": "WITH airport_zones AS (\n    SELECT CAST(locationid AS BIGINT) AS locationid\n    FROM dim_taxi_zone\n    WHERE zone IN ('LaGuardia Airport', 'Newark Airport', 'JFK Airport')\n)\nSELECT\n    SUM(CASE WHEN f.pulocationid IN (SELECT locationid FROM airport_zones)\n               OR f.dolocationid IN (SELECT locationid FROM airport_zones)\n             THEN 2.50 ELSE 0.0 END) / COUNT(*) AS exposure_per_trip\nFROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" f\nWHERE f.report_year_month = '2025-01'\n  AND f.pickup_datetime >= '2025-01-11'\n  AND f.pickup_datetime < '2025-01-12'\n  AND f.originating_base_num = 'B02026'",
+   "gold_base": 2.5,
+   "naive": "WITH airport_zones AS (\n    SELECT CAST(locationid AS BIGINT) AS locationid\n    FROM dim_taxi_zone\n    WHERE zone IN ('LaGuardia Airport', 'Newark Airport', 'JFK Airport')\n)\nSELECT\n    SUM(CASE WHEN f.pulocationid IN (SELECT locationid FROM airport_zones)\n             THEN 2.50 ELSE 0.0 END) / COUNT(*) AS exposure_per_trip\nFROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" f\nWHERE f.report_year_month = '2025-01'\n  AND f.pickup_datetime >= '2025-01-11'\n  AND f.pickup_datetime < '2025-01-12'\n  AND f.originating_base_num = 'B02026'",
+   "naive_reason": "The analyst only checks whether the pickup location is one of the three airports and ignores airport drop-offs; on January 11, 2025, originating base B02026 only had an airport pickup and no airport drop-offs in the current data, so both queries return 2.50.",
+   "naive_base": 2.5,
+   "heldout": {
+    "description": "A late-arriving trip record for originating base B02026 on January 11, 2025 that picked up in Manhattan and dropped off at JFK Airport is added to the dataset.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (pickup_datetime + INTERVAL '5 minutes' AS pickup_datetime, 100 AS pulocationid, 132 AS dolocationid) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-01' AND pickup_datetime >= '2025-01-11' AND pickup_datetime < '2025-01-12' AND originating_base_num = 'B02026' LIMIT 1"
+    ]
+   },
+   "gold_held": 2.5,
+   "naive_held": 1.25
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In January 2025, what was the difference between Uber and Lyft in the total number of HVFHS trips that picked up at LaGuardia, Newark, or JFK airports?",
+   "gold": "WITH airport_zones AS (\n    SELECT CAST(locationid AS BIGINT) AS locationid\n    FROM dim_taxi_zone\n    WHERE zone IN ('LaGuardia Airport', 'Newark Airport', 'JFK Airport')\n),\noperator_pickups AS (\n    SELECT\n        o.operator_name,\n        COUNT(*) AS airport_pickups\n    FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" f\n    JOIN dim_hvfhs_operator o ON f.hvfhs_license_num = o.hvfhs_license_num\n    WHERE f.report_year_month = '2025-01'\n      AND f.pulocationid IN (SELECT locationid FROM airport_zones)\n    GROUP BY o.operator_name\n)\nSELECT\n    MAX(CASE WHEN operator_name = 'Uber' THEN airport_pickups END) -\n    MAX(CASE WHEN operator_name = 'Lyft' THEN airport_pickups END) AS pickup_diff\nFROM operator_pickups",
+   "gold_base": 403355.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

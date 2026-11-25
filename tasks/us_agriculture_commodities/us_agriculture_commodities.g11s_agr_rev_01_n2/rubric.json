@@ -1,0 +1,85 @@
+{
+ "task_id": "us_agriculture_commodities.g11s_agr_rev_01_n2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report identifies U.S. corn, the requested marketing year and the business decision date.",
+   "fails_when": "The commodity, marketing year or decision context is wrong or omitted.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report"
+   ],
+   "text": "The capacity review uses the production estimate in effect at the request date with the corresponding balance inputs.",
+   "fails_when": "An older production estimate is carried into the current balance or other balance inputs are mixed across outlooks.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Production, total supply and ending inventory reconcile to the requested outlook.",
+   "fails_when": "Any reported quantity is wrong or ending inventory does not reconcile with supply and use.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Inventory coverage expresses ending stocks as a percentage of annual use.",
+   "fails_when": "The ratio uses supply or production as its denominator, or is otherwise incorrect.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The source note makes the supporting corn projections traceable to the workbook and table.",
+   "fails_when": "The cited source cannot be located or does not support the requested corn outlook.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The calculation note reconciles beginning stocks, production, imports and use in consistent units.",
+   "fails_when": "The balance arithmetic or units cannot be followed.",
+   "scoring": "binary"
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The structured answer and the business note agree on quantities and percentage units.",
+   "fails_when": "The report contradicts the structured answer or presents fractions as percentages.",
+   "scoring": "binary"
+  }
+ ]
+}

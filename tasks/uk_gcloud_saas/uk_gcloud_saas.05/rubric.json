@@ -1,0 +1,68 @@
+{
+ "task_id": "uk_gcloud_saas.05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The crosswalk keeps each historical framework_raw label beside its canonical framework value, including the Roman-numeral and “Services II” labels.",
+   "fails_when": "Fails when historical labels are discarded or rewritten before the raw-to-canonical pairs are reported."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The retained baseline sums evidenced_spend for every April 2012 through December 2018 sales line, including lines whose historical label has no current-register match.",
+   "fails_when": "Fails when the baseline contains only rows that matched the current register."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The exact-register comparison joins fact_gcloud_sales_pre2019.framework_raw to dim_framework.framework_name, while the canonical framework field remains available for the crosswalk.",
+   "fails_when": "Fails when the comparison joins the canonical framework field or a fuzzy label instead of those two exact name columns."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "answer"
+   ],
+   "text": "The raw-label/canonical pairs are grouped at source-line grain and evidenced_spend is summed without collapsing supplier, customer, or month rows.",
+   "fails_when": "Fails when a business-key deduplication or one-row-per-label shortcut changes the pair totals."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The at-risk measure is defined as retained historical spend less the spend surviving the exact current-register join.",
+   "fails_when": "Fails when at-risk is presented as a row-count difference or as the unmatched row count itself."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Unmatched framework labels are described as naming coverage that needs a crosswalk, rather than as evidence that the underlying sales are invalid.",
+   "fails_when": "Fails when unmatched historical sales are called erroneous or are silently treated as missing transactions."
+  }
+ ]
+}

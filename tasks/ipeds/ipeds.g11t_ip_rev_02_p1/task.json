@@ -1,0 +1,39 @@
+{
+ "task_id": "ipeds.g11t_ip_rev_02_p1",
+ "title": "University of Wisconsin-Madison attendance budget",
+ "type": "analyze",
+ "persona_context": "You support college-access advising and scholarship planning.",
+ "question": "The scholarship committee is preparing its August 6, 2025 briefing on University of Wisconsin-Madison. Using the latest published IPEDS itemized costs available to us, how much would a full-time first-time undergraduate pay in tuition and required fees as a state resident or a nonresident? What would each student's full attendance budget be while living on campus, including books, food, housing and other expenses? Please identify the academic year behind the figures in a short calculation note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/report.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "resident_tuition_fees_usd": {
+     "type": "number",
+     "critical": true,
+     "desc": "Published tuition and required fees for a state resident, in dollars."
+    },
+    "nonresident_tuition_fees_usd": {
+     "type": "number",
+     "critical": true,
+     "desc": "Published tuition and required fees for a student from another state, in dollars."
+    },
+    "resident_on_campus_budget_usd": {
+     "type": "number",
+     "desc": "The full attendance budget for a state resident living on campus, in dollars."
+    },
+    "nonresident_on_campus_budget_usd": {
+     "type": "number",
+     "desc": "The full attendance budget for a student from another state living on campus, in dollars."
+    }
+   }
+  }
+ }
+}

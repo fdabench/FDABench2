@@ -1,0 +1,87 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11k_aut-r2-10_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "text": "The reported figures answer the requested business question for the stated slice.",
+   "fails_when": "Fails when any requested output is missing or numerically wrong.",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "text": "The aggregate uses the complete requested population and reports the resulting totals or averages.",
+   "fails_when": "Fails when records are silently dropped or an incomplete population drives the answer.",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "text": "The calculation applies the source convention that determines which observations belong in each business metric.",
+   "fails_when": "Fails when sentinel or repeated observations are treated as ordinary measurements.",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "text": "The requested slice is filtered by the business period or entity described in the request.",
+   "fails_when": "Fails when another period, entity, or jurisdiction is substituted.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "text": "The response preserves the source meaning of rows and identifiers when producing the deliverable.",
+   "fails_when": "Fails when source identities are collapsed, duplicated, or discarded in a way that changes the result.",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "text": "The units and rounding match the requested business presentation.",
+   "fails_when": "Fails when units, percentages, or decimal precision are inconsistent with the answer specification.",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "scoring": "binary"
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "text": "The computation is reproducible from the mounted records without hard-coded result values.",
+   "fails_when": "Fails when the answer cannot be traced to a deterministic aggregation of the source data.",
+   "critical": false,
+   "evidence": [
+    "tool_trace"
+   ],
+   "scoring": "binary"
+  }
+ ]
+}

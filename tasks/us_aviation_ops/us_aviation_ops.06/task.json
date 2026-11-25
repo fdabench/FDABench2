@@ -1,0 +1,71 @@
+{
+ "task_id": "us_aviation_ops.06",
+ "title": "Certify weather and flight year alignment",
+ "type": "audit",
+ "persona_context": "You are an aviation operations analyst preparing a reproducible release decision.",
+ "question": "Reliability needs a release decision on weather support for the full flight review. Summarize the calendar years in each source, identify flight years without weather coverage, quantify weather observations and station-hour coverage, and state whether the review has sufficient support.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/coverage_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "weather_years": {
+     "type": "list",
+     "desc": "Calendar years represented by weather observations.",
+     "unit": "years",
+     "rounding": "ascending",
+     "critical": true
+    },
+    "flight_years": {
+     "type": "list",
+     "desc": "Calendar years represented by flight records.",
+     "unit": "years",
+     "rounding": "ascending",
+     "critical": true
+    },
+    "uncovered_flight_years": {
+     "type": "list",
+     "desc": "Flight years without weather support.",
+     "unit": "years",
+     "rounding": "ascending",
+     "critical": true
+    },
+    "weather_observation_rows": {
+     "type": "number",
+     "desc": "Rows in the weather observation layer.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "distinct_station_hours": {
+     "type": "number",
+     "desc": "Distinct station-hour keys in the weather layer.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "flight_year_coverage": {
+     "type": "number",
+     "desc": "Covered flight years divided by all flight years.",
+     "unit": "fraction",
+     "rounding": "6 decimals",
+     "critical": true
+    },
+    "coverage_verdict": {
+     "type": "string",
+     "desc": "Publication conclusion about whether weather observations cover the flight review.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "Partial support",
+      "Full support"
+     ]
+    }
+   }
+  }
+ }
+}

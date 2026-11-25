@@ -1,0 +1,58 @@
+{
+ "task_id": "us_power_sector.13",
+ "title": "Close the in-service inventory",
+ "type": "audit",
+ "persona_context": "You are closing a reliability inventory.",
+ "question": "For the 2023 generator inventory, compare in-service records with those outside it. Report each population’s AC nameplate capacity and generator-record count.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "in_service_nameplate_mw": {
+     "type": "number",
+     "desc": "AC nameplate capacity remaining in service in the 2023 inventory",
+     "unit": "MW",
+     "rounding": "1 decimal"
+    },
+    "outside_service_nameplate_mw": {
+     "type": "number",
+     "desc": "AC nameplate capacity outside the in-service population in the 2023 inventory",
+     "unit": "MW",
+     "rounding": "1 decimal"
+    },
+    "in_service_generator_rows": {
+     "type": "number",
+     "desc": "Number of 2023 operable generator records in the in-service population",
+     "unit": "count",
+     "rounding": "integer"
+    },
+    "outside_service_generator_rows": {
+     "type": "number",
+     "desc": "Number of 2023 generator records outside the in-service population",
+     "unit": "count",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 40,
+   "basis": "A9f rebuild"
+  },
+  "efficiency": {
+   "max_tool_calls": 30,
+   "basis": "A9f rebuild"
+  },
+  "capped": {
+   "max_tool_calls": 30
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

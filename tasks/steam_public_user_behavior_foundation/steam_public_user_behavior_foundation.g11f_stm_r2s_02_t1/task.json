@@ -1,0 +1,52 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11f_stm_r2s_02_t1",
+ "title": "Budget a Quest incentive campaign",
+ "type": "analyze",
+ "question": "Marketing has a representative audience of 100,000 Steam users and a $20,000 incentive budget. Using the archived April 2026 hardware survey, forecast participation for Meta Quest 3 or Meta Quest 3S owners if every eligible person claims $20. How many people should we expect, what will it cost, and will the budget cover it? Include the resulting budget balance.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "expected_eligible_people": {
+     "type": "number",
+     "desc": "Expected eligible people in the campaign audience.",
+     "unit": "people",
+     "rounding": "4 decimals",
+     "critical": true,
+     "tolerance": 0.005
+    },
+    "incentive_budget_usd": {
+     "type": "number",
+     "desc": "Expected campaign incentive cost.",
+     "unit": "USD",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "budget_balance_usd": {
+     "type": "number",
+     "desc": "Budget remaining after the expected incentive cost.",
+     "unit": "USD",
+     "rounding": "4 decimals",
+     "critical": false,
+     "tolerance": 0.005
+    },
+    "funding_decision": {
+     "type": "enum",
+     "desc": "Whether the proposed budget covers the campaign.",
+     "unit": "none",
+     "rounding": "none",
+     "critical": false,
+     "allowed_values": [
+      "Within budget",
+      "Over budget"
+     ]
+    }
+   }
+  }
+ }
+}

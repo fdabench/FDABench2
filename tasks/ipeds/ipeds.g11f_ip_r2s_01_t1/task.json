@@ -1,0 +1,50 @@
+{
+ "task_id": "ipeds.g11f_ip_r2s_01_t1",
+ "title": "Texas library service portal budget",
+ "type": "analyze",
+ "question": "The Texas public-college library consortium is budgeting a service portal for every library outlet. For public institutions with reported branch counts in FY2024 IPEDS, how many outlets would it cover? Each outlet costs $120 to set up and $30 for an annual license. Give the setup and annual licensing costs, along with the combined first-year budget.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "outlets_to_cover": {
+     "type": "number",
+     "desc": "Library service outlets covered by the proposal.",
+     "critical": true
+    },
+    "setup_usd": {
+     "type": "number",
+     "desc": "Dollars required for the proposed setup.",
+     "critical": false
+    },
+    "annual_license_usd": {
+     "type": "number",
+     "desc": "Dollars required for one year of licensing.",
+     "critical": false
+    },
+    "first_year_usd": {
+     "type": "number",
+     "desc": "Combined setup and licensing cost for the first year.",
+     "critical": true
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 10
+  },
+  "efficiency": {
+   "max_tool_calls": 8
+  },
+  "capped": {
+   "max_tool_calls": 10
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "task_id": "ny_labor_market.24",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Counts unavailable establishment cells in the quarterly source population and reports the integer count.",
+   "fails_when": "Fail this item if the answer or report omits the count of unavailable establishment cells in the quarterly source population or gives a non-integer count."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports one publication mean and one stored-value mean impact, each in establishments per observation with six decimal places.",
+   "fails_when": "Fail this item if either the publication mean or the stored-value mean impact is missing, uses another unit, or is not shown to six decimal places."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Treats unavailable cells as missing when computing the publication mean.",
+   "fails_when": "Fail this item if the report's publication-mean calculation includes unavailable cells as numeric observations instead of excluding them as missing."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "States the treatment used for the publication summary and applies it consistently.",
+   "fails_when": "Fail this item if the report does not state how unavailable cells are handled for the publication summary, or applies that treatment inconsistently."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Retains the disclosure or confidentiality indicator for every affected finding.",
+   "fails_when": "Fail this item if any affected finding lacks its disclosure or confidentiality indicator."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Provides three distinct findings, each naming the affected location and treatment.",
+   "fails_when": "Fail this item if fewer than three distinct findings are provided, or a finding omits the affected location or treatment."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Labels all counts in cells and all mean impacts in establishments per observation.",
+   "fails_when": "Fail this item if counts are not labeled as cells or mean impacts are not labeled as establishments per observation."
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_h7",
+ "title": "New York plant 50458 February 2024 fuel tie-out",
+ "type": "report",
+ "persona_context": "You are a utility fuel-accounting analyst preparing a monthly emissions pack.",
+ "question": "The February 2024 emissions pack for New York plant 50458 needs a source-row tie-out before sign-off. Reconcile the monthly fuel records, report record coverage, split electricity from other heat, and rank the fuels for the plant-month review. Leave a concise validation handoff for the reviewer.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "source_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of source records for the named plant and month."
+    },
+    "numeric_total_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of source records with a readable total-fuel heat measurement."
+    },
+    "numeric_electric_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of source records with a readable electricity-use heat measurement."
+    },
+    "energy_source_count": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of fuel categories represented in the plant-month review, including categories whose reported heat is zero."
+    },
+    "prime_mover_count": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of equipment types represented in the plant-month review."
+    },
+    "exception_rows": {
+     "type": "number",
+     "unit": "rows",
+     "rounding": "integer",
+     "desc": "Number of source records with no readable heat measurement."
+    },
+    "total_fuel_consumption_mmbtu": {
+     "type": "number",
+     "unit": "MMBtu",
+     "rounding": "integer",
+     "desc": "Total fuel heat for the named plant and month, in MMBtu rounded to the nearest whole MMBtu."
+    },
+    "electricity_fuel_consumption_mmbtu": {
+     "type": "number",
+     "unit": "MMBtu",
+     "rounding": "integer",
+     "desc": "Fuel heat used for electricity generation for the named plant and month, in MMBtu rounded to the nearest whole MMBtu."
+    },
+    "non_electric_fuel_mmbtu": {
+     "type": "number",
+     "unit": "MMBtu",
+     "rounding": "integer",
+     "desc": "Heat remaining after the electricity-use portion for the named plant and month, in MMBtu rounded to the nearest whole MMBtu."
+    },
+    "top_fuels": {
+     "type": "array",
+     "unit": "fuel contribution summary",
+     "rounding": "mixed",
+     "desc": "The three fuel categories with the highest reported monthly heat totals, including zero-total categories when needed to make three entries. For each category, give its fuel code, heat contribution in MMBtu rounded to the nearest whole MMBtu, and share of plant-month heat rounded to six decimal places. Order the categories from highest heat contribution to lowest, breaking ties alphabetically by fuel code.",
+     "item_fields": {
+      "energy_source_code": {
+       "type": "string",
+       "desc": "Fuel category code for the entry."
+      },
+      "total_fuel_consumption_mmbtu": {
+       "type": "number",
+       "rounding": "integer",
+       "desc": "Heat contributed by the fuel category, in MMBtu rounded to the nearest whole MMBtu."
+      },
+      "share": {
+       "type": "number",
+       "rounding": "6 decimals",
+       "desc": "The fuel category share of plant-month heat, rounded to six decimal places."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "det": [
+  {
+   "field": "trip_count",
+   "check": "numeric_tolerance",
+   "expected": 4497014,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "passenger_minutes",
+   "check": "numeric_tolerance",
+   "expected": 77863805.43,
+   "atol": 0.01
+  },
+  {
+   "field": "time_allowance_usd",
+   "check": "numeric_tolerance",
+   "expected": 43915186.26,
+   "atol": 0.01
+  },
+  {
+   "field": "mean_time_allowance_usd",
+   "check": "numeric_tolerance",
+   "expected": 9.77,
+   "atol": 0.01
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "field": "mean_time_allowance_usd",
+   "naive": 10.09,
+   "context": "superseding schedule applied to the same passenger time"
+  },
+  {
+   "field": "time_allowance_usd",
+   "naive": 45394598.57,
+   "context": "superseding schedule applied to the same passenger time"
+  }
+ ],
+ "reference": {
+  "answer": {
+   "mean_time_allowance_usd": 9.77,
+   "passenger_minutes": 77863805.43,
+   "time_allowance_usd": 43915186.26,
+   "trip_count": 4497014
+  }
+ }
+}

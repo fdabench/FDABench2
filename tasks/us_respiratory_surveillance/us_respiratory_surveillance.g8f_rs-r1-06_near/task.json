@@ -1,0 +1,74 @@
+{
+ "task_id": "us_respiratory_surveillance.g8f_rs-r1-06_near",
+ "title": "Assess the spring ILI change in the contiguous service area",
+ "type": "analyze",
+ "persona_context": "You produce outpatient surveillance briefings for a service area covering the contiguous states and the District of Columbia.",
+ "question": "The spring operations briefing covers the contiguous United States and the District of Columbia. Prepare an executive comparison of outpatient ILI for reporting weeks 10 and 11 of 2024. Summarize the area's percentages, indicate whether activity rose, fell, or held steady, show how jurisdictions are distributed across those movement categories, and describe the population coverage supporting the figures.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/explanation.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "area_ili_percent": {
+     "type": "number",
+     "unit": "percent",
+     "desc": "Total-age ILI percentage for the covered service area in week 11, reconstructed using ACS 2024 population data; round to six decimals."
+    },
+    "previous_area_percent": {
+     "type": "number",
+     "unit": "percent",
+     "desc": "Comparable service-area ILI percentage for week 10, rounded to six decimals."
+    },
+    "population_denominator": {
+     "type": "number",
+     "unit": "persons",
+     "desc": "Sum of ACS populations actually contributing to each comparable service-area reconstruction."
+    },
+    "contributing_states": {
+     "type": "number",
+     "unit": "jurisdictions",
+     "desc": "Reporting state jurisdictions, counting DC, that contribute comparable final total-age records to both weeks within the service area."
+    },
+    "area_change_class": {
+     "type": "string",
+     "allowed_values": [
+      "decreasing",
+      "increasing",
+      "stable"
+     ],
+     "desc": "CDC weekly-change classification for the service-area percentage, applied to the change before rounding."
+    },
+    "state_change_counts": {
+     "type": "list",
+     "desc": "Objects ordered alphabetically by classification, each containing classification (decreasing, increasing or stable) and states (jurisdiction count). Apply the CDC weekly convention to each contributing jurisdiction from week 10 to week 11. Each item carries the keys classification, states.",
+     "item_fields": {
+      "classification": {
+       "type": "string",
+       "desc": "Classification of the item."
+      },
+      "states": {
+       "type": "number",
+       "desc": "States of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

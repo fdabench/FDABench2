@@ -1,0 +1,86 @@
+{
+ "det": [
+  {
+   "field": "closing_inventory_gwh",
+   "check": "numeric_tolerance",
+   "expected": 26628.859,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "inventory_movement_gwh",
+   "check": "numeric_tolerance",
+   "expected": 6628.859,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "unused_storage_gwh",
+   "check": "numeric_tolerance",
+   "expected": 3371.141,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "inventory_direction",
+   "check": "field_equals",
+   "expected": "Increase",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_01_src.naive.closing_inventory_gwh",
+   "kind": "naive",
+   "tag": "Opposite interpretation of the stock-change sign",
+   "detect": {
+    "field": "closing_inventory_gwh",
+    "value": 13371.141,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_01_src.naive.inventory_movement_gwh",
+   "kind": "naive",
+   "tag": "Opposite interpretation of the stock-change sign",
+   "detect": {
+    "field": "inventory_movement_gwh",
+    "value": -6628.859,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_01_src.naive.unused_storage_gwh",
+   "kind": "naive",
+   "tag": "Opposite interpretation of the stock-change sign",
+   "detect": {
+    "field": "unused_storage_gwh",
+    "value": 16628.859,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_01_src.naive.inventory_direction",
+   "kind": "naive",
+   "tag": "Opposite interpretation of the stock-change sign",
+   "detect": {
+    "field": "inventory_direction",
+    "value": "Decrease",
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "closing_inventory_gwh": 26628.859,
+   "inventory_movement_gwh": 6628.859,
+   "unused_storage_gwh": 3371.141,
+   "inventory_direction": "Increase"
+  },
+  "program": "reference/gold.py"
+ }
+}

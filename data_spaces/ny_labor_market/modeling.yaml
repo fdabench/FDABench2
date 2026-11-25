@@ -1,0 +1,734 @@
+scenario_id: ny_labor_market
+objective: >
+  Maintain a relation-friendly public NY labor-market data foundation.
+  ETA 539 weekly UI claims is the high-frequency anchor (NY × program ×
+  week). LAUS, CES, QCEW, and state JOLTS supply household, payroll,
+  wage, and openings facts at coarser monthly / quarterly grains. NYS DOL
+  press releases, Beige Book NY District excerpts, NYS / NYC Comptroller
+  reports, and FRB NY Empire State Survey form the document and survey
+  evidence layers. FRED supplies macro context. Methodology PDFs (DOL
+  Handbook 401, BLS Handbook of Methods) ground the data dictionary.
+
+time_scope:
+  start: "2018-01"
+  end: "2026-03"
+  last_extracted: null
+
+anchor_model:
+  primary_source: dol_eta_539_weekly
+  primary_keys:
+    state: state_fips
+    county: county_fips
+    msa: cbsa_code
+    industry: naics_code
+    program: program_code
+  supporting_modules:
+    - household_employment   # bls_laus_ny
+    - payroll_employment     # bls_ces_ny
+    - quarterly_wages        # bls_qcew_ny + nys_dol_qcew
+    - state_job_openings     # bls_jolts_state_ny
+    - state_releases         # nys_dol_press_releases, nys_comptroller, nyc_comptroller
+    - regional_surveys       # frb_ny_empire_state, beige_book_ny_district
+    - macro_context          # fred_ny_macro
+    - methodology            # dol_eta_handbook_401, bls_handbook_methods
+
+core_entities:
+
+  - name: state
+    natural_keys: [state_fips]
+    alternate_keys: [state_abbr, state_name]
+    surrogate_key: state_pk
+    notes:
+      - state_fips fixed at '36' for this scenario; kept generic for portability.
+
+  - name: county
+    natural_keys: [county_fips]
+    surrogate_key: county_pk
+    scd_type: scd2
+    scd_effective_key: vintage_year
+    notes:
+      - >
+        62 NY counties. Boundaries unchanged 1989-present, but SCD2
+        framework retained for portability and to record FIPS metadata
+        revisions.
+
+  - name: msa
+    natural_keys: [cbsa_code]
+    alternate_keys: [msa_title]
+    surrogate_key: msa_pk
+    scd_type: scd2
+    scd_effective_key: vintage_year
+    notes:
+      - >
+        OMB CBSA delineation revisions (Sep 2018 + Jul 2023) altered NY
+        MSAs slightly (Glens Falls reclassification, Watertown-Fort Drum
+        boundary tweaks). SCD2 by vintage_year captures these.
+
+  - name: workforce_region
+    natural_keys: [lwia_code]
+    surrogate_key: wfr_pk
+    notes:
+      - NY DOL Local Workforce Investment Area codes. Static mapping.
+
+  - name: industry_naics
+    natural_keys: [naics_code, vintage_year]
+    surrogate_key: naics_pk
+    scd_type: scd2
+    scd_effective_key: vintage_year
+    notes:
+      - >
+        NAICS 2017 effective for QCEW 2017-2022 reference quarters and
+        CES 2018-Jan2024 published series. NAICS 2022 effective for
+        QCEW 2023+ and CES from Jan 2024 published 2024-03 onward.
+        Bridge naics_2017_2022 for cross-vintage analysis lives in
+        notes/naics_crosswalk.md.
+
+  - name: supersector
+    natural_keys: [supersector_code]
+    surrogate_key: supersector_pk
+    notes:
+      - >
+        BLS supersector taxonomy (00..90). 13 supersectors at the CES
+        state/MSA detail level. Stable across the run window.
+
+  - name: program_code
+    natural_keys: [program_code]
+    surrogate_key: program_pk
+    notes:
+      - >
+        DOL ETA program codes: 01 Regular UI, 02 UCFE, 03 UCX, 04 RRB,
+        05 EUC2008, 06 EB, 07 STC, 08 EUC, 15 PEUC (CARES Act), 17 PUA
+        (CARES Act). Codes 15 and 17 are the COVID-era branches; they
+        coexist with code 01 during 2020-04..2021-09 and must NOT be
+        collapsed into 01.
+
+  - name: time
+    natural_keys: [date, year, month, week_ending, quarter]
+    surrogate_key: time_pk
+
+  - name: regulator
+    natural_keys: [regulator_name]
+    surrogate_key: regulator_pk
+    notes:
+      - DOL ETA, BLS, NYS DOL, FRB NY, FOMC, NYS Comptroller, NYC Comptroller.
+
+  - name: document
+    natural_keys: [source_id, source_url, retrieved_at]
+    surrogate_key: document_pk
+
+  - name: event
+    natural_keys: [event_id]
+    surrogate_key: event_pk
+    notes:
+      - >
+        Beige Book release dates, FOMC meeting dates, methodology
+        revision dates, NYS DOL press release dates.
+
+join_keys:
+  strong:
+    - state_fips
+    - county_fips
+    - cbsa_code
+    - area_code            # BLS LAUS / CES area key
+    - series_id            # BLS time-series key
+    - naics_code
+    - program_code
+    - report_week_ending
+    - report_month
+    - year
+    - quarter
+  moderate:
+    - msa_title            # CBSA title fuzzy match against NYS DOL labels
+    - press_release_date   # links state_release to nearest BLS reference month
+  weak:
+    - report_id
+    - source_id
+  notes:
+    - >
+      Universal time anchors: report_week_ending (UI), report_month
+      (LAUS/CES/JOLTS), year+quarter (QCEW), survey_date (Empire),
+      release_date (Beige Book), report_date (Comptrollers).
+    - >
+      Geography anchors: state_fips='36' filters every federal source.
+      county_fips covers 62 NY counties; cbsa_code covers NY MSAs.
+      area_code is the BLS internal key that decomposes into state +
+      area_type + area_id.
+
+facts:
+
+  - name: fact_ui_weekly_claims
+    grain: [state_fips, program_code, report_week_ending]
+    time_key: report_week_ending
+    measures:
+      - initial_claims
+      - continued_claims
+      - covered_employment
+      - insured_unemployment_rate
+    fks:
+      - state_fips → dim_state.state_fips
+      - program_code → dim_program_code.program_code
+      - report_week_ending → dim_time_week
+    source: dol_eta_539_weekly
+    notes:
+      - >
+        ~430 weeks × 1 state × up to 8 active program codes = up to
+        ~3,400 rows. PEUC and PUA rows only present 2020-W14..2023-W26
+        and 2020-W15..2021-W36 respectively.
+
+  - name: fact_eta5159_monthly
+    grain: [state_fips, program_code, report_month]
+    time_key: report_month
+    measures:
+      - first_payments
+      - weeks_compensated
+      - exhaustions
+      - average_weekly_benefit_amount
+      - average_duration_weeks
+    fks:
+      - state_fips → dim_state.state_fips
+      - program_code → dim_program_code.program_code
+      - report_month → dim_time_month
+    source: dol_eta_5159_monthly
+
+  - name: fact_laus_monthly
+    grain: [area_code, report_month]
+    time_key: report_month
+    measures:
+      - civilian_labor_force
+      - employed
+      - unemployed
+      - unemployment_rate
+    flags:
+      - sa_flag                 # S = seasonally adjusted, U = not adjusted
+      - preliminary_flag
+    fks:
+      - area_code → dim_geography_ny.area_code
+      - report_month → dim_time_month
+    source: bls_laus_ny
+
+  - name: fact_ces_monthly
+    grain: [series_id, report_month]
+    time_key: report_month
+    measures:
+      - all_employees_thousands
+      - average_weekly_hours
+      - average_hourly_earnings
+    flags:
+      - sa_flag
+      - preliminary_flag
+    fks:
+      - series_id → dim_ces_series.series_id
+      - report_month → dim_time_month
+    source: bls_ces_ny
+    notes:
+      - >
+        series_id encodes (state, area, supersector, datatype, sa_flag);
+        we expand it post-load into dim_ces_series for relational queries.
+
+  - name: fact_qcew_quarterly_ny
+    grain: [area_fips, ownership_code, naics_code, year, qtr]
+    time_key: [year, qtr]
+    measures:
+      - qtrly_estabs
+      - month1_emplvl
+      - month2_emplvl
+      - month3_emplvl
+      - total_qtrly_wages
+      - taxable_qtrly_wages
+      - qtrly_contributions
+      - avg_wkly_wage
+    fks:
+      - area_fips → dim_geography_ny.area_code
+      - industry_code → dim_naics.naics_code
+      - (year, qtr) → dim_time_quarter
+    source: bls_qcew_ny
+
+  - name: fact_nys_qcew_quarterly
+    grain: [area_fips, naics_code, year, qtr]
+    time_key: [year, qtr]
+    measures:
+      - establishments
+      - average_employment
+      - total_wages
+      - average_annual_wage
+    fks:
+      - area_fips → dim_geography_ny.area_code
+      - NAICS → dim_naics.naics_code
+    source: nys_dol_qcew
+    notes:
+      - >
+        Parallel state-published copy of QCEW. Federal-vs-state
+        revision deltas are themselves a data-quality story
+        (DELIBERATE IMPERFECTION 1). See notes/task_design_hooks.md.
+
+  - name: fact_jolts_state_monthly
+    grain: [series_id, report_month]
+    time_key: report_month
+    measures:
+      - job_openings_level
+      - hires_level
+      - total_separations_level
+      - quits_level
+      - layoffs_discharges_level
+    flags:
+      - sa_flag
+    fks:
+      - series_id → dim_jolts_series.series_id
+      - report_month → dim_time_month
+    source: bls_jolts_state_ny
+
+  - name: fact_empire_state_survey
+    grain: [survey_date, indicator_code]
+    time_key: survey_date
+    measures:
+      - current_index
+      - expectations_index_6mo
+    flags:
+      - sa_flag
+    fks:
+      - survey_date → dim_time_month.month_end_date
+    source: frb_ny_empire_state
+
+  - name: fact_beige_book_paragraph
+    grain: [release_date, district_code, paragraph_seq]
+    time_key: release_date
+    measures:
+      - paragraph_text_chars
+    flags:
+      - topic_tag                # employment | wages | prices | activity | …
+    fks:
+      - release_date → dim_time_event.event_date
+      - document_pk → dim_document
+    source: beige_book_ny_district
+    materialized: true
+    materialized_path: output/datasets/regional_survey/tables/fact_beige_book_paragraph/fact_beige_book_paragraph.parquet
+    stage1_final_source_url: https://www.federalreserve.gov/monetarypolicy/beigebook2024.htm
+
+  - name: fact_state_official_release
+    grain: [release_date, source_id, release_seq]
+    time_key: release_date
+    measures:
+      - text_chars
+    fks:
+      - release_date → dim_time_month
+      - document_pk → dim_document
+    source: nys_dol_press_releases
+    materialized: true
+    materialized_path: output/datasets/state_official_release/tables/fact_state_official_release/fact_state_official_release.parquet
+    stage1_final_source_url: https://dol.ny.gov/pressroom
+
+  - name: fact_fred_observation
+    grain: [series_id, observation_date]
+    time_key: observation_date
+    measures:
+      - value
+    fks:
+      - series_id → dim_fred_series.series_id
+      - observation_date → dim_time_month.month_start_date
+    source: fred_ny_macro
+
+dimensions:
+
+  - name: dim_state
+    grain: [state_fips]
+    columns:
+      - state_abbr
+      - state_name
+      - census_region
+      - census_division
+
+  - name: dim_geography_ny
+    grain: [area_code, vintage_year]
+    columns:
+      - area_type            # state | msa | metro_division | county | bos
+      - area_title
+      - state_fips
+      - county_fips
+      - cbsa_code
+    notes:
+      - SCD2 by vintage_year. Captures CBSA delineation revisions.
+
+  - name: dim_county
+    grain: [county_fips]
+    columns:
+      - county_name
+      - state_fips
+      - cbsa_code
+
+  - name: dim_program_code
+    grain: [program_code]
+    columns:
+      - program_name
+      - is_covid_program
+      - active_start_year
+      - active_end_year
+
+  - name: dim_naics
+    grain: [naics_code, vintage_year]
+    columns:
+      - naics_title
+      - parent_code
+      - level                # 2 | 3 | 4 | 5 | 6
+    notes:
+      - SCD2. NAICS 2017 vs NAICS 2022.
+    materialized: true
+    materialized_path: output/datasets/wages/tables/dim_naics/dim_naics.parquet
+    stage1_final_source_url: https://www.bls.gov/cew/classifications/industry/naics-2022.htm
+
+  - name: dim_supersector
+    grain: [supersector_code]
+    columns:
+      - supersector_name
+
+  - name: dim_ces_series
+    grain: [series_id]
+    columns:
+      - state_fips
+      - area_code
+      - supersector_code
+      - datatype_code
+      - sa_flag
+
+  - name: dim_jolts_series
+    grain: [series_id]
+    columns:
+      - state_fips
+      - industry_code
+      - datatype_code
+      - sa_flag
+
+  - name: dim_fred_series
+    grain: [series_id]
+    columns:
+      - title
+      - units
+      - frequency
+      - seasonal_adjustment
+
+  - name: dim_time_week
+    grain: [report_week_ending]
+    columns:
+      - year
+      - iso_week
+      - month_anchor
+    materialized: true
+    materialized_path: output/datasets/shared_dimensions/tables/dim_time_week/dim_time_week.parquet
+    stage1_final_source_url: https://oui.doleta.gov/unemploy/DataDownloads.asp
+
+  - name: dim_time_month
+    grain: [report_month]
+    columns:
+      - year
+      - month
+      - quarter
+      - month_start_date
+    materialized: true
+    materialized_path: output/datasets/shared_dimensions/tables/dim_time_month/dim_time_month.parquet
+    stage1_final_source_url: https://download.bls.gov/pub/time.series/la/
+
+  - name: dim_time_quarter
+    grain: [year, qtr]
+    columns:
+      - quarter_start_date
+      - quarter_end_date
+    materialized: true
+    materialized_path: output/datasets/shared_dimensions/tables/dim_time_quarter/dim_time_quarter.parquet
+    stage1_final_source_url: https://www.bls.gov/cew/downloadable-data-files.htm
+
+  - name: dim_time_event
+    grain: [event_date]
+    columns:
+      - event_type            # beige_book | fomc_minutes | methodology_revision | press_release
+    materialized: true
+    materialized_path: output/datasets/shared_dimensions/tables/dim_time_event/dim_time_event.parquet
+    stage1_final_source_url: https://www.federalreserve.gov/monetarypolicy/beigebook2024.htm
+
+  - name: dim_document
+    grain: [document_pk]
+    columns:
+      - source_id
+      - source_url
+      - title
+      - retrieved_at
+      - sha256
+      - layer
+      - artifact_format
+
+bridges:
+
+  - name: bridge_county_msa
+    grain: [county_fips, cbsa_code, vintage_year]
+    source: bls_qcew_ny       # OMB CBSA crosswalk
+    scd_type: scd2
+    notes:
+      - >
+        Maps NY counties to CBSAs (NYC MSA includes Bronx, Kings, NY,
+        Queens, Richmond + Westchester + others; Buffalo MSA includes
+        Erie + Niagara; etc.). SCD2 by OMB delineation vintage.
+
+  - name: bridge_press_release_to_reference
+    grain: [press_release_date, reference_month, source_id]
+    source: nys_dol_press_releases
+    scd_type: static_mapping
+    notes:
+      - >
+        Bridges a NYS DOL press release date to the BLS reference
+        month it discusses (typically prior month). Many-to-one.
+
+discovered_foreign_keys:
+
+  - child: fact_ces_monthly_ny.series_id
+    parent: dim_ces_series_ny.series_id
+    discovered: true
+    evidence:
+      sql_backend: duckdb
+      inclusion: 1.0
+      child_distinct: 979
+      parent_distinct: 979
+      max_parent_fanout: 1
+
+  - child: fact_fred_observation_ny.series_id
+    parent: dim_fred_series.series_id
+    discovered: true
+    evidence:
+      sql_backend: duckdb
+      inclusion: 1.0
+      child_distinct: 19
+      parent_distinct: 23
+      max_parent_fanout: 1
+
+  - child: fact_jolts_state_monthly_ny.series_id
+    parent: dim_jolts_series_ny.series_id
+    discovered: true
+    evidence:
+      sql_backend: duckdb
+      inclusion: 1.0
+      child_distinct: 21
+      parent_distinct: 21
+      max_parent_fanout: 1
+
+minimal_integrity_checks:
+  - >
+    Every state_fips in fact_ui_weekly_claims equals '36' (NY scope).
+  - >
+    No duplicate (state_fips, program_code, report_week_ending) in
+    fact_ui_weekly_claims.
+  - >
+    Every series_id in fact_laus_monthly resolves to dim_geography_ny
+    with state_fips='36'.
+  - >
+    Every (area_fips, ownership_code, naics_code, year, qtr) in
+    fact_qcew_quarterly_ny is unique.
+  - >
+    Every release_date in fact_beige_book_paragraph has a corresponding
+    dim_document row.
+  - >
+    PEUC (program_code='15') and PUA (program_code='17') rows in
+    fact_ui_weekly_claims must NOT be collapsed into '01'.
+
+er_diagram_sketch: |
+  erDiagram
+    DIM_STATE ||--o{ FACT_UI_WEEKLY_CLAIMS         : "state_fips"
+    DIM_PROGRAM_CODE ||--o{ FACT_UI_WEEKLY_CLAIMS  : "program_code"
+    DIM_TIME_WEEK ||--o{ FACT_UI_WEEKLY_CLAIMS     : "report_week_ending"
+    DIM_STATE ||--o{ FACT_ETA5159_MONTHLY          : "state_fips"
+    DIM_PROGRAM_CODE ||--o{ FACT_ETA5159_MONTHLY   : "program_code"
+    DIM_GEOGRAPHY_NY ||--o{ FACT_LAUS_MONTHLY      : "area_code"
+    DIM_CES_SERIES ||--o{ FACT_CES_MONTHLY         : "series_id"
+    DIM_GEOGRAPHY_NY ||--o{ FACT_QCEW_QUARTERLY_NY : "area_fips"
+    DIM_NAICS ||--o{ FACT_QCEW_QUARTERLY_NY        : "naics_code"
+    DIM_GEOGRAPHY_NY ||--o{ FACT_NYS_QCEW_QUARTERLY : "area_fips"
+    DIM_NAICS ||--o{ FACT_NYS_QCEW_QUARTERLY       : "naics_code"
+    DIM_JOLTS_SERIES ||--o{ FACT_JOLTS_STATE_MONTHLY : "series_id"
+    DIM_TIME_MONTH ||--o{ FACT_EMPIRE_STATE_SURVEY : "survey_date"
+    DIM_DOCUMENT ||--o{ FACT_BEIGE_BOOK_PARAGRAPH  : "document_pk"
+    DIM_DOCUMENT ||--o{ FACT_STATE_OFFICIAL_RELEASE : "document_pk"
+    DIM_FRED_SERIES ||--o{ FACT_FRED_OBSERVATION   : "series_id"
+    DIM_GEOGRAPHY_NY }|..|{ DIM_COUNTY             : "via BRIDGE_COUNTY_MSA"
+
+stage1_landing_pruning:
+  generated_at: "2026-07-08"
+  crosswalk_gate: 0.9
+  xw_tables:
+    - name: xw_area_type_codes
+      materialized_in: output/duckdb/ny_labor_market.duckdb
+      csv_copy: output/audit/xw_tables/xw_area_type_codes.csv
+    - name: xw_ces_industry_naics
+      materialized_in: output/duckdb/ny_labor_market.duckdb
+      csv_copy: output/audit/xw_tables/xw_ces_industry_naics.csv
+    - name: xw_laus_series_area
+      materialized_in: output/duckdb/ny_labor_market.duckdb
+      csv_copy: output/audit/xw_tables/xw_laus_series_area.csv
+    - name: xw_ny_county_fips
+      materialized_in: output/duckdb/ny_labor_market.duckdb
+      csv_copy: output/audit/xw_tables/xw_ny_county_fips.csv
+    - name: xw_qcew_ownership
+      materialized_in: output/duckdb/ny_labor_market.duckdb
+      csv_copy: output/audit/xw_tables/xw_qcew_ownership.csv
+    - name: xw_us_state_fips
+      materialized_in: output/duckdb/ny_labor_market.duckdb
+      csv_copy: output/audit/xw_tables/xw_us_state_fips.csv
+  crosswalk_edges:
+    - edge: "dim_ces_series_ny.industry_code -> dim_oews_industry.industry_code"
+      decision: DROPPED_PARTIAL
+      via: xw_ces_industry_naics
+      cardinality: "M:N"
+      coverage: 0.786517
+      reason: "CES industry aggregate/detail code to OEWS NAICS-like industry code; partial because aggregate taxonomies differ. Coverage below gate: CES/OEWS/QCEW aggregate levels do not share a complete one-to-one industry universe."
+    - edge: "dim_ces_series_ny.industry_code -> fact_nys_qcew_quarterly.NAICS"
+      decision: KEEP
+      via: xw_ces_industry_naics
+      cardinality: "M:N"
+      coverage: 0.933606
+      reason: "CES industry code to NYS QCEW NAICS by embedded code prefix."
+    - edge: "dim_ces_series_ny.industry_code -> fact_qcew_quarterly_ny.industry_code"
+      decision: DROPPED_PARTIAL
+      via: xw_ces_industry_naics
+      cardinality: "M:N"
+      coverage: 0.564862
+      reason: "CES industry code to QCEW industry/NAICS code by embedded code prefix. Coverage below gate: CES/OEWS/QCEW aggregate levels do not share a complete one-to-one industry universe."
+    - edge: "dim_ces_series_ny.state_code -> fact_qcew_quarterly_ny.area_fips"
+      decision: KEEP
+      via: xw_ny_county_fips
+      cardinality: "1:M"
+      coverage: 1.0
+      reason: "State FIPS to county/state-scope FIPS by first two digits."
+    - edge: "dim_ces_series_ny.state_code -> fact_ui_weekly_claims_ny.st"
+      decision: KEEP
+      via: xw_us_state_fips
+      cardinality: "M:1"
+      coverage: 1.0
+      reason: "USPS state abbreviation to Census state FIPS."
+    - edge: "dim_geography_ny.area_text -> fact_qcew_quarterly_ny.area_fips"
+      decision: DROPPED_PARTIAL
+      via: xw_ny_county_fips
+      cardinality: "M:1"
+      coverage: 0.453237
+      reason: "NY county name/LAUS county label to five-digit county FIPS. Coverage below gate: child contains non-county/nonmatching geography levels or a broader universe than parent."
+    - edge: "dim_jolts_series_ny.state_code -> fact_eta5159_monthly_ny.st"
+      decision: KEEP
+      via: xw_us_state_fips
+      cardinality: "M:1"
+      coverage: 1.0
+      reason: "USPS state abbreviation to Census state FIPS."
+    - edge: "dim_jolts_series_ny.state_code -> fact_qcew_quarterly_ny.area_fips"
+      decision: KEEP
+      via: xw_ny_county_fips
+      cardinality: "1:M"
+      coverage: 1.0
+      reason: "State FIPS to county/state-scope FIPS by first two digits."
+    - edge: "dim_oews_area.state_code -> fact_eta5159_monthly_ny.st"
+      decision: DROPPED_PARTIAL
+      via: xw_us_state_fips
+      cardinality: "M:1"
+      coverage: 0.02916
+      reason: "USPS state abbreviation to Census state FIPS. Coverage below gate: child side includes all-state OEWS rows while parent is NY-only."
+    - edge: "dim_oews_area.state_code -> fact_qcew_quarterly_ny.area_fips"
+      decision: DROPPED_PARTIAL
+      via: xw_ny_county_fips
+      cardinality: "1:M"
+      coverage: 0.02916
+      reason: "State FIPS to county/state-scope FIPS by first two digits. Coverage below gate: child contains non-county/nonmatching geography levels or a broader universe than parent."
+    - edge: "dim_oews_area.state_code -> fact_ui_weekly_claims_ny.st"
+      decision: DROPPED_PARTIAL
+      via: xw_us_state_fips
+      cardinality: "M:1"
+      coverage: 0.02916
+      reason: "USPS state abbreviation to Census state FIPS. Coverage below gate: child side includes all-state OEWS rows while parent is NY-only."
+    - edge: "fact_eta5159_monthly_ny.st -> dim_ces_series_ny.state_code"
+      decision: KEEP
+      via: xw_us_state_fips
+      cardinality: "M:1"
+      coverage: 1.0
+      reason: "USPS state abbreviation to Census state FIPS."
+    - edge: "fact_eta5159_monthly_ny.st -> fact_ui_weekly_claims_ny.state_fips"
+      decision: KEEP
+      via: xw_us_state_fips
+      cardinality: "M:1"
+      coverage: 1.0
+      reason: "USPS state abbreviation to Census state FIPS."
+    - edge: "fact_eta5159_monthly_ny.state_fips -> fact_qcew_quarterly_ny.area_fips"
+      decision: KEEP
+      via: xw_ny_county_fips
+      cardinality: "1:M"
+      coverage: 1.0
+      reason: "State FIPS to county/state-scope FIPS by first two digits."
+    - edge: "fact_eta5159_monthly_ny.state_fips -> fact_ui_weekly_claims_ny.st"
+      decision: KEEP
+      via: xw_us_state_fips
+      cardinality: "M:1"
+      coverage: 1.0
+      reason: "USPS state abbreviation to Census state FIPS."
+    - edge: "fact_laus_monthly_ny.series_id -> fact_qcew_quarterly_ny.area_fips"
+      decision: KEEP
+      via: xw_laus_series_area
+      cardinality: "M:1"
+      coverage: 0.911765
+      reason: "LAUS series_id parsed to county FIPS for county-level series."
+    - edge: "fact_nys_qcew_quarterly.AREA -> fact_qcew_quarterly_ny.area_fips"
+      decision: DROPPED_PARTIAL
+      via: xw_ny_county_fips
+      cardinality: "M:1"
+      coverage: 0.496787
+      reason: "NY county name/LAUS county label to five-digit county FIPS. Coverage below gate: child contains non-county/nonmatching geography levels or a broader universe than parent."
+    - edge: "fact_nys_qcew_quarterly.AREATYPE -> dim_geography_ny.area_type_code"
+      decision: DROPPED_PARTIAL
+      via: xw_area_type_codes
+      cardinality: "M:1"
+      coverage: 0.722878
+      reason: "NYS QCEW area type label to LAUS area_type_code. Coverage below gate: child contains non-county/nonmatching geography levels or a broader universe than parent."
+    - edge: "fact_nys_qcew_quarterly.AREATYPE -> dim_oews_area.areatype_code"
+      decision: DROPPED_PARTIAL
+      via: xw_area_type_codes
+      cardinality: "M:1"
+      coverage: 0.310115
+      reason: "NYS QCEW area type label to OEWS N/M/S area type. Coverage below gate: child contains non-county/nonmatching geography levels or a broader universe than parent."
+    - edge: "fact_nys_qcew_quarterly.Owner -> fact_qcew_quarterly_ny.own_code"
+      decision: KEEP
+      via: xw_qcew_ownership
+      cardinality: "M:1"
+      coverage: 1.0
+      reason: "NYS QCEW owner label to BLS QCEW ownership code."
+    - edge: "fact_ui_weekly_claims_ny.st -> dim_jolts_series_ny.state_code"
+      decision: KEEP
+      via: xw_us_state_fips
+      cardinality: "M:1"
+      coverage: 1.0
+      reason: "USPS state abbreviation to Census state FIPS."
+    - edge: "fact_ui_weekly_claims_ny.state_fips -> fact_qcew_quarterly_ny.area_fips"
+      decision: KEEP
+      via: xw_ny_county_fips
+      cardinality: "1:M"
+      coverage: 1.0
+      reason: "State FIPS to county/state-scope FIPS by first two digits."
+    - edge: "dim_geography_ny.area_code -> fact_laus_monthly_ny.series_id"
+      decision: DROPPED_PARTIAL
+      via: xw_laus_series_area
+      cardinality: "1:M"
+      coverage: 0.446043
+      reason: "LAUS area_code parsed from LAUS series_id."
+  schema_match_pruning:
+    kept: 3
+    pruned: 15
+    kept_edges:
+      - "dim_ces_series_ny.state_code -> dim_jolts_series_ny.state_code"
+      - "fact_eta5159_monthly_ny.st -> fact_ui_weekly_claims_ny.st"
+      - "fact_eta5159_monthly_ny.state_fips -> fact_ui_weekly_claims_ny.state_fips"
+  series_groups:
+    - series_key: beigebook
+      member_count: 62
+      representation: grouped_not_pairwise
+    - series_key: frb_ny_empire_esms
+      member_count: 61
+      representation: grouped_not_pairwise
+    - series_key: nyc_comptroller_monthly_economic_fiscal_outlook
+      member_count: 21
+      representation: grouped_not_pairwise
+    - series_key: nys_dol_area_unemployment_rates_release
+      member_count: 11
+      representation: grouped_not_pairwise
+    - series_key: nys_dol_private_sector_employment_release
+      member_count: 11
+      representation: grouped_not_pairwise
+  series_pruned_pairwise_edges: 12062
+  review_cards: output/audit/stage1_review_cards_ny_labor_market.json

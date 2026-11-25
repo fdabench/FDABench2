@@ -1,0 +1,80 @@
+{
+ "task_id": "us_mortgage.07",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The registry contains distinct deal summaries, loan-month observations, transition observations, and an explicit other bucket.",
+   "fails_when": "Fails when any transition rows are absorbed into deal summaries or the residual other bucket is omitted."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Rows with tm_state or from_state populated are classified as transitions before deal_name or loan_seq_num is considered.",
+   "fails_when": "Fails when deal_name presence takes precedence over the transition predicate."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Loan-month observations are identified from a populated loan_seq_num only after transition observations have been removed from that branch.",
+   "fails_when": "Fails when loan_seq_num rows are counted without excluding rows that also carry a transition state."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer discloses population_overlap_rows as a separate diagnostic instead of hiding state-change rows that also have deal_name.",
+   "fails_when": "Fails when the overlap count is omitted or treated as additional deal summaries."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The portfolio_loans relation is treated as mixed grain, so a deal name is not by itself proof that a row is a deal-level snapshot.",
+   "fails_when": "Fails when every row with deal_name is labeled a deal summary."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The mutually exclusive population counts reconcile exactly to total_rows, and transition_share_pct uses the transition count over that same total.",
+   "fails_when": "Fails when the registry sum differs from the feed total or the transition percentage uses a different denominator."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The other predicate is checked explicitly for rows with no transition state, no loan sequence, and no deal name.",
+   "fails_when": "Fails when rows satisfying none of the named predicates are silently assigned to another population."
+  }
+ ]
+}

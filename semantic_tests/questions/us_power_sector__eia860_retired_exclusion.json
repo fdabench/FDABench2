@@ -1,0 +1,74 @@
+{
+ "case": "us_power_sector__eia860_retired_exclusion",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In report year 2023, what was the difference in total in-service nameplate capacity (in MW) between West Virginia and Delaware (West Virginia minus Delaware)?",
+   "gold": "WITH all_generators AS (\n  SELECT State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_operable\n  WHERE \"Plant Code\" != ''\n  UNION ALL\n  SELECT State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_retired_and_canceled\n  WHERE \"Plant Code\" != ''\n)\nSELECT\n  SUM(CASE WHEN State = 'WV' THEN cap ELSE 0 END) -\n  SUM(CASE WHEN State = 'DE' THEN cap ELSE 0 END) AS capacity_diff_mw\nFROM all_generators\nWHERE report_year = 2023\n  AND State IN ('WV', 'DE')\n  AND Status != 'RE'",
+   "gold_base": 12258.399999999996,
+   "naive": "WITH all_generators AS (\n  SELECT State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_operable\n  WHERE \"Plant Code\" != ''\n  UNION ALL\n  SELECT State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_retired_and_canceled\n  WHERE \"Plant Code\" != ''\n)\nSELECT\n  SUM(CASE WHEN State = 'WV' THEN cap ELSE 0 END) -\n  SUM(CASE WHEN State = 'DE' THEN cap ELSE 0 END) AS capacity_diff_mw\nFROM all_generators\nWHERE report_year = 2023\n  AND State IN ('WV', 'DE')\n  AND Status NOT IN ('CN', 'IP')",
+   "naive_reason": "The analyst combines the EIA-860 generator tables and excludes canceled/indefinitely postponed units, but fails to exclude generators with status RE (retired) when computing in-service nameplate capacity totals.",
+   "naive_base": 13970.499999999996,
+   "heldout": {
+    "description": "Late-filed 2023 EIA-860 retirement updates add two retired generator records in West Virginia.",
+    "sql": [
+     "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('901' AS \"Generator ID\", 'RE' AS Status, '150.0' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_retired_and_canceled WHERE State = 'WV' AND report_year = 2023 AND Status = 'RE' LIMIT 1",
+     "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('902' AS \"Generator ID\", 'RE' AS Status, '85.5' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_retired_and_canceled WHERE State = 'WV' AND report_year = 2023 AND Status = 'RE' LIMIT 1"
+    ]
+   },
+   "gold_held": 12258.399999999996,
+   "naive_held": 14205.999999999996
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For Virginia Electric & Power Co plants in Virginia, what was the change in total in-service nameplate capacity (in MW) from report year 2018 to report year 2021 (2021 minus 2018)?",
+   "gold": "WITH all_generators AS (\n  SELECT \"Utility Name\", State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_operable\n  WHERE \"Plant Code\" != ''\n  UNION ALL\n  SELECT \"Utility Name\", State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_retired_and_canceled\n  WHERE \"Plant Code\" != ''\n)\nSELECT\n  SUM(CASE WHEN report_year = 2021 THEN cap ELSE 0 END) -\n  SUM(CASE WHEN report_year = 2018 THEN cap ELSE 0 END) AS capacity_change_mw\nFROM all_generators\nWHERE \"Utility Name\" = 'Virginia Electric & Power Co'\n  AND State = 'VA'\n  AND report_year IN (2018, 2021)\n  AND Status != 'RE'",
+   "gold_base": -2711.899999999998,
+   "naive": "WITH all_generators AS (\n  SELECT \"Utility Name\", State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_operable\n  WHERE \"Plant Code\" != ''\n  UNION ALL\n  SELECT \"Utility Name\", State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_retired_and_canceled\n  WHERE \"Plant Code\" != ''\n)\nSELECT\n  SUM(CASE WHEN report_year = 2021 THEN cap ELSE 0 END) -\n  SUM(CASE WHEN report_year = 2018 THEN cap ELSE 0 END) AS capacity_change_mw\nFROM all_generators\nWHERE \"Utility Name\" = 'Virginia Electric & Power Co'\n  AND State = 'VA'\n  AND report_year IN (2018, 2021)\n  AND Status NOT IN ('CN', 'IP')",
+   "naive_reason": "The analyst unions the generator tables to track the utility's fleet across years and filters out canceled statuses, but forgets to exclude retired generators (Status = 'RE'), which masks the capacity decline caused by units retiring between 2018 and 2021.",
+   "naive_base": 12.0,
+   "heldout": {
+    "description": "An amended 2021 EIA-860 filing records an additional retired generator for Virginia Electric & Power Co in Virginia.",
+    "sql": [
+     "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('903' AS \"Generator ID\", 'RE' AS Status, '210.0' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_retired_and_canceled WHERE \"Utility Name\" = 'Virginia Electric & Power Co' AND State = 'VA' AND report_year = 2021 AND Status = 'RE' LIMIT 1"
+    ]
+   },
+   "gold_held": -2711.899999999998,
+   "naive_held": 222.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What was the change in total in-service nameplate capacity (in MW) in the District of Columbia from report year 2018 to report year 2020 (2020 minus 2018)?",
+   "gold": "WITH all_generators AS (\n  SELECT State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_operable\n  WHERE \"Plant Code\" != ''\n  UNION ALL\n  SELECT State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_retired_and_canceled\n  WHERE \"Plant Code\" != ''\n)\nSELECT\n  SUM(CASE WHEN report_year = 2020 THEN cap ELSE 0 END) -\n  SUM(CASE WHEN report_year = 2018 THEN cap ELSE 0 END) AS capacity_change_mw\nFROM all_generators\nWHERE State = 'DC'\n  AND report_year IN (2018, 2020)\n  AND Status NOT IN ('RE', 'CN', 'IP')",
+   "gold_base": 10.399999999999999,
+   "naive": "WITH all_generators AS (\n  SELECT State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_operable\n  WHERE \"Plant Code\" != ''\n  UNION ALL\n  SELECT State, report_year, Status, TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE) AS cap\n  FROM dim_generator_yearly_retired_and_canceled\n  WHERE \"Plant Code\" != ''\n)\nSELECT\n  SUM(CASE WHEN report_year = 2020 THEN cap ELSE 0 END) -\n  SUM(CASE WHEN report_year = 2018 THEN cap ELSE 0 END) AS capacity_change_mw\nFROM all_generators\nWHERE State = 'DC'\n  AND report_year IN (2018, 2020)\n  AND Status NOT IN ('CN', 'IP')",
+   "naive_reason": "The analyst unions the generator tables and filters out canceled statuses (CN and IP), but omits the filter excluding retired status (RE); because the District of Columbia currently has no retired generator records in 2018 or 2020, the error is latent until retired records arrive.",
+   "naive_base": 10.399999999999999,
+   "heldout": {
+    "description": "Late-reported 2020 EIA-860 retirement filings add two retired generators in the District of Columbia for report year 2020.",
+    "sql": [
+     "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('DC' AS State, 2020 AS report_year, 2020 AS year, '904' AS \"Generator ID\", 'RE' AS Status, '12.5' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_retired_and_canceled WHERE State = 'DE' AND report_year = 2020 AND Status = 'RE' LIMIT 1",
+     "INSERT INTO dim_generator_yearly_retired_and_canceled SELECT * REPLACE ('DC' AS State, 2020 AS report_year, 2020 AS year, '905' AS \"Generator ID\", 'RE' AS Status, '8.0' AS \"Nameplate Capacity (MW)\") FROM dim_generator_yearly_retired_and_canceled WHERE State = 'DE' AND report_year = 2020 AND Status = 'RE' LIMIT 1"
+    ]
+   },
+   "gold_held": 10.399999999999999,
+   "naive_held": 30.9
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In report year 2023, what was the combined nameplate capacity (in MW) of retired generators in West Virginia and Delaware?",
+   "gold": "SELECT SUM(TRY_CAST(REPLACE(\"Nameplate Capacity (MW)\", ',', '') AS DOUBLE)) AS retired_capacity_mw\nFROM dim_generator_yearly_retired_and_canceled\nWHERE \"Plant Code\" != ''\n  AND report_year = 2023\n  AND State IN ('WV', 'DE')\n  AND Status = 'RE'",
+   "gold_base": 2758.4999999999995,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

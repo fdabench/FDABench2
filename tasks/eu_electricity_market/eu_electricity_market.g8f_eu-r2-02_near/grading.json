@@ -1,0 +1,104 @@
+{
+ "det": [
+  {
+   "check": "list_exact",
+   "field": "new_types",
+   "expected": [],
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "storage_signed_mwh.Battery",
+   "expected": 32743.975,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "storage_signed_mwh.Battery Consumption",
+   "expected": -42218.65,
+   "critical": true,
+   "atol": 0.001,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "net_storage_mwh",
+   "expected": -9474.675,
+   "critical": false,
+   "atol": 0.001,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-02_near.net_without_charging",
+   "ku_id": "eu_electricity_market.b.vintage_category_vocabulary",
+   "kind": "naive",
+   "tag": "scope_exclusion",
+   "detect": {
+    "field": "net_storage_mwh",
+    "value": 32743.975
+   },
+   "explanation": "MWh; keep discharge only"
+  },
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-02_near.net_unsigned",
+   "ku_id": "eu_electricity_market.b.vintage_category_vocabulary",
+   "kind": "naive",
+   "tag": "storage_sign",
+   "detect": {
+    "field": "net_storage_mwh",
+    "value": 74962.625
+   },
+   "explanation": "MWh; turn charging positive"
+  },
+  {
+   "trap_id": "eu_electricity_market.g8f_eu-r2-02_near.discharge_hourly_assumption",
+   "ku_id": "eu_electricity_market.b.vintage_category_vocabulary",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "storage_signed_mwh.Battery",
+    "value": 130975.9
+   },
+   "explanation": "MWh; assume each raw point spans one hour"
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "net_storage_mwh": -9474.675,
+   "new_types": [],
+   "storage_signed_mwh": {
+    "Battery": 32743.975,
+    "Battery Consumption": -42218.65
+   }
+  },
+  "fingerprints": {
+   "discharge_hourly_assumption": {
+    "context": "MWh; assume each raw point spans one hour",
+    "correct": 32743.975,
+    "naive": 130975.9,
+    "tol": 0.001
+   },
+   "net_unsigned": {
+    "context": "MWh; turn charging positive",
+    "correct": -9474.675,
+    "naive": 74962.625,
+    "tol": 0.001
+   },
+   "net_without_charging": {
+    "context": "MWh; keep discharge only",
+    "correct": -9474.675,
+    "naive": 32743.975,
+    "tol": 0.001
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

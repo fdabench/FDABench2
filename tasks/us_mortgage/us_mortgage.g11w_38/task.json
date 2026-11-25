@@ -1,0 +1,47 @@
+{
+ "task_id": "us_mortgage.g11w_38",
+ "title": "Summarize risk milestone activity",
+ "type": "analyze",
+ "persona_context": "You are an operations analyst preparing a foreclosure-risk milestone memo from the latest event extract.",
+ "question": "Risk management needs a concise view of milestone activity in the latest event extract. Group the recorded events by category, report the total and the leading category, and show the date span covered by the extract.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "milestone_events": {
+     "type": "number",
+     "desc": "Events recorded in the latest risk extract.",
+     "unit": "events",
+     "rounding": "integer"
+    },
+    "category_count": {
+     "type": "number",
+     "desc": "Distinct event categories represented.",
+     "unit": "categories",
+     "rounding": "integer"
+    },
+    "leading_category": {
+     "type": "string",
+     "desc": "Category with the most recorded events.",
+     "unit": "label"
+    },
+    "date_span_days": {
+     "type": "number",
+     "desc": "Days between the earliest and latest event dates.",
+     "unit": "days",
+     "rounding": "integer"
+    },
+    "active_months": {
+     "type": "number",
+     "desc": "Distinct calendar months represented by the events.",
+     "unit": "months",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

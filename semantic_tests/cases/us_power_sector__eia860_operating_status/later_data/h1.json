@@ -1,0 +1,6 @@
+{
+ "description": "Three California 2023 generators are reported as SB (standby/backup) units: cloned from existing CA OP rows with generator IDs not yet used at those plants and status SB. Operating capacity must not change; naive all-operable totals rise.",
+ "sql": [
+  "INSERT INTO dim_generator_yearly_operable SELECT * REPLACE ('010G' AS \"Generator ID\", 'SB' AS Status) FROM dim_generator_yearly_operable WHERE report_year = 2023 AND State = 'CA' AND Status = 'OP' AND \"Nameplate Capacity (MW)\" <> '' QUALIFY row_number() OVER (PARTITION BY \"Plant Code\" ORDER BY \"Generator ID\") = 1 ORDER BY \"Plant Code\"  LIMIT 3"
+ ]
+}

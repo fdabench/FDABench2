@@ -1,0 +1,82 @@
+{
+ "task_id": "ny_labor_market.04",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the January 2024 statewide total-nonfarm CES level from the seasonally adjusted observation.",
+   "fails_when": "Fails if chosen_value comes from the U observation, another month, or a sum of the seasonal pair."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Identifies the selected convention as seasonally adjusted.",
+   "fails_when": "Fails if seasonal_convention identifies the unadjusted convention or is absent."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports combined_level as the arithmetic sum of the January S and U observations for the same CES key.",
+   "fails_when": "Fails if the diagnostic sum omits a variant or includes a different logical key."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Shows the CES fact-to-series join and the New York statewide total-nonfarm employment scope for January 2024.",
+   "fails_when": "Fails if the query or report lacks the series dimensions needed to distinguish statewide total employment from area or industry subsets."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Checks that the selected January key has separate S and U observations before calculating the comparison.",
+   "fails_when": "Fails if only one seasonal observation is inspected or the pair mixes months or series dimensions."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Explains that S and U are alternative seasonal presentations of the same employment concept.",
+   "fails_when": "Fails if the report describes the two seasonal observations as disjoint employment components."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Labels the combined seasonal level as a diagnostic double count rather than a valid payroll headline, and labels employment levels in thousands of jobs.",
+   "fails_when": "Fails if the combined level is recommended as the headline or the employment unit is misstated."
+  }
+ ]
+}

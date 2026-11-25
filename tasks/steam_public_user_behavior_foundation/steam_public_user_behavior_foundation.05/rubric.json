@@ -1,0 +1,71 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.05",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the observation month represented by the operating-system snapshot",
+   "fails_when": "The submission fails this item when it does not provide evidence that reports the observation month represented by the operating-system snapshot"
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Reports the summed operating-system share in percentage-point units",
+   "fails_when": "The submission fails this item when it does not provide evidence that reports the summed operating-system share in percentage-point units"
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Parses displayed percentage notation before summing shares",
+   "fails_when": "The submission fails this item when it does not provide evidence that parses displayed percentage notation before summing shares"
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Uses the rows from the single operating-system observation month",
+   "fails_when": "The submission fails this item when it does not provide evidence that uses the rows from the single operating-system observation month"
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Documents how the displayed shares were added",
+   "fails_when": "The submission fails this item when it does not provide evidence that documents how the displayed shares were added"
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Provides both requested snapshot outputs in the answer",
+   "fails_when": "The submission fails this item when it does not provide evidence that provides both requested snapshot outputs in the answer"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "Two new generic CONSOLIDATED-coded entities and two new CMIC entities are added to the latest snapshot with fresh entity_uids.",
+ "sql": [
+  "INSERT INTO fact_consolidated_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 910000 AS VARCHAR) AS entity_uid, primary_name || ' (a.k.a. new listing)' AS primary_name) FROM fact_consolidated_entity WHERE list_code = 'CONSOLIDATED' AND entity_type = 'entity' ORDER BY entity_uid LIMIT 2",
+  "INSERT INTO fact_consolidated_entity SELECT * REPLACE (CAST(CAST(entity_uid AS INTEGER) + 920000 AS VARCHAR) AS entity_uid, primary_name || ' (a.k.a. new listing)' AS primary_name) FROM fact_consolidated_entity WHERE list_code = 'NON-SDN_CMIC' ORDER BY entity_uid LIMIT 2"
+ ]
+}

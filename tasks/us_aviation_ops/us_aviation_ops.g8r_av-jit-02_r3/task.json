@@ -1,0 +1,64 @@
+{
+ "task_id": "us_aviation_ops.g8r_av-jit-02_r3",
+ "title": "DFW March 2024 airport weather and arrival performance review",
+ "type": "report",
+ "persona_context": "You are an aviation operations analyst preparing an airport performance pack for the network operations team.",
+ "question": "For the DFW network review, build the March 2024 airport performance brief. Report flight volume, operated arrivals with usable delay information, on-time performance, and arrivals delayed 15 minutes; summarize matched-station weather observations, covered hours, precipitation activity, and the three most common report formats with their shares for the network review.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "eligible_arrivals": {
+     "type": "number",
+     "desc": "The count of BTS flight rows from DFW in the requested March period that are operated arrivals and have a numeric arrival-delay value, measured in flight rows."
+    },
+    "exactly_15_count": {
+     "type": "number",
+     "desc": "The count of eligible arrival rows whose numeric arrival delay equals the exact-delay threshold specified in the request, measured in flight rows."
+    },
+    "flight_rows": {
+     "type": "number",
+     "desc": "The count of every BTS flight row from DFW in the requested March period, without applying the operated-arrival or numeric-delay filter, measured in rows."
+    },
+    "precipitation_event_rate": {
+     "type": "number",
+     "desc": "The unitless fraction of all matched-station weather observation rows in the requested March period that have a precipitation event, where an event is a trace indicator T or a positive numeric precipitation amount and the denominator includes every observation row."
+    },
+    "strict_on_time_rate": {
+     "type": "number",
+     "desc": "The unitless fraction of eligible arrival rows whose numeric arrival delay is strictly below the requested on-time threshold, using all eligible arrivals as the denominator."
+    },
+    "top_weather_report_types": {
+     "type": "array",
+     "desc": "Ranked summaries of the three leading weather report formats, with each format's observation count and share of all matched-station observations, ordered by count and report label for ties. Each item carries the keys observation_rows, report_type, share.",
+     "item_fields": {
+      "observation_rows": {
+       "type": "number",
+       "desc": "Observation rows of the item."
+      },
+      "report_type": {
+       "type": "string",
+       "desc": "Report type of the item."
+      },
+      "share": {
+       "type": "number",
+       "desc": "Share of the item."
+      }
+     }
+    },
+    "weather_observation_rows": {
+     "type": "number",
+     "desc": "The count of all weather observation rows from the ICAO station matched to DFW during the requested March period, measured in observation rows and without a report-type or precipitation-event filter."
+    },
+    "weather_unique_hours": {
+     "type": "number",
+     "desc": "The count of distinct UTC station-hour values among the matched-station weather observations during the requested March period, measured in station-hours after collapsing repeated observations within a station-hour."
+    }
+   }
+  }
+ }
+}

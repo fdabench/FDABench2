@@ -1,0 +1,75 @@
+{
+ "task_id": "uk_gcloud_saas.04",
+ "title": "Parse departmental currency safely",
+ "type": "quality",
+ "question": "A departmental-spend data-quality analyst is preparing a transparent spend review from the departmental transparency extract. Summarize usable monetary coverage and explain any data-quality observations found, including each observation's location and affected row count.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "usable_spend_total_gbp": {
+     "type": "number",
+     "desc": "Sum in GBP of monetary entries that can be read as amounts, rounded to 2 decimal places.",
+     "unit": "GBP",
+     "rounding": "2 decimals"
+    },
+    "usable_amount_rows": {
+     "type": "number",
+     "desc": "Integer count of extract rows represented by a usable monetary amount.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "total_rows": {
+     "type": "number",
+     "desc": "The integer count of all rows in the departmental transparency extract, including rows with unavailable amounts.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "followup_rows": {
+     "type": "number",
+     "desc": "Integer count of extract rows requiring follow-up for the monetary review.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "quality_observations": {
+     "type": "list",
+     "desc": "Data-quality observations with the issue type, source location, and affected row count, in that order. Each item carries the keys defect_kind, location, magnitude.",
+     "unit": "quality_observations",
+     "rounding": "none",
+     "item_fields": {
+      "defect_kind": {
+       "type": "string",
+       "desc": "Defect kind of the item."
+      },
+      "location": {
+       "type": "string",
+       "desc": "Location of the item."
+      },
+      "magnitude": {
+       "type": "number",
+       "desc": "Magnitude of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 26,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

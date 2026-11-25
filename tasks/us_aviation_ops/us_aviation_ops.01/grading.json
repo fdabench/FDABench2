@@ -1,0 +1,110 @@
+{
+ "det": [
+  {
+   "field": "review_rows",
+   "check": "numeric_tolerance",
+   "expected": 7079061,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "all_source_rows",
+   "check": "numeric_tolerance",
+   "expected": 20928579,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "partition_year_count",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "grain_description",
+   "check": "field_equals",
+   "expected": "Reported flight record",
+   "critical": true
+  },
+  {
+   "field": "independent_review_recount",
+   "check": "numeric_tolerance",
+   "expected": 7079061,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "population_scope",
+   "check": "field_equals",
+   "expected": "Selected annual view",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.trap.wrong_population",
+   "ku_id": "us_aviation_ops.delay_signed_vs_minutes",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "all_source_rows",
+    "value": 20928579,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.trap.wrong_grain",
+   "ku_id": "us_aviation_ops.delay_signed_vs_minutes",
+   "kind": "naive",
+   "tag": "task_specific",
+   "detect": {
+    "field": "grain_description",
+    "value": "Airport-day summary",
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "review_rows": 7079061,
+   "all_source_rows": 20928579,
+   "partition_year_count": 3,
+   "grain_description": "Reported flight record",
+   "independent_review_recount": 7079061,
+   "population_scope": "Selected annual view"
+  },
+  "cross_check": "agree:independent source reconciliation",
+  "fingerprints": {
+   "review_rows": {
+    "correct": 7079061,
+    "naive": 20928579,
+    "tol": 0,
+    "context": "2024 rows versus all partitions"
+   },
+   "all_source_rows": {
+    "correct": 20928579,
+    "naive": 7079061,
+    "tol": 0,
+    "context": "complete extract versus review slice"
+   },
+   "partition_year_count": {
+    "correct": 3,
+    "naive": 1,
+    "tol": 0,
+    "context": "partition-year coverage"
+   },
+   "independent_review_recount": {
+    "correct": 7079061,
+    "naive": null,
+    "tol": 0,
+    "context": "independent monthly recount"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

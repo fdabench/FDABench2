@@ -1,0 +1,65 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11r_02",
+ "items": [
+  {
+   "id": "g11r_02_r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports the number of distinct Toyota recall campaigns in the archive.",
+   "fails_when": "The campaign count is missing or does not represent the Toyota campaign population."
+  },
+  {
+   "id": "g11r_02_r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The affected population is reported once for each campaign represented in the Toyota snapshot.",
+   "fails_when": "The affected population is missing or is inflated by repeated archive entries."
+  },
+  {
+   "id": "g11r_02_r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports the number of Toyota archive records used for campaign coverage.",
+   "fails_when": "The supporting archive-record count is missing or inconsistent with the requested Toyota scope."
+  },
+  {
+   "id": "g11r_02_r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports duplicate archive rows as a separate volume from campaign count.",
+   "fails_when": "Duplicate-row volume is omitted or substituted for campaign count."
+  },
+  {
+   "id": "g11r_02_r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The calculation preserves Toyota as the manufacturer scope throughout the snapshot.",
+   "fails_when": "Records from another manufacturer are included in the reported measures."
+  },
+  {
+   "id": "g11r_02_r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The response labels campaign, vehicle or product, and row quantities with their requested units.",
+   "fails_when": "A reported quantity is unlabeled or uses an incompatible unit."
+  }
+ ]
+}

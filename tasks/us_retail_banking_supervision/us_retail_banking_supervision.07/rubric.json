@@ -1,0 +1,93 @@
+{
+ "task_id": "us_retail_banking_supervision.07",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Closure selection admits Closed with explanation, Closed with monetary relief and Closed with non-monetary relief while excluding In progress and Untimely response from the closed-case population.",
+   "fails_when": "An In progress or Untimely response record enters the closed-case denominator, or a closure category is excluded because it provides no monetary relief."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Consumer disputed? contributes an observation only for Yes or No; the literal N/A response is retained in the response inventory but cannot become a negative dispute observation.",
+   "fails_when": "The calculation converts N/A to No or uses all non-null Consumer disputed? strings as observed responses."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The dispute publication decision follows the observed closed-case dispute denominator: a rate is supported only if that denominator contains usable responses.",
+   "fails_when": "A missing dispute denominator is presented as a publishable rate, or publication is refused solely because a supported numerator happens to be zero."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Timely response? supplies the timeliness numerator, whereas Company response to consumer supplies closure status; monetary relief alone is not evidence of a timely response.",
+   "fails_when": "The timely numerator is obtained from relief outcomes instead of the separate Timely response? column."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The intake reconciliation accounts for the excluded In progress and Untimely response categories alongside the retained closure categories.",
+   "fails_when": "The memo reconciles only the closure subset and leaves annual intake rows outside those categories unexplained."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The annual intake is selected by Date received and the Credit card product category, rather than by Date sent to company or a search for card words in complaint narratives.",
+   "fails_when": "A complaint enters the intake because of its forwarding date or narrative wording instead of its receipt date and product classification."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The published timeliness percentage pairs closed cases marked Yes with the closed cases marked Yes or No in Timely response?, expressing the quotient as a percentage.",
+   "fails_when": "The displayed percentage uses annual intake as its denominator, includes open cases in its numerator, or reports a fractional proportion as percent."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The release memo distinguishes a company's timely handling of a complaint from the consumer's subsequent decision to dispute its response.",
+   "fails_when": "The narrative interprets a timely company response as evidence that the consumer accepted it or did not dispute it."
+  }
+ ]
+}

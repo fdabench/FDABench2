@@ -1,0 +1,6 @@
+{
+ "description": "Five Guam / Virgin Islands public institutions are added as new campuses (cloned rows, new unitids) with a cost of attendance copied from an existing territory value.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE (CAST(91000000 + ROW_NUMBER() OVER (ORDER BY unitid) AS VARCHAR) AS unitid, '9624' AS cost_attendance) FROM fact_scorecard_institution WHERE state IN ('GU','VI') AND control = '1' ORDER BY unitid LIMIT 5"
+ ]
+}

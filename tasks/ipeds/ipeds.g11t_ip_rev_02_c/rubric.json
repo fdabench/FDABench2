@@ -1,0 +1,89 @@
+{
+ "task_id": "ipeds.g11t_ip_rev_02_c",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The resident tuition and required fees agree with the reference for the requested context.",
+   "fails_when": "The resident charge is missing or differs beyond tolerance."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The nonresident tuition and required fees agree with the reference for the requested context.",
+   "fails_when": "The nonresident charge is missing or differs beyond tolerance."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The resident on-campus attendance budget agrees with the reference.",
+   "fails_when": "The resident budget is missing or differs beyond tolerance."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The nonresident on-campus attendance budget agrees with the reference.",
+   "fails_when": "The nonresident budget is missing or differs beyond tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The calculation uses the institution named in the request and the published costs applicable to its briefing date.",
+   "fails_when": "A different institution or the other reference year supplies any cost."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Each attendance budget adds tuition and required fees to books, on-campus food and housing, and on-campus other expenses once.",
+   "fails_when": "A required component is omitted, counted twice, or replaced with an off-campus amount."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The note cites publication metadata establishing when the current cost reference became available.",
+   "fails_when": "The note does not connect the documented release date to the cost reference used."
+  },
+  {
+   "id": "r8",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The interpretation distinguishes state residency charges and full attendance costs for full-time first-time undergraduates.",
+   "fails_when": "The explanation confuses tuition alone with required fees or full attendance costs, or uses a different student population."
+  }
+ ]
+}

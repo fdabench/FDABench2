@@ -1,0 +1,75 @@
+{
+ "task_id": "nyc_urban_mobility.g11k_nyc-r2-04_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Routine hourly aviation observations are identified by the FM-15 report type.",
+   "fails_when": "Other report types are counted as additional routine hourly observations."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The report type is selected before matching weather to pickup hours.",
+   "fails_when": "Mixed report types multiply a trip’s contribution to the supported population."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The computation uses the requested filing and entity before applying the business calculation.",
+   "fails_when": "The computation pools other months or substitutes another entity."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports airport pickups with routine hourly aviation weather support.",
+   "fails_when": "The submitted supported_rides is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports recorded trip miles on the supported pickups.",
+   "fails_when": "The submitted supported_miles is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports recorded passenger charges on the supported pickups.",
+   "fails_when": "The submitted supported_charges_usd is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports average recorded passenger charge per supported pickup.",
+   "fails_when": "The submitted charge_per_ride_usd is missing or differs from the runtime reference beyond its declared tolerance."
+  }
+ ]
+}

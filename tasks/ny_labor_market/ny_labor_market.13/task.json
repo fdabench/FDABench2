@@ -1,0 +1,56 @@
+{
+ "task_id": "ny_labor_market.13",
+ "title": "Separate resident people from workplace jobs",
+ "type": "semantic",
+ "persona_context": "You are a labor-market analyst preparing a county briefing for the mayor.",
+ "question": "For January 2024 in New York County, place resident employment beside covered jobs located at county establishments. Define both measures in business language and explain why their levels can differ.",
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/residence_workplace_metric.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "resident_employment": {
+     "type": "number",
+     "desc": "January 2024 LAUS employment of residents of New York County.",
+     "unit": "people",
+     "rounding": "integer"
+    },
+    "workplace_jobs": {
+     "type": "number",
+     "desc": "January 2024 covered jobs located at New York County establishments, using the release's first-month employment observation.",
+     "unit": "jobs",
+     "rounding": "integer"
+    },
+    "concept_note": {
+     "type": "string",
+     "desc": "Plain-language explanation that resident employment counts people where they live while workplace jobs count covered positions at establishments."
+    },
+    "gap_jobs_minus_people": {
+     "type": "number",
+     "unit": "jobs",
+     "rounding": "integer",
+     "desc": "Workplace jobs minus resident employment for the requested county and month."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 30,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

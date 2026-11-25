@@ -1,0 +1,22 @@
+{
+ "case_id": "ofac_sanctions__alias_strength",
+ "space": "ofac_sanctions",
+ "def_id": "ofac_sanctions.doc.alias_strength",
+ "rule": "Only SDN alias records explicitly labelled 'strong' count in the strong-alias screening hit population; weak aliases are excluded.",
+ "quote": "Aliases are specifically labeled as “weak” or “strong” in this file.",
+ "doc_path": "output/documents/methodology/ofac_sdn_data_spec/raw/sdn_advanced_standard_faq.html",
+ "db": "${DATA_ROOT}/ofac_sanctions/output/duckdb/ofac_sanctions.duckdb",
+ "tables": [
+  "fact_sdn_alias",
+  "fact_sdn_entity"
+ ],
+ "key_cols": [
+  "entity_type",
+  "alias_script"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "fact_sdn_alias carries an alias_strength column with weak/strong values (4514 weak of 26025 rows); OFAC says weak aliases are labelled separately, so a screening-hit count that ignores the label inflates the population, and an analyst counting alias rows can easily overlook it."
+ },
+ "definition": "Alias records carry an explicit weak/strong strength label, so a strong-alias hit population must not silently include weak aliases."
+}

@@ -1,0 +1,56 @@
+{
+ "task_id": "ny_labor_market.28",
+ "title": "Count a complete release year",
+ "type": "query",
+ "persona_context": "You are checking calendar coverage in the statewide payroll-employment release before using it in a time-series summary.",
+ "question": "The Payroll Reporting team needs the 2025 payroll-to-quarterly-industry crosswalk coverage audit for its release reconciliation. Assess all published payroll observations for that year, including both seasonally adjusted and unadjusted series, and report how much is represented and how much remains uncovered, with supporting totals in one JSON record.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "retained_percent": {
+     "type": "number",
+     "desc": "Share of the requested payroll observation population covered by the industry crosswalk.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    },
+    "unmapped_rows": {
+     "type": "number",
+     "desc": "Payroll observations without industry crosswalk coverage.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "total_rows": {
+     "type": "number",
+     "desc": "Payroll observation population assessed in the coverage audit.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "mapped_rows": {
+     "type": "number",
+     "desc": "Payroll observations with industry crosswalk coverage.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 15,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 9,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 9
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,231 @@
+{
+ "det": [
+  {
+   "check": "field_equals",
+   "field": "artifact_path",
+   "expected": "submission/genre_review_denominator.parquet",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "row_grain",
+   "expected": "title",
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "title_count",
+   "expected": 20,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "genre_relationship_count",
+   "expected": 54,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "total_review_count",
+   "expected": 15999,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "artifact_check",
+   "path": "submission/genre_review_denominator.parquet",
+   "format": "parquet",
+   "schema": {
+    "steam_appid": "string",
+    "title": "string",
+    "review_count": "number",
+    "genres": "string",
+    "genre_count": "number"
+   },
+   "row_count": 20,
+   "key_cols": [
+    "steam_appid"
+   ],
+   "float_round": 2,
+   "canonical_sha256": "188f647223c79f3cdc6b1e48ccf0825a89c774b14de7bbbe5c9143b97054edd4",
+   "cell_probes": [
+    {
+     "key": {
+      "steam_appid": "570"
+     },
+     "column": "review_count",
+     "expected": 799,
+     "atol": 0
+    },
+    {
+     "key": {
+      "steam_appid": "570"
+     },
+     "column": "genres",
+     "expected": "Action | Strategy | Free To Play"
+    },
+    {
+     "key": {
+      "steam_appid": "252490"
+     },
+     "column": "genre_count",
+     "expected": 5,
+     "atol": 0
+    },
+    {
+     "key": {
+      "steam_appid": "892970"
+     },
+     "column": "genres",
+     "expected": "Action | Adventure | Indie | RPG | Early Access"
+    },
+    {
+     "key": {
+      "steam_appid": "289070"
+     },
+     "column": "review_count",
+     "expected": 800,
+     "atol": 0
+    },
+    {
+     "key": {
+      "steam_appid": "1086940"
+     },
+     "column": "title",
+     "expected": "Baldur's Gate 3"
+    },
+    {
+     "key": {
+      "steam_appid": "1172470"
+     },
+     "column": "genres",
+     "expected": "Action | Adventure | Free To Play"
+    }
+   ],
+   "aggregate_probes": [
+    {
+     "sql": "SELECT count(*) FROM artifact",
+     "expected": 20,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT sum(review_count) FROM artifact",
+     "expected": 15999,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT sum(genre_count) FROM artifact",
+     "expected": 54,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE review_count = 800",
+     "expected": 19,
+     "atol": 0
+    },
+    {
+     "sql": "SELECT count(*) FROM artifact WHERE genre_count >= 4",
+     "expected": 5,
+     "atol": 0
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.genre_bridge_rows_as_titles",
+   "ku_id": "steam_public_user_behavior_foundation.genre_bridge_row_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "title_count",
+    "value": 54,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.review_genre_join_multiplication",
+   "ku_id": "steam_public_user_behavior_foundation.genre_bridge_row_grain",
+   "kind": "naive",
+   "tag": "m2m_join_double_count",
+   "detect": {
+    "field": "total_review_count",
+    "value": 43197,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.cap_assumed_for_every_title",
+   "ku_id": "steam_public_user_behavior_foundation.review_sample_cap",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "total_review_count",
+    "value": 16000,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "artifact_path": "submission/genre_review_denominator.parquet",
+   "row_grain": "title",
+   "title_count": 20,
+   "genre_relationship_count": 54,
+   "total_review_count": 15999
+  },
+  "cross_check": "agree:SQL title/genre aggregation and independent row-level reduction",
+  "fingerprints": {
+   "fp_title_rows": {
+    "correct": 20,
+    "naive": 54,
+    "tol": 0,
+    "context": "title rows"
+   },
+   "fp_review_rows": {
+    "correct": 15999,
+    "naive": 16000,
+    "tol": 0,
+    "context": "review rows"
+   },
+   "fp_genre_relationships": {
+    "correct": 54,
+    "naive": null,
+    "tol": 0,
+    "context": "genre relationships"
+   },
+   "fp_joined_review_genre_rows": {
+    "correct": 20,
+    "naive": 43197,
+    "tol": 0,
+    "context": "joined review rows"
+   },
+   "fp_joined_review_total": {
+    "correct": 15999,
+    "naive": 43197,
+    "tol": 0,
+    "context": "review totals"
+   },
+   "fp_duplicate_review_keys": {
+    "correct": 0,
+    "naive": 12799,
+    "tol": 0,
+    "context": "duplicate review keys"
+   },
+   "fp_duplicate_title_keys": {
+    "correct": 0,
+    "naive": null,
+    "tol": 0,
+    "context": "duplicate title keys"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

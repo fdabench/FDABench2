@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving 2025 Nuclear (non-renewable) rows for ten hours on 2025-03-05 (five copies each), cloned from Fossil hard coal rows. 2025 total generation rises while 2025 load is unchanged, so the 2024->2025 change in share of load (q2) stays fixed and generation-mix shares move.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * REPLACE ('Nuclear' AS production_type_code) FROM energycharts_de WHERE year = 2025 AND production_type_code = 'Fossil hard coal' AND ts_utc LIKE '2025-03-05T1%'"
+ ]
+}

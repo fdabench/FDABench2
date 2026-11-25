@@ -1,0 +1,71 @@
+{
+ "task_id": "nyc_urban_mobility.g8f_nyc-r1-02_near",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The submitted result contains two separately named service counts for the June 2024 green trips picked up in zone 75.",
+   "fails_when": "Fails when the answer gives one combined total, substitutes another pickup zone, or omits either service count."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report identifies trip type 1 rows as street hail and trip type 2 rows as dispatch.",
+   "fails_when": "Fails when every green row is labeled street hail or when a column other than trip_type supplies the labels."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The command sequence filters the green June 2024 partition on PULocationID 75 before counting the two trip-type categories.",
+   "fails_when": "Fails when the filter is applied after aggregation, uses a drop-off location, or reads a different month."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "Each qualifying parquet record contributes one unit to exactly one reported trip-type count; passenger and fare measures are not summed.",
+   "fails_when": "Fails when the totals are weighted by passenger_count, fare_amount, or another measure instead of counting records."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The explanation distinguishes the two green-taxi services by their documented trip_type meanings rather than by the word green in the file name.",
+   "fails_when": "Fails when the source name is offered as evidence that all rows are street hail or when trip_type semantics are absent."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The final answer labels both outputs as integer record counts for the same zone-and-month slice, making the two category totals auditable separately.",
+   "fails_when": "Fails when either output is a rate, average, passenger total, or count with no stated June zone-75 scope."
+  }
+ ]
+}

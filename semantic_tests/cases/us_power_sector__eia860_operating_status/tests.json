@@ -1,0 +1,92 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "dim_generator_yearly_operable",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('19968', 'City of Wahoo - (NE)', '2310', 'Wahoo', 'NE', 'Saunders', '6', 'Natural Gas Internal Combustion Engine', 'IC', '', 'S', 'X', 'X', '', '', '3.5', '0.8', '3.4', '3.4', '1', 'N', ' ', ' ', 'OS', 'X', '7', '1969', ' ', ' ', 'N', 'Electric Utility', '1', 'X', 'NG', 'DFO', '', '', '', '', '', '', '', '', 'N', 'N', ' ', '1H', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', 'Y', 'N', 'Y', 'Operable', 2023, 2023)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "dim_generator_yearly_operable",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('39006', 'Brookfield White Pine Hydro LLC', '1486', 'Cataract Hydro', 'ME', 'York', '1', 'Conventional Hydroelectric', 'HY', '', 'S', 'X', 'X', '', '', '6.6', '0.8', '8', '8', '0.5', 'N', ' ', ' ', 'OS', 'X', '1', '1937', ' ', ' ', 'N', 'IPP Non-CHP', '2', 'X', 'WAT', '', '', '', '', '', '', '', '', '', '', '', '0', '10M', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', '', '', '', 'Operable', 2022, 2022)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "dim_generator_yearly_operable",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('19968', 'City of Wahoo - (NE)', '2310', 'Wahoo', 'NE', 'Saunders', '6', 'Natural Gas Internal Combustion Engine', 'IC', '', 'S', 'X', 'X', '', '', '0', '0.8', '3.4', '3.4', '1', 'N', ' ', ' ', 'OP', 'X', '7', '1969', ' ', ' ', 'N', 'Electric Utility', '1', 'X', 'NG', 'DFO', '', '', '', '', '', '', '', '', 'N', 'N', ' ', '1H', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', 'Y', 'N', 'Y', 'Operable', 2023, 2023)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "invariance",
+  "table": "dim_generator_yearly_operable",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('39006', 'Brookfield White Pine Hydro LLC', '1486', 'Cataract Hydro', 'ME', 'York', '1', 'Conventional Hydroelectric', 'HY', '', 'S', 'X', 'X', '', '', '0', '0.8', '8', '8', '0.5', 'N', ' ', ' ', 'OP', 'X', '1', '1937', ' ', ' ', 'N', 'IPP Non-CHP', '2', 'X', 'WAT', '', '', '', '', '', '', '', '', '', '', '', '0', '10M', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', '', '', '', 'Operable', 2022, 2022)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "dim_generator_yearly_operable",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('19968', 'City of Wahoo - (NE)', '2310', 'Wahoo', 'NE', 'Saunders', '6', 'Natural Gas Internal Combustion Engine', 'IC', '', 'S', 'X', 'X', '', '', '3.5', '0.8', '3.4', '3.4', '1', 'N', ' ', ' ', 'OP', 'X', '7', '1969', ' ', ' ', 'N', 'Electric Utility', '1', 'X', 'NG', 'DFO', '', '', '', '', '', '', '', '', 'N', 'N', ' ', '1H', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', 'Y', 'N', 'Y', 'Operable', 2023, 2023)"
+  ],
+  "expected_diff": {
+   "2023|NE": [
+    11271.1,
+    11274.6
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "dim_generator_yearly_operable",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('19968', 'City of Wahoo - (NE)', '2310', 'Wahoo', 'NE', 'Saunders', '6', 'Natural Gas Internal Combustion Engine', 'IC', '', 'S', 'X', 'X', '', '', '3.5', '0.8', '3.4', '3.4', '1', 'N', ' ', ' ', 'OP', 'X', '7', '1969', ' ', ' ', 'N', 'Electric Utility', '1', 'X', 'NG', 'DFO', '', '', '', '', '', '', '', '', 'N', 'N', ' ', '1H', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', 'Y', 'N', 'Y', 'Operable', 2020, 2020)"
+  ],
+  "expected_diff": {
+   "2020|NE": [
+    10311.399999999996,
+    10314.899999999996
+   ]
+  }
+ },
+ {
+  "tid": "t06",
+  "kind": "invariance",
+  "table": "dim_generator_yearly_operable",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('63692', 'Whiteside Solar 1, LLC', '64059', 'Whiteside Solar 1 CSG', 'IL', 'Whiteside', 'WSIDE', 'Solar Photovoltaic', 'PV', '', 'S', 'X', 'X', '', '', '2', ' ', '2', '2', ' ', 'N', ' ', ' ', 'OS', 'X', '12', '2020', ' ', ' ', 'N', 'IPP Non-CHP', '2', 'X', 'SUN', '', '', '', '', '', '', '', '', '', '', '', ' ', '', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', '', '', '', 'Operable', 2023, 2023)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t07",
+  "kind": "invariance",
+  "table": "dim_generator_yearly_operable",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"dim_generator_yearly_operable\" VALUES ('34691', 'Ormat Nevada Inc', '10763', 'Ormesa III', 'CA', 'Imperial', 'GEN1', 'Geothermal', 'ST', '', 'S', 'X', 'X', '', '', '21.6', '0.9', '14.4', '21.6', '14.4', 'N', ' ', ' ', 'OS', 'X', '5', '1989', ' ', ' ', 'N', 'IPP Non-CHP', '2', 'X', 'GEO', '', '', '', '', '', '', '', '', '', 'N', 'N', ' ', 'OVER', '', '', '', '', '', '', '', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', ' ', ' ', ' ', '', ' ', ' ', 'N', '', '', 'Operable', 2020, 2020)"
+  ],
+  "expected_diff": {}
+ }
+]

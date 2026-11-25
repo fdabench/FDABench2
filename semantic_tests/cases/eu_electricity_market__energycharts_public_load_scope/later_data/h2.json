@@ -1,0 +1,6 @@
+{
+ "description": "The load feed re-delivers Germany's 2024-06-01 hours 10-19 once more (identical extra physical copies). The logical hourly load is unchanged; a plain row sum would count those hours again.",
+ "sql": [
+  "INSERT INTO energycharts_de_2 SELECT * FROM energycharts_de_2 WHERE ts_utc LIKE '2024-06-01T1%' LIMIT 10"
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "task_id": "us_respiratory_surveillance.06",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Celsius calculation traces the preserved tmax_c values to the GHCN TMAX definition in ghcnd_readme.txt and converts its tenths-of-degree storage scale.",
+   "fails_when": "The analyst trusts the warehouse column suffix and averages the raw values as whole degrees Celsius."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The July heat example averages daily maxima from the Texas station rather than using daily minima or substituting a mean of maximum and minimum temperature.",
+   "fails_when": "The temperature series uses tmin_c, tavg_c, or a reconstructed daily midpoint instead of TMAX."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The hot-day tally compares converted daily maxima with the Celsius cutoff and counts distinct July dates above that cutoff.",
+   "fails_when": "Raw GHCN values are compared directly with the Celsius cutoff, or dates equal to the cutoff are counted as exceedances."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The Texas station identifier is supported by the state assignment in dim_weather_station rather than by the Austin example in the design notes.",
+   "fails_when": "The returned station is chosen from a capital-city assumption without resolving the Texas row of dim_weather_station."
+  },
+  {
+   "id": "r5",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Jurisdiction coverage is established from state codes attached to weather stations, with unrepresented rows of dim_state excluded from the coverage claim.",
+   "fails_when": "The jurisdiction count includes the entire state dimension, including entities without a weather station."
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The network inventory counts unique station identifiers before joining daily observations, so a station's repeated dates do not increase the number of stations.",
+   "fails_when": "Rows of fact_weather_station_daily are used as the station inventory."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The geographic interpretation distinguishes temperatures at the assigned Texas observing location from an area-weighted Texas climate estimate and supports that distinction with the station sampling design.",
+   "fails_when": "The release presents the station heat example as a spatial average over Texas or claims that temporal completeness establishes geographic representativeness."
+  }
+ ]
+}

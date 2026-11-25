@@ -1,0 +1,273 @@
+{
+ "card_id": "uk_gcloud_saas__sales_sme_value_volume",
+ "space": "uk_gcloud_saas",
+ "key_cols": [
+  "sales_year"
+ ],
+ "metric": {
+  "name": "SME share of G-Cloud sales by value (pre-2019 panel)",
+  "description": "The share of total evidenced G-Cloud sales spend that went to suppliers classified as SME at the time of the sale, read as 'the fraction of the money spent that went to SMEs'. Scope is fixed entirely by the source table fact_gcloud_sales_pre2019 (the pre-2019 G-Cloud returns panel); every row of that table is used, with no filters and no joins. The value is SME evidenced spend divided by total evidenced spend, computed per calendar year and once across all years. It is a share of spend value, never a share of the number of sales lines.",
+  "unit": "unitless ratio between 0 and 1 (SME spend over total spend, both in the source currency GBP of evidenced_spend); plain division, not multiplied by 100 and not rounded",
+  "grain": [
+   {
+    "column": "sales_year",
+    "meaning": "One row per calendar year present in the data, plus one extra row labelled 'ALL' holding the all-years aggregate. The year is the calendar year of fact_gcloud_sales_pre2019.return_month_start rendered as text (e.g. '2014'); 'ALL' is a literal label placed in the same column. Rows are ordered by this text value, so 'ALL' sorts after the four-digit year values."
+   }
+  ],
+  "tables": [
+   "fact_gcloud_sales_pre2019"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "A sales row counts as SME only if the supplier status, after removing leading and trailing spaces, is exactly (case-sensitive) one of the four values 'Micro', 'Small', 'Medium' or 'SME (Unclassified)'. 'SME (Unclassified)' does count as SME; 'Large' and any other value do not.",
+   "misreading": "An analyst would plausibly count only Micro, Small and Medium as SME and drop 'SME (Unclassified)' as unproven, or match the word 'SME' loosely and case-insensitively, so statuses like 'Not an SME' or a lowercase 'micro' classify differently from the certified code.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A missing (NULL) or blank/whitespace-only sme_status_at_time is treated as a non-SME status: NULL is first turned into an empty string and trimmed, which matches none of the four SME values. The row is not discarded - its evidenced_spend still counts in the denominator.",
+   "misreading": "An analyst would plausibly throw out rows with unknown status altogether (removing their spend from the total and inflating the share), or assume a missing status means the supplier is an SME.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "SME classification uses fact_gcloud_sales_pre2019.sme_status_at_time, the supplier's SME status recorded at the time of the sale, not the supplier's current status.",
+   "misreading": "An analyst would plausibly enrich the data with a current supplier register and reclassify suppliers by today's SME status, silently moving suppliers that have since grown out of (or into) the SME group.",
+   "sites": [
+    "s9"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The numerator (sme_value) for a year is the sum of evidenced_spend, read as a number, over only the rows classified as SME. Non-SME rows contribute zero to the numerator, and an SME row whose evidenced_spend is missing contributes nothing.",
+   "misreading": "An analyst would plausibly build the numerator by counting SME sales lines instead of summing their spend, or sum the spend of all rows regardless of status (which would push the share to 1).",
+   "sites": [
+    "s2",
+    "s7"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The denominator (total_value) for a year is the sum of evidenced_spend over every row of that year, SME and non-SME alike, including rows with unknown status. Rows whose evidenced_spend is missing drop out of both sides. The reported value is the numerator divided by the denominator, so it is a share of spend value, not a share of row counts.",
+   "misreading": "An analyst would plausibly compute the SME share as the number of SME sales lines divided by the total number of sales lines (a volume share), which is exactly what the certified metric rejects.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Besides the per-year rows, the output contains one overall row whose sales_year is the literal text 'ALL'. Its numerator and denominator are the sums of the per-year sme_value and total_value figures, i.e. pooled spend across all years; the overall share is the ratio of these totals, not an average of the yearly shares.",
+   "misreading": "An analyst would plausibly average the yearly percentages (an unweighted mean) to get the all-years figure, or overlook that 'ALL' is an aggregate row sitting in the year column and double-count it when re-aggregating by year.",
+   "sites": [
+    "s4",
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "sales_year is the calendar year (January to December) of fact_gcloud_sales_pre2019.return_month_start, the month the sales return covers, rendered as text. It is not a fiscal year and is not derived from any award or submission date.",
+   "misreading": "An analyst would plausibly bucket by UK fiscal year (April to March) or by the award date's year, moving boundary-month sales into a different year than the certified code does.",
+   "sites": [
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "sme_status_at_time IN ('Micro', 'Small', 'Medium', 'SME (Unclassified)')",
+   "ops": [
+    "drop_in_item"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "SUM(CASE WHEN is_sme THEN spend ELSE 0 END)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "SUM(spend)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "SUM(sme_value)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m14",
+    "m15",
+    "m16",
+    "m17",
+    "m18"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "SUM(total_value)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m19",
+    "m20",
+    "m21",
+    "m22",
+    "m23"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "COALESCE(sme_status_at_time, '')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m24"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "CASE WHEN is_sme THEN spend END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m25"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s8",
+   "fragment": "fact_gcloud_sales_pre2019.return_month_start",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "fact_gcloud_sales_pre2019.sme_status_at_time",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

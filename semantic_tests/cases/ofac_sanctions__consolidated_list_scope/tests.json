@@ -1,0 +1,40 @@
+[
+ {
+  "tid": "t00",
+  "kind": "shift",
+  "table": "fact_consolidated_entity",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_consolidated_entity\" VALUES ('100862407391', '2026-04-30', 'SB INTERNATIONAL SARL (tp 669366)', 'entity', '', 'For more information on directives, please visit the following link: http://www.treasury.gov/resource-center/sanctions/Programs/Pages/ukraine.aspx#directives', 'ofac_consolidated_list', 'CONSOLIDATED')"
+  ],
+  "expected_diff": {
+   "entity": [
+    363.0,
+    364.0
+   ],
+   "ALL": [
+    442.0,
+    443.0
+   ]
+  }
+ },
+ {
+  "tid": "t01",
+  "kind": "shift",
+  "table": "fact_consolidated_entity",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_consolidated_entity\" VALUES ('100862407391', '2026-04-30', 'SB INTERNATIONAL SARL (tp 669366)', 'entity', '', 'For more information on directives, please visit the following link: http://www.treasury.gov/resource-center/sanctions/Programs/Pages/ukraine.aspx#directives', 'ofac_consolidated_list', 'CONSOLIDATED')"
+  ],
+  "expected_diff": {
+   "entity": [
+    363.0,
+    364.0
+   ],
+   "ALL": [
+    442.0,
+    443.0
+   ]
+  }
+ }
+]

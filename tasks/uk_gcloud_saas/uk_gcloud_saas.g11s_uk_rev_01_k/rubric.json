@@ -1,0 +1,96 @@
+{
+ "task_id": "uk_gcloud_saas.g11s_uk_rev_01_k",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "text": "The duration decision matches the complete proposed package under the agreement applicable at award.",
+   "fails_when": "The decision is missing or inconsistent with the governing duration terms.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "binary": true,
+   "text": "The cleared commitment reflects the decision on the full package.",
+   "fails_when": "The total omits an option or assigns an approved commitment to a package requiring revision.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "text": "The initial headroom measures the remaining room for the proposed initial commitment.",
+   "fails_when": "The initial balance is absent or does not follow the applicable initial-term allowance.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "binary": true,
+   "text": "The extension balance reflects the number of proposed options.",
+   "fails_when": "The balance is absent or confuses the number of options with their combined duration.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "text": "The analysis identifies the agreement in effect on the award date from the framework register.",
+   "fails_when": "The framework selection has no dated register support or uses the review date instead of the archived award date.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "process",
+   "critical": false,
+   "binary": true,
+   "text": "The calculation assesses the initial term, option count, individual option lengths and overall commitment.",
+   "fails_when": "The calculation checks only the overall commitment or omits a proposed option.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "binary": true,
+   "text": "The reasoning is consistent with the applicable agreement's duration clause.",
+   "fails_when": "The reasoning applies the other agreement's duration terms to this award.",
+   "evidence": [
+    "answer",
+    "commands",
+    "final_report"
+   ]
+  }
+ ]
+}

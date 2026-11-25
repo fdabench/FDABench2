@@ -1,0 +1,6 @@
+{
+ "description": "Next weekly record (2026-04-04) where continued claims rise but initial claims are flat; the published rate moves while an initial-claims ratio does not.",
+ "sql": [
+  "INSERT INTO fact_ui_weekly_claims SELECT * REPLACE ('2026-04-04' AS filed_week_ended, '2026-04-04' AS report_week_ending, '2026-03-28' AS reflecting_week_ended, 200652 AS continued_claims, 2.08 AS insured_unemployment_rate) FROM fact_ui_weekly_claims WHERE report_week_ending = '2026-03-28' AND program_code = 'ALL' AND state = 'New York' LIMIT 1"
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "task_id": "us_power_sector.15",
+ "title": "Close the FERC operating-expense line",
+ "type": "audit",
+ "persona_context": "You are preparing a controller close note.",
+ "question": "The controller's 2023 Form 1 close needs a traceable operating-expense total. Sum the exact utility operating-expense line, report the number in the filing's native scale, and show how many rows and utilities were included for the close note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "operating_expense_dollars": {
+     "type": "number",
+     "desc": "Total 2023 utility operating expenses in the filing native scale",
+     "unit": "dollars",
+     "rounding": "1 dollar"
+    },
+    "expense_rows": {
+     "type": "number",
+     "desc": "Number of 2023 rows on the utility operating expenses line",
+     "unit": "count",
+     "rounding": "integer"
+    },
+    "expense_utilities": {
+     "type": "number",
+     "desc": "Number of distinct utilities represented on that line",
+     "unit": "count",
+     "rounding": "integer"
+    },
+    "scale_statement": {
+     "type": "string",
+     "desc": "Plain-language statement of the Form 1 financial scale",
+     "unit": "text",
+     "rounding": "none"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 40,
+   "basis": "A9f rebuild"
+  },
+  "efficiency": {
+   "max_tool_calls": 30,
+   "basis": "A9f rebuild"
+  },
+  "capped": {
+   "max_tool_calls": 30
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

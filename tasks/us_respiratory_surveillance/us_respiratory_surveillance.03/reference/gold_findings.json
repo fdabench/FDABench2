@@ -1,0 +1,14 @@
+[
+  {
+    "defect_kind": "fixed_52_calendar_omission",
+    "location": "dim_mmwr_week.mmwr_week",
+    "magnitude": 1,
+    "expected_treatment": "Use the authoritative calendar and retain valid 2025 week 53 instead of hard-coding a 52-week year."
+  },
+  {
+    "defect_kind": "dropped_ilinet_rows",
+    "location": "fact_ili_weekly.mmwr_week",
+    "magnitude": 1717,
+    "expected_treatment": "Include all ILINet rows joined to valid 2025 week 53 in annual rollups."
+  }
+]

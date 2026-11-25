@@ -1,0 +1,94 @@
+{
+ "det": [
+  {
+   "field": "published_bulletins",
+   "check": "numeric_tolerance",
+   "expected": 7,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "quiet_month_labels",
+   "check": "list_exact",
+   "expected": [
+    "2018-01",
+    "2018-02",
+    "2018-03",
+    "2018-04",
+    "2018-05",
+    "2018-07",
+    "2018-08",
+    "2018-09"
+   ],
+   "critical": false
+  },
+  {
+   "field": "quiet_months",
+   "check": "numeric_tolerance",
+   "expected": 8,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "quiet_share_pct",
+   "check": "numeric_tolerance",
+   "expected": 66.666667,
+   "critical": false,
+   "atol": 1e-06
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_01_src.quiet_month_labels",
+   "kind": "naive",
+   "tag": "calendar",
+   "detect": {
+    "field": "quiet_month_labels",
+    "value": [],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_01_src.quiet_months",
+   "kind": "naive",
+   "tag": "calendar",
+   "detect": {
+    "field": "quiet_months",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11f_ofc_r2s_01_src.quiet_share_pct",
+   "kind": "naive",
+   "tag": "calendar",
+   "detect": {
+    "field": "quiet_share_pct",
+    "value": 0.0,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "published_bulletins": 7,
+   "quiet_month_labels": [
+    "2018-01",
+    "2018-02",
+    "2018-03",
+    "2018-04",
+    "2018-05",
+    "2018-07",
+    "2018-08",
+    "2018-09"
+   ],
+   "quiet_months": 8,
+   "quiet_share_pct": 66.666667
+  },
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_30",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "State the ERS annual national farm-income series and place the snapshot at the 2026 observation.",
+   "fails_when": "The response names no ERS annual series or reports an observation year other than 2026."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Report net farm income, agricultural production value, and direct government payments as distinct, source-labeled inputs.",
+   "fails_when": "An input is missing, folded into another, or presented without a recognizable source label."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Derive gross revenue from production value and direct payments, and derive net-income margin by dividing net income by that revenue.",
+   "fails_when": "A required derivation is absent or the shown inputs cannot reproduce it."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Express the three inputs and gross revenue in thousand dollars and identify the margin as a ratio.",
+   "fails_when": "Any amount lacks the thousand-dollar unit, or the margin is not explicitly a ratio."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "Provide an ERS table, row, or measure citation alongside each input for auditability.",
+   "fails_when": "Any input lacks a supporting ERS table, row, or measure citation."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Use a compact layout that lets a reviewer locate the observation year, inputs, gross revenue, and margin without inference.",
+   "fails_when": "A requested item is omitted or requires inference to locate."
+  }
+ ]
+}

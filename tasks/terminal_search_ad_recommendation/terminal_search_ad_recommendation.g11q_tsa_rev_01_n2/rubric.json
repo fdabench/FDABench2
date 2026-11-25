@@ -1,0 +1,65 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11q_tsa_rev_01_n2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The primary workload result matches the requested release and coverage plan.",
+   "fails_when": "The primary workload result is missing or reflects another release."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The release-specific answer uses the membership appropriate to the requested business period.",
+   "fails_when": "The answer applies membership from the other release period."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The supporting counts and status values reconcile with the primary result.",
+   "fails_when": "Supporting values are omitted or do not reconcile with the primary result."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The analysis identifies the requested release evidence before calculating the business output.",
+   "fails_when": "The analysis relies on an unscoped or unrelated source."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The calculation follows the documented parent relationships to determine terminal menu membership.",
+   "fails_when": "Membership is inferred from labels or from the wrong release."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The workload, batch capacity and reviewer time describe one consistent QA plan.",
+   "fails_when": "The outputs mix coverage, capacity or time assumptions."
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "det": [
+  {
+   "field": "destination_teams_affected",
+   "check": "numeric_tolerance",
+   "expected": 18,
+   "atol": 0.1,
+   "critical": false
+  },
+  {
+   "field": "escalation_cases",
+   "check": "numeric_tolerance",
+   "expected": 61,
+   "atol": 0.1,
+   "critical": true
+  },
+  {
+   "field": "excess_delay_minutes",
+   "check": "numeric_tolerance",
+   "expected": 15313.0,
+   "atol": 0.01,
+   "critical": true
+  },
+  {
+   "field": "service_days_affected",
+   "check": "numeric_tolerance",
+   "expected": 14,
+   "atol": 0.1,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-02_t2.destination_teams_affected",
+   "kind": "naive",
+   "tag": "diversion",
+   "detect": {
+    "field": "destination_teams_affected",
+    "value": 16,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-02_t2.escalation_cases",
+   "kind": "naive",
+   "tag": "diversion",
+   "detect": {
+    "field": "escalation_cases",
+    "value": 39,
+    "atol": 0.1
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-02_t2.excess_delay_minutes",
+   "kind": "naive",
+   "tag": "diversion",
+   "detect": {
+    "field": "excess_delay_minutes",
+    "value": 8169.0,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g11k_av-r1-02_t2.service_days_affected",
+   "kind": "naive",
+   "tag": "diversion",
+   "detect": {
+    "field": "service_days_affected",
+    "value": 12,
+    "atol": 0.1
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "destination_teams_affected": 18,
+   "escalation_cases": 61,
+   "excess_delay_minutes": 15313.0,
+   "service_days_affected": 14
+  },
+  "fingerprints": {
+   "destination_teams_affected": {
+    "context": "A thresholded final-arrival workload includes severe diverted arrivals omitted by the ordinary arrival field.",
+    "correct": 18,
+    "naive": 16,
+    "tol": 0.1
+   },
+   "escalation_cases": {
+    "context": "A thresholded final-arrival workload includes severe diverted arrivals omitted by the ordinary arrival field.",
+    "correct": 61,
+    "naive": 39,
+    "tol": 0.1
+   },
+   "excess_delay_minutes": {
+    "context": "A thresholded final-arrival workload includes severe diverted arrivals omitted by the ordinary arrival field.",
+    "correct": 15313.0,
+    "naive": 8169.0,
+    "tol": 0.01
+   },
+   "service_days_affected": {
+    "context": "A thresholded final-arrival workload includes severe diverted arrivals omitted by the ordinary arrival field.",
+    "correct": 14,
+    "naive": 12,
+    "tol": 0.1
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

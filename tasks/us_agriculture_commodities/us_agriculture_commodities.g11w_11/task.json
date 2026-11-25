@@ -1,0 +1,47 @@
+{
+ "task_id": "us_agriculture_commodities.g11w_11",
+ "title": "Illinois corn planting scale background repeat",
+ "type": "query",
+ "persona_context": "US agriculture commodities analytics desk analyst preparing a comparable weekly market brief.",
+ "question": "For a background repeat of the weekly progress review, you are an agricultural market analyst for Illinois corn on 19 May 2024. Use the NASS record to report the planting reading, provide a normalized version, and summarize the 2024 planting series range for the comparable market brief.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "annual_observation_count": {
+     "type": "integer",
+     "desc": "Number of 2024 weekly Illinois corn planting observations",
+     "unit": "observations"
+    },
+    "reported_reading": {
+     "type": "number",
+     "desc": "Illinois corn planting progress for 19 May 2024, reported in the requested source units.",
+     "unit": "percentage points",
+     "rounding": "1 decimal"
+    },
+    "normalized_reading": {
+     "type": "number",
+     "desc": "Normalized form of the same observation.",
+     "unit": "fraction",
+     "rounding": "3 decimals"
+    },
+    "annual_min_reading": {
+     "type": "number",
+     "desc": "Lowest 2024 Illinois corn planting reading.",
+     "unit": "percentage points",
+     "rounding": "1 decimal"
+    },
+    "annual_max_reading": {
+     "type": "number",
+     "desc": "Highest 2024 Illinois corn planting reading.",
+     "unit": "percentage points",
+     "rounding": "1 decimal"
+    }
+   }
+  }
+ }
+}

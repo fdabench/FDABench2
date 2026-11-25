@@ -1,0 +1,44 @@
+{
+ "task_id": "ny_labor_market.g11k_nyl-r1-05_t1",
+ "title": "County outreach sizing",
+ "type": "query",
+ "persona_context": "You are a senior labor-market analyst supporting a New York workforce program.",
+ "question": "For Steuben County workforce outreach in Q3 2023, identify the private-industry population that falls at or below three establishments. Report the qualifying count, the assessed count, its share, and an outreach budget of two hundred and fifty dollars per qualifying industry.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "small_industries": {
+     "type": "number",
+     "desc": "Industries with no more than three establishments.",
+     "unit": "industries",
+     "rounding": "integer",
+     "critical": true
+    },
+    "assessed_industries": {
+     "type": "number",
+     "desc": "Industries assessed in the county quarter.",
+     "unit": "industries",
+     "rounding": "integer",
+     "critical": true
+    },
+    "small_industry_share_pct": {
+     "type": "number",
+     "desc": "Share of assessed industries meeting the size threshold.",
+     "unit": "percent",
+     "rounding": "three decimals"
+    },
+    "outreach_budget": {
+     "type": "number",
+     "desc": "Outreach budget for qualifying industries.",
+     "unit": "dollars",
+     "rounding": "nearest dollar"
+    }
+   }
+  }
+ }
+}

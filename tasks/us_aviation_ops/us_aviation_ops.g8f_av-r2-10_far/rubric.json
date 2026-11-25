@@ -1,0 +1,86 @@
+{
+ "task_id": "us_aviation_ops.g8f_av-r2-10_far",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The registry brief treats a zero cruising-speed value from the aircraft model dimension as unavailable information.",
+   "fails_when": "Fails when zero is presented as a physical speed or folded into the usable-speed mean."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Each registry row is left-linked to one model key and one state-abbreviation lookup before fleet summaries are computed.",
+   "fails_when": "Fails when model rows are averaged directly, state labels are joined by name, or unmatched aircraft disappear."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The usable speed mean is weighted by linked registrations while the positive model catalogue mean is kept as a separate check.",
+   "fails_when": "Fails when every model contributes one vote regardless of how many aircraft use it."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The model-link count and registry census remain equal because reconciliation uses left joins at registration grain.",
+   "fails_when": "Fails when an inner join changes the FAA registry denominator."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "Usable and zero-speed registration counts are mutually exclusive subsets of linked registrations.",
+   "fails_when": "Fails when linked aircraft are counted as usable without testing the model speed."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The zero-speed share divides affected registrations by the full registry population, not by positive-speed rows.",
+   "fails_when": "Fails when the share denominator is the model table or usable subset."
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The dated model snapshot is used to qualify the brief as a current registry view rather than evidence of historical ownership.",
+   "fails_when": "Fails when registration rows are assigned to past flight periods or an undated file is reported."
+  }
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "card_id": "us_retail_banking_supervision__tccp_late_fee_types",
+ "space": "us_retail_banking_supervision",
+ "key_cols": [
+  "plan_availability",
+  "top25_issuer"
+ ],
+ "metric": {
+  "name": "Credit card plans with a repeat late-fee policy",
+  "description": "Number of credit card plan records in the terms survey whose Late Fee Types entry includes the repeat-fee option 'within six billing cycles', broken out by plan availability and top-25 issuer status. Each level of the breakdown also has a total. The value is in column value.",
+  "unit": "count of credit card plan records (survey rows), reported as a decimal number",
+  "grain": [
+   {
+    "column": "plan_availability",
+    "meaning": "The 'Availability of Credit Card Plan' text with leading and trailing spaces removed. The label 'ALL' appears for the all-plans total and for records where this field is missing."
+   },
+   {
+    "column": "top25_issuer",
+    "meaning": "The 'Issued by Top 25 Institution' text with leading and trailing spaces removed. The label 'ALL' appears for the all-issuers total and for records where this field is missing."
+   }
+  ],
+  "tables": [
+   "fact_cc_terms_survey"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "A record has a repeat late-fee policy when its 'Late Fee Types' text contains the literal phrase 'within six billing cycles' anywhere in the text. The match is case-sensitive and is a plain substring check. Late Fee Types is one text field with options separated by '; ', so the phrase counts whether it is the only option or appears alongside first-fee or policy-detail options. The text is not split into options and there is no exact option matching.",
+   "misreading": "An analyst treats Late Fee Types as a list and requires an exact match to 'within six billing cycles', so combined entries are missed. Or the analyst matches case-insensitively, which counts variants the certified code does not count.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "A record with a missing Late Fee Types value is treated as not having a repeat late-fee policy. It contributes 0 to the count, but the record stays in the base for every grouping.",
+   "misreading": "An analyst drops records with missing late-fee data before counting. That shrinks the base and changes both the detail rows and the totals.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Before grouping, leading and trailing spaces are removed from both 'Availability of Credit Card Plan' and 'Issued by Top 25 Institution'. Values that are blank after this cleaning stay as an empty text value and are not treated as missing, so they form their own group.",
+   "misreading": "An analyst groups on the raw text, so 'Yes ' and 'Yes' appear as two categories. Or the analyst treats a blank value as missing and relabels it 'ALL'.",
+   "sites": [
+    "s2",
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t10",
+    "t11",
+    "t13"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A missing plan availability value or a missing top-25 issuer value is shown with the label 'ALL' in the output. Such records are still counted in the group that the label represents.",
+   "misreading": "An analyst reads 'ALL' only as a total and excludes those rows from detail analysis, or assumes missing values were dropped before the count.",
+   "sites": [
+    "s2",
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t10",
+    "t11",
+    "t13"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The label 'ALL' is used both for totals and for missing values. For a given output key, one row can be the total across all values of that dimension and another row can be the group of missing values, so the same pair of labels can appear on two rows. The overall total with both labels set to 'ALL' can also match a group where both fields are missing. Keep every such row. They are not duplicates, and they must not be merged or summed together.",
+   "misreading": "An analyst treats the repeated key as a data error, keeps only one row, or sums the duplicate rows. Any of these changes the reported value for that key.",
+   "sites": [
+    "s2",
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03",
+    "t04",
+    "t10",
+    "t11",
+    "t13"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The metric value for a group is the number of records in that group whose repeat late-fee flag from r1 is true. Each record counts once, and no products or issuers are de-duplicated. A group with no qualifying records has value 0, not missing. The count is reported as a decimal number.",
+   "misreading": "An analyst reports a share or percentage of records, counts distinct products or issuers instead of records, or treats a zero count as missing and drops the row.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t12"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The output contains four levels in one table, all computed from the same base records: the detail level (each plan availability value by each top-25 issuer value), a plan-only total (issuer 'ALL'), an issuer-only total (plan availability 'ALL'), and an overall total (both 'ALL'). The totals are not re-weighted and do not change the detail counts.",
+   "misreading": "An analyst sums all output rows to get the overall total, which counts the total rows again and double counts. Only the detail rows should be summed for the overall total, and those detail rows include the missing-value groups from r4.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t12"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "COALESCE(late_fee_types LIKE '%within six billing cycles%', FALSE)",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "COALESCE(plan_availability, 'ALL')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t10",
+    "t11",
+    "t13"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "COALESCE(top25_issuer, 'ALL')",
+   "ops": [
+    "drop_coalesce"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": [
+    "t02",
+    "t03",
+    "t04",
+    "t10",
+    "t11",
+    "t13"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "COUNT(*) FILTER(WHERE has_repeat_late_fee)",
+   "ops": [
+    "drop_agg_filter"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t05",
+    "t06",
+    "t07",
+    "t08",
+    "t09",
+    "t12"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 14,
+  "tests_run": 14
+ }
+}

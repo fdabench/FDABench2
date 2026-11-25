@@ -1,0 +1,42 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "id": "joint_decision_count",
+   "field": "joint_decision_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "joint_denial_count",
+   "field": "joint_denial_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "joint_denial_rate_pct",
+   "field": "joint_denial_rate_pct",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.0001,
+   "rtol": 0
+  },
+  {
+   "id": "joint_denied_amount_usd",
+   "field": "joint_denied_amount_usd",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all"
+}

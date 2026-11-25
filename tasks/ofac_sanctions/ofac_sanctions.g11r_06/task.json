@@ -1,0 +1,47 @@
+{
+ "task_id": "ofac_sanctions.g11r_06",
+ "title": "Measure Cyrillic alias coverage",
+ "type": "analyze",
+ "persona_context": "You are a multilingual screening analyst preparing a Cyrillic-name coverage review.",
+ "question": "The screening team is sizing Cyrillic-name review work. Summarize the source volume, represented sanctioned entities, and script coverage in this slice, and document the reporting perspective used for names that appear in multiple forms.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "nonlatin_alias_rows": {
+     "type": "number",
+     "desc": "Cyrillic alias source rows in the review slice.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "nonlatin_entities": {
+     "type": "number",
+     "desc": "Distinct SDN entities represented by Cyrillic aliases.",
+     "unit": "entities",
+     "rounding": "integer",
+     "critical": true
+    },
+    "nonlatin_script_count": {
+     "type": "number",
+     "desc": "Distinct script labels in the Cyrillic review slice.",
+     "unit": "scripts",
+     "rounding": "integer"
+    },
+    "counting_rule": {
+     "type": "string",
+     "desc": "Business reporting choice for parties with multiple name forms.",
+     "critical": true,
+     "allowed_values": [
+      "Party-level view",
+      "Alias-level view",
+      "Omitted-name view"
+     ]
+    }
+   }
+  }
+ }
+}

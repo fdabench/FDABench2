@@ -1,0 +1,6 @@
+import os
+_DATA_ROOT = os.environ.get("DATA_ROOT", "/data")
+import duckdb,json
+c=duckdb.connect(f"{_DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",read_only=True)
+q="select count(*),datediff('day',min(try_cast(date as date)),max(try_cast(date as date))),median(cast(year as integer)),count(distinct year) from enforcement_cfpb where try_cast(date as date) is not null"
+n,span,med,years=c.execute(q).fetchone(); peak=str(c.execute("select year from enforcement_cfpb group by year order by count(*) desc,year desc limit 1").fetchone()[0]); n=int(n);span=int(span);med=int(round(float(med)));years=int(years); naive=int(c.execute("select count(*) from enforcement_sec").fetchone()[0]); print(json.dumps({'task_id':'us_mortgage.g11w_37','answer':{'action_records':n,'date_span_days':span,'median_action_year':med,'peak_action_year':peak,'dated_years':years},'cross_check':'agree:CFPB enforcement date-span and year aggregation','fingerprints':{'action_records':{'correct':n,'naive':naive,'tol':0,'context':'enforcement actions'},'date_span':{'correct':span,'naive':0,'tol':0,'context':'elapsed days'},'year_coverage':{'correct':years,'naive':None,'tol':0,'context':'calendar years'} }},sort_keys=True,separators=(',',':')))

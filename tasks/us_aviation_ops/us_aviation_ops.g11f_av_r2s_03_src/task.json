@@ -1,0 +1,44 @@
+{
+ "task_id": "us_aviation_ops.g11f_av_r2s_03_src",
+ "title": "Delta Seattle departure timeline",
+ "type": "query",
+ "question": "Customer care is reconstructing Delta flight 463 from JFK to Seattle on September 9, 2023. What were its first pushback, final pushback, and takeoff times on the local clock, and how many minutes elapsed between the two pushbacks?",
+ "deliverable": {
+  "kind": "answer",
+  "submit": {
+   "answer": "submission/answer.json"
+  },
+  "answer_spec": {
+   "fields": {
+    "initial_pushback_local": {
+     "type": "string",
+     "desc": "First pushback time, expressed as HH:MM on the origin local clock.",
+     "unit": "",
+     "rounding": "none",
+     "critical": true
+    },
+    "final_pushback_local": {
+     "type": "string",
+     "desc": "Final pushback time, expressed as HH:MM on the origin local clock.",
+     "unit": "",
+     "rounding": "none",
+     "critical": false
+    },
+    "takeoff_local": {
+     "type": "string",
+     "desc": "Takeoff time, expressed as HH:MM on the origin local clock.",
+     "unit": "",
+     "rounding": "none",
+     "critical": false
+    },
+    "pushback_interval_minutes": {
+     "type": "number",
+     "desc": "Minutes elapsed between the first and final pushbacks.",
+     "unit": "minutes",
+     "rounding": "integer",
+     "critical": true
+    }
+   }
+  }
+ }
+}

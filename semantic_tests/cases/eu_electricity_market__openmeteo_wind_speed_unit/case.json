@@ -1,0 +1,20 @@
+{
+ "case_id": "eu_electricity_market__openmeteo_wind_speed_unit",
+ "space": "eu_electricity_market",
+ "def_id": "eu_electricity_market.doc.openmeteo_wind_speed_unit",
+ "rule": "Open-Meteo wind speeds are stored in the API's default unit km/h and must be divided by 3.6 before being reported in metres per second.",
+ "quote": "km/h",
+ "doc_path": "output/documents/methodology/eu_data_methodology/raw/openmeteo_historical_api_doc.html",
+ "db": "${DATA_ROOT}/eu_electricity_market/output/duckdb/eu_electricity_market.duckdb",
+ "tables": [
+  "openmeteo_de"
+ ],
+ "key_cols": [
+  "year"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The stored wind_speed_10m numbers carry no unit; the provider documentation fixes them as km/h, so any m/s report (wind-power analysis, briefings) must apply the /3.6 conversion. An analyst who assumes the meteorological m/s convention silently overstates wind speed by 3.6x."
+ },
+ "definition": "Open-Meteo's default wind-speed unit is kilometres per hour; values must be converted before reporting metres per second."
+}

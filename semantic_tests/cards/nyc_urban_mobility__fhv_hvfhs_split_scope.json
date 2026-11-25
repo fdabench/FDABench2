@@ -1,0 +1,134 @@
+{
+ "card_id": "nyc_urban_mobility__fhv_hvfhs_split_scope",
+ "space": "nyc_urban_mobility",
+ "key_cols": [
+  "report_year_month"
+ ],
+ "metric": {
+  "name": "All-FHV trip records per reporting month",
+  "description": "The number of for-hire vehicle trip records reported in one calendar reporting month, across both published FHV classes: standard FHV bases (folder fhv) and the high-volume FHV companies (Uber, Lyft, Juno, Via), which are published separately in folder fhvhv. Each output row is one reporting month and its total row count across both classes. The value is a count of source rows, not of distinct trips, vehicles, or dollars.",
+  "unit": "trip records (a count of source rows, stored as a double-precision number with no decimals)",
+  "grain": [
+   {
+    "column": "report_year_month",
+    "meaning": "The value of the report_year_month column exactly as stored in each source row, in both sources. It is not cast, trimmed, re-cased, reformatted, or derived from a timestamp. Rows from both sources are pooled, and each distinct stored value gives one output row. Rows whose report_year_month is NULL form one output row with a NULL key. A month that appears in neither source has no output row, so months are not zero-filled. Output row order is not defined by the computation."
+   }
+  ],
+  "tables": [
+   "output/datasets/trip_event/raw/fhv/*.parquet: standard FHV trip records. The glob matches every file ending in .parquet directly inside the fhv folder, with no recursion into subfolders. Every row of every matched file is read, and only the report_year_month column is used.",
+   "output/datasets/trip_event/raw/fhvhv/*.parquet: high-volume FHV trip records. The glob matches every file ending in .parquet directly inside the fhvhv folder, with no recursion into subfolders. Every row of every matched file is read, and only the report_year_month column is used."
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The standard FHV class contributes every row of every file matched by the fhv/*.parquet glob. No filter is applied on column values, NULLs, months, or years. The literal tag 'FHV' is a branch label used only inside the computation and never appears in the output.",
+   "misreading": "An analyst might assume the standard FHV files already hold all for-hire trips, count only those files, or read the 'FHV' tag as a filter that drops the high-volume trips.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The high-volume class contributes every row of every file matched by the fhvhv/*.parquet glob, for every month those files contain. No year cutoff and no value filter is applied. The comment in the certified code that the split began in 2019 explains why the folder exists; it is not a condition in the computation. The literal tag 'HVFHS' is a branch label and does not appear in the output.",
+   "misreading": "An analyst might treat the HVFHS folder as a different metric or as a duplicate of the FHV folder, drop it, or limit it to 2019 onward or to pre-2019 months because of the comment.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t01",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The two classes are stacked, not joined and not netted. A row is never removed as a duplicate, even if it looks the same as a row in the other folder, and no overlap is subtracted. If the same file is matched by both globs, or the same trip appears in both folders, it is counted once for each occurrence.",
+   "misreading": "An analyst might deduplicate look-alike trips across FHV and HVFHS, or subtract overlaps, which gives a lower count than the certified value.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "For each month key, the value is the number of rows in the pooled set of both classes that carry that key. The count includes every row, including rows where other columns are NULL. No WHERE, HAVING, DISTINCT, LIMIT, or join is applied anywhere in the computation.",
+   "misreading": "An analyst might count only rows with non-NULL values in other columns, drop rows with NULL or malformed months, or de-duplicate rows before counting.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Both classes are pooled on the same column name, report_year_month, and keys are matched by exact stored value. Months are not rebuilt from pickup timestamps, so the reporting month is whatever the source file stores. Because the two sources are not normalized to one format, a key stored differently in one folder (for example, with different spacing or type) forms a separate output row.",
+   "misreading": "An analyst might derive a calendar month from pickup timestamps, which can disagree with the stored month near boundaries, or might normalize key formats before pooling, which splits or merges groups differently from the certified output.",
+   "sites": [
+    "s1",
+    "s2"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r6",
+   "statement": "The value is the integer row count converted to a double-precision number, with no rounding, scaling, averaging, or per-day or per-vehicle conversion. The output has exactly two columns: the key report_year_month and the metric value.",
+   "misreading": "An analyst might expect a rate or a per-day figure, scale the count to thousands or millions, or return an integer type.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "Zero-filling is not done. A month that has no rows in either folder has no output row. A month that has rows in only one folder still appears, and the folder with no rows contributes zero to it.",
+   "misreading": "An analyst building a monthly series might insert zero for missing months or drop months that exist in only one folder, which changes the set of output rows.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "output/datasets/trip_event/raw/fhv/*.parquet.report_year_month",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "output/datasets/trip_event/raw/fhvhv/*.parquet.report_year_month",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": [
+    "t01",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 1,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

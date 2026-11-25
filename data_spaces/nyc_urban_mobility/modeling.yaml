@@ -1,0 +1,545 @@
+scenario_id: nyc_urban_mobility
+objective: >
+  Maintain a relation-friendly NYC mobility data foundation. The four TLC
+  trip-record service classes (Yellow, Green, FHV, FHVHV) are kept as
+  separate fact tables joined to a shared taxi-zone dimension and a
+  shared time dimension. NOAA LCD weather, MTA subway hourly ridership,
+  and 311 service requests are joined as covariate facts via station/zone
+  bridges and timestamps. Documents (TLC data dictionaries, commission
+  orders) anchor the regulation layer.
+
+time_scope:
+  start: "2021-01"
+  end: "2025-12"
+  last_extracted: null
+
+anchor_model:
+  primary_source: tlc_fhvhv_trips        # largest by volume, anchor for fee/policy analytics
+  secondary_anchor: tlc_yellow_trips     # anchor for medallion-taxi analytics
+  primary_keys:
+    taxi_zone: locationid
+    borough: borough_name
+    tlc_base: base_number
+    weather_station: station_id
+    mta_station: station_complex_id
+    civic_request: unique_key
+  supporting_modules:
+    - geography_zone_dimension     # tlc_zones
+    - vehicle_license_dimension    # tlc_base_licenses
+    - weather_covariate            # noaa_lcd_weather
+    - transit_baseline_covariate   # mta_subway_ridership
+    - civic_event_covariate        # nyc_311_requests
+    - regulation_documents         # tlc_trip_records_docs, tlc_rule_books_and_minpay/nyc_rules_minimum_driver_payment_hvfhs.html
+
+core_entities:
+
+  - name: taxi_zone
+    natural_keys: [locationid]
+    surrogate_key: taxi_zone_pk
+    notes:
+      - >
+        TLC LocationID 1..265. Stable since the 2017 zone redesign. Each
+        zone has a polygon in the shapefile (EPSG:2263 NY State Plane,
+        reprojected to EPSG:4326 on ingest for lat/lon joins).
+
+  - name: borough
+    natural_keys: [borough_name]
+    surrogate_key: borough_pk
+    notes:
+      - >
+        Five values: Manhattan, Brooklyn, Queens, Bronx, Staten Island,
+        plus EWR (Newark airport, treated as a TLC pseudo-borough).
+
+  - name: tlc_base
+    natural_keys: [base_number]
+    surrogate_key: tlc_base_pk
+    notes:
+      - >
+        TLC FHV base license codes (Bxxxxx). Joins to FHV/FHVHV trip
+        records via dispatching_base_num. Snapshot only (current bases),
+        so historical bases that closed pre-2026 may be missing.
+
+  - name: vehicle_license
+    natural_keys: [vehicle_license_number]
+    surrogate_key: vehicle_license_pk
+
+  - name: service_class
+    natural_keys: [service_class_code]
+    surrogate_key: service_class_pk
+    notes:
+      - "Values: yellow, green, fhv, fhvhv. Static reference table."
+
+  - name: weather_station
+    natural_keys: [station_id]
+    surrogate_key: weather_station_pk
+    notes:
+      - >
+        Three NWS METAR stations: USW00094728 (Central Park),
+        USW00014732 (LaGuardia), USW00094789 (JFK).
+
+  - name: mta_station
+    natural_keys: [station_complex_id]
+    surrogate_key: mta_station_pk
+
+  - name: civic_request
+    natural_keys: [unique_key]
+    surrogate_key: civic_request_pk
+    notes:
+      - >
+        311 unique_key is the city-issued request id. One row per
+        complaint; complaint_type drives the mobility-relevance filter.
+
+  - name: time
+    natural_keys: [date, year, month, hour_local, hour_utc]
+    surrogate_key: time_pk
+
+  - name: regulator
+    natural_keys: [regulator_name]
+    surrogate_key: regulator_pk
+
+  - name: document
+    natural_keys: [source_id, source_url, retrieved_at]
+    surrogate_key: document_pk
+
+  - name: policy_event
+    natural_keys: [policy_id]
+    surrogate_key: policy_event_pk
+    notes:
+      - >
+        Discrete TLC/MTA milestones: 2023-03-13 minimum-pay rule for FHVHV
+        drivers (documented by output/documents/regulation/tlc_rule_books_and_minpay/nyc_rules_minimum_driver_payment_hvfhs.html),
+        2025-01-05 CBD congestion-pricing rollout, etc.
+
+join_keys:
+  strong:
+    - locationid                  # taxi-zone PK; both pickup and dropoff cols join here
+    - station_id                  # NOAA LCD station id
+    - station_complex_id          # MTA hourly ridership station id
+    - report_year_month           # agent-introduced monthly partition key
+    - service_class_code          # yellow|green|fhv|fhvhv
+  moderate:
+    - dispatching_base_num        # FHV/FHVHV → dim_tlc_base; coverage drops for closed bases
+    - hvfhs_license_num           # HV0002..HV0005; static lookup
+    - bridge_zone_station         # nearest-station mapping (zone centroid → station)
+    - bridge_mta_station_taxi_zone  # spatial-within (station lon/lat in zone polygon)
+  weak:
+    - complaint_type              # 311 free-text taxonomy; not stable across years
+    - policy_id
+  notes:
+    - >
+      Universal trip-event join: every trip-event fact carries (PULocationID,
+      DOLocationID, pickup_datetime, report_year_month). Hourly weather is
+      joined by floor(pickup_datetime, 'hour') × bridge_zone_station →
+      station_id × LCD timestamp. Hourly MTA is joined similarly via
+      bridge_mta_station_taxi_zone.
+    - >
+      No cross-class trip union is materialized. A summary view
+      vw_trip_class_monthly aggregates per (locationid, report_year_month,
+      service_class_code) for the few measures that exist in all four
+      classes (trip_count, avg_trip_distance_miles).
+
+facts:
+
+  - name: "output/datasets/trip_event/raw/yellow/*.parquet"
+    grain: [trip_row]              # one row per trip
+    time_key: tpep_pickup_datetime
+    partition_by: report_year_month
+    measures:
+      - trip_distance
+      - fare_amount
+      - tip_amount
+      - tolls_amount
+      - mta_tax
+      - improvement_surcharge
+      - congestion_surcharge        # NYS, since 2019
+      - airport_fee                 # since 2022-01
+      - cbd_congestion_fee          # since 2025-01
+      - total_amount
+      - passenger_count
+    flags:
+      - payment_type
+      - ratecodeid
+      - store_and_fwd_flag
+      - vendorid
+    fks:
+      - pulocationid → dim_taxi_zone.locationid
+      - dolocationid → dim_taxi_zone.locationid
+      - tpep_pickup_datetime → dim_time_hour
+    source: tlc_yellow_trips
+
+  - name: "output/datasets/trip_event/raw/green/*.parquet"
+    grain: [trip_row]
+    time_key: lpep_pickup_datetime
+    partition_by: report_year_month
+    measures:
+      - trip_distance
+      - fare_amount
+      - tip_amount
+      - tolls_amount
+      - congestion_surcharge
+      - cbd_congestion_fee          # since 2025-01
+      - total_amount
+      - passenger_count
+    flags:
+      - payment_type
+      - ratecodeid
+      - trip_type
+      - store_and_fwd_flag
+      - vendorid
+    fks:
+      - pulocationid → dim_taxi_zone.locationid
+      - dolocationid → dim_taxi_zone.locationid
+      - lpep_pickup_datetime → dim_time_hour
+    source: tlc_green_trips
+
+  - name: "output/datasets/trip_event/raw/fhv/*.parquet"
+    grain: [trip_row]
+    time_key: pickup_datetime
+    partition_by: report_year_month
+    measures: []                    # FHV has no fare columns
+    flags:
+      - dispatching_base_num
+      - sr_flag                     # shared-ride flag
+      - affiliated_base_number
+    fks:
+      - pulocationid → dim_taxi_zone.locationid
+      - dolocationid → dim_taxi_zone.locationid
+      - dispatching_base_num → dim_tlc_base.base_number
+      - pickup_datetime → dim_time_hour
+    source: tlc_fhv_trips
+    notes:
+      - >
+        Lean fact: no fare/tip columns. Useful for trip-volume / mode-share
+        analytics; not for revenue analytics.
+
+  - name: "output/datasets/trip_event/raw/fhvhv/*.parquet"
+    grain: [trip_row]
+    time_key: pickup_datetime
+    partition_by: report_year_month
+    measures:
+      - trip_miles
+      - trip_time
+      - base_passenger_fare
+      - tolls
+      - bcf
+      - sales_tax
+      - congestion_surcharge        # NYS
+      - airport_fee
+      - cbd_congestion_fee          # since 2025-01
+      - tips
+      - driver_pay
+    flags:
+      - hvfhs_license_num           # HV0002..HV0005 → operator
+      - dispatching_base_num
+      - originating_base_num
+      - shared_request_flag
+      - shared_match_flag
+      - access_a_ride_flag
+      - wav_request_flag
+      - wav_match_flag
+    fks:
+      - pulocationid → dim_taxi_zone.locationid
+      - dolocationid → dim_taxi_zone.locationid
+      - dispatching_base_num → dim_tlc_base.base_number
+      - hvfhs_license_num → dim_hvfhs_operator.hvfhs_license_num
+      - pickup_datetime → dim_time_hour
+    source: tlc_fhvhv_trips
+
+  - name: "output/datasets/weather/raw/lcd/{station}/{YYYY-MM}.csv"
+    grain: [station_id, observation_datetime]
+    time_key: observation_datetime
+    measures:
+      - hourly_dry_bulb_temperature
+      - hourly_relative_humidity
+      - hourly_precipitation
+      - hourly_wind_speed
+      - hourly_visibility
+      - hourly_sky_conditions
+    flags:
+      - report_type                 # FM-15 (METAR), FM-16 (SPECI), etc.
+    fks:
+      - station_id → dim_weather_station.station_id
+    source: noaa_lcd_weather
+    notes:
+      - >
+        Native grain is event-stream (METAR ~hourly + SPECI when weather
+        changes). Preserve raw rows; aggregation to strict hourly is a
+        downstream concern. See task hook 3.
+
+  - name: "output/datasets/transit_baseline/raw/mta_subway/*.csv"
+    grain: [station_complex_id, transit_timestamp]
+    time_key: transit_timestamp
+    measures:
+      - ridership          # sum across fare_class_category × payment_method
+      - transfers          # sum across fare_class_category × payment_method
+    fks:
+      - station_complex_id → dim_mta_station.station_complex_id
+      - transit_timestamp → dim_time_hour
+    source: mta_subway_ridership
+    notes:
+      - >
+        DELIBERATE INFORMATION LOSS: the upstream Socrata dataset publishes at
+        (station × hour × fare_class_category × payment_method × ridership_origin)
+        ≈ 1.9M rows/month. We aggregate server-side to (station × hour) on
+        ingest via Socrata `$select sum(ridership), sum(transfers)` + `$group`.
+        fare_class_category and payment_method are NOT recoverable from this
+        foundation. See task_design_hooks.md Hook 5.
+
+  - name: "output/datasets/civic_event/raw/nyc_311/*.csv"
+    grain: [unique_key]
+    time_key: created_date
+    measures:
+      - resolution_time_seconds      # closed_date - created_date, derived only when both exist
+    flags:
+      - complaint_type
+      - descriptor
+      - status
+      - agency
+      - location_type
+    fks:
+      - taxi_zone_pk → dim_taxi_zone.taxi_zone_pk   # spatial-within join, may be NULL
+      - created_date → dim_time_hour
+    source: nyc_311_requests
+    notes:
+      - >
+        311 reports lat/lon rather than zone; pulocationid-equivalent is
+        derived by spatial-within against the TLC shapefile and stored
+        as a derived `taxi_zone_pk` column. Rows that fall outside any
+        TLC zone (e.g., parks) keep NULL.
+
+dimensions:
+
+  - name: dim_taxi_zone
+    grain: [locationid]
+    columns_from_source:
+      - zone                       # zone name
+      - borough
+      - service_zone               # Yellow Zone / Boro Zone / Airports / EWR
+    derived_columns:
+      - centroid_lat
+      - centroid_lon
+      - zone_geom_wkt              # polygon geometry as WKT, EPSG:4326
+
+  - name: dim_borough
+    grain: [borough_name]
+    columns:
+      - boro_code                  # 1..5 + EWR sentinel
+
+  - name: dim_tlc_base
+    grain: [base_number]
+    columns_from_source:
+      - base_name
+      - base_type                  # Black Car / Livery / Luxury Limo / Community Car
+      - base_address
+      - certification_date
+      - dba                        # doing-business-as
+    notes:
+      - Snapshot dimension. See task hook 4 for the historical-coverage caveat.
+
+  - name: dim_vehicle_license
+    grain: [vehicle_license_number]
+    columns_from_source:
+      - vehicle_year
+      - vehicle_make
+      - vehicle_model
+      - wheelchair_accessible
+      - vehicle_fuel_source
+      - active
+
+  - name: dim_service_class
+    grain: [service_class_code]
+    columns:
+      - service_class_name
+      - is_high_volume
+
+  - name: dim_hvfhs_operator
+    grain: [hvfhs_license_num]
+    columns:
+      - operator_name              # HV0002 Juno, HV0003 Uber, HV0004 Via, HV0005 Lyft
+      - operator_status            # active / discontinued (Juno discontinued 2019)
+
+  - name: dim_weather_station
+    grain: [station_id]
+    columns:
+      - station_name
+      - latitude
+      - longitude
+      - elevation_ft
+
+  - name: dim_mta_station
+    grain: [station_complex_id]
+    columns_from_source:
+      - station_complex_name
+      - latitude
+      - longitude
+
+  - name: dim_time_hour
+    grain: [datetime_hour]
+    materialized: true
+    paths:
+      parquet: output/datasets/_derived/tables/dim_time_hour/dim_time_hour.parquet
+      csv: output/datasets/_derived/tables/dim_time_hour/dim_time_hour.csv
+      holiday_source_extract: output/datasets/_derived/tables/dim_time_hour/opm_federal_holidays_2021_2025.csv
+    source_url: https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+    columns:
+      - date
+      - year
+      - month
+      - day
+      - hour_local
+      - day_of_week
+      - is_weekend
+      - is_holiday_us_federal
+      - holiday_name
+      - holiday_scope
+    notes:
+      - Materialized at hourly grain for 2021-01-01 00:00 through 2025-12-31 23:00. Federal holiday flags are built from the OPM Federal Holidays page; Inauguration Day rows retain holiday_scope to distinguish DC-area-only applicability.
+
+  - name: dim_time_month
+    grain: [report_year_month]
+    columns:
+      - year
+      - month
+      - month_start_date
+      - quarter
+
+  - name: dim_document
+    grain: [document_pk]
+    columns:
+      - source_id
+      - source_url
+      - title
+      - retrieved_at
+      - sha256
+      - layer
+
+  - name: dim_policy_event
+    grain: [policy_id]
+    columns:
+      - policy_name
+      - effective_date
+      - issuing_body
+      - rulemaking_stage
+
+bridges:
+
+  - name: bridge_zone_station
+    grain: [locationid, station_id]
+    source: derived                 # zone-centroid → nearest station
+    fks:
+      - column: locationid
+        references: dim_taxi_zone.locationid
+        discovered: true
+      - column: station_id
+        references: dim_weather_station.station_id
+        discovered: true
+    scd_type: static_mapping
+    notes:
+      - >
+        Nearest of the 3 NOAA stations to each zone centroid. Static
+        mapping — does not version. Coverage: every taxi zone gets one
+        primary station.
+
+  - name: bridge_mta_station_taxi_zone
+    grain: [station_complex_id, locationid]
+    source: derived                 # MTA station lon/lat × TLC zone polygon
+    fks:
+      - column: station_complex_id
+        references: dim_mta_station.station_complex_id
+        discovered: true
+      - column: locationid
+        references: dim_taxi_zone.locationid
+        discovered: true
+    scd_type: static_mapping
+    notes:
+      - >
+        Spatial-within join. Some stations sit on zone boundaries; we
+        keep all matches (one row per station × zone pair).
+
+minimal_integrity_checks:
+  - >
+    Every (PULocationID, DOLocationID) in the four trip-record raw
+    parquet sets exists in dim_taxi_zone (else FAIL — TLC publishes only
+    1..263 + 264 (Unknown) + 265 (Outside of NYC); 264/265 are valid
+    sentinel codes and must be present in the dim).
+  - >
+    Every report_year_month value in trip-record raw parquet sets is in
+    [time_scope.start, time_scope.end].
+  - >
+    Every station_id in output/datasets/weather/raw/lcd/{station}/{YYYY-MM}.csv is in dim_weather_station.
+  - >
+    Every hvfhs_license_num in output/datasets/trip_event/raw/fhvhv/*.parquet is in dim_hvfhs_operator.
+  - >
+    No duplicate (locationid) in dim_taxi_zone.
+
+er_diagram_sketch: |
+  erDiagram
+    DIM_TAXI_ZONE ||--o{ output/datasets/trip_event/raw/yellow/*.parquet       : "PULocationID / DOLocationID"
+    DIM_TAXI_ZONE ||--o{ output/datasets/trip_event/raw/green/*.parquet        : "PULocationID / DOLocationID"
+    DIM_TAXI_ZONE ||--o{ output/datasets/trip_event/raw/fhv/*.parquet          : "PULocationID / DOLocationID"
+    DIM_TAXI_ZONE ||--o{ output/datasets/trip_event/raw/fhvhv/*.parquet        : "PULocationID / DOLocationID"
+    DIM_BOROUGH ||--o{ DIM_TAXI_ZONE            : "borough"
+    DIM_TLC_BASE ||--o{ output/datasets/trip_event/raw/fhv/*.parquet           : "dispatching_base_num"
+    DIM_TLC_BASE ||--o{ output/datasets/trip_event/raw/fhvhv/*.parquet         : "dispatching_base_num"
+    DIM_HVFHS_OPERATOR ||--o{ output/datasets/trip_event/raw/fhvhv/*.parquet   : "hvfhs_license_num"
+    DIM_WEATHER_STATION ||--o{ output/datasets/weather/raw/lcd/{station}/{YYYY-MM}.csv  : "station_id"
+    DIM_TAXI_ZONE }|..|{ DIM_WEATHER_STATION    : "via BRIDGE_ZONE_STATION"
+    DIM_MTA_STATION ||--o{ output/datasets/transit_baseline/raw/mta_subway/*.csv     : "station_complex_id"
+    DIM_TAXI_ZONE }|..|{ DIM_MTA_STATION        : "via BRIDGE_MTA_STATION_TAXI_ZONE"
+    DIM_TAXI_ZONE ||--o{ output/datasets/civic_event/raw/nyc_311/*.csv       : "spatial-within (lat/lon)"
+    DIM_DOCUMENT }|..|{ DIM_POLICY_EVENT        : "documents back policy"
+
+stage1_landed_dependencies:
+  crosswalks:
+    - name: xw_nyc_borough_code_name
+      decision: KEEP
+      source: derived_from_existing_dimension
+      source_table: dim_borough
+      child: dim_taxi_zone.borough
+      parent: dim_borough.boro_code
+      join_via: xw_nyc_borough_code_name.borough_name -> xw_nyc_borough_code_name.boro_code
+      coverage: 1.0
+      child_rows: 265
+      mapped_rows: 265
+      cardinality: "name->code N:1; code->name 1:M for U sentinel"
+      data:
+        duckdb_table: xw_nyc_borough_code_name
+        csv: output/xwalk/xw_nyc_borough_code_name.csv
+      notes:
+        - >
+          This is a custom NYC borough-code crosswalk, not a standard FIPS/ISO/IATA/NAICS/CFR code.
+          The existing dim_borough table already carries both borough_name and boro_code, so the
+          crosswalk is derived locally and coverage-gated against dim_taxi_zone.borough.
+  schema_match_pruning:
+    kept:
+      - left: dim_mta_station.latitude
+        right: dim_weather_station.latitude
+        reason: "same coordinate semantic type; both distributions are in NYC latitude range"
+      - left: dim_mta_station.longitude
+        right: dim_weather_station.longitude
+        reason: "same coordinate semantic type; both distributions are in NYC longitude range"
+    pruned:
+      - left: bridge_mta_station_taxi_zone.distance_mi
+        right: bridge_zone_station.distance_mi
+        reason: "same unit but different measures/populations; medians 0.368 mi vs 5.210 mi"
+      - left: dim_hvfhs_operator.operator_name
+        right: dim_tlc_base.base_name
+        reason: "generic name match with no value overlap"
+      - left: dim_mta_station.station_complex_name
+        right: dim_weather_station.station_name
+        reason: "generic station-name match with no value overlap"
+  doc_series_pruning:
+    original_series_edges: 202
+    kept_groups: 5
+    represented_date_edges: 83
+    pruned_edges: 119
+    kept_group_keys:
+      - "regulation/tlc_commission_minutes / minutes_date"
+      - "regulation/tlc_commission_minutes / presentation_date"
+      - "regulation/tlc_commission_minutes / transcript_date"
+      - "regulation/tlc_industry_notices / industry_notice_date_english"
+      - "regulation/tlc_press_releases / press_release_date"
+    pruned_rule: >
+      Exclude SERIES edges based only on shared source_id, same directory, or HTML parent/index links.
+      These remain reference or navigation evidence, not series dependencies, unless a true date
+      sequence or shared version-token stem is present.

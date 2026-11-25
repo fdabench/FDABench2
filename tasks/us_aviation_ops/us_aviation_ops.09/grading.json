@@ -1,0 +1,35 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "segment_rows",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unattributed_segment_rows",
+   "expected": "hidden",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "verdict",
+   "expected": "hidden",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "reason_code",
+   "expected": "hidden",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "score": {
+  "det_weight": 0.7
+ }
+}

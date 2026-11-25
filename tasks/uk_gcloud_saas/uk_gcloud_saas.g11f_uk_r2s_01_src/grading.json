@@ -1,0 +1,90 @@
+{
+ "det": [
+  {
+   "field": "tax_reserve_gbp",
+   "check": "numeric_tolerance",
+   "expected": 167638356.33,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "quarterly_provision_gbp",
+   "check": "numeric_tolerance",
+   "expected": 41909589.08,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "monthly_provision_gbp",
+   "check": "numeric_tolerance",
+   "expected": 13969863.03,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "reserve_decision",
+   "check": "field_equals",
+   "expected": "Increase reserve",
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_01_src.naive.tax_reserve_gbp",
+   "tag": "VAT basis",
+   "kind": "naive",
+   "description": "The sales amount is mistaken for a VAT-inclusive cash amount.",
+   "detect": {
+    "field": "tax_reserve_gbp",
+    "value": 139698630.27,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_01_src.naive.quarterly_provision_gbp",
+   "tag": "VAT basis",
+   "kind": "naive",
+   "description": "The sales amount is mistaken for a VAT-inclusive cash amount.",
+   "detect": {
+    "field": "quarterly_provision_gbp",
+    "value": 34924657.57,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_01_src.naive.monthly_provision_gbp",
+   "tag": "VAT basis",
+   "kind": "naive",
+   "description": "The sales amount is mistaken for a VAT-inclusive cash amount.",
+   "detect": {
+    "field": "monthly_provision_gbp",
+    "value": 11641552.52,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "uk_gcloud_saas.g11f_uk_r2s_01_src.naive.reserve_decision",
+   "tag": "VAT basis",
+   "kind": "naive",
+   "description": "The sales amount is mistaken for a VAT-inclusive cash amount.",
+   "detect": {
+    "field": "reserve_decision",
+    "value": "Reserve sufficient",
+    "atol": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "tax_reserve_gbp": 167638356.33,
+   "quarterly_provision_gbp": 41909589.08,
+   "monthly_provision_gbp": 13969863.03,
+   "reserve_decision": "Increase reserve"
+  },
+  "program": "reference/gold.py"
+ }
+}

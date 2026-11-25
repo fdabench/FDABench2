@@ -1,0 +1,6 @@
+{
+ "description": "Annotation backfill adds 20 Japan test judgements belonging only to the larger (Task 2/3) dataset (small_version = 0); Task 1 counts must not change, naive full-table counts increase.",
+ "sql": [
+  "INSERT INTO search_query_amazon_query_product SELECT * REPLACE (CAST(CAST(example_id AS BIGINT) + 3000000 AS VARCHAR) AS example_id) FROM search_query_amazon_query_product WHERE product_locale = 'jp' AND split = 'test' AND small_version = '0' ORDER BY CAST(example_id AS BIGINT) LIMIT 20"
+ ]
+}

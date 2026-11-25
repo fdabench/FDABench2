@@ -1,0 +1,72 @@
+{
+ "case": "nyc_urban_mobility__yellow_congestion_surcharge_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "For Yellow Taxi trips in report month 2025-01, what is the difference in USD between the total congestion surcharge revenue from pickups in Manhattan and that from pickups in Queens?",
+   "gold": "SELECT\n  SUM(CASE WHEN z.borough = 'Manhattan' THEN COALESCE(y.congestion_surcharge, 0) ELSE 0 END)\n  - SUM(CASE WHEN z.borough = 'Queens' THEN COALESCE(y.congestion_surcharge, 0) ELSE 0 END) AS diff_usd\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON y.pulocationid = z.locationid\nWHERE y.report_year_month = '2025-01'",
+   "gold_base": 5852835.0,
+   "naive": "SELECT\n  SUM(CASE WHEN z.borough = 'Manhattan' THEN COALESCE(y.congestion_surcharge, 0) + COALESCE(y.cbd_congestion_fee, 0) ELSE 0 END)\n  - SUM(CASE WHEN z.borough = 'Queens' THEN COALESCE(y.congestion_surcharge, 0) + COALESCE(y.cbd_congestion_fee, 0) ELSE 0 END) AS diff_usd\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\" y\nJOIN dim_taxi_zone z ON y.pulocationid = z.locationid\nWHERE y.report_year_month = '2025-01'",
+   "naive_reason": "Without knowing the rule that Yellow taxi congestion surcharge revenue is strictly the NYS congestion_surcharge column alone, an analyst seeing both congestion_surcharge and cbd_congestion_fee in the 2025 schema sums both columns as total congestion surcharge revenue.",
+   "naive_base": 7375549.5,
+   "heldout": {
+    "description": "Late-arriving January 2025 yellow taxi trip records from Manhattan pickups with both NYS congestion surcharge and MTA CBD congestion fee are loaded.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (tpep_pickup_datetime + INTERVAL '1 second' AS tpep_pickup_datetime, 2.5 AS congestion_surcharge, 0.75 AS cbd_congestion_fee) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-01' AND pulocationid = 4 LIMIT 10"
+    ]
+   },
+   "gold_held": 5852860.0,
+   "naive_held": 7375582.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the first half of 2025 (report months 2025-01 through 2025-06), how many report months had Yellow Taxi congestion surcharge revenue exceeding 7,000,000 USD?",
+   "gold": "SELECT COUNT(*) AS months_above_7m\nFROM (\n  SELECT report_year_month, SUM(COALESCE(congestion_surcharge, 0)) AS rev\n  FROM \"output/datasets/trip_event/raw/yellow/*.parquet\"\n  WHERE report_year_month BETWEEN '2025-01' AND '2025-06'\n  GROUP BY report_year_month\n) t\nWHERE rev > 7000000",
+   "gold_base": 3.0,
+   "naive": "SELECT COUNT(*) AS months_above_7m\nFROM (\n  SELECT report_year_month, SUM(COALESCE(congestion_surcharge, 0) + COALESCE(cbd_congestion_fee, 0)) AS rev\n  FROM \"output/datasets/trip_event/raw/yellow/*.parquet\"\n  WHERE report_year_month BETWEEN '2025-01' AND '2025-06'\n  GROUP BY report_year_month\n) t\nWHERE rev > 7000000",
+   "naive_reason": "An analyst who does not know that cbd_congestion_fee must be excluded adds cbd_congestion_fee to congestion_surcharge, which pushes every month from 2025-01 to 2025-06 above 7,000,000 USD (6 months instead of 3).",
+   "naive_base": 6.0,
+   "heldout": {
+    "description": "Additional June 2025 yellow taxi trip records with MTA CBD congestion fees are ingested in a subsequent batch.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (tpep_pickup_datetime + INTERVAL '1 second' AS tpep_pickup_datetime, 2.5 AS congestion_surcharge, 0.75 AS cbd_congestion_fee) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-06' LIMIT 10"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 6.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What was the average daily Yellow Taxi congestion surcharge revenue in USD across the first three days of January 2025 (pickup dates 2025-01-01 through 2025-01-03 within report month 2025-01)?",
+   "gold": "SELECT SUM(COALESCE(congestion_surcharge, 0)) / 3.0 AS avg_daily_rev\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\"\nWHERE report_year_month = '2025-01'\n  AND CAST(tpep_pickup_datetime AS DATE) BETWEEN DATE '2025-01-01' AND DATE '2025-01-03'",
+   "gold_base": 174643.33333333334,
+   "naive": "SELECT SUM(COALESCE(congestion_surcharge, 0) + COALESCE(cbd_congestion_fee, 0)) / 3.0 AS avg_daily_rev\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\"\nWHERE report_year_month = '2025-01'\n  AND CAST(tpep_pickup_datetime AS DATE) BETWEEN DATE '2025-01-01' AND DATE '2025-01-03'",
+   "naive_reason": "The analyst sums both congestion_surcharge and cbd_congestion_fee; on 2025-01-01 through 2025-01-03 (before the MTA CBD toll went into effect on January 5, 2025), cbd_congestion_fee is 0.0 on all rows, so naive and gold return the same number until backdated or mis-keyed CBD fee adjustments arrive for those dates.",
+   "naive_base": 174643.33333333334,
+   "heldout": {
+    "description": "Late-filed vendor adjustment records for early January 2025 pickups with non-zero cbd_congestion_fee values are loaded into the 2025-01 partition.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (tpep_pickup_datetime + INTERVAL '1 second' AS tpep_pickup_datetime, 2.5 AS congestion_surcharge, 0.75 AS cbd_congestion_fee) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-01' AND CAST(tpep_pickup_datetime AS DATE) = DATE '2025-01-02' LIMIT 20"
+    ]
+   },
+   "gold_held": 174660.0,
+   "naive_held": 174665.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For Yellow Taxi trips in report month 2025-01, what is the ratio of total MTA CBD congestion fee revenue to total MTA tax revenue?",
+   "gold": "SELECT SUM(COALESCE(cbd_congestion_fee, 0)) / SUM(COALESCE(mta_tax, 0)) AS cbd_to_mta_tax_ratio\nFROM \"output/datasets/trip_event/raw/yellow/*.parquet\"\nWHERE report_year_month = '2025-01'",
+   "gold_base": 1.0111069666020616,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "case": "nyc_urban_mobility__fhv_hvfhs_split_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In December 2025, how many NYC boroughs had an all-FHV pickup trip count of at least 1,000,000 trips?",
+   "gold": "WITH all_fhv AS (\n    SELECT pulocationid\n    FROM \"output/datasets/trip_event/raw/fhv/*.parquet\"\n    WHERE report_year_month = '2025-12'\n    UNION ALL\n    SELECT pulocationid\n    FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\"\n    WHERE report_year_month = '2025-12'\n),\nborough_counts AS (\n    SELECT z.borough, COUNT(*) AS trip_cnt\n    FROM all_fhv t\n    JOIN dim_taxi_zone z ON t.pulocationid = z.locationid\n    WHERE z.borough NOT IN ('Unknown', 'EWR')\n    GROUP BY z.borough\n)\nSELECT COUNT(*)\nFROM borough_counts\nWHERE trip_cnt >= 1000000",
+   "gold_base": 4.0,
+   "naive": "WITH borough_counts AS (\n    SELECT z.borough, COUNT(*) AS trip_cnt\n    FROM \"output/datasets/trip_event/raw/fhv/*.parquet\" t\n    JOIN dim_taxi_zone z ON t.pulocationid = z.locationid\n    WHERE t.report_year_month = '2025-12'\n      AND z.borough NOT IN ('Unknown', 'EWR')\n    GROUP BY z.borough\n)\nSELECT COUNT(*)\nFROM borough_counts\nWHERE trip_cnt >= 1000000",
+   "naive_reason": "The analyst queries only the standard `fhv` dataset and misses the high-volume FHV (`fhvhv`) trip records that were split out into a separate dataset starting in 2019.",
+   "naive_base": 0.0,
+   "heldout": {
+    "description": "Late-arriving December 2025 high-volume FHV trip records are loaded into the HVFHS dataset.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (pickup_datetime + INTERVAL '1 second' AS pickup_datetime) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-12' LIMIT 10"
+    ]
+   },
+   "gold_held": 4.0,
+   "naive_held": 0.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For January 2024, what was the average daily all-FHV trip count across the 31 days of that reporting month?",
+   "gold": "WITH all_fhv AS (\n    SELECT COUNT(*) AS total_trips\n    FROM (\n        SELECT report_year_month\n        FROM \"output/datasets/trip_event/raw/fhv/*.parquet\"\n        WHERE report_year_month = '2024-01'\n        UNION ALL\n        SELECT report_year_month\n        FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\"\n        WHERE report_year_month = '2024-01'\n    )\n)\nSELECT total_trips / 31.0\nFROM all_fhv",
+   "gold_base": 675936.9677419355,
+   "naive": "SELECT COUNT(*) / 31.0\nFROM \"output/datasets/trip_event/raw/fhv/*.parquet\"\nWHERE report_year_month = '2024-01'",
+   "naive_reason": "The analyst computes the average daily FHV trip count using only the `fhv` table, omitting the separately published `fhvhv` dataset.",
+   "naive_base": 41616.645161290326,
+   "heldout": {
+    "description": "Additional January 2024 high-volume FHV trip records are appended from a late operator submission.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (pickup_datetime + INTERVAL '1 second' AS pickup_datetime) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2024-01' LIMIT 31"
+    ]
+   },
+   "gold_held": 675937.9677419355,
+   "naive_held": 41616.645161290326
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "In the second quarter of 2025 (report months 2025-04 through 2025-06), what was the ratio of the all-FHV pickup trip count in April 2025 to the total all-FHV pickup trip count across April and June 2025 for trips originating at Newark Airport?",
+   "gold": "WITH ewr_trips AS (\n    SELECT t.report_year_month\n    FROM (\n        SELECT report_year_month, pulocationid\n        FROM \"output/datasets/trip_event/raw/fhv/*.parquet\"\n        WHERE report_year_month IN ('2025-04', '2025-06')\n        UNION ALL\n        SELECT report_year_month, pulocationid\n        FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\"\n        WHERE report_year_month IN ('2025-04', '2025-06')\n    ) t\n    JOIN dim_taxi_zone z ON t.pulocationid = z.locationid\n    WHERE z.zone = 'Newark Airport'\n)\nSELECT COUNT(*) FILTER (WHERE report_year_month = '2025-04') * 1.0 / COUNT(*)\nFROM ewr_trips",
+   "gold_base": 0.5068493150684932,
+   "naive": "SELECT COUNT(*) FILTER (WHERE t.report_year_month = '2025-04') * 1.0 / COUNT(*)\nFROM \"output/datasets/trip_event/raw/fhv/*.parquet\" t\nJOIN dim_taxi_zone z ON t.pulocationid = z.locationid\nWHERE t.report_year_month IN ('2025-04', '2025-06')\n  AND z.zone = 'Newark Airport'",
+   "naive_reason": "The analyst queries only the standard `fhv` table without combining the `fhvhv` dataset; currently `fhvhv` has 0 pickups recorded at Newark Airport in 2025-04 and 2025-06, so both queries return the same ratio until late `fhvhv` records arrive.",
+   "naive_base": 0.5068493150684932,
+   "heldout": {
+    "description": "Late-filed April 2025 high-volume FHV trip records originating at Newark Airport (locationid 1) are loaded into the HVFHS dataset.",
+    "sql": [
+     "INSERT INTO \"output/datasets/trip_event/raw/fhvhv/*.parquet\" SELECT * REPLACE (CAST(1 AS BIGINT) AS pulocationid, pickup_datetime + INTERVAL '1 second' AS pickup_datetime) FROM \"output/datasets/trip_event/raw/fhvhv/*.parquet\" WHERE report_year_month = '2025-04' LIMIT 50"
+    ]
+   },
+   "gold_held": 0.5224257738471257,
+   "naive_held": 0.5068493150684932
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In March 2024, how many standard (non-high-volume) FHV trips were dispatched by TLC bases of type 'LIVERY'?",
+   "gold": "SELECT COUNT(*)\nFROM \"output/datasets/trip_event/raw/fhv/*.parquet\" f\nJOIN dim_tlc_base b ON UPPER(TRIM(f.dispatching_base_num)) = UPPER(TRIM(b.base_number))\nWHERE f.report_year_month = '2024-03'\n  AND b.base_type = 'LIVERY'",
+   "gold_base": 254280.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

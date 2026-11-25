@@ -1,0 +1,86 @@
+{
+ "det": [
+  {
+   "field": "larger_addition_market",
+   "check": "field_equals",
+   "expected": "Netherlands",
+   "critical": true
+  },
+  {
+   "field": "netherlands_minus_italy_gwh",
+   "check": "numeric_tolerance",
+   "expected": 3671.958,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "field": "larger_to_smaller_ratio",
+   "check": "numeric_tolerance",
+   "expected": 1.844309,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "combined_addition_gwh",
+   "check": "numeric_tolerance",
+   "expected": 12370.094,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_01_t2.naive.larger_addition_market",
+   "kind": "naive",
+   "tag": "Opposite interpretation of the stock-change sign",
+   "detect": {
+    "field": "larger_addition_market",
+    "value": "Italy",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_01_t2.naive.netherlands_minus_italy_gwh",
+   "kind": "naive",
+   "tag": "Opposite interpretation of the stock-change sign",
+   "detect": {
+    "field": "netherlands_minus_italy_gwh",
+    "value": -3671.958,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_01_t2.naive.larger_to_smaller_ratio",
+   "kind": "naive",
+   "tag": "Opposite interpretation of the stock-change sign",
+   "detect": {
+    "field": "larger_to_smaller_ratio",
+    "value": 0.542208,
+    "atol": 1e-06
+   }
+  },
+  {
+   "trap_id": "eu_electricity_market.g11f_eu_r2s_01_t2.naive.combined_addition_gwh",
+   "kind": "naive",
+   "tag": "Opposite interpretation of the stock-change sign",
+   "detect": {
+    "field": "combined_addition_gwh",
+    "value": -12370.094,
+    "atol": 0.01
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "larger_addition_market": "Netherlands",
+   "netherlands_minus_italy_gwh": 3671.958,
+   "larger_to_smaller_ratio": 1.844309,
+   "combined_addition_gwh": 12370.094
+  },
+  "program": "reference/gold.py"
+ }
+}

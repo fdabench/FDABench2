@@ -1,0 +1,85 @@
+{
+ "det": [
+  {
+   "id": "top_level_rows",
+   "check": "numeric_tolerance",
+   "field": "top_level_rows",
+   "expected": 6133,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "detail_record_count",
+   "check": "numeric_tolerance",
+   "field": "detail_record_count",
+   "expected": 185114,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "top_level_wage_mass",
+   "check": "numeric_tolerance",
+   "field": "top_level_wage_mass",
+   "expected": 4355894204709,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "id": "all_level_wage_mass",
+   "check": "numeric_tolerance",
+   "field": "all_level_wage_mass",
+   "expected": 12623685027615,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g9s.trap.sum_all_naics_levels",
+   "kind": "naive",
+   "tag": "wrong_scope",
+   "detect": {
+    "field": "top_level_wage_mass",
+    "value": 12623685027615,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g9s.trap.retain_all_hierarchy_rows",
+   "kind": "naive",
+   "tag": "wrong_scope",
+   "detect": {
+    "field": "top_level_rows",
+    "value": 191247,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "top_level_rows": 6133,
+   "detail_record_count": 185114,
+   "top_level_wage_mass": 4355894204709,
+   "all_level_wage_mass": 12623685027615
+  },
+  "fingerprints": {
+   "hierarchy_scoped_wages": {
+    "correct": 4355894204709,
+    "naive": 12623685027615,
+    "tol": 0,
+    "context": "US dollars"
+   },
+   "included_rows": {
+    "correct": 6133,
+    "naive": 191247,
+    "tol": 0,
+    "context": "rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

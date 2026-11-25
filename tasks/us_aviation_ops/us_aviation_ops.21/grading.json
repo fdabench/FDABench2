@@ -1,0 +1,190 @@
+{
+ "det": [
+  {
+   "field": "registry_rows",
+   "check": "numeric_tolerance",
+   "expected": 314545,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "undated_registry_rows",
+   "check": "numeric_tolerance",
+   "expected": 68405,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "age_band_speed_coverage",
+   "check": "list_exact",
+   "expected": [
+    {
+     "age_band": "pre_2000",
+     "registry_rows": 161162,
+     "zero_speed_rows": 35744,
+     "zero_speed_share": 0.221789
+    },
+    {
+     "age_band": "2000s",
+     "registry_rows": 36354,
+     "zero_speed_rows": 35969,
+     "zero_speed_share": 0.98941
+    },
+    {
+     "age_band": "2010s",
+     "registry_rows": 27149,
+     "zero_speed_rows": 26889,
+     "zero_speed_share": 0.990423
+    },
+    {
+     "age_band": "2020_plus",
+     "registry_rows": 21475,
+     "zero_speed_rows": 20960,
+     "zero_speed_share": 0.976019
+    },
+    {
+     "age_band": "unknown",
+     "registry_rows": 68405,
+     "zero_speed_rows": 40924,
+     "zero_speed_share": 0.59826
+    }
+   ],
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "model_linked_registry_rows",
+   "check": "numeric_tolerance",
+   "expected": 314545,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "snapshot_date",
+   "check": "field_equals",
+   "expected": "2026-07-08",
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "snapshot_scope",
+   "check": "field_equals",
+   "expected": "Loaded registry view",
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.21.treat_zero_as_speed",
+   "ku_id": "us_aviation_ops.aircraft_speed_zero_sentinel",
+   "kind": "naive",
+   "tag": "sentinel_scope",
+   "detect": {
+    "field": "age_band_speed_coverage.0.zero_speed_share",
+    "value": 0.0,
+    "atol": 1e-12
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.21.drop_undated_registry",
+   "ku_id": "us_aviation_ops.aircraft_speed_zero_sentinel",
+   "kind": "naive",
+   "tag": "denominator_scope",
+   "detect": {
+    "field": "undated_registry_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.21.claim_historical time series",
+   "ku_id": "us_aviation_ops.aircraft_speed_zero_sentinel",
+   "kind": "naive",
+   "tag": "snapshot_scope",
+   "detect": {
+    "field": "snapshot_scope",
+    "value": "Historical series"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "age_band_speed_coverage": [
+    {
+     "age_band": "pre_2000",
+     "registry_rows": 161162,
+     "zero_speed_rows": 35744,
+     "zero_speed_share": 0.221789
+    },
+    {
+     "age_band": "2000s",
+     "registry_rows": 36354,
+     "zero_speed_rows": 35969,
+     "zero_speed_share": 0.98941
+    },
+    {
+     "age_band": "2010s",
+     "registry_rows": 27149,
+     "zero_speed_rows": 26889,
+     "zero_speed_share": 0.990423
+    },
+    {
+     "age_band": "2020_plus",
+     "registry_rows": 21475,
+     "zero_speed_rows": 20960,
+     "zero_speed_share": 0.976019
+    },
+    {
+     "age_band": "unknown",
+     "registry_rows": 68405,
+     "zero_speed_rows": 40924,
+     "zero_speed_share": 0.59826
+    }
+   ],
+   "model_linked_registry_rows": 314545,
+   "registry_rows": 314545,
+   "snapshot_date": "2026-07-08",
+   "snapshot_scope": "Loaded registry view",
+   "undated_registry_rows": 68405
+  },
+  "cross_check": "agree:registry-model cohort aggregation and current snapshot dating",
+  "fingerprints": {
+   "age_band_zero_speed_rows": {
+    "context": "age-band zero speed rows",
+    "correct": 160486,
+    "naive": 0,
+    "tol": 0
+   },
+   "model_linked_registry_rows": {
+    "context": "linked model rows",
+    "correct": 314545,
+    "naive": 0,
+    "tol": 0
+   },
+   "registry_rows": {
+    "context": "registry rows",
+    "correct": 314545,
+    "naive": 0,
+    "tol": 0
+   },
+   "snapshot_scope": {
+    "context": "snapshot scope",
+    "correct": "Loaded registry view",
+    "naive": "Historical series",
+    "tol": 0
+   },
+   "undated_registry_rows": {
+    "context": "undated registry rows",
+    "correct": 68405,
+    "naive": 0,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

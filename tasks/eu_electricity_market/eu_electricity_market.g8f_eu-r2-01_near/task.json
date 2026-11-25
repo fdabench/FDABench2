@@ -1,0 +1,61 @@
+{
+ "task_id": "eu_electricity_market.g8f_eu-r2-01_near",
+ "title": "French annual-balance metric validation",
+ "type": "semantic",
+ "persona_context": "You maintain annual energy-balance reporting for the French finance team.",
+ "question": "Our French finance team is adopting the annual energy-balance metric for its 2024 reporting pack. Implement the reusable SQL calculation and run the attached validation cases in GWh. Report the case results and how many validations succeed, together with the logical observation count and aggregate checksum for the French 2024 extract. Include the implementation and validation record so we can rerun the pack next year.",
+ "inputs": [
+  "inbox/validation_cases.json",
+  "inbox/metric_contract.md"
+ ],
+ "deliverable": {
+  "kind": "metric_impl",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/annual_balance/metric.sql",
+    "submission/annual_balance/validation.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "case_values_gwh": {
+     "type": "list",
+     "desc": "Numeric GWh result for each supplied validation case, in the order provided; round each to 3 decimals."
+    },
+    "validation_count": {
+     "type": "number",
+     "unit": "cases",
+     "rounding": "integer",
+     "desc": "Count of validation cases whose implemented SQL result is nonmissing and agrees with an independently verified source reading."
+    },
+    "logical_observations": {
+     "type": "number",
+     "unit": "observations",
+     "rounding": "integer",
+     "desc": "Distinct annual-balance observations represented in the full France 2024 extract, across all balance flows and products."
+    },
+    "gwh_total": {
+     "type": "number",
+     "unit": "GWh",
+     "rounding": "3 decimals",
+     "desc": "Sum of metric results across all logical observations in the France 2024 extract. This is a reproducibility checksum across overlapping balances and products, not national consumption or the sum of just the validation cases."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 34,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 29,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 29
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

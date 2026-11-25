@@ -1,0 +1,46 @@
+{
+ "task_id": "steam_public_user_behavior_foundation.g11s_stm_rev_01_c",
+ "title": "Terraria localization coverage brief",
+ "type": "analyze",
+ "persona_context": "You are an analyst supporting Steam Product Insights.",
+ "question": "Terraria's localization lead is preparing the May coverage brief. Determine the language support currently in effect and size its reach using the language groups shown in the store's review breakdown. How many supported languages are represented, how many reviews do they account for, what share of the displayed breakdown is that, and how many language groups remain outside that coverage? Include the evidence behind the brief.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "supported_languages": {
+     "type": "number",
+     "desc": "Supported languages represented in the requested audience.",
+     "unit": "languages",
+     "rounding": "integer",
+     "critical": true
+    },
+    "covered_reviews": {
+     "type": "number",
+     "desc": "Reviews associated with the requested supported audience.",
+     "unit": "reviews",
+     "rounding": "integer",
+     "critical": true
+    },
+    "coverage_pct": {
+     "type": "number",
+     "desc": "The covered audience as a percentage of reviews in the displayed language breakdown.",
+     "unit": "percent",
+     "rounding": "2 decimals"
+    },
+    "uncovered_languages": {
+     "type": "number",
+     "desc": "Displayed language groups outside the requested coverage.",
+     "unit": "languages",
+     "rounding": "integer"
+    }
+   }
+  }
+ }
+}

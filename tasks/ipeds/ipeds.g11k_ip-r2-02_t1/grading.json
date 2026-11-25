@@ -1,0 +1,95 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "graduate_students",
+   "expected": 259377,
+   "critical": true,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "men",
+   "expected": 104252,
+   "critical": false,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "women",
+   "expected": 155125,
+   "critical": false,
+   "atol": 0.5,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "aid_budget_usd",
+   "expected": 19453275,
+   "critical": true,
+   "atol": 0.5,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "graduate_students_overlapping_levels",
+   "kind": "naive",
+   "tag": "overlapping_enrollment_levels",
+   "description": "Treat every graduate study-level row as a disjoint enrollment group, pooling annual totals with full-time and part-time detail.",
+   "detect": {
+    "field": "graduate_students",
+    "value": 518754,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "men_overlapping_levels",
+   "kind": "naive",
+   "tag": "overlapping_enrollment_levels",
+   "description": "Treat every graduate study-level row as a disjoint enrollment group, pooling annual totals with full-time and part-time detail.",
+   "detect": {
+    "field": "men",
+    "value": 208504,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "women_overlapping_levels",
+   "kind": "naive",
+   "tag": "overlapping_enrollment_levels",
+   "description": "Treat every graduate study-level row as a disjoint enrollment group, pooling annual totals with full-time and part-time detail.",
+   "detect": {
+    "field": "women",
+    "value": 310250,
+    "atol": 0.5
+   }
+  },
+  {
+   "trap_id": "aid_budget_usd_overlapping_levels",
+   "kind": "naive",
+   "tag": "overlapping_enrollment_levels",
+   "description": "Treat every graduate study-level row as a disjoint enrollment group, pooling annual totals with full-time and part-time detail.",
+   "detect": {
+    "field": "aid_budget_usd",
+    "value": 38906550,
+    "atol": 0.5
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "graduate_students": 259377,
+   "men": 104252,
+   "women": 155125,
+   "aid_budget_usd": 19453275
+  },
+  "program": "reference/gold.py"
+ }
+}

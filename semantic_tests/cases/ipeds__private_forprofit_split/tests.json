@@ -1,0 +1,80 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'South University-West Palm Beach', 'FL', '2', '0.1818', '34421', '29798', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'South University-West Palm Beach', 'FL', '1', '0.1818', '34421', '29798', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100601095367', 'Brighton Barber Institute', 'TX', '3', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100108127101', 'Meridian University', 'CA', '3', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'South University-West Palm Beach', 'FL', '3', '0.1818', '34421', '29798', 'NA')"
+  ],
+  "expected_diff": {
+   "FL": [
+    35251.912408759126,
+    35245.891304347824
+   ],
+   "ALL": [
+    33445.29111747851,
+    33445.84994272623
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'South University-West Palm Beach', 'FL', '3', '0.1818', '100423', '29798', 'NA')"
+  ],
+  "expected_diff": {
+   "FL": [
+    35251.912408759126,
+    35724.166666666664
+   ],
+   "ALL": [
+    33445.29111747851,
+    33483.651775486825
+   ]
+  }
+ }
+]

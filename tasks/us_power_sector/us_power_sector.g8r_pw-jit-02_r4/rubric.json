@@ -1,0 +1,70 @@
+{
+ "task_id": "us_power_sector.g8r_pw-jit-02_r4",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The January regulatory tie-out identifies the Texas plant and aligns state, reporting vintage, and month before counting or summing rows.",
+   "fails_when": "Fails when a plant-wide history, another vintage, or another month enters the package."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The package demonstrates that the two heat measures were parsed independently before the use split was calculated.",
+   "fails_when": "Fails when total heat is reused as electricity heat or physical fuel units replace the required heat measure."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports source-row coverage, usable-row coverage, and both source-code and prime-mover populations for the regulatory slice.",
+   "fails_when": "Fails when row coverage is shown without the two underlying grain diagnostics."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "Electricity heat plus the reported residual reconciles to numeric total heat for the same January plant population.",
+   "fails_when": "Fails when the residual comes from another report or when unreadable values enter the arithmetic."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The heat mix is ordered by grouped totals, retains a represented zero-heat category in its three-entry output, and derives shares from the plant-month denominator.",
+   "fails_when": "Fails when row volume, alphabetical order, or a state or national denominator controls the ranking."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The regulatory explanation keeps coverage, use reconciliation, and source shares on one January slice so a reviewer can trace the package.",
+   "fails_when": "Fails when any deliverable is computed at a broader geographic or temporal grain."
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "det": [
+  {
+   "field": "flag_table",
+   "check": "list_exact",
+   "expected": [
+    {
+     "match_flag": "N",
+     "request_flag": "N",
+     "trip_count": 18929763
+    },
+    {
+     "match_flag": "Y",
+     "request_flag": "N",
+     "trip_count": 357
+    },
+    {
+     "match_flag": "N",
+     "request_flag": "Y",
+     "trip_count": 506219
+    },
+    {
+     "match_flag": "Y",
+     "request_flag": "Y",
+     "trip_count": 227591
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "total_trips",
+   "check": "numeric_tolerance",
+   "expected": 19663930,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "match_rows",
+   "check": "numeric_tolerance",
+   "expected": 227948,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "match_rate",
+   "check": "numeric_tolerance",
+   "expected": 0.011592,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "match_only_rows",
+   "check": "numeric_tolerance",
+   "expected": 357,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "request_only_rows",
+   "check": "numeric_tolerance",
+   "expected": 506219,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "field": "flags_independent",
+   "check": "field_equals",
+   "expected": false,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "flag_table": [
+    {
+     "match_flag": "N",
+     "request_flag": "N",
+     "trip_count": 18929763
+    },
+    {
+     "match_flag": "Y",
+     "request_flag": "N",
+     "trip_count": 357
+    },
+    {
+     "match_flag": "N",
+     "request_flag": "Y",
+     "trip_count": 506219
+    },
+    {
+     "match_flag": "Y",
+     "request_flag": "Y",
+     "trip_count": 227591
+    }
+   ],
+   "flags_independent": false,
+   "match_only_rows": 357,
+   "match_rate": 0.011592,
+   "match_rows": 227948,
+   "request_only_rows": 506219,
+   "total_trips": 19663930
+  },
+  "cross_check": "agree:parameterized_core_twice",
+  "program": "reference/gold.py"
+ }
+}

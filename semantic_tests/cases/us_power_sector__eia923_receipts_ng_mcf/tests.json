@@ -1,0 +1,92 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_eia923_fuel_receipts",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_eia923_fuel_receipts\" VALUES ('2019', 12, '983', 'Clifty Creek', 'IN', 'S', '.', 'DFO', 'Petroleum', '', '', '', '', '', 'RW EARHART COMPANY', '536', '5.712', '0', '0', '0', '1579.4', 'REG', 'Indiana-Kentucky Electric Corp', '9269', 'M', 'TR', '', '', '', '.', '.', 'OVEC', 2019, NULL, 2019)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_eia923_fuel_receipts",
+  "op": "revise",
+  "changes": [
+   "UPDATE \"fact_eia923_fuel_receipts\" SET \"QUANTITY\" = '590' WHERE CAST(\"report_year_src\" AS VARCHAR) IS NOT DISTINCT FROM '2019' AND CAST(\"report_month\" AS VARCHAR) IS NOT DISTINCT FROM '12' AND CAST(\"plant_id_eia\" AS VARCHAR) IS NOT DISTINCT FROM '983' AND CAST(\"Plant Name\" AS VARCHAR) IS NOT DISTINCT FROM 'Clifty Creek' AND CAST(\"Plant State\" AS VARCHAR) IS NOT DISTINCT FROM 'IN' AND CAST(\"Purchase Type\" AS VARCHAR) IS NOT DISTINCT FROM 'S' AND CAST(\"Contract Expiration Date\" AS VARCHAR) IS NOT DISTINCT FROM '.' AND CAST(\"energy_source_code\" AS VARCHAR) IS NOT DISTINCT FROM 'DFO' AND CAST(\"FUEL_GROUP\" AS VARCHAR) IS NOT DISTINCT FROM 'Petroleum' AND CAST(\"Coalmine Type\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"Coalmine State\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"Coalmine County\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"Coalmine Msha Id\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"Coalmine Name\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"SUPPLIER\" AS VARCHAR) IS NOT DISTINCT FROM 'RW EARHART COMPANY' AND CAST(\"Average Heat Content\" AS VARCHAR) IS NOT DISTINCT FROM '5.712' AND CAST(\"Average Sulfur Content\" AS VARCHAR) IS NOT DISTINCT FROM '0' AND CAST(\"Average Ash Content\" AS VARCHAR) IS NOT DISTINCT FROM '0' AND CAST(\"Average Mercury Content\" AS VARCHAR) IS NOT DISTINCT FROM '0' AND CAST(\"FUEL_COST\" AS VARCHAR) IS NOT DISTINCT FROM '1579.4' AND CAST(\"Regulated\" AS VARCHAR) IS NOT DISTINCT FROM 'REG' AND CAST(\"Operator Name\" AS VARCHAR) IS NOT DISTINCT FROM 'Indiana-Kentucky Electric Corp' AND CAST(\"Operator Id\" AS VARCHAR) IS NOT DISTINCT FROM '9269' AND CAST(\"Reporting Frequency\" AS VARCHAR) IS NOT DISTINCT FROM 'M' AND CAST(\"Primary Transportation Mode\" AS VARCHAR) IS NOT DISTINCT FROM 'TR' AND CAST(\"Secondary Transportation Mode\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"Natural Gas Supply Contract Type\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"Natural Gas Delivery Contract Type\" AS VARCHAR) IS NOT DISTINCT FROM '' AND CAST(\"Moisture Content\" AS VARCHAR) IS NOT DISTINCT FROM '.' AND CAST(\"Chlorine Content\" AS VARCHAR) IS NOT DISTINCT FROM '.' AND CAST(\"Balancing Authority Code\" AS VARCHAR) IS NOT DISTINCT FROM 'OVEC' AND CAST(\"report_year\" AS VARCHAR) IS NOT DISTINCT FROM '2019' AND CAST(\"BA_CODE\" AS VARCHAR) IS NOT DISTINCT FROM NULL AND CAST(\"year\" AS VARCHAR) IS NOT DISTINCT FROM '2019'"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_eia923_fuel_receipts",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_eia923_fuel_receipts\" VALUES ('2021', 8, '55144', 'Hays Energy Project', 'TX', 'S', '.', 'NG', 'Natural Gas', '', '', '', '', '', 'EL PASO NATURAL GAS', '1', '1.013', '0', '0', '0', '.', 'UNR', 'Hays Energy, LLC', '1074', 'M', 'PL', '', 'I', 'I', '.', '.', 'ERCO', 2021, NULL, 2021)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "fact_eia923_fuel_receipts",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_eia923_fuel_receipts\" VALUES ('2019', 3, '8831', 'Bay Gas', 'MS', 'C', '1219', 'NG', 'Natural Gas', '', '', '', '', '', 'XTO ENERGY', '236067', '1.03', '0', '0', '0', '284.7', 'REG', 'Mississippi Power Co', '12686', 'M', 'PL', '', 'F', 'F', '.', '.', '', 2019, NULL, 2019)"
+  ],
+  "expected_diff": {
+   "2019|MS": [
+    363823404000.0,
+    364059471000.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_eia923_fuel_receipts",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_eia923_fuel_receipts\" VALUES ('2019', 3, '8831', 'Bay Gas', 'MS', 'C', '1219', 'NG', 'Natural Gas', '', '', '', '', '', 'XTO ENERGY', '1', '1.03', '0', '0', '0', '284.7', 'REG', 'Mississippi Power Co', '12686', 'M', 'PL', '', 'F', 'F', '.', '.', '', 2019, NULL, 2019)"
+  ],
+  "expected_diff": {
+   "2019|MS": [
+    363823404000.0,
+    363823405000.0
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "invariance",
+  "table": "fact_eia923_fuel_receipts",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_eia923_fuel_receipts\" VALUES ('2020', 6, '997', 'Michigan City', 'IN', 'C', '1220', 'SUB', 'Coal', 'S', 'WY', '5', '4800977', 'BLACK THUNDER', 'ARCH', '21981', '17.906', '0.24', '4.6', '0', '201.1', 'REG', 'Northern Indiana Pub Serv Co', '13756', 'M', 'RR', '', 'F', '', '26.75', '0', 'MISO', 2020, NULL, 2020)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t06",
+  "kind": "invariance",
+  "table": "fact_eia923_fuel_receipts",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_eia923_fuel_receipts\" VALUES ('2020', 6, '997', 'Michigan City', 'IN', 'C', '1220', 'SUB', 'Coal', 'S', 'WY', '5', '4800977', 'BLACK THUNDER', 'ARCH', '21981', '17.906', '0.24', '4.6', '0', '201.1', 'REG', 'Northern Indiana Pub Serv Co', '13756', 'M', 'RR', '', '', 'F', '26.75', '0', 'MISO', 2020, NULL, 2020)"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t07",
+  "kind": "invariance",
+  "table": "fact_eia923_fuel_receipts",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"fact_eia923_fuel_receipts\" VALUES ('2020', 3, '7212', 'Darbytown', 'VA', 'C', '1299', 'DFO', 'Petroleum', '', '', '', '', '', 'VIRGINIA POWER SERVICES ENERGY', '293', '5.88', '0', '0', '0', '1668.5', 'REG', 'Virginia Electric & Power Co', '19876', 'A', 'PL', '', 'I', 'I', '.', '.', 'PJM', 2020, NULL, 2020)"
+  ],
+  "expected_diff": {}
+ }
+]

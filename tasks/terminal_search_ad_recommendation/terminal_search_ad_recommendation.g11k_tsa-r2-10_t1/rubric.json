@@ -1,0 +1,75 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g11k_tsa-r2-10_t1",
+ "items": [
+  {
+   "id": "result_comedy_reviews",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Ratings of Comedy titles recorded before 2012 UTC. The reported value agrees with the data within the declared tolerance.",
+   "fails_when": "The requested comedy reviews is missing or outside the declared tolerance."
+  },
+  {
+   "id": "result_comedy_films",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct Comedy films with ratings before 2012 UTC. The reported value agrees with the data within the declared tolerance.",
+   "fails_when": "The requested comedy films is missing or outside the declared tolerance."
+  },
+  {
+   "id": "result_comedy_reviewers",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct reviewers of Comedy films before 2012 UTC. The reported value agrees with the data within the declared tolerance.",
+   "fails_when": "The requested comedy reviewers is missing or outside the declared tolerance."
+  },
+  {
+   "id": "result_comedy_endorsements",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Ratings of at least four stars for Comedy titles before 2012 UTC. The reported value agrees with the data within the declared tolerance.",
+   "fails_when": "The requested comedy endorsements is missing or outside the declared tolerance."
+  },
+  {
+   "id": "process_time",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Decode MovieLens epochs as seconds and apply the requested UTC calendar selection.",
+   "fails_when": "The analysis uses milliseconds or applies the calendar selection before correctly decoding the epochs."
+  },
+  {
+   "id": "process_scope",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Match Comedy genre membership to rating observations using the movie identifier.",
+   "fails_when": "Genre matching admits non-Comedy titles, loses Comedy titles with additional genres, or duplicates a rating during the join."
+  },
+  {
+   "id": "foundation_data",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Ground the requested totals in the delivered observations and relevant source definitions.",
+   "fails_when": "The results are asserted without querying or reading the delivered data."
+  }
+ ]
+}

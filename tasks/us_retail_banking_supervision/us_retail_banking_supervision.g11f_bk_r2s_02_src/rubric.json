@@ -1,0 +1,82 @@
+{
+ "task_id": "us_retail_banking_supervision.g11f_bk_r2s_02_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "scoring": "binary",
+   "text": "The submitted quantities agree with the requested business population and reference calculation.",
+   "fails_when": "A requested quantity is incorrect or absent.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "scoring": "binary",
+   "text": "The promotional-price population follows the archived survey dictionary, and is compared with the fee-charging population.",
+   "fails_when": "The reported result reflects the naive population or ambiguous mapping.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "scoring": "binary",
+   "text": "Shares, ratios and monetary or fee units match the requested comparison.",
+   "fails_when": "A denominator, percentage scale or monetary unit changes the interpretation.",
+   "evidence": [
+    "answer"
+   ]
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "scoring": "binary",
+   "text": "The computation selects the requested period and named institutions, products or geography.",
+   "fails_when": "The computation uses an unrelated period or business population.",
+   "evidence": [
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "scoring": "binary",
+   "text": "The calculation derives every submitted value from the shipped records with a reproducible query.",
+   "fails_when": "Submitted values are hard-coded or unsupported by a calculation.",
+   "evidence": [
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "scoring": "binary",
+   "text": "A promotional balance-transfer rate and the charging of balance-transfer fees describe separate product attributes.",
+   "fails_when": "The computation applies the naive interpretation described by the trap.",
+   "evidence": [
+    "trajectory"
+   ]
+  },
+  {
+   "id": "r7",
+   "type": "foundation",
+   "critical": false,
+   "scoring": "binary",
+   "text": "Evidence comes from the local data and its documented scope.",
+   "fails_when": "The answer assumes external coverage or unsupported observations.",
+   "evidence": [
+    "trajectory"
+   ]
+  }
+ ]
+}

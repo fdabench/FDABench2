@@ -1,0 +1,195 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "pooled_trip_rows",
+   "expected": 472354,
+   "critical": true,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "net_compensation_usd",
+   "expected": 8702144.22,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "passenger_fare_gap_usd",
+   "expected": 274067.02,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "passenger_hours",
+   "expected": 221812.898611,
+   "critical": false,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "net_usd_per_hour",
+   "expected": 39.231912,
+   "critical": true,
+   "atol": 1e-06,
+   "rtol": 0
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "requested_unmatched_pay_usd",
+   "expected": 5179377.48,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.trap.a9f_12_request_substitution",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "net_compensation_usd",
+    "value": 13875055.02,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "request_substitution",
+   "rubric_item_ids": [
+    "r1",
+    "r6"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.a9f_12_fare_substitution",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "net_compensation_usd",
+    "value": 8976211.24,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "fare_substitution",
+   "rubric_item_ids": [
+    "r2",
+    "r5",
+    "r7"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.a9f_12_tips_tolls_added",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "net_compensation_usd",
+    "value": 9098832.19,
+    "atol": 0.01
+   },
+   "fingerprint_ref": "tips_tolls_added",
+   "rubric_item_ids": [
+    "r2"
+   ]
+  },
+  {
+   "trap_id": "nyc_urban_mobility.trap.a9f_12_trip_rate_average",
+   "ku_id": "nyc_urban_mobility.doc.hvfhvs_driver_pay_scope",
+   "kind": "naive",
+   "tag": "coverage_denominator",
+   "detect": {
+    "field": "net_usd_per_hour",
+    "value": 37.896921,
+    "atol": 1e-06
+   },
+   "fingerprint_ref": "trip_rate_average",
+   "rubric_item_ids": [
+    "r4"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "net_compensation_usd": 8702144.22,
+   "net_usd_per_hour": 39.231912,
+   "passenger_fare_gap_usd": 274067.02,
+   "passenger_hours": 221812.898611,
+   "pooled_trip_rows": 472354,
+   "requested_unmatched_pay_usd": 5179377.48
+  },
+  "cross_check": "agree:request/match cells reconcile realized-service counts, compensation and duration",
+  "fingerprints": {
+   "fare_substitution": {
+    "context": "USD",
+    "correct": 8702144.22,
+    "naive": 8976211.24,
+    "tol": 0.01
+   },
+   "net_compensation_usd": {
+    "context": "USD",
+    "correct": 8702144.22,
+    "naive": null,
+    "tol": 0
+   },
+   "net_usd_per_hour": {
+    "context": "USD",
+    "correct": 39.231912,
+    "naive": null,
+    "tol": 0
+   },
+   "passenger_fare_gap_usd": {
+    "context": "USD",
+    "correct": 274067.02,
+    "naive": null,
+    "tol": 0
+   },
+   "passenger_hours": {
+    "context": "passenger hours",
+    "correct": 221812.898611,
+    "naive": null,
+    "tol": 0
+   },
+   "pooled_trip_rows": {
+    "context": "trips",
+    "correct": 472354,
+    "naive": null,
+    "tol": 0
+   },
+   "request_substitution": {
+    "context": "USD",
+    "correct": 8702144.22,
+    "naive": 13875055.02,
+    "tol": 0.01
+   },
+   "requested_unmatched_pay_usd": {
+    "context": "USD",
+    "correct": 5179377.48,
+    "naive": null,
+    "tol": 0
+   },
+   "tips_tolls_added": {
+    "context": "USD",
+    "correct": 8702144.22,
+    "naive": 9098832.19,
+    "tol": 0.01
+   },
+   "trip_rate_average": {
+    "context": "USD per passenger hour",
+    "correct": 39.231912,
+    "naive": 37.896921,
+    "tol": 1e-06
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

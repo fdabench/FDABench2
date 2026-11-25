@@ -1,0 +1,65 @@
+{
+ "task_id": "eu_electricity_market.g11f_eu_r2s_01_t2",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The stock movement follows Eurostat’s opening-minus-closing convention.",
+   "fails_when": "The analyst interprets a positive stock-change observation as an inventory build."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The comparison ranks signed inventory additions and preserves the requested Dutch-minus-Italian order.",
+   "fails_when": "The ranking uses the raw balance signs or reverses the requested subtraction."
+  },
+  {
+   "id": "r3",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The analysis uses the archived observations for the requested market and reporting period.",
+   "fails_when": "The analyst substitutes another market, year or live external series."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The requested quantities are computed from the observations and the stated business assumptions.",
+   "fails_when": "The analyst guesses values or introduces an unstated price, threshold or growth rate."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The returned quantities agree with the reference calculation within the declared tolerances.",
+   "fails_when": "A requested quantity differs from the reference beyond its tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer includes every requested business outcome in its specified unit or format.",
+   "fails_when": "An outcome is missing, an amount uses the wrong unit, or a time lacks its UTC designation."
+  }
+ ]
+}

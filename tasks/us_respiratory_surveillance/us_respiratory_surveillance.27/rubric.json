@@ -1,0 +1,92 @@
+{
+ "task_id": "us_respiratory_surveillance.27",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The submitted station_count equals the distinct non-null station identifiers among station-dimension rows that link to represented entities.",
+   "fails_when": "Fails when daily fact rows, null identifiers, or an unfiltered station list determines the count."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The represented_entity_count is derived from distinct non-null represented entity codes in the station dimension, and the report states the linkage rule used.",
+   "fails_when": "Fails when every entity in a separate master dimension is counted regardless of station linkage."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The analyst reconciles the direct station census with a grouped entity-to-station check and records the grouping query or equivalent calculation.",
+   "fails_when": "Fails when the report gives a single total with no independent grouped reconciliation."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The answer reports station_dimension_rows as the dimension-row total and daily_weather_rows as the separate observation-fact total.",
+   "fails_when": "Fails when the two table grains are swapped or collapsed into one coverage number."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The maximum distinct station count per represented entity is computed and reported, including entities with more than one linked station if present.",
+   "fails_when": "Fails when the maximum is assumed to be one without checking the entity groups."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The interpretation_code explicitly classifies a single station proxy as unsuitable for a statewide spatial average when that is what the linked data support.",
+   "fails_when": "Fails when a point station series is described as a statewide spatial average."
+  },
+  {
+   "id": "r7",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The report identifies the source tables and their grains before joining or comparing them, preventing repeated daily observations from inflating dimension coverage.",
+   "fails_when": "Fails when a many-row weather fact is joined first and then treated as the station dimension."
+  },
+  {
+   "id": "r8",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "All five numeric coverage outputs are integers and are internally consistent with the stated distinct-count and maximum definitions.",
+   "fails_when": "Fails when a percentage, rounded estimate, or incompatible denominator is supplied."
+  }
+ ]
+}

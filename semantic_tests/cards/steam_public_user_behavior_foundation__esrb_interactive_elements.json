@@ -1,0 +1,226 @@
+{
+ "card_id": "steam_public_user_behavior_foundation__esrb_interactive_elements",
+ "space": "steam_public_user_behavior_foundation",
+ "key_cols": [
+  "is_free"
+ ],
+ "metric": {
+  "name": "rating_content_game_count",
+  "description": "Number of distinct Steam games (identified by steam_appid) that are listed in dim_game and carry at least one rating-relevant Steam content descriptor (descriptor_id '1', '2' or '5' in bridge_game_content_descriptor), reported per price model (free vs paid) plus an 'ALL' total row. One value means: how many qualifying games fall in that price-model bucket.",
+  "unit": "count of games (distinct steam_appid), returned as a DOUBLE number",
+  "grain": [
+   {
+    "column": "is_free",
+    "meaning": "One row per price-model bucket derived from dim_game.is_free after normalization: 'True' = the flag trims and lowercases to 'true' (free-to-play), 'False' = any other value including NULL (paid), plus one added 'ALL' row whose value is the distinct-game total across both buckets; 'ALL' never occurs in the source data."
+   }
+  ],
+  "tables": [
+   "dim_game",
+   "bridge_game_content_descriptor"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "A game qualifies as carrying rating content only if bridge_game_content_descriptor has a row for it whose descriptor_id, read as trimmed text, is one of the literal values '1', '2' or '5' - the documented rating-relevant Steam content descriptors. Descriptors with any other id are ignored, and the feature/category disclosures in bridge_game_category (e.g. In-App Purchases) are not read by this metric at all.",
+   "misreading": "An analyst would plausibly count every game that has any content descriptor row, or pull descriptors from bridge_game_category (e.g. In-App Purchases) treating feature disclosures as rating-relevant, inflating every bucket.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t01",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Only games that exist in dim_game and also have at least one qualifying descriptor row are counted (inner join on steam_appid). A game in dim_game with no rating-relevant descriptor appears in no output row.",
+   "misreading": "Assume all dim_game games are in scope and add descriptor-less games to the 'False' (paid) bucket or a 'no content' bucket, or expect 'True' + 'False' to equal the total number of games in dim_game.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t00",
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Rows whose steam_appid is NULL are dropped from both dim_game and bridge_game_content_descriptor before any join or count.",
+   "misreading": "Keep NULL-appid rows expecting them to form an 'unknown' group or be removed later by the join; a re-implementation with a left join would wrongly keep unmatched dim_game rows in the count.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A game is identified solely by its Steam appid: dim_game.steam_appid and bridge_game_content_descriptor.steam_appid are both cast to text (VARCHAR) and matched as a text comparison; no internal or surrogate game id is used.",
+   "misreading": "Join on a numeric appid or an internal game key; when one side stores ids as numbers and the other as text, matches are silently dropped (or the comparison errors), undercounting the metric.",
+   "sites": [
+    "s8",
+    "s9"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Free vs paid is decided from dim_game.is_free after trimming spaces and lowercasing: only the exact literal 'true' maps to the free bucket, rendered as the string 'True'; every other value - 'false', '0', 'no', any other text, or NULL - maps to the paid bucket 'False'.",
+   "misreading": "Treat is_free as a strict boolean or compare it to the exact string 'True', so a game flagged 'TRUE ' or 1 is misclassified as paid; or drop rows with NULL is_free instead of bucketing them as paid.",
+   "sites": [
+    "s5",
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Each value is the count of distinct steam_appid within its bucket, so a game with several qualifying descriptors (or repeated rows) is still counted once. The 'ALL' row applies the same distinct count over all qualifying games regardless of price model.",
+   "misreading": "Count descriptor rows (game-descriptor pairs) instead of games, inflating buckets for multi-descriptor games; or derive 'ALL' by adding the 'True' and 'False' rows, which double-counts a game that dim_game lists with conflicting is_free values.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "Both inputs are deduplicated before joining: dim_game collapses to unique (steam_appid, is_free) pairs and the descriptor bridge to unique (steam_appid, descriptor_id) pairs. If dim_game lists the same steam_appid with two different is_free values, that game is counted once in the 'True' row and once in the 'False' row, but only once in 'ALL'.",
+   "misreading": "Assume dim_game has exactly one row per game (or deduplicate on steam_appid alone, arbitrarily picking one is_free value), expecting the 'True' and 'False' buckets to be disjoint and to always sum to the 'ALL' total.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m00",
+    "m02",
+    "m04"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT steam_appid IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m03",
+    "m08",
+    "m09"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "descriptor_id IN ('1', '2', '5')",
+   "ops": [
+    "drop_conjunct",
+    "drop_in_item"
+   ],
+   "mids": [
+    "m05",
+    "m10",
+    "m11",
+    "m12"
+   ],
+   "tids": [
+    "t01",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "JOIN rating_content_apps AS r ON r.steam_appid = g.steam_appid",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t02"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "CASE WHEN LOWER(TRIM(is_free)) = 'true' THEN 'True' END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m07"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "COUNT(DISTINCT steam_appid)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m13",
+    "m14"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "LOWER(TRIM(is_free)) = 'true'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m15"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "dim_game.steam_appid",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "bridge_game_content_descriptor.steam_appid",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}

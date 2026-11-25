@@ -1,0 +1,54 @@
+{
+ "task_id": "ofac_sanctions.g8r_ofc-jit-01_h8",
+ "title": "Assess identifier fidelity before matching",
+ "type": "quality",
+ "persona_context": "You are the data-quality lead signing off a recurring identity-screening extract.",
+ "question": "As compliance analytics manager, write a join-readiness note for the identity extract. Include the usable share, missing records, non-finite records, and a clear yes-or-no recommendation.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "document_rows": {
+     "type": "number",
+     "desc": "Number of identity-document records reviewed.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "finite_numeric_values": {
+     "type": "number",
+     "desc": "Number of reviewed records with a usable identifier value.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "finite_identifier_pct": {
+     "type": "number",
+     "desc": "Share of all reviewed identity-document records containing a usable numeric identifier, in percent.",
+     "unit": "percent",
+     "rounding": "4 decimal places"
+    },
+    "null_values": {
+     "type": "number",
+     "desc": "Number of reviewed records with no identifier value.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "infinite_values": {
+     "type": "number",
+     "desc": "Number of reviewed records with an infinite identifier value.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "exact_match_ready": {
+     "type": "boolean",
+     "desc": "Whether the identity extract is ready to rely on the recorded value alone for exact matching.",
+     "unit": "boolean",
+     "rounding": "none"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "task_id": "nyc_urban_mobility.g11k_nyc-r1-03_t1",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Driver compensation supplies the earnings basis; passenger fare does not measure driver compensation.",
+   "fails_when": "Passenger fare is substituted for driver compensation."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The compensation and gratuity components follow the requested support or bonus policy.",
+   "fails_when": "Tolls, taxes, commissions, or gratuities are incorrectly treated as trip compensation."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The computation uses the requested filing and entity before applying the business calculation.",
+   "fails_when": "The computation pools other months or substitutes another entity."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports rides qualifying for the proposed compensation floor.",
+   "fails_when": "The submitted qualifying_rides is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports percentage of the selected rides qualifying for support.",
+   "fails_when": "The submitted qualifying_share_pct is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports existing compensation on the qualifying rides.",
+   "fails_when": "The submitted current_compensation_usd is missing or differs from the runtime reference beyond its declared tolerance."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "The answer reports additional funding required to bring the qualifying rides to the proposed floor.",
+   "fails_when": "The submitted support_budget_usd is missing or differs from the runtime reference beyond its declared tolerance."
+  }
+ ]
+}

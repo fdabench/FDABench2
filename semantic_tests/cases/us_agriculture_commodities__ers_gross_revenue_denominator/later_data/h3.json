@@ -1,0 +1,6 @@
+{
+ "description": "A 2025 Alaska state estimate is added (component rows cloned from Alaska 2024 with the 2025 deflator); Iowa and national figures are unchanged.",
+ "sql": [
+  "INSERT INTO fact_farm_income_annual SELECT * REPLACE (2025 AS Year, '98.130' AS ChainType_GDP_Deflator) FROM fact_farm_income_annual WHERE State = 'AK' AND Year = 2024 AND ((VariableDescriptionPart1 = 'Net income' AND VariableDescriptionPart2 = 'Farm income') OR (VariableDescriptionPart1 = 'Value of production' AND VariableDescriptionPart2 = 'Total agricultural sector') OR (VariableDescriptionPart1 = 'Government payments' AND VariableDescriptionPart2 = 'Total'))"
+ ]
+}

@@ -1,0 +1,80 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '1', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100601095367', 'HCI College - Fort Lauderdale Campus', 'FL', '3', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100108127101', 'Relay Graduate School of Education - Atlanta', 'GA', '2', 'NA', 'NA', 'NA', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t03",
+  "kind": "invariance",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100354546567', 'South University-West Palm Beach', 'FL', '1', '0.1818', '34421', '29798', 'NA')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t04",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '2', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    0.5499629120879128,
+    0.5500186684969123
+   ],
+   "CA": [
+    0.6123048000000003,
+    0.6124547619047623
+   ]
+  }
+ },
+ {
+  "tid": "t05",
+  "kind": "shift",
+  "table": "fact_scorecard_institution",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"fact_scorecard_institution\" VALUES ('100734422154', 'University of La Verne', 'CA', '3', '0.6312', '65464', '62278', '0.7117')"
+  ],
+  "expected_diff": {
+   "ALL": [
+    0.5499629120879128,
+    0.5500186684969123
+   ],
+   "CA": [
+    0.6123048000000003,
+    0.6124547619047623
+   ]
+  }
+ }
+]

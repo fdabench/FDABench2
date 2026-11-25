@@ -1,0 +1,346 @@
+{
+ "card_id": "us_agriculture_commodities__ers_operating_expense_numerator",
+ "space": "us_agriculture_commodities",
+ "key_cols": [
+  "state",
+  "year"
+ ],
+ "metric": {
+  "name": "ERS operating-expense ratio",
+  "description": "Farm operating expenses as a share of gross farm income for one U.S. state and one year, built from ERS farm income data: (total production expenses - interest expenses - capital consumption) / (value of production + government payments), all in nominal dollars. A value of 0.25 means the state's farm sector incurred 25 cents of operating expense per dollar of gross farm income in that year.",
+  "unit": "ratio (dollars of operating expense per dollar of gross farm income; dimensionless)",
+  "grain": [
+   {
+    "column": "state",
+    "meaning": "TRIM of fact_farm_income_annual.State: the state code with surrounding whitespace removed; source rows whose State differs only in whitespace are grouped into one state."
+   },
+   {
+    "column": "year",
+    "meaning": "fact_farm_income_annual.Year cast to an integer, one row per state-year in which all five components are present. Each state additionally gets one added row with year = 'ALL' that aggregates that state's complete years."
+   }
+  ],
+  "tables": [
+   "fact_farm_income_annual"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Rows of fact_farm_income_annual whose Amount is NULL are dropped before any aggregation. A missing amount is excluded, never treated as zero; the other rows for the same state and year are unaffected.",
+   "misreading": "Treat a missing Amount as 0, or impute it, silently shrinking or inflating the expense and income components that feed the ratio.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The numerator (operating expenses) is built from three line items selected by artificialKey, which embeds the trimmed state code in the middle: total production expenses from artificialKey = 'EXA' followed by the state code followed by 'PE--EXP'; interest expenses from 'EXA' + state code + 'IN--EXP'; capital consumption from 'EXA' + state code + 'CC--EXP'. The numerator equals total production expenses minus interest expenses minus capital consumption. The published 'Operating expenses' line item (artificialKey ending in 'PEOEEXP') is deliberately NOT used as the numerator. If several rows in one state-year match the same component key (for any of the five components), the largest Amount is kept.",
+   "misreading": "Use the published 'Operating expenses' line (...PEOEEXP) directly as the numerator, or forget to subtract interest expenses and capital consumption, overstating operating expenses and the ratio.",
+   "sites": [
+    "s9",
+    "s10",
+    "s11",
+    "s14",
+    "s15",
+    "s16"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The denominator (gross farm income) is the value of production from artificialKey = 'FIA' + state code + 'VPAS--P' plus government payments from artificialKey = 'GPA' + state code + 'GPTLVAP' (state code = trimmed State). Amounts are cast to floating point with no unit conversion (ERS nominal dollars). The reported value is the numerator divided by the denominator; when the denominator is 0 the value is NULL, not an error.",
+   "misreading": "Use the value of production alone (or cash receipts) as the denominator, omitting government payments, which understates the denominator and overstates the ratio.",
+   "sites": [
+    "s12",
+    "s13",
+    "s17",
+    "s18"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "A state-year is output only when all five components - total production expenses, interest expenses, capital consumption, value of production, and government payments - are present (non-NULL) for that state and year. If any one component is missing, the whole state-year is dropped, from the yearly rows and from the state's 'ALL' row alike; no component is ever defaulted to zero.",
+   "misreading": "Compute the ratio for partially reported state-years, treating missing components as zero and producing extreme or spurious ratios.",
+   "sites": [
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Each state also gets one aggregate row with year = 'ALL'. Its value is the sum of the yearly numerators divided by the sum of the yearly denominators, taken over that state's complete years only - a ratio of totals, not the average of the yearly ratios.",
+   "misreading": "Report the plain average of the state's yearly ratios, which differs from total operating expenses divided by total gross farm income.",
+   "sites": [
+    "s7",
+    "s8"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Year is normalized by casting fact_farm_income_annual.Year to an integer before grouping, so different textual spellings of the same year collapse into a single row; the output year column is that integer rendered as text. 'ALL' is a label produced by the metric for the per-state aggregate row and never appears in the source Year column.",
+   "misreading": "Group by the raw Year string, letting one year split into several rows (e.g. '2010' versus 2010), or expect 'ALL' to be a year value that exists in the source data.",
+   "sites": [
+    "s19"
+   ],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "NOT Amount IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m00",
+    "m06"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT total_prod_exp IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m01",
+    "m30"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "NOT interest_exp IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m02",
+    "m31"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "NOT capital_consumption IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m03",
+    "m29"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "NOT value_of_production IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m04",
+    "m23"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s6",
+   "fragment": "NOT govt_payments IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m22"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s7",
+   "fragment": "SUM(total_prod_exp - interest_exp - capital_consumption)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s8",
+   "fragment": "SUM(value_of_production + govt_payments)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m16"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s9",
+   "fragment": "CASE WHEN akey = 'EXA' || state || 'PE--EXP' THEN amount END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m17"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s10",
+   "fragment": "CASE WHEN akey = 'EXA' || state || 'IN--EXP' THEN amount END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m18"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s11",
+   "fragment": "CASE WHEN akey = 'EXA' || state || 'CC--EXP' THEN amount END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m19"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s12",
+   "fragment": "CASE WHEN akey = 'FIA' || state || 'VPAS--P' THEN amount END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m20"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s13",
+   "fragment": "CASE WHEN akey = 'GPA' || state || 'GPTLVAP' THEN amount END",
+   "ops": [
+    "drop_case_branch"
+   ],
+   "mids": [
+    "m21"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s14",
+   "fragment": "akey = 'EXA' || state || 'PE--EXP'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m24"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s15",
+   "fragment": "akey = 'EXA' || state || 'IN--EXP'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m25"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s16",
+   "fragment": "akey = 'EXA' || state || 'CC--EXP'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m26"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s17",
+   "fragment": "akey = 'FIA' || state || 'VPAS--P'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m27"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s18",
+   "fragment": "akey = 'GPA' || state || 'GPTLVAP'",
+   "ops": [
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m28"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s19",
+   "fragment": "fact_farm_income_annual.Year",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 0,
+  "tests_run": 0
+ }
+}

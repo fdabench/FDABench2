@@ -1,0 +1,6 @@
+{
+ "description": "A supplementary distribution-loss (DL) line for Polish lignite 2024 (TJ) is delivered for transport losses between mine and plant; value 41.0 TJ, a value already present in the column (Poland's 2024 lignite NRG_E). Poland's 2024 lignite statistical difference falls by 41.0 TJ; the German answers are unchanged.",
+ "sql": [
+  "INSERT INTO regulation_eurostat SELECT * REPLACE ('41.0' AS value_terajoule) FROM regulation_eurostat WHERE country_iso2 = 'PL' AND year = '2024' AND siec = 'C0220' AND unit = 'TJ' AND freq = 'A' AND nrg_bal = 'DL' ORDER BY value_terajoule LIMIT 1"
+ ]
+}

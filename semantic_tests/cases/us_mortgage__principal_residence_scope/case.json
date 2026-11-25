@@ -1,0 +1,22 @@
+{
+ "case_id": "us_mortgage__principal_residence_scope",
+ "space": "us_mortgage",
+ "def_id": "us_mortgage.doc.principal_residence_scope",
+ "rule": "Principal-residence lending counts only applications whose property occupancy_type is 1 (principal residence); second residences (2) and investment properties (3) are excluded.",
+ "quote": "1 - Principal residence",
+ "doc_path": "output/documents/methodology/mortgage_data_methodology/raw/hmda_lar_data_fields.html",
+ "db": "${DATA_ROOT}/us_mortgage/output/duckdb/us_mortgage.duckdb",
+ "tables": [
+  "fact_hmda_applications",
+  "dim_property"
+ ],
+ "key_cols": [
+  "activity_year",
+  "action_taken"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "HMDA occupancy codes separate principal residence (1) from second residence (2); an analyst sizing principal-residence lending can easily include second homes as 'owner-occupied', which inflates the count by ~3% (2,538,187 vs 2,622,313 applications) and changes any segment, share or dollar figure built on it."
+ },
+ "definition": "Principal-residence lending uses occupancy_type = 1 only; second residences are a separate category."
+}

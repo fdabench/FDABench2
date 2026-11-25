@@ -1,0 +1,66 @@
+{
+ "task_id": "us_aviation_ops.09",
+ "title": "Audit the T-100 source status",
+ "type": "audit",
+ "persona_context": "You are an operations analytics lead validating whether a loaded regulatory traffic extract is safe for carrier-level reporting.",
+ "question": "Before the 2024 annual traffic comparison is published, assess whether this segment extract is ready to support carrier-level reporting. State the publication decision, explain the business reason, and note the operational consequence for the reporting team.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/audit_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "segment_rows": {
+     "type": "number",
+     "desc": "Rows in the loaded annual traffic extract.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "unattributed_segment_rows": {
+     "type": "number",
+     "desc": "Rows for which the extract provides no carrier attribution",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "verdict": {
+     "type": "string",
+     "desc": "Business decision on whether carrier-level totals can be used for publication.",
+     "unit": "",
+     "rounding": "none",
+     "allowed_values": [
+      "Publishable for carrier totals",
+      "Not publishable for carrier totals"
+     ]
+    },
+    "reason_code": {
+     "type": "string",
+     "desc": "Plain-language business reason for the carrier-publication decision.",
+     "unit": "",
+     "rounding": "none",
+     "allowed_values": [
+      "Carrier identity is available",
+      "Carrier identity is missing"
+     ]
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 17,
+   "basis": "P75 of 2 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 13,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 13
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

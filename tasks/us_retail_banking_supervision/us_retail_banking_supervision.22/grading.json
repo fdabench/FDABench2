@@ -1,0 +1,182 @@
+{
+ "det": [
+  {
+   "field": "complaints_per_issuer",
+   "check": "numeric_tolerance",
+   "expected": 208.666667,
+   "critical": true,
+   "atol": 1e-06
+  },
+  {
+   "field": "fee_complaints",
+   "check": "numeric_tolerance",
+   "expected": 626,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "outreach_issuers",
+   "check": "list_exact",
+   "expected": [
+    "High Point Federal Credit Union",
+    "North Country Federal Credit Union",
+    "Td Bank, National Association"
+   ],
+   "critical": false
+  },
+  {
+   "field": "priority_state",
+   "check": "field_equals",
+   "expected": "NY",
+   "critical": true
+  },
+  {
+   "field": "regional_issuers",
+   "check": "numeric_tolerance",
+   "expected": 3,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "covered_states",
+   "check": "numeric_tolerance",
+   "expected": 48,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_retail_banking_supervision.22.complaints_per_issuer",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "complaints_per_issuer",
+    "value": 135.5,
+    "atol": 1e-06
+   },
+   "description": "first-state-only issuer coverage biases workload"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.22.fee_complaints",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "fee_complaints",
+    "value": 271,
+    "atol": 0
+   },
+   "description": "complaint total for the wrong first-state-only priority"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.22.outreach_issuers",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "outreach_issuers",
+    "value": [
+     "Scott Credit Union",
+     "Vantage Credit Union"
+    ],
+    "atol": 0
+   },
+   "description": "first-state-only coverage yields an incomplete issuer roster"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.22.priority_state",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "priority_state",
+    "value": "IL",
+    "atol": 0
+   },
+   "description": "first-state-only coverage changes outreach priority"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.22.product_weighted_pressure",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "complaints_per_issuer",
+    "value": 69.555556,
+    "atol": 1e-06
+   },
+   "description": "regional product count replaces issuer denominator"
+  },
+  {
+   "trap_id": "us_retail_banking_supervision.22.regional_issuers",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "regional_issuers",
+    "value": 9,
+    "atol": 0
+   },
+   "description": "product rows counted as distinct issuers"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "complaints_per_issuer": 208.666667,
+   "fee_complaints": 626,
+   "outreach_issuers": [
+    "High Point Federal Credit Union",
+    "North Country Federal Credit Union",
+    "Td Bank, National Association"
+   ],
+   "priority_state": "NY",
+   "regional_issuers": 3,
+   "covered_states": 48
+  },
+  "cross_check": "agree:SQL issuer bridge and independent Python sets with rational ranking",
+  "fingerprints": {
+   "complaints_per_issuer": {
+    "correct": 208.666667,
+    "field": "complaints_per_issuer",
+    "naive": 135.5,
+    "tol": 1e-06
+   },
+   "fee_complaints": {
+    "correct": 626,
+    "field": "fee_complaints",
+    "naive": 271,
+    "tol": 0
+   },
+   "outreach_issuers": {
+    "correct": [
+     "High Point Federal Credit Union",
+     "North Country Federal Credit Union",
+     "Td Bank, National Association"
+    ],
+    "field": "outreach_issuers",
+    "naive": [
+     "Scott Credit Union",
+     "Vantage Credit Union"
+    ]
+   },
+   "priority_state": {
+    "correct": "NY",
+    "field": "priority_state",
+    "naive": "IL"
+   },
+   "product_weighted_pressure": {
+    "correct": 208.666667,
+    "field": "complaints_per_issuer",
+    "naive": 69.555556,
+    "tol": 1e-06
+   },
+   "regional_issuers": {
+    "correct": 3,
+    "field": "regional_issuers",
+    "naive": 9,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

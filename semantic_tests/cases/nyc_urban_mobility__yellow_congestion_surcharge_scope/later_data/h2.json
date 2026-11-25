@@ -1,0 +1,6 @@
+{
+ "description": "March 2025 trips that entered the Congestion Relief Zone and paid only the MTA CBD fee (congestion_surcharge 0, cbd_congestion_fee 0.75); cloned from existing such rows; re-submitted duplicates of existing records.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2025-03' AND congestion_surcharge = 0 AND cbd_congestion_fee = 0.75 LIMIT 25"
+ ]
+}

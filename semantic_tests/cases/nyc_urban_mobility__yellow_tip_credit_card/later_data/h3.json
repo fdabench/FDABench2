@@ -1,0 +1,6 @@
+{
+ "description": "Fifteen late-arriving 2024 credit-card trips cloned from real credit-card trips with a high tip.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2024-11' AND payment_type = 1 AND tip_amount BETWEEN 15 AND 20 LIMIT 15"
+ ]
+}

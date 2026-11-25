@@ -1,0 +1,44 @@
+{
+ "task_id": "us_mortgage.g11w_34",
+ "title": "Treasury mortgage rate benchmark",
+ "type": "analyze",
+ "persona_context": "You support Treasury Pricing Analytics.",
+ "question": "Treasury Pricing Analytics needs an amount-weighted interest-rate benchmark from the HMDA application extract for the pricing review. Show the application volume and loan dollars supporting the benchmark, and how much of the full extract has a reported rate. Include a short note on the benchmark’s coverage.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/coverage_note.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "priced_applications": {
+     "type": "number",
+     "desc": "Applications contributing a reported numeric interest rate to the benchmark.",
+     "unit": "applications",
+     "rounding": "integer"
+    },
+    "priced_loan_dollars": {
+     "type": "number",
+     "desc": "Reported loan dollars associated with applications contributing to the benchmark.",
+     "unit": "dollars",
+     "rounding": "integer"
+    },
+    "weighted_rate_pct": {
+     "type": "number",
+     "desc": "Loan-amount-weighted interest rate among applications contributing to the benchmark.",
+     "unit": "percent",
+     "rounding": "four decimals"
+    },
+    "rate_coverage_pct": {
+     "type": "number",
+     "desc": "Percentage of all applications represented in the interest-rate benchmark.",
+     "unit": "percent",
+     "rounding": "two decimals"
+    }
+   }
+  }
+ }
+}

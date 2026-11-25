@@ -1,0 +1,65 @@
+{
+ "task_id": "us_aviation_ops.01",
+ "title": "Reconcile flight coverage before the KPI cut",
+ "type": "query",
+ "persona_context": "You are an aviation operations analyst preparing a reproducible release decision.",
+ "question": "The KPI close shows a different flight population depending on whether the analyst reads the annual view or its monthly partitions. Reconcile the 2024 review slice against the complete BTS extract, explain what a row represents, and document the independent count check.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "review_rows": {
+     "type": "number",
+     "desc": "Rows in the 2024 review slice.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "all_source_rows": {
+     "type": "number",
+     "desc": "Rows in the complete mounted BTS extract.",
+     "unit": "rows",
+     "rounding": "integer",
+     "critical": true
+    },
+    "partition_year_count": {
+     "type": "number",
+     "desc": "Calendar years represented by the mounted partitions.",
+     "unit": "years",
+     "rounding": "integer"
+    },
+    "grain_description": {
+     "type": "string",
+     "desc": "Business description of one record in the BTS on-time flight population.",
+     "unit": "label",
+     "rounding": "none",
+     "critical": true,
+     "allowed_values": [
+      "Reported flight record",
+      "Airport-day summary"
+     ]
+    },
+    "independent_review_recount": {
+     "type": "number",
+     "desc": "Independent recount of the 2024 monthly partitions.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "population_scope": {
+     "type": "string",
+     "desc": "Business scope represented by the selected review population.",
+     "unit": "label",
+     "rounding": "none",
+     "allowed_values": [
+      "Selected annual view",
+      "Complete extract"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "task_id": "ny_labor_market.23",
+ "title": "Bridge payroll industries for the comparison",
+ "type": "prepare",
+ "persona_context": "You are the labor-market analytics lead supporting a payroll-to-quarterly-industry comparison.",
+ "question": "The Labor Market Analytics team needs a coverage assessment for a New York payroll-to-quarterly-industry comparison. How much of the available payroll observation population does the published industry crosswalk cover, and how many observations lack coverage? Include supporting totals in the comparison record so the team can assess whether the bridge is suitable for its report.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/bridged_industry_denominator.json",
+    "submission/bridged_industry_denominator.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "retained_percent": {
+     "type": "number",
+     "desc": "Percentage of available payroll observations covered by the published industry crosswalk.",
+     "unit": "percent",
+     "rounding": "four decimals"
+    },
+    "unmapped_rows": {
+     "type": "number",
+     "desc": "Number of available payroll observations without industry crosswalk coverage.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "total_rows": {
+     "type": "number",
+     "desc": "Total number of payroll observations assessed for the comparison.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "mapped_rows": {
+     "type": "number",
+     "desc": "Number of payroll observations with industry crosswalk coverage.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 11,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 10,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 10
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

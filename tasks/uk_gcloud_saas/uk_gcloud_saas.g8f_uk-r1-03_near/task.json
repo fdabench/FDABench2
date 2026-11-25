@@ -1,0 +1,82 @@
+{
+ "task_id": "uk_gcloud_saas.g8f_uk-r1-03_near",
+ "title": "Reconcile a companion procurement extract",
+ "type": "audit",
+ "persona_context": "You are a public-procurement assurance analyst reconciling parallel snapshots.",
+ "question": "The annual sourcing review shows an unexpected 2020 jump across the quarterly award records. Produce a defensible notice-level total and buyer leaders, and quantify the adjustment needed for the published headline.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "source_rows": {
+     "type": "number",
+     "desc": "Source award rows in the quarter window."
+    },
+    "panel_rows": {
+     "type": "number",
+     "desc": "Companion panel rows in the same window."
+    },
+    "matching_panel_rows": {
+     "type": "number",
+     "desc": "Companion records that agree with the award history."
+    },
+    "distinct_notices": {
+     "type": "number",
+     "desc": "Notices represented in the period in scope."
+    },
+    "repeated_rows": {
+     "type": "number",
+     "desc": "Rows relevant to the source-record reconciliation."
+    },
+    "reconciled_award_total_gbp": {
+     "type": "number",
+     "desc": "Reconciled award total in GBP to two decimals."
+    },
+    "combined_feed_total_gbp": {
+     "type": "number",
+     "desc": "Combined reported award value for comparison in GBP to two decimals."
+    },
+    "inflation_pct": {
+     "type": "number",
+     "desc": "Combined-feed excess over notice total, percent to four decimals."
+    },
+    "leading_buyers": {
+     "type": "list",
+     "desc": "Top three buyers with their reconciled values and shares. Each item carries the keys buyer, share, value_gbp.",
+     "item_fields": {
+      "buyer": {
+       "type": "string",
+       "desc": "Buyer of the item."
+      },
+      "share": {
+       "type": "number",
+       "desc": "Share of the item."
+      },
+      "value_gbp": {
+       "type": "number",
+       "desc": "Value gbp of the item."
+      }
+     }
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 23,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 18,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 18
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

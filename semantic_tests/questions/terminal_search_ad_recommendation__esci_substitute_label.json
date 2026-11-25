@@ -1,0 +1,73 @@
+{
+ "case": "terminal_search_ad_recommendation__esci_substitute_label",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "In the Spanish locale test split of the ESCI small version dataset, how many distinct queries have strictly more than half of their query-product judgments classified as substitutes for ESCI Task 3?",
+   "gold": "WITH query_stats AS (\n    SELECT\n        query_id,\n        SUM(CASE WHEN esci_label = 'S' THEN 1 ELSE 0 END) AS substitute_cnt,\n        COUNT(*) AS total_cnt\n    FROM search_query_amazon_query_product\n    WHERE product_locale = 'es'\n      AND split = 'test'\n      AND small_version = '1'\n    GROUP BY query_id\n)\nSELECT COUNT(*)\nFROM query_stats\nWHERE substitute_cnt * 2 > total_cnt",
+   "gold_base": 605.0,
+   "naive": "WITH query_stats AS (\n    SELECT\n        query_id,\n        SUM(CASE WHEN esci_label IN ('E', 'S', 'C') THEN 1 ELSE 0 END) AS substitute_cnt,\n        COUNT(*) AS total_cnt\n    FROM search_query_amazon_query_product\n    WHERE product_locale = 'es'\n      AND split = 'test'\n      AND small_version = '1'\n    GROUP BY query_id\n)\nSELECT COUNT(*)\nFROM query_stats\nWHERE substitute_cnt * 2 > total_cnt",
+   "naive_reason": "Without knowing the Task 3 rule that only 'S' labels count as positive substitute labels, an analyst treats all relevant non-irrelevant judgments ('E', 'S', and 'C') as positive matches.",
+   "naive_base": 2146.0,
+   "heldout": {
+    "description": "New query-product judgment rows arrive for an existing Spanish test query in the small version dataset with Exact judgments.",
+    "sql": [
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9999000' || CAST(row_number() OVER () AS VARCHAR) AS example_id, '13555' AS query_id, 'E' AS esci_label, 'es' AS product_locale, 'test' AS split, '1' AS small_version) FROM search_query_amazon_query_product WHERE product_locale = 'es' AND split = 'test' AND small_version = '1' LIMIT 10"
+    ]
+   },
+   "gold_held": 604.0,
+   "naive_held": 2146.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "In the Japanese locale test split of the ESCI dataset, what is the difference in percentage points between the substitute judgment rate for ESCI Task 3 among records in the small version (where small_version is 1) and the substitute judgment rate among records not in the small version (where small_version is 0), computed as the small-version rate minus the non-small-version rate?",
+   "gold": "SELECT\n    SUM(CASE WHEN small_version = '1' AND esci_label = 'S' THEN 1 ELSE 0 END) * 100.0 /\n        SUM(CASE WHEN small_version = '1' THEN 1 ELSE 0 END)\n    -\n    SUM(CASE WHEN small_version = '0' AND esci_label = 'S' THEN 1 ELSE 0 END) * 100.0 /\n        SUM(CASE WHEN small_version = '0' THEN 1 ELSE 0 END) AS rate_diff_pp\nFROM search_query_amazon_query_product\nWHERE product_locale = 'jp'\n  AND split = 'test'",
+   "gold_base": 22.462689114998433,
+   "naive": "SELECT\n    SUM(CASE WHEN small_version = '1' AND esci_label IN ('E', 'S', 'C') THEN 1 ELSE 0 END) * 100.0 /\n        SUM(CASE WHEN small_version = '1' THEN 1 ELSE 0 END)\n    -\n    SUM(CASE WHEN small_version = '0' AND esci_label IN ('E', 'S', 'C') THEN 1 ELSE 0 END) * 100.0 /\n        SUM(CASE WHEN small_version = '0' THEN 1 ELSE 0 END) AS rate_diff_pp\nFROM search_query_amazon_query_product\nWHERE product_locale = 'jp'\n  AND split = 'test'",
+   "naive_reason": "Without knowing that ESCI Task 3 defines substitutes strictly as 'S' and excludes Exact ('E') and Complement ('C') matches, an analyst counts all relevant labels ('E', 'S', 'C') when computing the positive rate.",
+   "naive_base": -9.800102799281234,
+   "heldout": {
+    "description": "Additional Japanese test split judgments arrive for the small version with Exact match labels.",
+    "sql": [
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9999100' || CAST(row_number() OVER () AS VARCHAR) AS example_id, 'E' AS esci_label, 'jp' AS product_locale, 'test' AS split, '1' AS small_version) FROM search_query_amazon_query_product WHERE product_locale = 'jp' AND split = 'test' AND small_version = '1' LIMIT 50"
+    ]
+   },
+   "gold_held": 22.443954786032457,
+   "naive_held": -9.791479493199247
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "For product_id 'B074Q3P1TD' in the US locale of the ESCI dataset (across both train and test splits), what percentage of its query-product judgments count as substitutes for ESCI Task 3?",
+   "gold": "SELECT\n    SUM(CASE WHEN esci_label = 'S' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS substitute_pct\nFROM search_query_amazon_query_product\nWHERE product_id = 'B074Q3P1TD'\n  AND product_locale = 'us'",
+   "gold_base": 32.5,
+   "naive": "SELECT\n    SUM(CASE WHEN esci_label IN ('E', 'S', 'C') THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS substitute_pct\nFROM search_query_amazon_query_product\nWHERE product_id = 'B074Q3P1TD'\n  AND product_locale = 'us'",
+   "naive_reason": "An analyst who does not know that Exact ('E') and Complement ('C') judgments are excluded from substitutes in ESCI Task 3 counts all relevant judgments ('E', 'S', 'C') as positive; because product 'B074Q3P1TD' currently only has 'S' and 'I' judgments in the US locale, both queries return the same percentage on current data.",
+   "naive_base": 32.5,
+   "heldout": {
+    "description": "Later annotation batches add Exact and Complement judgments for product 'B074Q3P1TD' in the US locale.",
+    "sql": [
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9999200' || CAST(row_number() OVER () AS VARCHAR) AS example_id, 'B074Q3P1TD' AS product_id, 'us' AS product_locale, 'E' AS esci_label) FROM search_query_amazon_query_product WHERE product_locale = 'us' LIMIT 5",
+     "INSERT INTO search_query_amazon_query_product SELECT * REPLACE ('9999300' || CAST(row_number() OVER () AS VARCHAR) AS example_id, 'B074Q3P1TD' AS product_id, 'us' AS product_locale, 'C' AS esci_label) FROM search_query_amazon_query_product WHERE product_locale = 'us' LIMIT 5"
+    ]
+   },
+   "gold_held": 26.0,
+   "naive_held": 46.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "In the Spanish locale test split of the ESCI small version dataset, what percentage of query-product judgments are labeled as Irrelevant ('I')?",
+   "gold": "SELECT\n    SUM(CASE WHEN esci_label = 'I' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS irrelevant_pct\nFROM search_query_amazon_query_product\nWHERE product_locale = 'es'\n  AND split = 'test'\n  AND small_version = '1'",
+   "gold_base": 17.377775753988132,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

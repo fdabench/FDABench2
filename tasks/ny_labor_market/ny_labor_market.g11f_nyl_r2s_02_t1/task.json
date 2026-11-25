@@ -1,0 +1,41 @@
+{
+ "task_id": "ny_labor_market.g11f_nyl_r2s_02_t1",
+ "title": "Transition-services reserve",
+ "type": "compute",
+ "question": "The transition-services team is sizing a New York reserve for January through June 2023 using seasonally adjusted JOLTS total separations. What are the total and monthly average in thousands, how many months are represented, and how many dollars would a $10 allowance per separation require?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "separations_thousands": {
+     "type": "number",
+     "desc": "Total separations during the planning period.",
+     "critical": true,
+     "unit": "thousands of separations"
+    },
+    "monthly_separations_thousands": {
+     "type": "number",
+     "desc": "Mean monthly separations during the planning period.",
+     "critical": false,
+     "unit": "thousands of separations"
+    },
+    "transition_reserve": {
+     "type": "number",
+     "desc": "Reserve at the requested allowance per separation.",
+     "critical": true,
+     "unit": "US dollars"
+    },
+    "months_covered": {
+     "type": "number",
+     "desc": "Months represented in the plan.",
+     "critical": false,
+     "unit": "months"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,407 @@
+scenario_id: uk_gcloud_saas
+sources:
+- id: gcloud_framework_docs
+  name: G-Cloud framework agreements, guidance, and CCS news pages
+  layer: framework
+  official_url: https://www.crowncommercial.gov.uk/agreements/RM1557.14
+  description: 'Official CCS/GOV.UK pages and PDFs covering G-Cloud 10 through G-Cloud
+    14, including agreement pages, go-live pages, timetable pages, extension notices,
+    and framework guidance.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: critical
+  time_scope:
+    start: 2018-07
+    end: 2026-05
+    last_extracted: '2026-05-15T05:18:56.466707+00:00'
+  entities:
+  - framework
+  - lot
+  - policy_document
+  - framework_event
+  join_keys:
+  - framework_id
+  - event_id
+  join_strength: strong
+  supports_tables:
+  - dim_framework
+  - fact_framework_event
+  - fact_framework_rules
+  outputs:
+  - output/datasets/framework/
+  - output/documents/framework/gcloud_framework_docs/
+  script: scripts/run_all.py
+  implementation_status: implemented
+  companion_docs:
+  - url: https://www.crowncommercial.gov.uk/news/g-cloud-12-framework-goes-live
+    kind: notes
+    reason: Documents the G-Cloud 12 go-live change and service-document transparency.
+  - url: https://www.gov.uk/guidance/what-to-do-and-when-for-g-cloud-12
+    kind: notes
+    reason: Documents the G-Cloud 14 timetable, re-application, and document upload
+      requirements.
+- id: gcloud_service_search_g14
+  name: G-Cloud 14 cloud software service search pages
+  layer: catalog
+  official_url: https://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud/search?lot=cloud-software
+  description: 'Current live Digital Marketplace search results for Lot 2 Cloud Software.
+    Captures service_id, service title, visible summary, framework tag, and result
+    position for the G-Cloud 14 catalogue.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: full_replace
+  priority: critical
+  time_scope:
+    start: 2024-11
+    end: 2026-05
+    last_extracted: '2026-05-15T05:18:56.466707+00:00'
+  entities:
+  - service
+  - supplier
+  - framework
+  - lot
+  join_keys:
+  - service_id
+  - framework_id
+  - lot
+  join_strength: strong
+  supports_tables:
+  - fact_service_search_result
+  outputs:
+  - output/documents/catalog/gcloud_service_search_g14/search_pages/
+  - output/datasets/catalog/tables/gcloud_service_search_g14/
+  script: scripts/run_all.py
+  implementation_status: implemented
+- id: gcloud_service_detail_docs_g14
+  name: G-Cloud 14 service pages and supplier service documents
+  layer: documents
+  official_url: https://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud/services/
+  description: 'Service detail pages and linked supplier PDFs for selected G-Cloud
+    14 cloud software services. Captures pricing documents, SFIA rate cards, service
+    definition documents, and terms and conditions where public.
+
+    '
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: full_replace
+  priority: critical
+  time_scope:
+    start: 2024-11
+    end: 2026-05
+    last_extracted: '2026-05-15T05:18:56.466707+00:00'
+  entities:
+  - service
+  - supplier
+  - service_document
+  join_keys:
+  - service_id
+  - supplier_name
+  join_strength: strong
+  supports_tables:
+  - dim_service
+  - dim_supplier
+  - fact_service_attribute
+  - fact_service_document
+  outputs:
+  - output/datasets/documents/
+  - output/documents/documents/gcloud_service_detail_docs_g14/
+  script: scripts/run_all.py
+  implementation_status: implemented
+  index_max_leaves: 240
+- id: gcloud_sales_pre2019
+  name: GOV.UK G-Cloud framework sales CSV up to 2018-12
+  layer: spending
+  official_url: https://www.gov.uk/government/statistical-data-sets/g-cloud-framework-sales-up-to-31-december-2018
+  description: 'Official CSV of G-Cloud framework sales up to 2018-12. The scenario
+    preserves the raw CSV and emits a 2018-07 to 2018-12 table with Return Month metadata
+    while keeping official field values as strings.
+
+    '
+  acquisition_mode: structured_download
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2018-07
+    end: 2018-12
+    last_extracted: '2026-05-15T05:18:56.466707+00:00'
+  entities:
+  - sales_return
+  - supplier
+  - buyer
+  - framework
+  - lot
+  join_keys:
+  - supplier_name
+  - customer_name
+  - framework
+  - return_month
+  join_strength: moderate
+  supports_tables:
+  - fact_gcloud_sales_pre2019
+  outputs:
+  - output/datasets/spending/raw/gcloud_sales_pre2019/
+  - output/datasets/spending/tables/gcloud_sales_pre2019/
+  script: scripts/run_all.py
+  implementation_status: implemented
+- id: gcloud_sales_post2018_dashboard
+  name: CCS Digital Marketplace post-2018 sales dashboard pointer
+  layer: spending
+  official_url: https://www.gov.uk/government/collections/digital-marketplace-sales
+  description: 'GOV.UK collection page and official CCS Power BI links for Digital
+    Marketplace sales after 2018-12. Captured as evidence and a pointer table because
+    no stable official bulk export endpoint was identified.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: medium
+  time_scope:
+    start: 2019-01
+    end: 2026-05
+    last_extracted: '2026-05-15T05:18:56.466707+00:00'
+  entities:
+  - sales_return
+  - policy_document
+  join_keys:
+  - dashboard_url
+  join_strength: weak
+  supports_tables:
+  - fact_sales_dashboard_pointer
+  outputs:
+  - output/datasets/spending/tables/gcloud_sales_post2018_dashboard/
+  - output/documents/spending/gcloud_sales_post2018_dashboard/
+  script: scripts/run_all.py
+  implementation_status: implemented
+  notes: 'Weak structured join: official post-2018 row-level sales are dashboard-only
+    in v1.'
+- id: gcloud_policy_guidance
+  name: G-Cloud buyer/supplier guidance pages
+  layer: policy
+  official_url: https://www.gov.uk/digital-marketplace
+  description: 'GOV.UK/CCS guidance pages explaining how buyers and suppliers use
+    the Digital Marketplace and how G-Cloud service documents, pricing, and call-off
+    rules work.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2018-07
+    end: 2026-05
+    last_extracted: '2026-05-15T05:18:56.466707+00:00'
+  entities:
+  - policy_document
+  - buyer
+  - supplier
+  - framework
+  join_keys:
+  - policy_doc_id
+  - framework_id
+  join_strength: moderate
+  supports_tables:
+  - fact_policy_doc
+  outputs:
+  - output/datasets/policy/
+  - output/documents/policy/gcloud_policy_guidance/
+  script: scripts/run_all.py
+  implementation_status: implemented
+- id: gcloud_event_pages
+  name: G-Cloud framework transition event pages
+  layer: events
+  official_url: https://www.crowncommercial.gov.uk/news/digital-outcomes-g-cloud-an-update-for-ccs-customers-and-suppliers
+  description: 'Event-bearing official pages for framework launch, extension, delay,
+    and G-Cloud 14 live transition. These bind the scenario timeline demands.
+
+    '
+  acquisition_mode: html_capture
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope:
+    start: 2018-07
+    end: 2026-05
+    last_extracted: '2026-05-15T05:18:56.466707+00:00'
+  entities:
+  - framework_event
+  - policy_document
+  join_keys:
+  - event_id
+  - framework_id
+  join_strength: strong
+  supports_tables:
+  - fact_framework_event
+  outputs:
+  - output/datasets/events/
+  - output/documents/events/gcloud_event_pages/
+  script: scripts/run_all.py
+  implementation_status: implemented
+- id: contracts_finder_saas_awards
+  name: Contracts Finder SaaS, G-Cloud, cloud software, and hosted software award
+    summaries
+  layer: procurement
+  official_url: https://www.contractsfinder.service.gov.uk/api/rest/2/search_notices/json
+  description: 'Official Contracts Finder search API results for awarded contracts
+    matching SaaS, G-Cloud, cloud software, Digital Marketplace, hosted software,
+    cloud platform, and software subscription terms. Emits quarterly notice-level
+    award rows with buyer, awarded supplier, award value, contract start/end dates,
+    CPV metadata, SME flags, and an annualized contract value proxy.
+
+    '
+  acquisition_mode: api_search
+  artifact_format: json
+  cadence: quarterly
+  refresh_strategy: append_new_quarter
+  priority: critical
+  time_scope:
+    start: 2018-07
+    end: 2026-05
+    last_extracted: '2026-05-15T06:11:54.027298+00:00'
+  entities:
+  - procurement_notice
+  - buyer
+  - supplier
+  - contract_award
+  - contract_period
+  join_keys:
+  - notice_id
+  - supplier_name
+  - buyer_name
+  - published_date
+  join_strength: moderate
+  supports_tables:
+  - fact_procurement_award
+  - fact_procurement_award_panel
+  - dim_procurement_party
+  outputs:
+  - output/datasets/procurement/raw/contracts_finder_saas_awards/
+  - output/datasets/procurement/tables/fact_procurement_award/
+  - output/documents/procurement/contracts_finder_saas_awards/
+  script: scripts/procurement_transactions.py
+  implementation_status: implemented
+  notes: 'This is a public-procurement transaction proxy source, not vendor-internal
+    SaaS revenue. It supports TCV/ACV proxy and buyer-supplier contract timing tasks;
+    it does not expose seats, usage, churn, NRR, discounting, or private ARR. Search
+    API hit counts can exceed returned rows, so local keyword filters and truncation
+    decisions are logged in decisions.jsonl.
+
+    '
+  companion_docs:
+  - url: https://www.contractsfinder.service.gov.uk/apidocumentation/Notices/2/POST-rest-searches-search
+    kind: schema
+    reason: Documents the official Contracts Finder search API request/response fields.
+
+- id: find_a_tender_saas_awards
+  name: Find a Tender Service (FTS) cloud/software award notices (OCDS)
+  layer: procurement
+  official_url: https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages
+  description: 'FTS OCDS award notices for SaaS/cloud/software terms. FTS is the post-Brexit high-value notice system; the same award frequently also appears in Contracts Finder with divergent value/date/CPV. Not reconciled with Contracts Finder by design.'
+  acquisition_mode: api_search
+  artifact_format: json
+  cadence: quarterly
+  refresh_strategy: append_new_quarter
+  priority: critical
+  time_scope: {start: 2021-01, end: 2026-05, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [procurement_notice, buyer, supplier, contract_award]
+  join_keys: [ocid, notice_id, supplier_name, buyer_name]
+  join_strength: moderate
+  supports_tables: [fact_fts_award, dim_procurement_party]
+  outputs: [output/datasets/procurement/raw/find_a_tender_saas_awards/, output/datasets/procurement/tables/fact_fts_award/, output/documents/procurement/find_a_tender_saas_awards/]
+  script: scripts/find_a_tender_awards.py
+  implementation_status: partial
+  notes: 'CF and FTS mint different ocids for the same award; fuzzy match on buyer+supplier+value+date, divergences preserved (task_design_hooks). FTS launched 2021-01.'
+- id: companies_house_supplier
+  name: Companies House company profile + filing-history events for awarded suppliers
+  layer: supplier
+  official_url: https://api.company-information.service.gov.uk/
+  description: 'For each awarded supplier, company profile (number, status, incorporation, SIC) and lifecycle events (dissolved/liquidation/name-change). Powers supplier entity resolution and the case where a previously-active awardee is later dissolved or renamed.'
+  acquisition_mode: api_search
+  artifact_format: json
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope: {start: 2018-07, end: 2026-05, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [supplier, company, company_event]
+  join_keys: [company_number, supplier_name]
+  join_strength: moderate
+  supports_tables: [dim_company, fact_company_event]
+  outputs: [output/datasets/supplier/raw/companies_house_supplier/, output/datasets/supplier/tables/dim_company/, output/datasets/supplier/tables/fact_company_event/, output/documents/supplier/companies_house_supplier/]
+  script: scripts/companies_house_supplier.py
+  implementation_status: implemented
+  notes: 'Requires free Companies House API key (HTTP Basic). Name->company_number match is moderate; unmatched fraction preserved, not force-resolved.'
+- id: govuk_dept_spend_over25k
+  name: GOV.UK departmental spend over GBP 25k (transparency data)
+  layer: spending
+  official_url: https://www.gov.uk/government/collections/spending-over-25-000
+  description: 'Monthly departmental transparency spend files. A second, independent spend source alongside the official G-Cloud sales CSV; figures for the same supplier/period frequently differ (cash vs framework attribution).'
+  acquisition_mode: index_then_leaves
+  artifact_format: csv
+  cadence: monthly
+  refresh_strategy: append_new_month
+  priority: medium
+  time_scope: {start: 2018-07, end: 2026-05, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [spend_transaction, buyer, supplier]
+  join_keys: [department, supplier_name, return_month]
+  join_strength: weak
+  supports_tables: [fact_dept_spend_over25k]
+  outputs: [output/datasets/spending/raw/govuk_dept_spend_over25k/, output/datasets/spending/tables/fact_dept_spend_over25k/, output/documents/spending/govuk_dept_spend_over25k/]
+  script: scripts/govuk_dept_spend.py
+  implementation_status: implemented
+  notes: 'Weak name+month join to G-Cloud sales; disagreement is intended, not reconciled. First pass scoped to a few central-gov departments; truncation logged.'
+- id: ccs_buyer_eligibility
+  name: CCS/GCA who-can-buy eligible-customer rules + RM1557 right-to-use
+  layer: policy
+  official_url: https://www.crowncommercial.gov.uk/agreements/RM1557.14
+  description: 'G-Cloud RM1557 who-can-buy eligibility and right-to-use rules. Eligibility lives in the CCS/GCA eligible-customer categories and RM1557.14 agreement text, parsed into a rule table keyed by buyer role x framework x allowed. CCS became GCA on 2026-04-01 with a URL migration; both preserved.'
+  acquisition_mode: index_then_leaves
+  artifact_format: html
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope: {start: 2018-07, end: 2026-05, last_extracted: '2026-06-26T14:00:00+00:00'}
+  entities: [policy_document, buyer_role, framework]
+  join_keys: [ppn_id, framework_id, buyer_role]
+  join_strength: moderate
+  supports_tables: [fact_buyer_eligibility_rule]
+  outputs: [output/datasets/policy/tables/fact_buyer_eligibility_rule/, output/documents/policy/ccs_buyer_eligibility/]
+  script: scripts/ccs_buyer_eligibility.py
+  implementation_status: implemented
+  notes: 'Buyer-eligibility rules derived from CCS/GCA categories + RM1557.14 right-to-use; governing pages preserved so an out-of-role request can be declined with a cited clause.'
+- id: gcloud_sales_pre2019_full_materialized_prov
+  source_id: gcloud_sales_pre2019
+  name: G-Cloud pre-2019 sales CSV full audit materialization
+  layer: spending
+  official_url: https://www.gov.uk/government/statistical-data-sets/g-cloud-framework-sales-up-to-31-december-2018
+  url: https://assets.publishing.service.gov.uk/media/5c484b2ce5274a6e5ad27a46/g-cloud-spend-end-Dec2018.csv
+  description: 'Provenance backfill for the audit-materialized full local copy of the official G-Cloud framework sales CSV through 2018-12. This supplements the earlier scenario slice declaration without changing it.'
+  license: unverified
+  acquisition_mode: provenance_backfill_materialized_local_copy
+  artifact_format: csv
+  cadence: snapshot
+  refresh_strategy: snapshot
+  priority: high
+  time_scope: {start: 2012-04, end: 2018-12, last_extracted: '2026-05-15T05:08:37.363323+00:00'}
+  provenance_recorded_at: '2026-07-09'
+  entities: [sales_return, supplier, buyer, framework, lot]
+  join_keys: [supplier_name, customer_name, framework, return_month_iso]
+  join_strength: moderate
+  supports_tables: [gcloud_sales_pre2019, fact_gcloud_sales_pre2019]
+  outputs: [output/datasets/_collected/fact_gcloud_sales_pre2019/raw/fact_gcloud_sales_pre2019.csv, output/datasets/_collected/fact_gcloud_sales_pre2019/tables/fact_gcloud_sales_pre2019.parquet, output/duckdb/uk_gcloud_saas.duckdb]
+  script: output/audit/provenance/materialize_uk_gcloud_saas.json
+  implementation_status: implemented
+  caveat: 'Official G-Cloud pre-2019 sales CSV local copy materialized by the provenance/audit pass as 71,103 rows covering 2012-04..2018-12. This is not a substitute source; it extends the earlier 2018-07..2018-12 scenario slice. Amount strings were cleaned into evidenced_spend while evidenced_spend_raw is retained; Framework labels were normalized to g-cloud-1..g-cloud-10 while framework_raw is retained. The current dim_framework only covers g-cloud-10 onward, so earlier framework IDs will not all join. supplier_name/customer_name remain name-level keys with no Companies House or supplier-id resolution. A fact_gcloud_sales_pre2019 compatibility view/table was registered for older dependency-graph references.'

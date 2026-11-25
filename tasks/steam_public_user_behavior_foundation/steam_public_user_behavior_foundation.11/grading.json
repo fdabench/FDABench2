@@ -1,0 +1,123 @@
+{
+ "det": [
+  {
+   "field": "positive_recommendations",
+   "check": "numeric_tolerance",
+   "expected": 13548,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "positive_recommendations",
+   "check": "numeric_tolerance",
+   "expected": 13548,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_1"
+  },
+  {
+   "field": "positive_recommendations",
+   "check": "numeric_tolerance",
+   "expected": 13548,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_2"
+  },
+  {
+   "field": "positive_recommendations",
+   "check": "numeric_tolerance",
+   "expected": 13548,
+   "atol": 0,
+   "critical": false,
+   "check_id": "consistency_3"
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "steam_public_user_behavior_foundation.trap.helpful_votes_as_sentiment",
+   "ku_id": "steam_public_user_behavior_foundation.doc.review_positive_flag",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "positive_recommendations",
+    "value": 1668,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "definition",
+    "weight": 0.6,
+    "desc": "The metric note identifies recommendation sentiment from voted_up=true and distinguishes votes_up as helpfulness rather than the recommendation label.",
+    "anchors": {
+     "1.0": "Explicitly names voted_up=true as the positive recommendation rule and rejects votes_up/helpful votes as the sentiment field.",
+     "0.5": "Selects the correct flag but gives only a partial distinction from helpfulness.",
+     "0.0": "Uses votes_up or another helpfulness proxy as the sentiment definition."
+    }
+   },
+   {
+    "id": "cross_year_boundary",
+    "weight": 0.4,
+    "desc": "The note recognizes the historical/current semantic boundary and preserves the source-specific positive indicators on both sides.",
+    "anchors": {
+     "1.0": "Contrasts 2018 Recommendation=Recommended with 2026 voted_up=true and reports 82,708 versus 13,548 positive records without conflating the source populations.",
+     "0.5": "Mentions the two source eras or fields but omits one count or leaves the source distinction incomplete.",
+     "0.0": "Treats the historical and current fields as the same unqualified column or ignores the historical side."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "positive_recommendations": 13548
+  },
+  "cross_check": "agree:SQL aggregation and independent ordered Python recount across current and 2018 sources",
+  "fingerprints": {
+   "current_review_rows": {
+    "correct": 15999,
+    "naive": null,
+    "tol": 0,
+    "context": "current review rows"
+   },
+   "current_positive_recommendations": {
+    "correct": 13548,
+    "naive": 1668,
+    "tol": 0,
+    "context": "current recommendation reviews"
+   },
+   "historical_2018_review_rows": {
+    "correct": 127064,
+    "naive": null,
+    "tol": 0,
+    "context": "2018 historical reviews"
+   },
+   "historical_2018_positive_recommendations": {
+    "correct": 82708,
+    "naive": 9210,
+    "tol": 0,
+    "context": "2018 recommendation reviews"
+   },
+   "current_sentiment_partition_rows": {
+    "correct": 15999,
+    "naive": 13548,
+    "tol": 0,
+    "context": "current sentiment rows"
+   },
+   "historical_sentiment_partition_rows": {
+    "correct": 127064,
+    "naive": 82708,
+    "tol": 0,
+    "context": "2018 sentiment rows"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

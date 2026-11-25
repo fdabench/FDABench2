@@ -1,0 +1,182 @@
+{
+ "card_id": "us_respiratory_surveillance__flusurv_catchment",
+ "space": "us_respiratory_surveillance",
+ "key_cols": [
+  "mmwr_year"
+ ],
+ "metric": {
+  "name": "FluSurv-NET reporting catchment size (distinct states per MMWR year)",
+  "description": "The number of distinct US state jurisdictions that report hospitalization data to FluSurv-NET in each MMWR year, with the 'ALL' row giving the number of distinct states that reported in any year. Only two-digit numeric state codes that exist in dim_state count; the US total, HHS regions and STATE_AGG are excluded. The metric value is the column `value`.",
+  "unit": "count of states (distinct jurisdictions), stored as DOUBLE",
+  "grain": [
+   {
+    "column": "mmwr_year",
+    "meaning": "The MMWR year of the source row, from fact_hospitalization_weekly.mmwr_year cast to text (e.g. '2024'). One output row per distinct year that has at least one qualifying state. The literal 'ALL' marks the single all-years row. If the source mmwr_year is NULL, the group key is NULL and that row is still emitted with its count."
+   }
+  ],
+  "tables": [
+   "fact_hospitalization_weekly",
+   "dim_state"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only fact_hospitalization_weekly rows whose surveillance_network equals the literal 'FluSurv-NET' (exact, case-sensitive text match) are considered. Rows with any other network value, including other surveillance networks, and rows where surveillance_network is NULL, are excluded.",
+   "misreading": "Analysts may count states across all surveillance networks in the table, or use a case-insensitive or partial match such as 'flusurv' or 'FluSurv'. They may also use every state in dim_state as the catchment instead of the states that actually report to FluSurv-NET.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The state key is taken from fact_hospitalization_weekly.state_code after removing leading and trailing space characters (TRIM). Only the trimmed value is used for the later numeric check and the dim_state join, so codes such as ' 06' become '06' and are kept. A NULL state_code stays NULL and is later dropped.",
+   "misreading": "Analysts may use the raw state_code without trimming, so padded codes like ' 06' fail the numeric check and the join and are silently lost, which undercounts states. They may also trim the dim_state side or assume the two sides already match.",
+   "sites": [
+    "s6"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Only trimmed state codes that consist of exactly two digits from 0 to 9 count as states (regular expression '^[0-9]{2}$'). Anything else is dropped, including the US total, HHS region codes, the STATE_AGG aggregate, codes with letters, one-digit codes and codes with more than two characters. A NULL code is dropped. The check does not reject codes such as '00'; any two-digit numeric code that also passes the dim_state join is kept.",
+   "misreading": "Analysts may keep aggregate or regional entities such as 'US', HHS regions or STATE_AGG, or treat codes as integers and lose leading zeros. They may also filter with a letter-based or length-based test that behaves differently from the two-digit numeric pattern.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Each remaining state code must match a row in dim_state on dim_state.state_code equal to the trimmed fact state_code. This is an inner join used only as an existence check: no dim_state columns are returned or filtered on. A state code with no matching dim_state row is dropped silently. dim_state.state_code is compared as stored, without trimming.",
+   "misreading": "Analysts may skip the dim_state check and count every two-digit code from the fact table. Or they may assume the join is a lookup that adds attributes, so they expect columns from dim_state in the output. Because the dim_state side is not trimmed, a dim_state code stored with padding will not match and its state will be excluded.",
+   "sites": [
+    "s3",
+    "s7"
+   ],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Distinct (state_code, mmwr_year) pairs are formed first, so a state that reports in several weeks of the same year counts once for that year. For each mmwr_year, value is the number of distinct state codes in those pairs. The 'ALL' row is the number of distinct state codes across all years, not a sum of the yearly counts, so a state reporting in several years is counted once. Years with no qualifying states produce no row. The result is cast to DOUBLE, so counts appear as values such as 12.0.",
+   "misreading": "Analysts may count rows per year instead of distinct states, which overcounts states that report weekly. They may sum the yearly values to get the 'ALL' total, which double-counts states that appear in several years. They may expect zero-count rows for years with no reporting states, or treat the DOUBLE values as non-integer measurements.",
+   "sites": [
+    "s2",
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "surveillance_network = 'FluSurv-NET'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m01"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s3",
+   "fragment": "JOIN dim_state AS d ON d.state_code = o.state_code",
+   "ops": [
+    "join_kind"
+   ],
+   "mids": [
+    "m02"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s4",
+   "fragment": "REGEXP_MATCHES(o.state_code, '^[0-9]{2}$')",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m03"
+   ],
+   "tids": []
+  },
+  {
+   "sid": "s5",
+   "fragment": "COUNT(DISTINCT state_code)",
+   "ops": [
+    "count_distinct_to_count"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s6",
+   "fragment": "fact_hospitalization_weekly.state_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  },
+  {
+   "sid": "s7",
+   "fragment": "dim_state.state_code",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s01"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 2,
+  "tests_run": 2
+ }
+}

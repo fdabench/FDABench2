@@ -1,0 +1,37 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100571835844', 'amazon essentials boots', '8545', 'B07BKFLLJN', 'us', 'I', '0', '1', 'test', 'amazon_query_product')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100757172936', 'ar wrench', '10079', 'B08563RFGS', 'us', 'S', '0', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "search_query_amazon_query_product",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100571835844', 'amazon essentials boots', '8545', 'B07BKFLLJN', 'us', 'I', '1', '1', 'test', 'amazon_query_product')"
+  ],
+  "expected_diff": {
+   "us|test": [
+    181701.0,
+    181702.0
+   ]
+  }
+ }
+]

@@ -1,0 +1,91 @@
+{
+ "det": [
+  {
+   "field": "observation_coverage_check",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "missing_input_check",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "numeric_values_usable",
+   "check": "field_equals",
+   "expected": true,
+   "critical": true
+  },
+  {
+   "field": "special_observation_count",
+   "check": "numeric_tolerance",
+   "expected": 102,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "missing_observation_count",
+   "check": "numeric_tolerance",
+   "expected": 30,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "regression_status",
+   "check": "field_equals",
+   "expected": "pass",
+   "critical": true
+  },
+  {
+   "check": "exec_suite",
+   "entry": "submission/weather_visibility_patch.sql",
+   "kind": "sql_views",
+   "suite": "reference/suite.json",
+   "cases": 4,
+   "min_pass": 1.0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g8p_av-r1-05_near.direct_cast_qualifiers",
+   "ku_id": "us_aviation_ops.weather_visibility_qualifiers",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "observation_coverage_check",
+    "value": false,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_aviation_ops.g8p_av-r1-05_near.blank_to_zero",
+   "ku_id": "us_aviation_ops.weather_visibility_qualifiers",
+   "kind": "naive",
+   "tag": "missingness",
+   "detect": {
+    "field": "missing_input_check",
+    "value": false,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "observation_coverage_check": true,
+   "missing_input_check": true,
+   "numeric_values_usable": true,
+   "special_observation_count": 102,
+   "missing_observation_count": 30,
+   "regression_status": "pass"
+  },
+  "cross_check": "agree:KLAX December parser repair preserves qualifier rows, blanks, and ordinary numeric readings",
+  "program": "reference/gold.py"
+ }
+}

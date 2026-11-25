@@ -1,0 +1,165 @@
+{
+ "card_id": "nyc_urban_mobility__yellow_tip_credit_card",
+ "space": "nyc_urban_mobility",
+ "key_cols": [
+  "report_year"
+ ],
+ "metric": {
+  "name": "avg_credit_card_tip",
+  "description": "Average tip in dollars per credit-card yellow taxi trip, for one report year. The key value 'ALL' gives the average pooled over all years.",
+  "unit": "US dollars per trip (mean of the raw tip_amount values; the code applies no currency or unit conversion)",
+  "grain": [
+   {
+    "column": "report_year",
+    "meaning": "Year taken from the first four characters of the report_year_month text of each source row (e.g. '2023' from '2023-07'). One output row per distinct year that has at least one credit-card trip, plus one extra row whose key is the literal text 'ALL', meaning all years pooled."
+   }
+  ],
+  "tables": [
+   "output/datasets/trip_event/raw/yellow/*.parquet"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Only trips whose payment_type column, read from the yellow-taxi parquet files and converted to a whole number, equals 1 are counted. By the source convention 1 means credit card. Trips with any other payment_type (2, 3, 4, 5, 6, or anything else) and trips with a missing payment_type are dropped before any averaging.",
+   "misreading": "The analyst averages tip_amount over all trips, including cash trips, which would count them as zero tips and understate the average. Or the analyst keeps trips with a missing payment_type.",
+   "sites": [
+    "s1",
+    "s3"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "The value is the mean tip per credit-card trip: the sum of tip_amount divided by the number of those trips whose tip_amount is present. Trips with a missing tip_amount are skipped and are not counted as zero. No minimum, maximum, or outlier filter is applied, so negative or very large tips are included as stored. No currency or unit conversion is applied.",
+   "misreading": "The analyst treats missing tips as zero, divides by all credit-card trips including those with missing tips, trims outliers, or converts units.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "The year of each row is the first four characters of the report_year_month text of that source row, for example '2023' from '2023-07'. It is not computed from pickup or dropoff timestamps, so each trip keeps the year labelled in its own report_year_month. If report_year_month is missing, the year is missing too, and that trip forms its own row with a missing report_year and is still included in the 'ALL' row.",
+   "misreading": "The analyst derives the year from pickup timestamps, which can assign a trip to a different year than its report_year_month label. Or the analyst drops rows with a missing year.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r4",
+   "statement": "The extra row with report_year equal to the text 'ALL' is the average tip over every credit-card trip across all years pooled together. Each trip counts once, so years with more trips carry more weight. It is not the average of the yearly averages.",
+   "misreading": "The analyst averages the yearly values in the output, which gives each year equal weight regardless of trip volume and gives a different number.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The source is every yellow-taxi parquet file matching output/datasets/trip_event/raw/yellow/*.parquet, covering all months and years present in those files. No date range is applied and no de-duplication of trips is performed. The only row-level processing is the type conversions and the payment_type filter.",
+   "misreading": "The analyst limits the calculation to a recent period or a single year, or removes duplicate trip rows, and so gets a different figure than the certified one.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "Before filtering and averaging, payment_type is converted to a whole number and tip_amount to a decimal number. Missing values stay missing. A non-numeric text value in either column stops the calculation with an error rather than being skipped. Fractional payment_type codes are rounded to the nearest whole number by the conversion, so a code such as 1.4 becomes 1 and is counted.",
+   "misreading": "The analyst compares payment_type as text, so the value '1' matches but the number 1.0 does not. Or the analyst silently skips unparseable tips and gets a different count.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r7",
+   "statement": "The output contains one row per year with credit-card trips, sorted by report_year as text in ascending order, followed by the 'ALL' row. The 'ALL' row comes last because its first character sorts after the digits used in the year labels.",
+   "misreading": "The analyst expects 'ALL' to appear first, or expects the years sorted as numbers, and reads the order as meaningful.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "payment_type = 1",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m00",
+    "m01"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03",
+    "t04",
+    "t05",
+    "t06",
+    "t07",
+    "t08"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "AVG(tip_amount)",
+   "ops": [
+    "avg_null_as_zero",
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000"
+   ],
+   "mids": [
+    "m02",
+    "m03",
+    "m04",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "output/datasets/trip_event/raw/yellow/*.parquet.payment_type",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": []
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 8,
+  "tests_run": 9
+ }
+}

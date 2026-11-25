@@ -1,0 +1,21 @@
+{
+ "case_id": "us_power_sector__eia860_nameplate_vs_net",
+ "space": "us_power_sector",
+ "def_id": "us_power_sector.doc.eia860_nameplate_vs_net",
+ "rule": "Generator capacity is measured as EIA-860 nameplate capacity in AC MW, not net summer (or winter) capacity.",
+ "quote": "alternating current (AC).",
+ "doc_path": "output/documents/regulation/eia_form_instructions/raw/eia860_instructions_2023.pdf",
+ "db": "${DATA_ROOT}/us_power_sector/output/duckdb/us_power_sector.duckdb",
+ "tables": [
+  "dim_generator_yearly_operable"
+ ],
+ "key_cols": [
+  "report_year",
+  "state"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The generator table carries several capacity columns (nameplate, net summer, net winter); EIA-860 defines capacity as the AC nameplate rating, which is ~8% higher than net summer in this data. An analyst who picks net summer capacity, a common power-sector convention, gets materially different fleet totals."
+ },
+ "definition": "EIA-860 nameplate capacity is the highest generator-nameplate value in AC MW, distinct from net summer capacity."
+}

@@ -1,0 +1,58 @@
+{
+ "task_id": "us_power_sector.11",
+ "title": "Reconcile the operating fleet baseline",
+ "type": "audit",
+ "persona_context": "You lead utility planning analytics.",
+ "question": "For the 2023 generator filing snapshot, calculate the AC nameplate total and record count for commercially operating generators, then report the rows and capacity left outside that operating population.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "operating_nameplate_mw": {
+     "type": "number",
+     "desc": "AC nameplate capacity for commercially operating generators in the 2023 filing snapshot",
+     "unit": "MW",
+     "rounding": "1 decimal"
+    },
+    "operating_generator_rows": {
+     "type": "number",
+     "desc": "Number of generator records included after applying the commercial-operation rule",
+     "unit": "count",
+     "rounding": "integer"
+    },
+    "excluded_generator_rows": {
+     "type": "number",
+     "desc": "Number of 2023 generator records outside the operating population",
+     "unit": "count",
+     "rounding": "integer"
+    },
+    "excluded_nameplate_mw": {
+     "type": "number",
+     "desc": "AC nameplate capacity outside the operating population",
+     "unit": "MW",
+     "rounding": "1 decimal"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 40,
+   "basis": "A9f rebuild"
+  },
+  "efficiency": {
+   "max_tool_calls": 30,
+   "basis": "A9f rebuild"
+  },
+  "capped": {
+   "max_tool_calls": 30
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

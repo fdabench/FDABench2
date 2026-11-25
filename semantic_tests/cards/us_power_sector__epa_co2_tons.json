@@ -1,0 +1,162 @@
+{
+ "card_id": "us_power_sector__epa_co2_tons",
+ "space": "us_power_sector",
+ "key_cols": [
+  "year",
+  "state"
+ ],
+ "metric": {
+  "name": "CEMS annual CO2 mass by state (US short tons)",
+  "description": "Total CO2 mass emitted in a calendar year by the continuous emission monitoring systems (CEMS) reported under EPA 40 CFR Part 75 for one state. One value is the sum of all reported hourly CO2 mass readings for that state and year, in US short tons (2,000 lb). It is not converted to metric tonnes.",
+  "unit": "US short tons of CO2 (2,000 lb each), stored as double precision",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "The calendar year of each hourly row, taken from the source column year, cast to integer, then output as text (for example '2023'). Grouping is by this year and by state only."
+   },
+   {
+    "column": "state",
+    "meaning": "The state column copied unchanged from each hourly row of fact_cems_hourly_emissions. No lookup, join, or recoding is applied. Output rows exist only for year and state combinations that have at least one non-NULL CO2 reading."
+   }
+  ],
+  "tables": [
+   "fact_cems_hourly_emissions"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "The value is the sum of all qualifying hourly CO2 mass readings (source column co2_mass_tons) for one state and calendar year. Each hour adds its reading to the total. The metric is a total, not an average, peak hour, or per-unit or per-hour figure.",
+   "misreading": "Averaging the hourly readings, taking the maximum hour, or dividing by number of hours or units, which gives a rate instead of an annual mass total.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Hours where co2_mass_tons is NULL are excluded before summing. A NULL means no CO2 was reported for that hour. It is not zero and is not imputed. If every hour in a state-year is NULL, that state-year gets no output row at all, not a row with value 0.",
+   "misreading": "Filling NULL with 0 and expecting a zero row for every state-year, interpolating missing hours from neighbouring hours, or counting NULL hours in a coverage or hour-count figure.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "State is the state column as stored on each row of fact_cems_hourly_emissions. It is not re-derived from a plant, facility, or unit dimension table, and state names or codes are not normalized. Grouping uses that stored value exactly.",
+   "misreading": "Joining to a plant or facility table to assign state, or standardizing state names or abbreviations, which can move emissions between states or change the grouping keys.",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Values are US short tons (2,000 lb) exactly as reported in the Part 75 'CO2 (tons)' field. The metric applies no conversion to metric tonnes (no multiplication by 0.907184) and no scaling to kilotonnes. The cast to double precision does not change the magnitude.",
+   "misreading": "Converting to metric tonnes by multiplying by 0.907184, or assuming the metric ton is the standard unit and rescaling the result, which makes the value differ from the reported total by about 9.3%.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "The year is the calendar year of each hourly row. It is not a fiscal year, quarter, or reporting-period year, and the output keys year and state are stored as text.",
+   "misreading": "Using a fiscal or compliance year, aggregating by quarter and then rolling up, or comparing string year keys with integer years without casting.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  },
+  {
+   "rid": "r6",
+   "statement": "No row filter applies besides the NULL exclusion in r2. Every hourly row with a non-NULL CO2 reading counts, whatever its operating status, unit type, fuel type, or monitor flags. No unit, fuel, or operating-hour filter is applied.",
+   "misreading": "Restricting to operating hours, excluding startup or shutdown hours, or filtering to specific unit types or fuels, which would give a smaller total than the certified value.",
+   "sites": [],
+   "tests": [],
+   "status": "untested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(co2_short_tons)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t00",
+    "t01",
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT co2_short_tons IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m06"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "fact_cems_hourly_emissions.state",
+   "ops": [
+    "drop_rare_category"
+   ],
+   "mids": [
+    "s00"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 9,
+  "tests_run": 11
+ }
+}

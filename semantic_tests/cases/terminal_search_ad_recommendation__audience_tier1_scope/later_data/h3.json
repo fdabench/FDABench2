@@ -1,0 +1,7 @@
+{
+ "description": "Taxonomy update adds 4 Demographic segments and 2 Consumer Packaged Goods purchase-intent segments (cloned, new ids 7001-7004 and 7101-7102).",
+ "sql": [
+  "INSERT INTO audience_taxonomy_iab_audience_taxonomy SELECT * EXCLUDE (rn) REPLACE (CAST(7000 + rn AS VARCHAR) AS unique_id) FROM (SELECT *, row_number() OVER (ORDER BY try_cast(unique_id AS INTEGER)) AS rn FROM audience_taxonomy_iab_audience_taxonomy WHERE tier_1 = 'Demographic' AND parent_id IS NOT NULL) s WHERE s.rn <= 4",
+  "INSERT INTO audience_taxonomy_iab_audience_taxonomy SELECT * EXCLUDE (rn) REPLACE (CAST(7100 + rn AS VARCHAR) AS unique_id) FROM (SELECT *, row_number() OVER (ORDER BY try_cast(unique_id AS INTEGER)) AS rn FROM audience_taxonomy_iab_audience_taxonomy WHERE tier_1 = 'Purchase Intent*' AND tier_2 = 'Consumer Packaged Goods' AND tier_3 IS NOT NULL) s WHERE s.rn <= 2"
+ ]
+}

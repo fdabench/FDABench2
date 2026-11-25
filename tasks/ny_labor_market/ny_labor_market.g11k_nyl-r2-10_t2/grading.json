@@ -1,0 +1,90 @@
+{
+ "det": [
+  {
+   "id": "stable_or_improving_share_pct",
+   "check": "numeric_tolerance",
+   "field": "stable_or_improving_share_pct",
+   "expected": 39.13,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "id": "routine_capacity_budget",
+   "check": "numeric_tolerance",
+   "field": "routine_capacity_budget",
+   "expected": 352173.913,
+   "critical": true,
+   "atol": 0.001
+  },
+  {
+   "id": "median_index",
+   "check": "numeric_tolerance",
+   "field": "median_index",
+   "expected": -1.1,
+   "critical": false,
+   "atol": 0.001
+  },
+  {
+   "id": "upper_quartile_index",
+   "check": "numeric_tolerance",
+   "field": "upper_quartile_index",
+   "expected": 1.0,
+   "critical": false,
+   "atol": 0.001
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r2-10_t2.trap.stable_or_improving_share_pct",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "stable_or_improving_share_pct",
+    "value": 45.833,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r2-10_t2.trap.routine_capacity_budget",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "routine_capacity_budget",
+    "value": 412500.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r2-10_t2.trap.median_index",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "median_index",
+    "value": -1.0,
+    "atol": 0.001
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11k_nyl-r2-10_t2.trap.upper_quartile_index",
+   "kind": "naive",
+   "tag": "k_dependent_interpretation",
+   "detect": {
+    "field": "upper_quartile_index",
+    "value": 0.25,
+    "atol": 0.001
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "median_index": -1.1,
+   "routine_capacity_budget": 352173.913,
+   "stable_or_improving_share_pct": 39.13,
+   "upper_quartile_index": 1.0
+  }
+ }
+}

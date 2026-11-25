@@ -1,0 +1,136 @@
+{
+ "det": [
+  {
+   "field": "candidate_rows",
+   "check": "field_equals",
+   "expected": 1002,
+   "critical": false
+  },
+  {
+   "field": "ofac_flagged_rows",
+   "check": "field_equals",
+   "expected": 208,
+   "critical": true
+  },
+  {
+   "field": "exact_rows",
+   "check": "field_equals",
+   "expected": 0,
+   "critical": true
+  },
+  {
+   "field": "unmatched_rows",
+   "check": "field_equals",
+   "expected": 794,
+   "critical": true
+  },
+  {
+   "field": "by_authority",
+   "check": "list_exact",
+   "expected": [
+    {
+     "authority": "un",
+     "match_strength": "moderate",
+     "confirmation_flag": true,
+     "rows": 208,
+     "pct_of_authority": 20.76
+    },
+    {
+     "authority": "un",
+     "match_strength": "n/a",
+     "confirmation_flag": false,
+     "rows": 794,
+     "pct_of_authority": 79.24
+    }
+   ],
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.g11r_04.trap.confirmed_rows",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "ofac_flagged_rows",
+    "value": 1002,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11r_04.trap.unmatched_rows",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "unmatched_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.g11r_04.trap.exact_rows",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "exact_rows",
+    "value": 208,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "candidate_rows": 1002,
+   "ofac_flagged_rows": 208,
+   "exact_rows": 0,
+   "unmatched_rows": 794,
+   "by_authority": [
+    {
+     "authority": "un",
+     "match_strength": "moderate",
+     "confirmation_flag": true,
+     "rows": 208,
+     "pct_of_authority": 20.76
+    },
+    {
+     "authority": "un",
+     "match_strength": "n/a",
+     "confirmation_flag": false,
+     "rows": 794,
+     "pct_of_authority": 79.24
+    }
+   ]
+  },
+  "fingerprints": {
+   "candidate_rows": {
+    "correct": 1002,
+    "naive": null,
+    "tol": 0,
+    "context": "UN bridge rows"
+   },
+   "confirmed_rows": {
+    "correct": 208,
+    "naive": 1002,
+    "tol": 0,
+    "context": "confirmed UN rows"
+   },
+   "unmatched_rows": {
+    "correct": 794,
+    "naive": 0,
+    "tol": 0,
+    "context": "unmatched UN rows"
+   },
+   "exact_rows": {
+    "correct": 0,
+    "naive": 208,
+    "tol": 0,
+    "context": "exact UN matches"
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

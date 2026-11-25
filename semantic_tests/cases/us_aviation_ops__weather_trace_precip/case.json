@@ -1,0 +1,21 @@
+{
+ "case_id": "us_aviation_ops__weather_trace_precip",
+ "space": "us_aviation_ops",
+ "def_id": "us_aviation_ops.doc.weather_trace_precip",
+ "rule": "An hourly weather observation is a precipitation event if its precipitation field is the trace code 'T' or a numeric amount above zero; the share is taken over all observation rows.",
+ "quote": "T indicates trace amount of precipitation.",
+ "doc_path": "output/documents/methodology/aviation_data_methodology/raw/noaa_lcd_documentation.pdf",
+ "db": "${DATA_ROOT}/us_aviation_ops/output/duckdb/us_aviation_ops.duckdb",
+ "tables": [
+  "fact_weather_hourly"
+ ],
+ "key_cols": [
+  "airport_icao",
+  "obs_month"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "NOAA LCD encodes trace precipitation as the non-numeric code 'T'; any analyst who casts the column to a number silently drops ~18k trace hours and roughly halves the precipitation-event share, which drives weather-delay and de-icing analyses."
+ },
+ "definition": "NOAA's hourly precipitation field treats T as a trace precipitation observation, so it counts as a precipitation event even though it is non-numeric."
+}

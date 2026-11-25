@@ -1,0 +1,6 @@
+{
+ "description": "Next weekly record (2026-04-04) where initial claims jump (a layoff spike) while continued claims and covered employment are unchanged; the published rate stays flat while an initial-claims ratio rises.",
+ "sql": [
+  "INSERT INTO fact_ui_weekly_claims SELECT * REPLACE ('2026-04-04' AS filed_week_ended, '2026-04-04' AS report_week_ending, '2026-03-28' AS reflecting_week_ended, 24382 AS initial_claims) FROM fact_ui_weekly_claims WHERE report_week_ending = '2026-03-28' AND program_code = 'ALL' AND state = 'New York' LIMIT 1"
+ ]
+}

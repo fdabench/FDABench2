@@ -1,0 +1,6 @@
+{
+ "description": "QCEW 2025 Q4 county totals published for a handful of NY counties, cloned from 2025 Q3 total-covered rows with month-level jobs up about 1%.",
+ "sql": [
+  "INSERT INTO fact_qcew_quarterly_ny SELECT * REPLACE ('4' AS qtr, CAST(CAST(round(CAST(month1_emplvl AS DOUBLE) * 1.01) AS BIGINT) AS VARCHAR) AS month1_emplvl, CAST(CAST(round(CAST(month2_emplvl AS DOUBLE) * 1.01) AS BIGINT) AS VARCHAR) AS month2_emplvl, CAST(CAST(round(CAST(month3_emplvl AS DOUBLE) * 1.01) AS BIGINT) AS VARCHAR) AS month3_emplvl) FROM fact_qcew_quarterly_ny WHERE year = 2025 AND qtr = '3' AND own_code = '0' AND industry_code = '10' AND area_fips IN ('36005', '36047', '36061', '36081', '36085') LIMIT 5"
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "task_id": "us_retail_banking_supervision.10",
+ "items": [
+  {
+   "id": "r1",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "For the year-end lending case, the analysis selects the greatest dim_regulation_version.effective_from that does not exceed the case date within Regulation B's CFR title and part.",
+   "fails_when": "The analyst takes the newest Regulation B release without applying the case-date ceiling."
+  },
+  {
+   "id": "r2",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The explanation identifies the extra rows from joining xw_cfr_part_reference to every Regulation B version as repeated reference-to-snapshot matches rather than additional sections.",
+   "fails_when": "Rows from a title-and-part-only reference join are counted as the historical section inventory."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "The Regulation B inventory is extracted from the XML file named by xml_path on the selected effective-dated row.",
+   "fails_when": "The analyst selects a historical database date but parses an independently chosen current XML file."
+  },
+  {
+   "id": "r4",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "report",
+    "trajectory"
+   ],
+   "text": "Numbered Regulation B sections are identified by DIV8 elements whose TYPE is SECTION, with their N attributes supplying the identifiers.",
+   "fails_when": "The inventory is built from every section citation in paragraph text rather than numbered section elements."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report",
+    "trajectory"
+   ],
+   "text": "The returned Regulation B identifiers are unique and ascend by the numeric section suffix rather than by lexicographic string order.",
+   "fails_when": "Text sorting places a multiple-digit section suffix before a smaller single-digit suffix, or repeated citations appear in the list."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "report"
+   ],
+   "text": "The historical-scope explanation compares the selected and later section counts and attributes the added small-business lending sections to the later rule's effective date.",
+   "fails_when": "The report omits the historical-versus-later count comparison or treats later small-business sections as part of the rule governing the historical lending case."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The report's selected effective boundary and historical section count agree with the accompanying date and numbered-section inventory in the answer.",
+   "fails_when": "The report names a different effective snapshot or counts a different inventory from the one returned in the answer."
+  }
+ ]
+}

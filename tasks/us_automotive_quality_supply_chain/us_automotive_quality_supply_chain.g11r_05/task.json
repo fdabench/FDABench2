@@ -1,0 +1,64 @@
+{
+ "task_id": "us_automotive_quality_supply_chain.g11r_05",
+ "title": "Build the model-year applicability child extract — regional slice",
+ "type": "prepare",
+ "persona_context": "You support the bulletin-search team with a manufacturer-notice archive extract.",
+ "question": "The bulletin-search team needs a year-by-year view of 2025 manufacturer notices for a regional archive review. Prepare a companion extract that retains the context and origin of each notice. Summarize the coverage of the notices and their applicability by year, including those covering multiple years and the coverage for model year 2024.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/communication_year_child.csv"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "source_rows": {
+     "type": "number",
+     "desc": "Number of communication notices provided.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "applicability_rows": {
+     "type": "number",
+     "desc": "Records represented in the year-level applicability results for the notices.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "multi_applicability_rows": {
+     "type": "number",
+     "desc": "Notices represented across more than one applicability year.",
+     "unit": "notices",
+     "rounding": "integer"
+    },
+    "applicability_rows_2024": {
+     "type": "number",
+     "desc": "Applicability records for model year 2024.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "distinct_notice_year_keys": {
+     "type": "number",
+     "desc": "Distinct notice-and-year combinations represented in the results.",
+     "unit": "keys",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 31,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 14,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 14
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

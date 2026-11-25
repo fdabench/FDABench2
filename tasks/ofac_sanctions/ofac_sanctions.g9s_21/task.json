@@ -1,0 +1,45 @@
+{
+ "task_id": "ofac_sanctions.g9s_21",
+ "title": "Apply the Russia vessel carve-out",
+ "type": "analyze",
+ "persona_context": "You are an OFAC sanctions-data analyst preparing a recurring review.",
+ "question": "Compliance needs the population covered by Russia General License 1B. Reconcile the tagged SDN population with the license document and report the covered remainder under its scope.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "russia_tagged_entities": {
+     "type": "number",
+     "desc": "Distinct SDN entities tagged RUSSIA-EO14024.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "blocked_vessel_entities": {
+     "type": "number",
+     "desc": "Tagged entities whose type is vessel.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "license_covered_entities": {
+     "type": "number",
+     "desc": "Tagged SDN entities covered by the license.",
+     "unit": "entities",
+     "rounding": "integer"
+    },
+    "scope_rule": {
+     "type": "string",
+     "desc": "Basis used to report license coverage.",
+     "allowed_values": [
+      "License scope",
+      "Tagged population",
+      "Non-corporate population"
+     ]
+    }
+   }
+  }
+ }
+}

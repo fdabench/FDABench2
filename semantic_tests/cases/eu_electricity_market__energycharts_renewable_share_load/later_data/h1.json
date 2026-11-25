@@ -1,0 +1,6 @@
+{
+ "description": "Late-arriving nuclear (non-renewable) generation rows for ten hours on 2024-01-02, five physical copies each like the rest of the feed, cloned from Fossil gas rows. Total generation rises, load is unchanged: the share of load stays put while the generation-mix share drops.",
+ "sql": [
+  "INSERT INTO energycharts_de SELECT * REPLACE ('Nuclear' AS production_type_code) FROM energycharts_de WHERE year = 2024 AND production_type_code = 'Fossil gas' AND ts_utc LIKE '2024-01-02T0%'"
+ ]
+}

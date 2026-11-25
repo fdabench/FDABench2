@@ -1,0 +1,70 @@
+{
+ "task_id": "eu_electricity_market.09",
+ "title": "Germany 2024 installed-power portfolio snapshot",
+ "type": "prepare",
+ "persona_context": "You are an asset-strategy data steward at a European power company preparing Germany capacity snapshots for power-portfolio comparisons.",
+ "question": "Asset strategy needs a 2024 Germany snapshot to compare power portfolios on a consistent basis. Prepare a category-level breakdown and like-for-like installed-power total, state how many source categories contribute to that total, and flag retained missing values and source units for review.",
+ "deliverable": {
+  "kind": "artifact",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/09/germany_installed_power_2024.parquet",
+    "submission/09/summary.json"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "artifact_path": {
+     "type": "string",
+     "desc": "Path to the submitted category-level artifact containing Germany’s 2024 installed generating power by category under the source definitions applicable in 2024.",
+     "rounding": "exact"
+    },
+    "total_power": {
+     "type": "number",
+     "desc": "Like-for-like total installed generating power for Germany in 2024 under the source definitions applicable in 2024, reported in GW to three decimal places.",
+     "unit": "GW",
+     "rounding": "3 decimals"
+    },
+    "source_category_rows": {
+     "type": "number",
+     "desc": "Number of Germany 2024 source category rows retained in the artifact.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "included_power_categories": {
+     "type": "number",
+     "desc": "Number of source categories contributing to the installed generating-power total.",
+     "unit": "categories",
+     "rounding": "integer"
+    },
+    "missing_capacity_rows": {
+     "type": "number",
+     "desc": "Number of retained Germany 2024 category rows whose source capacity is missing.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "distinct_business_units": {
+     "type": "number",
+     "desc": "Number of distinct business units preserved in the artifact across power and capacity categories.",
+     "unit": "units",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 34,
+   "basis": "P75 of 1 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 19,
+   "basis": "0.75 x median(2 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 19
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

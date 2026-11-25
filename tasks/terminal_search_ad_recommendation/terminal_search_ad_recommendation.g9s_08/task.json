@@ -1,0 +1,57 @@
+{
+ "task_id": "terminal_search_ad_recommendation.g9s_08",
+ "title": "Decode F-Droid catalog recency",
+ "type": "prepare",
+ "persona_context": "You are the app-catalog analyst preparing a recurring release-recency report.",
+ "question": "The release report has shifted all app additions toward the Unix epoch after a parser update. Recompute the catalog date range, count additions before 2015 and from 2025 onward, and record the epoch unit that keeps the report in the observed era.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "catalog_rows": {
+     "type": "number",
+     "desc": "F-Droid app records.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "added_before_2015": {
+     "type": "number",
+     "desc": "Apps added before the start of 2015.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "added_from_2025": {
+     "type": "number",
+     "desc": "Apps added from the start of 2025 onward.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "added_date_min": {
+     "type": "string",
+     "desc": "Earliest decoded added date in UTC.",
+     "unit": "date",
+     "rounding": "none"
+    },
+    "added_date_max": {
+     "type": "string",
+     "desc": "Latest decoded added date in UTC.",
+     "unit": "date",
+     "rounding": "none"
+    },
+    "epoch_unit": {
+     "type": "string",
+     "desc": "Reader-facing description of the catalog date source.",
+     "allowed_values": [
+      "Thousandth-second catalog date scale",
+      "Whole-second catalog date scale",
+      "Millionth-second catalog date scale"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "task_id": "us_respiratory_surveillance.g11r_02",
+ "title": "Approve a respiratory model's weather feature invoice",
+ "type": "analyze",
+ "persona_context": "You are a CDC respiratory-surveillance analyst preparing an auditable review.",
+ "question": "The weather data steward needs an auditable acceptance decision for every feature order in the supplied file. Review the entity and station coverage and daily measurements, calculate each ordered measurement's valid-day count and mean, apply the documented geographic and completeness criteria, and report accepted charges plus rejected and missing measurement days. Include the order-level decisions and total payable amount so the steward can approve the invoice.",
+ "inputs": [
+  "inbox/feature_orders.csv",
+  "inbox/onboarding_terms.md"
+ ],
+ "deliverable": {
+  "kind": "answer_json_plus_analysis",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "feature_decisions": {
+     "type": "list",
+     "desc": "Order-level results report each feature's valid measurement-day count, average measurement in Celsius or millimeters when available, decision status, and any payable charge. Each item carries the keys disposition, feature_id, mean_value, payable_dollars, valid_days.",
+     "item_fields": {
+      "disposition": {
+       "type": "string",
+       "desc": "Disposition of the item."
+      },
+      "feature_id": {
+       "type": "string",
+       "desc": "Feature id of the item."
+      },
+      "mean_value": {
+       "type": "number",
+       "desc": "Mean value of the item."
+      },
+      "payable_dollars": {
+       "type": "number",
+       "desc": "Payable dollars of the item."
+      },
+      "valid_days": {
+       "type": "number",
+       "desc": "Valid days of the item."
+      }
+     }
+    },
+    "payable_dollars": {
+     "type": "number",
+     "desc": "Total dollar amount payable for the accepted feature orders."
+    },
+    "accepted_measurement_days": {
+     "type": "number",
+     "desc": "Total valid measurement days across accepted feature orders."
+    },
+    "spatially_rejected_days": {
+     "type": "number",
+     "desc": "Total valid measurement days in feature orders rejected for location coverage."
+    },
+    "missing_measurement_days": {
+     "type": "number",
+     "desc": "Total requested days without a usable measurement across the feature orders."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 12
+  },
+  "capped": {
+   "max_tool_calls": 12
+  }
+ }
+}

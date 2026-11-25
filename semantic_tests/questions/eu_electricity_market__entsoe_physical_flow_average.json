@@ -1,0 +1,54 @@
+{
+ "case": "eu_electricity_market__entsoe_physical_flow_average",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "What was the change in the yearly average cross-border physical flow (in MW) from Germany to Switzerland between 2024 and 2025 (2025 minus 2024)?",
+   "gold": "SELECT\n  (SELECT AVG(net_flow_mw) FROM energycharts_de_3 WHERE country_to_iso2 = 'CH' AND year = 2025) -\n  (SELECT AVG(net_flow_mw) FROM energycharts_de_3 WHERE country_to_iso2 = 'CH' AND year = 2024)",
+   "gold_base": -0.8424707913048659,
+   "naive": "SELECT\n  (SELECT AVG(ABS(net_flow_mw)) FROM energycharts_de_3 WHERE country_to_iso2 = 'CH' AND year = 2025) -\n  (SELECT AVG(ABS(net_flow_mw)) FROM energycharts_de_3 WHERE country_to_iso2 = 'CH' AND year = 2024)",
+   "naive_reason": "An analyst who does not know that period summaries must average the signed netted values (allowing reverse flows to offset forward flows) takes the absolute value of each hourly flow before averaging, treating all physical flow hours as positive magnitudes.",
+   "naive_base": -0.2254154327139053,
+   "heldout": {
+    "description": "Late-arriving hourly physical flow settlements for Germany to Switzerland in December 2025 with negative flow values.",
+    "sql": [
+     "INSERT INTO energycharts_de_3 SELECT * REPLACE (-1.85 AS net_flow_mw) FROM energycharts_de_3 WHERE country_to_iso2 = 'CH' AND year = 2025 LIMIT 5"
+    ]
+   },
+   "gold_held": -0.8426437301777985,
+   "naive_held": -0.22533663933529713
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "What was the change in the quarterly average cross-border physical flow (in MW) from Italy to Austria between Q4 2025 and Q1 2026 (Q1 2026 minus Q4 2025)?",
+   "gold": "SELECT\n  (SELECT AVG(net_flow_mw) FROM energycharts_it_3 WHERE country_to_iso2 = 'AT' AND ts_utc >= '2026-01-01T00:00:00Z' AND ts_utc < '2026-04-01T00:00:00Z') -\n  (SELECT AVG(net_flow_mw) FROM energycharts_it_3 WHERE country_to_iso2 = 'AT' AND ts_utc >= '2025-10-01T00:00:00Z' AND ts_utc < '2026-01-01T00:00:00Z')",
+   "gold_base": 0.05681858896940567,
+   "naive": "SELECT\n  (SELECT AVG(ABS(net_flow_mw)) FROM energycharts_it_3 WHERE country_to_iso2 = 'AT' AND ts_utc >= '2026-01-01T00:00:00Z' AND ts_utc < '2026-04-01T00:00:00Z') -\n  (SELECT AVG(ABS(net_flow_mw)) FROM energycharts_it_3 WHERE country_to_iso2 = 'AT' AND ts_utc >= '2025-10-01T00:00:00Z' AND ts_utc < '2026-01-01T00:00:00Z')",
+   "naive_reason": "The analyst computes the quarterly average using `ABS(net_flow_mw)` instead of the signed `net_flow_mw`. Because every recorded hour for Italy to Austria in both Q4 2025 and Q1 2026 currently has non-negative flow, both queries return the same result until reverse-flow hours arrive.",
+   "naive_base": 0.05681858896940567,
+   "heldout": {
+    "description": "Late-arriving Q1 2026 settlement adjustments for Italy to Austria containing reverse-direction (negative) physical flows.",
+    "sql": [
+     "INSERT INTO energycharts_it_3 SELECT * REPLACE (-0.25 AS net_flow_mw) FROM energycharts_it_3 WHERE country_to_iso2 = 'AT' AND year = 2026 LIMIT 50"
+    ]
+   },
+   "gold_held": 0.05450568627696667,
+   "naive_held": 0.05680983374240445
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "What was the average absolute magnitude (irrespective of flow direction, in MW) of the cross-border physical flow between Germany and the Netherlands in 2024?",
+   "gold": "SELECT AVG(ABS(net_flow_mw))\nFROM energycharts_de_3\nWHERE country_to_iso2 = 'NL' AND year = 2024",
+   "gold_base": 1.3347622666211283,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

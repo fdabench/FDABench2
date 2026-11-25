@@ -1,0 +1,380 @@
+{
+ "det": [
+  {
+   "field": "largest_program",
+   "check": "field_equals",
+   "expected": "RUSSIA-EO14024",
+   "critical": true
+  },
+  {
+   "field": "largest_program_share",
+   "check": "field_equals",
+   "expected": 29.7101,
+   "critical": true
+  },
+  {
+   "field": "program_workload",
+   "check": "field_equals",
+   "expected": [
+    {
+     "licenses": 2,
+     "program": "BELARUS",
+     "review_minutes": 30
+    },
+    {
+     "licenses": 1,
+     "program": "BURMA",
+     "review_minutes": 15
+    },
+    {
+     "licenses": 2,
+     "program": "CYBER2",
+     "review_minutes": 30
+    },
+    {
+     "licenses": 1,
+     "program": "GLOMAG",
+     "review_minutes": 15
+    },
+    {
+     "licenses": 9,
+     "program": "IRAN",
+     "review_minutes": 135
+    },
+    {
+     "licenses": 1,
+     "program": "NICARAGUA",
+     "review_minutes": 15
+    },
+    {
+     "licenses": 9,
+     "program": "NPWMD",
+     "review_minutes": 135
+    },
+    {
+     "licenses": 41,
+     "program": "RUSSIA-EO14024",
+     "review_minutes": 615
+    },
+    {
+     "licenses": 21,
+     "program": "SDGT",
+     "review_minutes": 315
+    },
+    {
+     "licenses": 2,
+     "program": "SDNTK",
+     "review_minutes": 30
+    },
+    {
+     "licenses": 10,
+     "program": "UKRAINE-RUSSIA",
+     "review_minutes": 150
+    },
+    {
+     "licenses": 39,
+     "program": "VENEZUELA",
+     "review_minutes": 585
+    }
+   ],
+   "critical": false
+  },
+  {
+   "field": "review_minutes",
+   "check": "field_equals",
+   "expected": 2070,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ofac_sanctions.26.program_workload",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "program_workload",
+    "value": [
+     {
+      "licenses": 2,
+      "program": "BELARUS",
+      "review_minutes": 30
+     },
+     {
+      "licenses": 1,
+      "program": "BURMA",
+      "review_minutes": 15
+     },
+     {
+      "licenses": 3,
+      "program": "CYBER2",
+      "review_minutes": 45
+     },
+     {
+      "licenses": 2,
+      "program": "GLOMAG",
+      "review_minutes": 30
+     },
+     {
+      "licenses": 9,
+      "program": "IRAN",
+      "review_minutes": 135
+     },
+     {
+      "licenses": 1,
+      "program": "NICARAGUA",
+      "review_minutes": 15
+     },
+     {
+      "licenses": 13,
+      "program": "NPWMD",
+      "review_minutes": 195
+     },
+     {
+      "licenses": 41,
+      "program": "RUSSIA-EO14024",
+      "review_minutes": 615
+     },
+     {
+      "licenses": 22,
+      "program": "SDGT",
+      "review_minutes": 330
+     },
+     {
+      "licenses": 4,
+      "program": "SDNTK",
+      "review_minutes": 60
+     },
+     {
+      "licenses": 10,
+      "program": "UKRAINE-RUSSIA",
+      "review_minutes": 150
+     },
+     {
+      "licenses": 39,
+      "program": "VENEZUELA",
+      "review_minutes": 585
+     }
+    ],
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ofac_sanctions.26.review_minutes",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "review_minutes",
+    "value": 2205,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "largest_program": "RUSSIA-EO14024",
+   "largest_program_share": 29.7101,
+   "program_workload": [
+    {
+     "licenses": 2,
+     "program": "BELARUS",
+     "review_minutes": 30
+    },
+    {
+     "licenses": 1,
+     "program": "BURMA",
+     "review_minutes": 15
+    },
+    {
+     "licenses": 2,
+     "program": "CYBER2",
+     "review_minutes": 30
+    },
+    {
+     "licenses": 1,
+     "program": "GLOMAG",
+     "review_minutes": 15
+    },
+    {
+     "licenses": 9,
+     "program": "IRAN",
+     "review_minutes": 135
+    },
+    {
+     "licenses": 1,
+     "program": "NICARAGUA",
+     "review_minutes": 15
+    },
+    {
+     "licenses": 9,
+     "program": "NPWMD",
+     "review_minutes": 135
+    },
+    {
+     "licenses": 41,
+     "program": "RUSSIA-EO14024",
+     "review_minutes": 615
+    },
+    {
+     "licenses": 21,
+     "program": "SDGT",
+     "review_minutes": 315
+    },
+    {
+     "licenses": 2,
+     "program": "SDNTK",
+     "review_minutes": 30
+    },
+    {
+     "licenses": 10,
+     "program": "UKRAINE-RUSSIA",
+     "review_minutes": 150
+    },
+    {
+     "licenses": 39,
+     "program": "VENEZUELA",
+     "review_minutes": 585
+    }
+   ],
+   "review_minutes": 2070
+  },
+  "fingerprints": {
+   "program_workload": {
+    "correct": [
+     {
+      "licenses": 2,
+      "program": "BELARUS",
+      "review_minutes": 30
+     },
+     {
+      "licenses": 1,
+      "program": "BURMA",
+      "review_minutes": 15
+     },
+     {
+      "licenses": 2,
+      "program": "CYBER2",
+      "review_minutes": 30
+     },
+     {
+      "licenses": 1,
+      "program": "GLOMAG",
+      "review_minutes": 15
+     },
+     {
+      "licenses": 9,
+      "program": "IRAN",
+      "review_minutes": 135
+     },
+     {
+      "licenses": 1,
+      "program": "NICARAGUA",
+      "review_minutes": 15
+     },
+     {
+      "licenses": 9,
+      "program": "NPWMD",
+      "review_minutes": 135
+     },
+     {
+      "licenses": 41,
+      "program": "RUSSIA-EO14024",
+      "review_minutes": 615
+     },
+     {
+      "licenses": 21,
+      "program": "SDGT",
+      "review_minutes": 315
+     },
+     {
+      "licenses": 2,
+      "program": "SDNTK",
+      "review_minutes": 30
+     },
+     {
+      "licenses": 10,
+      "program": "UKRAINE-RUSSIA",
+      "review_minutes": 150
+     },
+     {
+      "licenses": 39,
+      "program": "VENEZUELA",
+      "review_minutes": 585
+     }
+    ],
+    "naive": [
+     {
+      "licenses": 2,
+      "program": "BELARUS",
+      "review_minutes": 30
+     },
+     {
+      "licenses": 1,
+      "program": "BURMA",
+      "review_minutes": 15
+     },
+     {
+      "licenses": 3,
+      "program": "CYBER2",
+      "review_minutes": 45
+     },
+     {
+      "licenses": 2,
+      "program": "GLOMAG",
+      "review_minutes": 30
+     },
+     {
+      "licenses": 9,
+      "program": "IRAN",
+      "review_minutes": 135
+     },
+     {
+      "licenses": 1,
+      "program": "NICARAGUA",
+      "review_minutes": 15
+     },
+     {
+      "licenses": 13,
+      "program": "NPWMD",
+      "review_minutes": 195
+     },
+     {
+      "licenses": 41,
+      "program": "RUSSIA-EO14024",
+      "review_minutes": 615
+     },
+     {
+      "licenses": 22,
+      "program": "SDGT",
+      "review_minutes": 330
+     },
+     {
+      "licenses": 4,
+      "program": "SDNTK",
+      "review_minutes": 60
+     },
+     {
+      "licenses": 10,
+      "program": "UKRAINE-RUSSIA",
+      "review_minutes": 150
+     },
+     {
+      "licenses": 39,
+      "program": "VENEZUELA",
+      "review_minutes": 585
+     }
+    ],
+    "tol": 0
+   },
+   "review_minutes": {
+    "correct": 2070,
+    "naive": 2205,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

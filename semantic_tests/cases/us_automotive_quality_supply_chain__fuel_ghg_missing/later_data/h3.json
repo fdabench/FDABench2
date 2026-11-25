@@ -1,0 +1,18 @@
+{
+ "description": "Backfill of legacy 2012 Honda records (no EPA GHG score, -1) plus 3 new 2013 Honda records scored 3.",
+ "sql": [
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33009' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31186\"', '\"id\": \"33009\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31186'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33011' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31187\"', '\"id\": \"33011\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31187'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33012' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31188\"', '\"id\": \"33012\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31188'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33018' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31189\"', '\"id\": \"33018\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31189'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33023' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31190\"', '\"id\": \"33023\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31190'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33025' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31681\"', '\"id\": \"33025\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31681'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33026' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31682\"', '\"id\": \"33026\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31682'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33027' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31683\"', '\"id\": \"33027\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31683'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33028' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31684\"', '\"id\": \"33028\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31684'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33029' AS fuel_vehicle_id, replace(raw_record_json, '\"id\": \"31787\"', '\"id\": \"33029\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '31787'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33030' AS fuel_vehicle_id, '3' AS greenhouse_gas_score, replace(replace(raw_record_json, '\"id\": \"33158\"', '\"id\": \"33030\"'), '\"ghgScore\": \"10\"', '\"ghgScore\": \"3\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33158'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33048' AS fuel_vehicle_id, '3' AS greenhouse_gas_score, replace(replace(raw_record_json, '\"id\": \"33159\"', '\"id\": \"33048\"'), '\"ghgScore\": \"10\"', '\"ghgScore\": \"3\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33159'",
+  "INSERT INTO fact_fuel_economy_vehicle SELECT * REPLACE ('33049' AS fuel_vehicle_id, '3' AS greenhouse_gas_score, replace(replace(raw_record_json, '\"id\": \"33170\"', '\"id\": \"33049\"'), '\"ghgScore\": \"8\"', '\"ghgScore\": \"3\"') AS raw_record_json) FROM fact_fuel_economy_vehicle WHERE fuel_vehicle_id = '33170'"
+ ]
+}

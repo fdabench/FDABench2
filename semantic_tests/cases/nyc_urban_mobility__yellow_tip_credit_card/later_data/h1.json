@@ -1,0 +1,6 @@
+{
+ "description": "Ten 2024 cash trips (payment_type=2) cloned from real 2024 credit-card trips, keeping their tip_amount values as if a cash tip were mis-keyed; only the naive all-trip average reacts.",
+ "sql": [
+  "INSERT INTO \"output/datasets/trip_event/raw/yellow/*.parquet\" SELECT * REPLACE (2 AS payment_type) FROM \"output/datasets/trip_event/raw/yellow/*.parquet\" WHERE report_year_month = '2024-06' AND payment_type = 1 AND tip_amount > 5 LIMIT 10"
+ ]
+}

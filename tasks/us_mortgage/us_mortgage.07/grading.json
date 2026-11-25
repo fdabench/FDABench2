@@ -1,0 +1,136 @@
+{
+ "det": [
+  {
+   "field": "populations",
+   "check": "list_exact",
+   "expected": [
+    {
+     "population": "deal summaries",
+     "row_count": 11
+    },
+    {
+     "population": "loan-month observations",
+     "row_count": 1400
+    },
+    {
+     "population": "transition observations",
+     "row_count": 88
+    },
+    {
+     "population": "other",
+     "row_count": 0
+    }
+   ],
+   "critical": true
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 1499,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "population_overlap_rows",
+   "check": "numeric_tolerance",
+   "expected": 80,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "population_reconciliation_rows",
+   "check": "numeric_tolerance",
+   "expected": 1499,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.trap.portfolio_deal_name_only",
+   "ku_id": "us_mortgage.portfolio_mixed_grain",
+   "kind": "naive",
+   "tag": "wrong_grain",
+   "detect": {
+    "field": "populations.0.row_count",
+    "value": 91,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "population_reconciliation_rows": 1499,
+   "populations": [
+    {
+     "population": "deal summaries",
+     "row_count": 11
+    },
+    {
+     "population": "loan-month observations",
+     "row_count": 1400
+    },
+    {
+     "population": "transition observations",
+     "row_count": 88
+    },
+    {
+     "population": "other",
+     "row_count": 0
+    }
+   ],
+   "total_rows": 1499,
+   "population_overlap_rows": 80
+  },
+  "cross_check": "agree:transition-first classification and direct mutually-exclusive predicates",
+  "fingerprints": {
+   "deal_summary_rows": {
+    "context": "row_count",
+    "correct": 11,
+    "naive": 91,
+    "tol": 0
+   },
+   "loan_month_rows": {
+    "context": "row_count",
+    "correct": 1400,
+    "naive": null,
+    "tol": 0
+   },
+   "other_rows": {
+    "context": "row_count",
+    "correct": 0,
+    "naive": null,
+    "tol": 0
+   },
+   "population_sum_rows": {
+    "context": "row_count",
+    "correct": 1499,
+    "naive": null,
+    "tol": 0
+   },
+   "portfolio_total_rows": {
+    "context": "row_count",
+    "correct": 1499,
+    "naive": null,
+    "tol": 0
+   },
+   "transition_deal_name_overlap_rows": {
+    "context": "row_count",
+    "correct": 80,
+    "naive": null,
+    "tol": 0
+   },
+   "transition_rows": {
+    "context": "row_count",
+    "correct": 88,
+    "naive": null,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

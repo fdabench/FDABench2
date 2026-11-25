@@ -1,0 +1,75 @@
+{
+ "task_id": "nyc_urban_mobility.g11f_nyc_r2s_03_src",
+ "items": [
+  {
+   "id": "r1",
+   "type": "foundation",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The calendar analysis uses recorded pickup times to establish month membership.",
+   "fails_when": "The nominal filing month is assumed to establish the calendar date of every pickup."
+  },
+  {
+   "id": "r2",
+   "type": "process",
+   "critical": true,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "Pickup timestamps determine temporal coverage, daily business averages, or billable calendar-hour slots.",
+   "fails_when": "The nominal filing month is assumed to establish the calendar date of every pickup."
+  },
+  {
+   "id": "r3",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory"
+   ],
+   "text": "The computation uses the requested filing and business population.",
+   "fails_when": "Another filing, pickup location, payment population, or tariff population is substituted."
+  },
+  {
+   "id": "r4",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Earliest recorded pickup, in local time.",
+   "fails_when": "The submitted earliest_pickup is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r5",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Latest recorded pickup, in local time.",
+   "fails_when": "The submitted latest_pickup is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r6",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct calendar months represented by pickups.",
+   "fails_when": "The submitted pickup_months is absent or differs from the runtime reference beyond the declared tolerance."
+  },
+  {
+   "id": "r7",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer"
+   ],
+   "text": "Distinct calendar years represented by pickups.",
+   "fails_when": "The submitted pickup_years is absent or differs from the runtime reference beyond the declared tolerance."
+  }
+ ]
+}

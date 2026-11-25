@@ -1,0 +1,57 @@
+{
+ "det": [
+  {
+   "field": "qualifying_complaints",
+   "check": "numeric_tolerance",
+   "expected": 812,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "crash_report_count",
+   "check": "numeric_tolerance",
+   "expected": 37,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "complaint_rows",
+   "check": "numeric_tolerance",
+   "expected": 849,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "crash_true_rows",
+   "check": "numeric_tolerance",
+   "expected": 37,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.trap.complaint_blank_crash_as_missing",
+   "ku_id": "us_automotive_quality_supply_chain.doc_complaint_blank_yn",
+   "kind": "naive",
+   "detect": {
+    "field": "qualifying_complaints",
+    "value": 0,
+    "atol": 0
+   },
+   "tag": "wrong_metric_definition"
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "complaint_rows": 849,
+   "crash_report_count": 37,
+   "crash_true_rows": 37,
+   "qualifying_complaints": 812
+  }
+ }
+}

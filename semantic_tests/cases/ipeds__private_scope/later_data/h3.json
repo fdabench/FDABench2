@@ -1,0 +1,7 @@
+{
+ "description": "New public institutions in Texas and new for-profit institutions elsewhere whose earnings are not yet reported ('NA'); private Texas averages should not move.",
+ "sql": [
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('7' || unitid AS unitid) FROM fact_scorecard_institution WHERE state = 'TX' AND control = '1' ORDER BY unitid LIMIT 5",
+  "INSERT INTO fact_scorecard_institution SELECT * REPLACE ('6' || unitid AS unitid, 'NA' AS earnings_md_10yr) FROM fact_scorecard_institution WHERE state = 'CA' AND control = '3' ORDER BY unitid LIMIT 5"
+ ]
+}

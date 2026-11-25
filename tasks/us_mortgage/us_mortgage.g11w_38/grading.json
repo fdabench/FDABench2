@@ -1,0 +1,99 @@
+{
+ "det": [
+  {
+   "id": "active_months",
+   "field": "active_months",
+   "check": "numeric_tolerance",
+   "expected": 24,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "category_count",
+   "field": "category_count",
+   "check": "numeric_tolerance",
+   "expected": 6,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "id": "date_span_days",
+   "field": "date_span_days",
+   "check": "numeric_tolerance",
+   "expected": 5952,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "id": "leading_category",
+   "field": "leading_category",
+   "check": "field_equals",
+   "expected": "natural_disaster",
+   "critical": false
+  },
+  {
+   "id": "milestone_events",
+   "field": "milestone_events",
+   "check": "numeric_tolerance",
+   "expected": 35,
+   "critical": false,
+   "atol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.g11w_38.trap.naive_2",
+   "kind": "naive",
+   "tag": "date_span",
+   "detect": {
+    "field": "active_months",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.g11w_38.trap.naive_3",
+   "kind": "naive",
+   "tag": "event_total",
+   "detect": {
+    "field": "active_months",
+    "value": 9,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "active_months": 24,
+   "category_count": 6,
+   "date_span_days": 5952,
+   "leading_category": "natural_disaster",
+   "milestone_events": 35
+  },
+  "fingerprints": {
+   "category_count": {
+    "context": "event categories",
+    "correct": 6,
+    "naive": null,
+    "tol": 0
+   },
+   "date_span": {
+    "context": "elapsed days",
+    "correct": 5952,
+    "naive": 0,
+    "tol": 0
+   },
+   "event_total": {
+    "context": "risk events",
+    "correct": 35,
+    "naive": 9,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

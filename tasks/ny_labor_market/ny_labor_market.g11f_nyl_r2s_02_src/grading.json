@@ -1,0 +1,111 @@
+{
+ "det": [
+  {
+   "id": "hires_thousands",
+   "field": "hires_thousands",
+   "check": "numeric_tolerance",
+   "expected": 3679,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "quits_thousands",
+   "field": "quits_thousands",
+   "check": "numeric_tolerance",
+   "expected": 1935,
+   "critical": false,
+   "atol": 0,
+   "rtol": 0
+  },
+  {
+   "id": "hires_per_quit",
+   "field": "hires_per_quit",
+   "check": "numeric_tolerance",
+   "expected": 1.9013,
+   "critical": true,
+   "atol": 0.01,
+   "rtol": 0
+  },
+  {
+   "id": "net_hiring_thousands",
+   "field": "net_hiring_thousands",
+   "check": "numeric_tolerance",
+   "expected": 1744,
+   "critical": false,
+   "atol": 0.01,
+   "rtol": 0
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_02_src.trap.hires_thousands",
+   "kind": "naive",
+   "tag": "overlapping_source_copies",
+   "detect": {
+    "field": "hires_thousands",
+    "value": 7358,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_02_src.trap.hires_per_quit",
+   "kind": "naive",
+   "tag": "overlapping_source_copies",
+   "detect": {
+    "field": "hires_per_quit",
+    "value": 3.8026,
+    "atol": 0.01
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.g11f_nyl_r2s_02_src.trap.net_hiring_thousands",
+   "kind": "naive",
+   "tag": "overlapping_source_copies",
+   "detect": {
+    "field": "net_hiring_thousands",
+    "value": 5423,
+    "atol": 0.01
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1
+ },
+ "reference": {
+  "answer": {
+   "hires_per_quit": 1.9013,
+   "hires_thousands": 3679.0,
+   "net_hiring_thousands": 1744.0,
+   "quits_thousands": 1935.0
+  },
+  "naive": {
+   "hires_per_quit": 3.8026,
+   "hires_thousands": 7358.0,
+   "net_hiring_thousands": 5423.0,
+   "quits_thousands": 1935.0
+  },
+  "fingerprints": {
+   "hires_per_quit": {
+    "context": "2021 January through month 12; source-file copies counted as additional observations",
+    "correct": 1.9013,
+    "naive": 3.8026,
+    "tol": 0.01
+   },
+   "hires_thousands": {
+    "context": "2021 January through month 12; source-file copies counted as additional observations",
+    "correct": 3679.0,
+    "naive": 7358.0,
+    "tol": 0.01
+   },
+   "net_hiring_thousands": {
+    "context": "2021 January through month 12; source-file copies counted as additional observations",
+    "correct": 1744.0,
+    "naive": 5423.0,
+    "tol": 0.01
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

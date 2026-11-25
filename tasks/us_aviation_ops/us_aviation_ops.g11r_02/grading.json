@@ -1,0 +1,50 @@
+{
+ "det": [
+  {
+   "check": "numeric_tolerance",
+   "field": "segment_rows",
+   "expected": 601,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "numeric_tolerance",
+   "field": "unattributed_segment_rows",
+   "expected": 601,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "verdict",
+   "expected": "not_supportable",
+   "critical": true
+  },
+  {
+   "check": "field_equals",
+   "field": "reason_code",
+   "expected": "carrier_identity_absent",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_aviation_ops.g11r_02.trap.naive",
+   "kind": "naive",
+   "detect": {
+    "field": "segment_rows",
+    "value": 0
+   }
+  }
+ ],
+ "reference": {
+  "answer": {
+   "reason_code": "carrier_identity_absent",
+   "segment_rows": 601,
+   "unattributed_segment_rows": 601,
+   "verdict": "not_supportable"
+  },
+  "program": "reference/gold.py"
+ }
+}

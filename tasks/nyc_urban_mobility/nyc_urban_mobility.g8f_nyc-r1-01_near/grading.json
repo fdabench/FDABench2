@@ -1,0 +1,72 @@
+{
+ "det": [
+  {
+   "field": "average_tip",
+   "check": "numeric_tolerance",
+   "expected": 4.519706,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "recorded_tip_rows",
+   "check": "numeric_tolerance",
+   "expected": 1938973,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "average_tip",
+   "check": "numeric_tolerance",
+   "expected": 4.519706,
+   "atol": 1e-06,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "recorded_tip_rows",
+   "check": "numeric_tolerance",
+   "expected": 1938973,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-01_near.naive_all_rows",
+   "ku_id": "nyc_urban_mobility.doc.yellow_tip_credit_card",
+   "kind": "naive",
+   "tag": "wrong_population",
+   "detect": {
+    "field": "recorded_tip_rows",
+    "value": 2700131,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "nyc_urban_mobility.g8f_nyc-r1-01_near.naive_all_average",
+   "ku_id": "nyc_urban_mobility.doc.yellow_tip_credit_card",
+   "kind": "naive",
+   "tag": "wrong_population",
+   "detect": {
+    "field": "average_tip",
+    "value": 3.319912,
+    "atol": 1e-06
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "average_tip": 4.519706,
+   "recorded_tip_rows": 1938973
+  },
+  "cross_check": "agree:parameterized exposure routine rerun",
+  "program": "reference/gold.py"
+ }
+}

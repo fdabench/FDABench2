@@ -1,0 +1,48 @@
+{
+ "task_id": "ipeds.g8f_ip-r1-02_near",
+ "title": "Public-college earnings headline",
+ "type": "semantic",
+ "persona_context": "You prepare institutional outcomes briefings for a public-college policy team.",
+ "question": "Our policy team needs a public-college edition of the national ten-year earnings headline from the current Scorecard snapshot. Reconcile the usable institution count against the unavailable outcomes, then give the headline in whole dollars and explain why the choice of statistic matters.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/answer.json",
+    "submission/methods.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "national_earnings": {
+     "type": "number",
+     "unit": "dollars",
+     "desc": "Whole-dollar national headline for public institutions, using the Scorecard ten-year earnings statistic; round only the final result to the nearest dollar."
+    },
+    "available_earnings_institutions": {
+     "type": "number",
+     "unit": "institutions",
+     "desc": "Public institutions with a usable numeric ten-year earnings outcome in the current snapshot."
+    },
+    "non_numeric_earnings": {
+     "type": "number",
+     "unit": "institutions",
+     "desc": "Public institutions with unavailable or nonnumeric ten-year earnings; reconcile these with the usable population."
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 24
+  },
+  "efficiency": {
+   "max_tool_calls": 16
+  },
+  "capped": {
+   "max_tool_calls": 16
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

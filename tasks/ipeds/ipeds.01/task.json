@@ -1,0 +1,63 @@
+{
+ "task_id": "ipeds.01",
+ "title": "Reconcile the completions grain",
+ "type": "analyze",
+ "question": "The 2022 completions extract is being signed off before a planning dashboard uses it. Reconcile its records and institutions, report the number of distinct reporting entries and repeated entries, identify the largest institution contribution, and explain the reporting detail available for the dashboard.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "reporting_cells": {
+     "type": "number",
+     "desc": "Number of records in the 2022 completions extract.",
+     "unit": "rows",
+     "rounding": "integer"
+    },
+    "institutions": {
+     "type": "number",
+     "desc": "Number of institutions represented.",
+     "unit": "institutions",
+     "rounding": "integer"
+    },
+    "max_cells_per_institution": {
+     "type": "number",
+     "desc": "Largest number of reporting records contributed by an institution.",
+     "unit": "cells",
+     "rounding": "integer"
+    },
+    "distinct_grain_keys": {
+     "type": "number",
+     "desc": "Number of distinct reporting entries.",
+     "unit": "keys",
+     "rounding": "integer"
+    },
+    "duplicate_grain_rows": {
+     "type": "number",
+     "desc": "Number of additional occurrences of reporting entries already represented.",
+     "unit": "rows",
+     "rounding": "integer"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 21,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 15,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 15
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

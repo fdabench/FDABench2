@@ -1,0 +1,21 @@
+{
+ "case_id": "us_automotive_quality_supply_chain__recall_unknown_year",
+ "space": "us_automotive_quality_supply_chain",
+ "def_id": "us_automotive_quality_supply_chain.doc.recall_unknown_year",
+ "rule": "Recall rows whose model year is the sentinel 9999 (unknown or not applicable) are excluded from model-year analyses.",
+ "quote": "Vehicle/Equipment Model Year, 9999 If Unknown Or N/A",
+ "doc_path": "output/documents/nhtsa_recalls_flat/rcl_dictionary.txt",
+ "db": "${DATA_ROOT}/us_automotive_quality_supply_chain/output/duckdb/us_automotive_quality_supply_chain.duckdb",
+ "tables": [
+  "fact_recall_campaign"
+ ],
+ "key_cols": [
+  "campaign_year",
+  "recall_category"
+ ],
+ "reasonable": {
+  "is_business_rule": true,
+  "why": "The NHTSA recall dictionary defines 9999 as the code for unknown/N/A model year; 3,450 rows (mostly equipment, tire and child-seat recalls) carry it, and any analyst who counts or parses model year numerically will silently include them in model-year totals."
+ },
+ "definition": "Recall model year 9999 denotes unknown or not applicable and must be excluded from known-model-year analyses."
+}

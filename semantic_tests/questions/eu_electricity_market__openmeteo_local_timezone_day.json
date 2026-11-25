@@ -1,0 +1,72 @@
+{
+ "case": "eu_electricity_market__openmeteo_local_timezone_day",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "For the Berlin weather station (DE-CAP) in 2024, what was the average of the daily maximum 100-meter wind speed (in km/h) across all calendar days that recorded a daily total precipitation of at least 10 mm?",
+   "gold": "WITH daily_weather AS (\n    SELECT \n        CAST(ts_utc::TIMESTAMPTZ AT TIME ZONE 'Europe/Berlin' AS DATE) AS cal_date,\n        SUM(precipitation) AS daily_precip,\n        MAX(wind_speed_100m) AS daily_max_wind_100m\n    FROM openmeteo_de\n    WHERE weather_station_id = 'DE-CAP'\n    GROUP BY 1\n)\nSELECT AVG(daily_max_wind_100m)\nFROM daily_weather\nWHERE EXTRACT(YEAR FROM cal_date) = 2024\n  AND daily_precip >= 10.0",
+   "gold_base": 35.52857142857143,
+   "naive": "WITH daily_weather AS (\n    SELECT \n        CAST(ts_utc::TIMESTAMP AS DATE) AS cal_date,\n        SUM(precipitation) AS daily_precip,\n        MAX(wind_speed_100m) AS daily_max_wind_100m\n    FROM openmeteo_de\n    WHERE weather_station_id = 'DE-CAP'\n    GROUP BY 1\n)\nSELECT AVG(daily_max_wind_100m)\nFROM daily_weather\nWHERE EXTRACT(YEAR FROM cal_date) = 2024\n  AND daily_precip >= 10.0",
+   "naive_reason": "The naive query groups hourly weather observations by the UTC calendar date of `ts_utc` rather than converting `ts_utc` to the station's local time zone (`Europe/Berlin`) before aggregating into daily values.",
+   "naive_base": 33.026666666666664,
+   "heldout": {
+    "description": "Late quality-control adjustments add a supplemental precipitation observation at 2024-10-08T22:00:00Z (which is 2024-10-09 00:00:00 in Europe/Berlin local time).",
+    "sql": [
+     "INSERT INTO openmeteo_de SELECT * REPLACE (7.0 AS precipitation, 45.0 AS wind_speed_100m) FROM openmeteo_de WHERE ts_utc = '2024-10-08T22:00:00Z' LIMIT 1"
+    ]
+   },
+   "gold_held": 36.128571428571426,
+   "naive_held": 33.775
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For the Berlin weather station (DE-CAP), what is the difference between 2025 and 2024 (2025 count minus 2024 count) in the number of calendar days where the daily minimum 2-meter temperature fell below 0 °C?",
+   "gold": "WITH daily_weather AS (\n    SELECT \n        CAST(ts_utc::TIMESTAMPTZ AT TIME ZONE 'Europe/Berlin' AS DATE) AS cal_date,\n        MIN(temperature_2m) AS daily_min_temp\n    FROM openmeteo_de\n    WHERE weather_station_id = 'DE-CAP'\n    GROUP BY 1\n)\nSELECT \n    COUNT(*) FILTER (WHERE EXTRACT(YEAR FROM cal_date) = 2025 AND daily_min_temp < 0.0) -\n    COUNT(*) FILTER (WHERE EXTRACT(YEAR FROM cal_date) = 2024 AND daily_min_temp < 0.0) AS frost_day_diff\nFROM daily_weather",
+   "gold_base": 18.0,
+   "naive": "WITH daily_weather AS (\n    SELECT \n        CAST(ts_utc::TIMESTAMP AS DATE) AS cal_date,\n        MIN(temperature_2m) AS daily_min_temp\n    FROM openmeteo_de\n    WHERE weather_station_id = 'DE-CAP'\n    GROUP BY 1\n)\nSELECT \n    COUNT(*) FILTER (WHERE EXTRACT(YEAR FROM cal_date) = 2025 AND daily_min_temp < 0.0) -\n    COUNT(*) FILTER (WHERE EXTRACT(YEAR FROM cal_date) = 2024 AND daily_min_temp < 0.0) AS frost_day_diff\nFROM daily_weather",
+   "naive_reason": "The naive query defines calendar days using the UTC date of `ts_utc` instead of the `Europe/Berlin` local calendar date when computing the daily minimum temperature.",
+   "naive_base": 20.0,
+   "heldout": {
+    "description": "Late sensor readings arrive for 2025-01-15T23:00:00Z (which falls on 2025-01-16 00:00:00 in Europe/Berlin local time) recording a sub-zero temperature.",
+    "sql": [
+     "INSERT INTO openmeteo_de SELECT * REPLACE (-1.5 AS temperature_2m) FROM openmeteo_de WHERE ts_utc = '2025-01-15T23:00:00Z' LIMIT 1"
+    ]
+   },
+   "gold_held": 19.0,
+   "naive_held": 21.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "From January 1, 2026 through March 31, 2026, how many calendar days at the Berlin weather station (DE-CAP) recorded a daily total precipitation of at least 10 mm?",
+   "gold": "WITH daily_weather AS (\n    SELECT \n        CAST(ts_utc::TIMESTAMPTZ AT TIME ZONE 'Europe/Berlin' AS DATE) AS cal_date,\n        SUM(precipitation) AS daily_precip\n    FROM openmeteo_de\n    WHERE weather_station_id = 'DE-CAP'\n    GROUP BY 1\n)\nSELECT COUNT(*)\nFROM daily_weather\nWHERE cal_date BETWEEN DATE '2026-01-01' AND DATE '2026-03-31'\n  AND daily_precip >= 10.0",
+   "gold_base": 2.0,
+   "naive": "WITH daily_weather AS (\n    SELECT \n        CAST(ts_utc::TIMESTAMP AS DATE) AS cal_date,\n        SUM(precipitation) AS daily_precip\n    FROM openmeteo_de\n    WHERE weather_station_id = 'DE-CAP'\n    GROUP BY 1\n)\nSELECT COUNT(*)\nFROM daily_weather\nWHERE cal_date BETWEEN DATE '2026-01-01' AND DATE '2026-03-31'\n  AND daily_precip >= 10.0",
+   "naive_reason": "The naive query aggregates precipitation by the UTC date of `ts_utc` instead of grouping by the `Europe/Berlin` local calendar date. In the current data for Q1 2026, the same two days (February 12 and February 22) exceed 10 mm under both UTC and Berlin local date definitions because precipitation during the 23:00 UTC boundary hours was zero on days near the threshold.",
+   "naive_base": 2.0,
+   "heldout": {
+    "description": "Late precipitation records arrive for 2026-02-22T23:00:00Z (which is 2026-02-23 00:00:00 in Europe/Berlin local time), pushing February 23 local daily precipitation above 10 mm while leaving February 23 UTC daily precipitation at 5.6 mm.",
+    "sql": [
+     "INSERT INTO openmeteo_de SELECT * REPLACE (5.0 AS precipitation) FROM openmeteo_de WHERE ts_utc = '2026-02-22T23:00:00Z' LIMIT 1"
+    ]
+   },
+   "gold_held": 3.0,
+   "naive_held": 2.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "For the Berlin weather station (DE-CAP), what was the average 100-meter wind speed (in km/h) across all UTC hourly observations in 2025 where the 2-meter temperature was below 0 °C?",
+   "gold": "SELECT AVG(wind_speed_100m)\nFROM openmeteo_de\nWHERE weather_station_id = 'DE-CAP'\n  AND ts_utc >= '2025-01-01T00:00:00Z'\n  AND ts_utc < '2026-01-01T00:00:00Z'\n  AND temperature_2m < 0.0",
+   "gold_base": 18.385714285714297,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "task_id": "eu_electricity_market.g11t_eu_rev_02_p2",
+ "items": [
+  {
+   "id": "timing",
+   "type": "result",
+   "critical": true,
+   "text": "The interval duration matches the requested operating context.",
+   "evidence": [
+    "Submitted answer and the applicable CRE timetable."
+   ],
+   "fails_when": "The duration is missing or belongs to the other settlement timetable."
+  },
+  {
+   "id": "reviews",
+   "type": "result",
+   "critical": true,
+   "text": "The daily workload accounts for every portfolio and settlement interval.",
+   "evidence": [
+    "Submitted answer, UTC-day duration and portfolio count."
+   ],
+   "fails_when": "The review count omits a portfolio or uses the other interval duration."
+  },
+  {
+   "id": "staffing",
+   "type": "result",
+   "critical": false,
+   "text": "The analyst time reconciles the review count with the stated time per review.",
+   "evidence": [
+    "Submitted answer and the request's review effort."
+   ],
+   "fails_when": "The hours fail to reconcile or confuse minutes with hours."
+  },
+  {
+   "id": "energy",
+   "type": "result",
+   "critical": false,
+   "text": "The energy deficit reflects the steady power shortfall over one settlement interval.",
+   "evidence": [
+    "Submitted answer and the request's power shortfall."
+   ],
+   "fails_when": "The calculation uses the other interval duration or reports power as energy."
+  },
+  {
+   "id": "authority",
+   "type": "foundation",
+   "critical": false,
+   "text": "The timing premise is supported by the regulator's settlement timetable.",
+   "evidence": [
+    "CRE wholesale-market monitoring report, BRP system section, and calculation trace."
+   ],
+   "fails_when": "The timing is assumed without supporting evidence or taken from a different market process."
+  },
+  {
+   "id": "scope",
+   "type": "foundation",
+   "critical": false,
+   "text": "The effective date is applied to the operating context being reconstructed.",
+   "evidence": [
+    "Request dates and the effective-date statement in the CRE report."
+   ],
+   "fails_when": "A current timetable is applied to archived work or an earlier timetable is carried into current work."
+  },
+  {
+   "id": "coverage",
+   "type": "process",
+   "critical": false,
+   "text": "The calculation covers a full UTC day with a separate review for every portfolio in every interval.",
+   "evidence": [
+    "Calculation trace and request assumptions."
+   ],
+   "fails_when": "The interval or portfolio multiplier is omitted, or local-clock adjustments alter the UTC day."
+  },
+  {
+   "id": "units",
+   "type": "process",
+   "critical": false,
+   "text": "Time conversion is consistent in both the staffing and energy calculations.",
+   "evidence": [
+    "Calculation trace and reported units."
+   ],
+   "fails_when": "Minutes are used as hours or a daily energy quantity replaces the one-interval exposure."
+  }
+ ]
+}

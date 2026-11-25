@@ -1,0 +1,12 @@
+erDiagram
+  DIM_GEOGRAPHY_STATE               ||--o{ CFPB_COMPLAINTS                       : "state_code=State"
+  XW_US_STATE                       ||--o{ DIM_BANK_INSTITUTION                  : "state_code=usps_state_code"
+  DIM_GEOGRAPHY_STATE               ||--o{ XW_US_STATE                           : "state_name=state_name"
+  XW_US_STATE                       ||--o{ DIM_GEOGRAPHY_STATE                   : "state_name=state_name"
+  FACT_FDIC_FINANCIALS_QUARTERLY    ||--o{ XW_US_STATE                           : "usps_state_code=STALP"
+  DIM_BANK_INSTITUTION              ||--o{ FACT_FDIC_FINANCIALS_QUARTERLY        : "CERT=fdic_cert"
+  DIM_BANK_INSTITUTION              ||--o{ FACT_OCC_ENFORCEMENT_ACTION           : "charter_number=charter_number"
+  DIM_GEOGRAPHY_STATE               ||--o{ DIM_BANK_INSTITUTION                  : "state_code=state_code"
+  DIM_GEOGRAPHY_STATE               ||--o{ FACT_CC_TERMS_SURVEY                  : "State=state_code"
+  DIM_GEOGRAPHY_STATE               ||--o{ FACT_FDIC_FINANCIALS_QUARTERLY        : "state_code=STALP"
+  DIM_GEOGRAPHY_STATE               ||--o{ FACT_OCC_ENFORCEMENT_ACTION           : "state_abbreviation=state_code"

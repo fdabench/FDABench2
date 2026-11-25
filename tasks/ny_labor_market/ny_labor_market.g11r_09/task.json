@@ -1,0 +1,42 @@
+{
+ "task_id": "ny_labor_market.g11r_09",
+ "title": "Reconcile confidential establishment cells",
+ "type": "analyze",
+ "question": "For the 2024 Q1 New York federal QCEW extract, quantify rows carrying the confidentiality marker, report the establishment-coverage exceptions among those rows, and compare their wages and row count with published rows for the release-quality note.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "suppressed_rows": {
+     "type": "number",
+     "desc": "Rows carrying the confidentiality marker.",
+     "critical": true
+    },
+    "marked_establishment_exceptions": {
+     "type": "number",
+     "desc": "Marked records requiring establishment-coverage review.",
+     "critical": false
+    },
+    "suppressed_wages": {
+     "type": "number",
+     "desc": "Wages reported on marked rows.",
+     "critical": false
+    },
+    "published_rows": {
+     "type": "number",
+     "desc": "Rows with published disclosure status.",
+     "critical": false
+    },
+    "published_wages": {
+     "type": "number",
+     "desc": "Wages on published rows.",
+     "critical": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "case": "ofac_sanctions__consolidated_list_scope",
+ "questions": [
+  {
+   "qid": "adhoc1",
+   "kind": "adhoc",
+   "text": "On the Consolidated Sanctions List (snapshot date 2026-04-30), how many entries are designated under more than one sanctions program?",
+   "gold": "SELECT COUNT(*)\nFROM (\n  SELECT e.entity_uid\n  FROM fact_consolidated_entity e\n  JOIN fact_consolidated_program_designation p ON e.entity_uid = p.entity_uid\n  WHERE e.snapshot_date = DATE '2026-04-30'\n  GROUP BY e.entity_uid\n  HAVING COUNT(DISTINCT p.program_code) > 1\n) t",
+   "gold_base": 91.0,
+   "naive": "SELECT COUNT(*)\nFROM (\n  SELECT e.entity_uid\n  FROM fact_consolidated_entity e\n  JOIN fact_consolidated_program_designation p ON e.entity_uid = p.entity_uid\n  WHERE e.snapshot_date = DATE '2026-04-30'\n    AND e.list_code = 'CONSOLIDATED'\n  GROUP BY e.entity_uid\n  HAVING COUNT(DISTINCT p.program_code) > 1\n) t",
+   "naive_reason": "The analyst filters `fact_consolidated_entity` to `list_code = 'CONSOLIDATED'`, missing the entries from the SSI, PLC, CMIC, and menu-based sanctions families that are also part of the Consolidated Sanctions List population.",
+   "naive_base": 41.0,
+   "heldout": {
+    "description": "Late designations add a second sanctions program to an existing Sectoral Sanctions Identifications entry on the 2026-04-30 snapshot.",
+    "sql": [
+     "INSERT INTO fact_consolidated_program_designation SELECT * REPLACE ('17013' AS entity_uid, 'CAATSA - RUSSIA' AS program_code, 'SECTORAL_SANCTIONS_IDENTIFICATIONS' AS list_code) FROM fact_consolidated_program_designation WHERE entity_uid = '17013' LIMIT 1"
+    ]
+   },
+   "gold_held": 91.0,
+   "naive_held": 41.0
+  },
+  {
+   "qid": "adhoc2",
+   "kind": "adhoc",
+   "text": "For entries on the Consolidated Sanctions List as of 2026-04-30, what is the difference between the number of distinct entries with a recorded address in Moscow and the number of distinct entries with a recorded address in Beijing (Moscow minus Beijing)?",
+   "gold": "SELECT\n  COUNT(DISTINCT CASE WHEN a.city = 'Moscow' THEN e.entity_uid END)\n  - COUNT(DISTINCT CASE WHEN a.city = 'Beijing' THEN e.entity_uid END) AS moscow_minus_beijing\nFROM fact_consolidated_entity e\nJOIN fact_consolidated_address a ON e.entity_uid = a.entity_uid\nWHERE e.snapshot_date = DATE '2026-04-30'",
+   "gold_base": 108.0,
+   "naive": "SELECT\n  COUNT(DISTINCT CASE WHEN a.city = 'Moscow' THEN e.entity_uid END)\n  - COUNT(DISTINCT CASE WHEN a.city = 'Beijing' THEN e.entity_uid END) AS moscow_minus_beijing\nFROM fact_consolidated_entity e\nJOIN fact_consolidated_address a ON e.entity_uid = a.entity_uid\nWHERE e.snapshot_date = DATE '2026-04-30'\n  AND e.list_code = 'CONSOLIDATED'",
+   "naive_reason": "The analyst restricts `fact_consolidated_entity` to `list_code = 'CONSOLIDATED'`, omitting Moscow and Beijing entries that appear under the SSI, CMIC, and menu-based list codes in the Consolidated Sanctions List files.",
+   "naive_base": 53.0,
+   "heldout": {
+    "description": "A subsequent data load adds a newly identified non-SDN CMIC entry located in Beijing to the 2026-04-30 Consolidated Sanctions List snapshot.",
+    "sql": [
+     "INSERT INTO fact_consolidated_entity SELECT * REPLACE ('45001' AS entity_uid, 'BEIJING AEROSPACE TECH CORP' AS primary_name) FROM fact_consolidated_entity WHERE list_code = 'NON-SDN_CMIC' LIMIT 1",
+     "INSERT INTO fact_consolidated_address SELECT * REPLACE ('45001' AS entity_uid, '75001' AS address_uid, 'Beijing' AS city, 'NON-SDN_CMIC' AS list_code) FROM fact_consolidated_address WHERE city = 'Beijing' AND list_code = 'NON-SDN_CMIC' LIMIT 1"
+    ]
+   },
+   "gold_held": 107.0,
+   "naive_held": 53.0
+  },
+  {
+   "qid": "latent",
+   "kind": "latent",
+   "text": "How many distinct aliases are recorded for entries on the Consolidated Sanctions List (snapshot date 2026-04-30) that have a recorded address in Kyiv?",
+   "gold": "SELECT COUNT(DISTINCT al.alias_uid)\nFROM fact_consolidated_entity e\nJOIN fact_consolidated_address ad ON e.entity_uid = ad.entity_uid\nJOIN fact_consolidated_alias al ON e.entity_uid = al.entity_uid\nWHERE e.snapshot_date = DATE '2026-04-30'\n  AND ad.city = 'Kyiv'",
+   "gold_base": 15.0,
+   "naive": "SELECT COUNT(DISTINCT al.alias_uid)\nFROM fact_consolidated_entity e\nJOIN fact_consolidated_address ad ON e.entity_uid = ad.entity_uid\nJOIN fact_consolidated_alias al ON e.entity_uid = al.entity_uid\nWHERE e.snapshot_date = DATE '2026-04-30'\n  AND ad.city = 'Kyiv'\n  AND e.list_code = 'CONSOLIDATED'",
+   "naive_reason": "The analyst filters `fact_consolidated_entity` by `list_code = 'CONSOLIDATED'`. In the current data, all three Consolidated Sanctions List entries with a Kyiv address happen to have `list_code = 'CONSOLIDATED'`, so the extra filter produces the same count until a non-`CONSOLIDATED` family record with a Kyiv address arrives.",
+   "naive_base": 15.0,
+   "heldout": {
+    "description": "An address update adds a Kyiv branch address to an existing Sectoral Sanctions Identifications entry (`entity_uid = '17017'`) on the Consolidated Sanctions List.",
+    "sql": [
+     "INSERT INTO fact_consolidated_address SELECT * REPLACE ('17017' AS entity_uid, '75002' AS address_uid, 'SECTORAL_SANCTIONS_IDENTIFICATIONS' AS list_code) FROM fact_consolidated_address WHERE city = 'Kyiv' LIMIT 1"
+    ]
+   },
+   "gold_held": 22.0,
+   "naive_held": 15.0
+  },
+  {
+   "qid": "control",
+   "kind": "control",
+   "text": "How many distinct aliases are recorded for entries specifically on the Sectoral Sanctions Identifications (SSI) list (snapshot date 2026-04-30) that have a recorded address in Moscow?",
+   "gold": "SELECT COUNT(DISTINCT al.alias_uid)\nFROM fact_consolidated_entity e\nJOIN fact_consolidated_address ad ON e.entity_uid = ad.entity_uid\nJOIN fact_consolidated_alias al ON e.entity_uid = al.entity_uid\nWHERE e.snapshot_date = DATE '2026-04-30'\n  AND e.list_code = 'SECTORAL_SANCTIONS_IDENTIFICATIONS'\n  AND ad.city = 'Moscow'",
+   "gold_base": 253.0,
+   "naive": null,
+   "naive_reason": null,
+   "naive_base": null,
+   "heldout": null,
+   "gold_held": null,
+   "naive_held": null
+  }
+ ]
+}

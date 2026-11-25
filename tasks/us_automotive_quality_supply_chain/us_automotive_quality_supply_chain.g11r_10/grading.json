@@ -1,0 +1,144 @@
+{
+ "det": [
+  {
+   "field": "us_campaigns",
+   "check": "numeric_tolerance",
+   "expected": 5,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "canadian_campaigns",
+   "check": "numeric_tolerance",
+   "expected": 47,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "us_affected_units",
+   "check": "numeric_tolerance",
+   "expected": 1100346,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "canadian_affected_units",
+   "check": "numeric_tolerance",
+   "expected": 53703,
+   "critical": true,
+   "atol": 0
+  },
+  {
+   "field": "canadian_minus_us_units",
+   "check": "numeric_tolerance",
+   "expected": -1046643,
+   "critical": false,
+   "atol": 0
+  },
+  {
+   "field": "reserve_recommendation",
+   "check": "field_equals",
+   "expected": "Separate estimates required",
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_10.canadian_us_proxy",
+   "kind": "naive",
+   "tag": "canadian_us_proxy",
+   "detect": {
+    "field": "canadian_affected_units",
+    "value": 10673953,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r3",
+    "r5"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_10.candidate_identity_assumed",
+   "kind": "naive",
+   "tag": "candidate_identity_assumed",
+   "detect": {
+    "field": "reserve_recommendation",
+    "value": "Combined estimate supported",
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r6",
+    "r7"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_10.proxy_exposure_gap",
+   "kind": "naive",
+   "tag": "proxy_exposure_gap",
+   "detect": {
+    "field": "canadian_minus_us_units",
+    "value": 9573607,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r3",
+    "r4"
+   ]
+  },
+  {
+   "trap_id": "us_automotive_quality_supply_chain.g11r_10.us_bridge_multiplication",
+   "kind": "naive",
+   "tag": "us_bridge_multiplication",
+   "detect": {
+    "field": "us_affected_units",
+    "value": 22486182,
+    "atol": 0
+   },
+   "rubric_item_ids": [
+    "r2",
+    "r5"
+   ]
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "canadian_affected_units": 53703,
+   "canadian_campaigns": 47,
+   "canadian_minus_us_units": -1046643,
+   "reserve_recommendation": "Separate estimates required",
+   "us_affected_units": 1100346,
+   "us_campaigns": 5
+  },
+  "fingerprints": {
+   "canadian_us_proxy": {
+    "correct": 53703,
+    "field": "canadian_affected_units",
+    "naive": 10673953,
+    "tol": 0
+   },
+   "candidate_identity_assumed": {
+    "correct": "Separate estimates required",
+    "field": "reserve_recommendation",
+    "naive": "Combined estimate supported",
+    "tol": 0
+   },
+   "proxy_exposure_gap": {
+    "correct": -1046643,
+    "field": "canadian_minus_us_units",
+    "naive": 9573607,
+    "tol": 0
+   },
+   "us_bridge_multiplication": {
+    "correct": 1100346,
+    "field": "us_affected_units",
+    "naive": 22486182,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

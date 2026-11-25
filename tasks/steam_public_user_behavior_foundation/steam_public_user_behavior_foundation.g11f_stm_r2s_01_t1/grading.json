@@ -1,0 +1,34 @@
+{
+ "masked": true,
+ "det": [
+  {
+   "field": "positive_review_count",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": false
+  },
+  {
+   "field": "total_tracked_minutes",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": true
+  },
+  {
+   "field": "mean_tracked_minutes",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": false
+  },
+  {
+   "field": "median_tracked_minutes",
+   "check": "numeric_tolerance",
+   "expected": "hidden",
+   "atol": 0.005,
+   "critical": false
+  }
+ ],
+ "det_gate": "all"
+}

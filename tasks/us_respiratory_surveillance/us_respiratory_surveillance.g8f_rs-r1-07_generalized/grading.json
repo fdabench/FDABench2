@@ -1,0 +1,78 @@
+{
+ "det": [
+  {
+   "field": "reported_death_total",
+   "check": "numeric_tolerance",
+   "expected": 8571.0,
+   "atol": 1e-05,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "lower_bound_deaths",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "atol": 0,
+   "rtol": 0,
+   "critical": true
+  },
+  {
+   "field": "withheld_row_total",
+   "check": "numeric_tolerance",
+   "expected": 15,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "suppression_interpretation",
+   "check": "field_equals",
+   "expected": "Lower-count withholding",
+   "critical": false
+  },
+  {
+   "field": "reported_row_total",
+   "check": "numeric_tolerance",
+   "expected": 48,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  },
+  {
+   "field": "missing_value_gap",
+   "check": "numeric_tolerance",
+   "expected": 135,
+   "atol": 0,
+   "rtol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_respiratory_surveillance.g8f_rs-r1-07_generalized.naive",
+   "ku_id": "us_respiratory_surveillance.doc.mortality_suppression",
+   "kind": "naive",
+   "tag": "wrong_scope_or_denominator",
+   "detect": {
+    "field": "week",
+    "value": "2023-W40"
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "reference": {
+  "answer": {
+   "reported_death_total": 8571.0,
+   "lower_bound_deaths": 15,
+   "withheld_row_total": 15,
+   "suppression_interpretation": "Lower-count withholding",
+   "reported_row_total": 48,
+   "missing_value_gap": 135
+  },
+  "cross_check": "agree:a9f_runtime_twice",
+  "program": "reference/gold.py"
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "det": [
+  {
+   "field": "date_key_verdict",
+   "check": "field_equals",
+   "expected": "not unique",
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "distinct_dates",
+   "check": "numeric_tolerance",
+   "expected": 1338,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "excess_rows",
+   "check": "numeric_tolerance",
+   "expected": 331,
+   "atol": 0,
+   "critical": false
+  },
+  {
+   "field": "total_rows",
+   "check": "numeric_tolerance",
+   "expected": 1669,
+   "atol": 0,
+   "critical": false
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "us_mortgage.10.date_key_verdict",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "date_key_verdict",
+    "value": "unique",
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.10.excess_rows",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "excess_rows",
+    "value": 0,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "us_mortgage.10.total_rows",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "total_rows",
+    "value": 1338,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 1.0
+ },
+ "reference": {
+  "answer": {
+   "date_key_verdict": "not unique",
+   "distinct_dates": 1338,
+   "excess_rows": 331,
+   "total_rows": 1669
+  },
+  "cross_check": "agree:aggregate counts and per-date groups",
+  "fingerprints": {
+   "date_key_verdict": {
+    "context": "date key verdict",
+    "correct": "not unique",
+    "naive": "unique",
+    "tol": 0
+   },
+   "distinct_dates": {
+    "context": "distinct dates",
+    "correct": 1338,
+    "naive": null,
+    "tol": 0
+   },
+   "excess_rows": {
+    "context": "excess rows",
+    "correct": 331,
+    "naive": 0,
+    "tol": 0
+   },
+   "total_rows": {
+    "context": "total rows",
+    "correct": 1669,
+    "naive": 1338,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

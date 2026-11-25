@@ -1,0 +1,54 @@
+{
+ "task_id": "ny_labor_market.04",
+ "title": "Set the payroll seasonal convention",
+ "type": "semantic",
+ "persona_context": "You are the labor-market analytics lead setting a reproducible CES payroll convention for executive briefings.",
+ "question": "For the January 2024 statewide payroll briefing, compare the published adjusted and unadjusted readings, recommend the convention for the headline, and report that view’s payroll level together with a combined comparison figure.",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": [
+    "submission/analysis.md"
+   ]
+  },
+  "answer_spec": {
+   "fields": {
+    "chosen_value": {
+     "type": "number",
+     "desc": "January 2024 CES payroll level for the selected statewide record under the chosen view.",
+     "unit": "thousand jobs",
+     "rounding": "one decimal"
+    },
+    "seasonal_convention": {
+     "type": "string",
+     "allowed_values": [
+      "Adjusted view",
+      "Unadjusted view"
+     ],
+     "desc": "Published seasonal view selected for the briefing."
+    },
+    "combined_level": {
+     "type": "number",
+     "desc": "January 2024 payroll figure formed from both published views for the same statewide record.",
+     "unit": "thousand jobs",
+     "rounding": "one decimal"
+    }
+   }
+  }
+ },
+ "budget": {
+  "quality": {
+   "max_tool_calls": 9,
+   "basis": "P75 of 3 passing cold runs"
+  },
+  "efficiency": {
+   "max_tool_calls": 6,
+   "basis": "0.75 x median(3 runs)"
+  },
+  "capped": {
+   "max_tool_calls": 6
+  },
+  "measured_on": "gpt-5.6-sol/codex-cli"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "description": "A batch of 50 small 2017 Local Government spend lines is re-sent in a corrected return (clones of the lowest-value positive lines). Adds many non-central lines with little value.",
+ "sql": [
+  "INSERT INTO fact_gcloud_sales_pre2019 SELECT * FROM fact_gcloud_sales_pre2019 WHERE sector = 'Local Government' AND substr(return_month_iso,1,4) = '2017' AND evidenced_spend > 0 ORDER BY evidenced_spend, supplier_name, customer_name, return_month_iso, lot_description LIMIT 50"
+ ]
+}

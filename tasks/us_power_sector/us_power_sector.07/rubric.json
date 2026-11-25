@@ -1,0 +1,71 @@
+{
+ "task_id": "us_power_sector.07",
+ "items": [
+  {
+   "id": "r1",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The signed total includes negative parsed net-generation observations across the full 2018–2025 filing window.",
+   "fails_when": "Fails when negative observations are clipped, dropped, or converted to positive magnitudes."
+  },
+  {
+   "id": "r2",
+   "type": "result",
+   "critical": true,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The negative component is reported separately so its contribution to the signed total is auditable.",
+   "fails_when": "Fails when the negative component is replaced with zero or omitted."
+  },
+  {
+   "id": "r3",
+   "type": "result",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The definition identifies gross generation minus parasitic station use as the filing-consistent signed measure.",
+   "fails_when": "Fails when station use is treated as an unsigned subtraction rule or a different component definition."
+  },
+  {
+   "id": "r4",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "The workflow explicitly removes the period sentinel from arithmetic while retaining numeric negatives.",
+   "fails_when": "Fails when the parser casts the sentinel directly, drops all rows with unusual signs, or treats the sentinel as zero without tracking it."
+  },
+  {
+   "id": "r5",
+   "type": "process",
+   "critical": false,
+   "evidence": [
+    "trajectory",
+    "report"
+   ],
+   "text": "A year-by-year recomposition covers each filing year from 2018 through 2025 and agrees with the archive aggregate.",
+   "fails_when": "Fails when one year is omitted or the total is computed from a different period."
+  },
+  {
+   "id": "r6",
+   "type": "foundation",
+   "critical": false,
+   "evidence": [
+    "answer",
+    "report"
+   ],
+   "text": "The parsed-row count is distinguished from the available-row count, reflecting the nonnumeric sentinel population.",
+   "fails_when": "Fails when every source row is claimed to be numeric."
+  }
+ ]
+}

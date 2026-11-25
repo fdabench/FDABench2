@@ -1,0 +1,62 @@
+[
+ {
+  "tid": "t00",
+  "kind": "invariance",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100734422154', 'fitbit inspire hr', '40846', 'B07ZPWTGRJ', 'us', 'C', '1', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t01",
+  "kind": "invariance",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100734422154', 'fitbit inspire hr', '40846', 'B07ZPWTGRJ', 'us', 'I', '1', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {}
+ },
+ {
+  "tid": "t02",
+  "kind": "shift",
+  "table": "search_query_amazon_query_product",
+  "op": "clone",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100734422154', 'fitbit inspire hr', '40846', 'B07ZPWTGRJ', 'us', 'S', '1', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {
+   "us|train": [
+    274259.0,
+    274260.0
+   ]
+  }
+ },
+ {
+  "tid": "t03",
+  "kind": "shift",
+  "table": "search_query_amazon_query_product",
+  "op": "set",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100734422154', 'fitbit inspire hr', '40846', 'B07ZPWTGRJ', 'es', 'S', '1', '1', 'train', 'amazon_query_product')"
+  ],
+  "expected_diff": {
+   "es|train": [
+    63571.0,
+    63572.0
+   ]
+  }
+ },
+ {
+  "tid": "t04",
+  "kind": "invariance",
+  "table": "search_query_amazon_query_product",
+  "op": "proxy",
+  "changes": [
+   "INSERT INTO \"search_query_amazon_query_product\" VALUES ('100108127101', 'backpacks for men', '12484', 'B077MPM91B', 'us', 'E', '1', '1', 'test', 'amazon_query_product')"
+  ],
+  "expected_diff": {}
+ }
+]

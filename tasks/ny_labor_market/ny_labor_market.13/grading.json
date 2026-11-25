@@ -1,0 +1,121 @@
+{
+ "det": [
+  {
+   "field": "resident_employment",
+   "check": "numeric_tolerance",
+   "expected": 883650,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "workplace_jobs",
+   "check": "numeric_tolerance",
+   "expected": 2425642,
+   "atol": 0,
+   "critical": true
+  },
+  {
+   "field": "concept_note",
+   "check": "field_equals",
+   "expected": "Resident employment counts people where they live; workplace jobs count covered positions at county establishments.",
+   "critical": true
+  },
+  {
+   "field": "gap_jobs_minus_people",
+   "check": "numeric_tolerance",
+   "expected": 1541992,
+   "atol": 0,
+   "critical": true
+  }
+ ],
+ "det_gate": "all",
+ "traps": [
+  {
+   "trap_id": "ny_labor_market.trap.residence_vs_workplace_swap",
+   "ku_id": "ny_labor_market.doc.laus_resident_placework",
+   "kind": "naive",
+   "tag": "wrong_metric_definition",
+   "detect": {
+    "field": "resident_employment",
+    "value": 2425642,
+    "atol": 0
+   }
+  },
+  {
+   "trap_id": "ny_labor_market.trap.workplace_as_resident",
+   "ku_id": "ny_labor_market.doc.laus_resident_placework",
+   "kind": "naive",
+   "tag": "entity_mismatch",
+   "detect": {
+    "field": "workplace_jobs",
+    "value": 883650,
+    "atol": 0
+   }
+  }
+ ],
+ "score": {
+  "det_weight": 0.7
+ },
+ "rubric": {
+  "weight": 0.3,
+  "pass_threshold": 0.6,
+  "criteria": [
+   {
+    "id": "c1",
+    "weight": 0.5,
+    "desc": "The markdown defines LAUS employment as employed people counted by place of residence and identifies the January 2024 New York County level as 883650 people.",
+    "anchors": {
+     "1.0": "Explicitly states residence-based employed people and gives 883650 people for January 2024.",
+     "0.5": "States the residence concept but omits the level or uses an imprecise geography/unit.",
+     "0.0": "Defines LAUS as establishment jobs or otherwise uses the QCEW workplace concept."
+    }
+   },
+   {
+    "id": "c2",
+    "weight": 0.5,
+    "desc": "The markdown defines QCEW MNTH1EMP as covered jobs at establishments in the county, gives 2425642 jobs, and attributes the gap to commuting and multiple-job concepts rather than a data defect.",
+    "anchors": {
+     "1.0": "Explicitly states place-of-work establishment jobs, gives 2425642 jobs, and explains commuting and/or multiple jobs as the reason levels differ.",
+     "0.5": "Gets the workplace unit and level but gives only a partial reason for the difference.",
+     "0.0": "Treats the measures as the same entity/geography or calls the gap an error."
+    }
+   }
+  ]
+ },
+ "reference": {
+  "answer": {
+   "concept_note": "Resident employment counts people where they live; workplace jobs count covered positions at county establishments.",
+   "gap_jobs_minus_people": 1541992,
+   "resident_employment": 883650,
+   "workplace_jobs": 2425642
+  },
+  "cross_check": "agree:LAUS curated measure-05 and raw series; QCEW MNTH1EMP county total",
+  "fingerprints": {
+   "laus_county_measure05_rows": {
+    "context": "LAUS rows",
+    "correct": 98,
+    "naive": null,
+    "tol": 0
+   },
+   "qcew_county_total_rows": {
+    "context": "QCEW rows",
+    "correct": 103,
+    "naive": null,
+    "tol": 0
+   },
+   "resident_employment_people": {
+    "context": "resident people",
+    "correct": 883650,
+    "naive": 2425642,
+    "tol": 0
+   },
+   "workplace_jobs_establishments": {
+    "context": "workplace jobs",
+    "correct": 2425642,
+    "naive": 883650,
+    "tol": 0
+   }
+  },
+  "program": "reference/gold.py"
+ }
+}

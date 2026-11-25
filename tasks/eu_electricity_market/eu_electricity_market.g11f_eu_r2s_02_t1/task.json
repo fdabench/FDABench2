@@ -1,0 +1,47 @@
+{
+ "task_id": "eu_electricity_market.g11f_eu_r2s_02_t1",
+ "title": "Paris maintenance shift decision",
+ "type": "analyze",
+ "question": "The Paris maintenance lead is reviewing the 08:00–12:00 UTC shift on 17 January 2024. An hour with at least 2 mm of precipitation interrupts work and costs €250 in standby; reschedule if all four hours are interrupted. Using the archived weather, what was the shift’s precipitation total, how many hours were interrupted, what did standby cost, and should the work proceed?",
+ "deliverable": {
+  "kind": "answer_json",
+  "submit": {
+   "answer": "submission/answer.json",
+   "files": []
+  },
+  "answer_spec": {
+   "fields": {
+    "shift_precipitation_mm": {
+     "type": "number",
+     "desc": "Total precipitation during the maintenance shift.",
+     "critical": true,
+     "unit": "mm",
+     "rounding": "3 decimals"
+    },
+    "interrupted_hours": {
+     "type": "number",
+     "desc": "Hours of work interrupted by precipitation.",
+     "critical": false,
+     "unit": "hours",
+     "rounding": "integer"
+    },
+    "standby_cost_eur": {
+     "type": "number",
+     "desc": "The shift’s total standby cost.",
+     "critical": false,
+     "unit": "EUR",
+     "rounding": "integer"
+    },
+    "maintenance_decision": {
+     "type": "enum",
+     "desc": "Whether to proceed with the work or reschedule it.",
+     "critical": false,
+     "allowed_values": [
+      "Proceed",
+      "Reschedule"
+     ]
+    }
+   }
+  }
+ }
+}

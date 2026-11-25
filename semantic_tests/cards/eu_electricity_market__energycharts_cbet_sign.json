@@ -1,0 +1,181 @@
+{
+ "card_id": "eu_electricity_market__energycharts_cbet_sign",
+ "space": "eu_electricity_market",
+ "key_cols": [
+  "year",
+  "partner_iso2"
+ ],
+ "metric": {
+  "name": "German net cross-border electricity import (Energy-Charts CBET), by year and partner country",
+  "description": "One value = Germany's net electricity exchange with one partner country over one calendar year, taken from Germany's viewpoint: a positive value means Germany was a net importer from that partner (received more than it sent), a negative value means Germany was a net exporter to that partner. It is built from the single table energycharts_de_3 (no joins), where each row is one hourly reading (ts_utc, UTC hour) of net_flow_mw between two countries, with positive = import into DE and negative = export from DE per the source convention. Preparation applied by the code: cast year to INTEGER; TRIM ts_utc; TRIM and UPPER country_from_iso2 into reporting_country and country_to_iso2 into partner_iso2; cast net_flow_mw to DOUBLE as net_flow. Then: drop rows where net_flow_mw is NULL; deduplicate exact copies (one row per year, ts_utc, reporting_country, partner_iso2, net_flow); keep only rows with reporting_country = 'DE' and partner_iso2 <> 'XX'; keep the stored sign unchanged; final value = SUM(net_flow) grouped by year and partner_iso2. No unit conversion is applied: the source column is average power in MW per hour, so the annual sum is numerically energy in MWh.",
+  "unit": "MWh (plain arithmetic sum of hourly net_flow_mw values given in MW; the code applies no conversion)",
+  "grain": [
+   {
+    "column": "year",
+    "meaning": "Calendar year of the hourly readings being summed, taken directly from the source column year cast to INTEGER; one output row per year and partner."
+   },
+   {
+    "column": "partner_iso2",
+    "meaning": "ISO2 code of the partner country on the other side of the border, taken from country_to_iso2 after TRIM and UPPER; only real neighbouring-country codes appear because the all-partner pseudo-partner 'XX' is excluded."
+   }
+  ],
+  "tables": [
+   "energycharts_de_3"
+  ]
+ },
+ "rules": [
+  {
+   "rid": "r1",
+   "statement": "Aggregate by plain summation with the source sign kept exactly as stored: the value is SUM of the hourly net_flow_mw values for that year and partner, where positive = net import into Germany and negative = net export from Germany. Do not negate the value by reinterpreting the country_from to country_to direction as an export, do not take absolute values, and do not average.",
+   "misreading": "An analyst who assumes the flow direction runs from country_from to country_to (so DE to partner means an export) would flip the sign of the stored values, turning imports into exports and vice versa; or would report an average hourly flow in MW instead of the annual sum.",
+   "sites": [
+    "s1"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r2",
+   "statement": "Hours without a reading are excluded: any row whose net_flow_mw is NULL is dropped before aggregation, so a missing hour contributes nothing to the sum rather than being counted as zero or filled in.",
+   "misreading": "An analyst who assumes a complete hourly series might impute the missing hours (e.g., as 0 or by interpolation) or divide the sum by the full-year hour count, instead of simply excluding the missing readings.",
+   "sites": [
+    "s2"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r3",
+   "statement": "Deduplicate exact copies before summing: the loaded table stores each hourly reading several times as exact duplicates, so exactly one row is kept per unique combination of year, ts_utc, reporting_country, partner_iso2 and net_flow.",
+   "misreading": "An analyst might sum the table as loaded, multiplying every hourly flow by its copy count (e.g., doubling or tripling the annual net import for each partner).",
+   "sites": [
+    "s3"
+   ],
+   "tests": [
+    "t02"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r4",
+   "statement": "Use only rows reported from Germany's side: after trimming and upper-casing, the reporting country taken from country_from_iso2 must equal the literal 'DE'. Readings reported from the partner's side are excluded, so each physical flow enters the metric once, from Germany's viewpoint.",
+   "misreading": "An analyst might include rows regardless of the reporting country (or match on partner_iso2 = 'DE' instead); partner-side rows describe the same physical flow with the opposite sign, so adding them would cancel the flows toward zero or otherwise distort the totals.",
+   "sites": [
+    "s4"
+   ],
+   "tests": [
+    "t02",
+    "t03"
+   ],
+   "status": "tested"
+  },
+  {
+   "rid": "r5",
+   "statement": "Exclude the all-partner total row: partner_iso2 = 'XX' is the source's hourly aggregate over all partners (labelled 'sum'), not a real neighbouring country, and it is removed with the literal exclusion partner_iso2 <> 'XX' so that no flow is counted twice.",
+   "misreading": "An analyst might keep 'XX' as if it were an unknown but valid partner, producing a phantom partner row whose values double-count every country flow, or might try to map 'XX' to a real country code instead of dropping it.",
+   "sites": [
+    "s5"
+   ],
+   "tests": [
+    "t00",
+    "t01"
+   ],
+   "status": "tested"
+  }
+ ],
+ "sites": [
+  {
+   "sid": "s1",
+   "fragment": "SUM(net_import)",
+   "ops": [
+    "scale_0.001",
+    "scale_0.01",
+    "scale_100",
+    "scale_1000",
+    "sum_to_avg"
+   ],
+   "mids": [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s2",
+   "fragment": "NOT net_flow_mw IS NULL",
+   "ops": [
+    "drop_conjunct",
+    "drop_not"
+   ],
+   "mids": [
+    "m05",
+    "m09"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s3",
+   "fragment": "SELECT DISTINCT",
+   "ops": [
+    "drop_distinct"
+   ],
+   "mids": [
+    "m06"
+   ],
+   "tids": [
+    "t02"
+   ]
+  },
+  {
+   "sid": "s4",
+   "fragment": "reporting_country = 'DE'",
+   "ops": [
+    "drop_conjunct",
+    "eq_to_neq"
+   ],
+   "mids": [
+    "m07",
+    "m10"
+   ],
+   "tids": [
+    "t02",
+    "t03"
+   ]
+  },
+  {
+   "sid": "s5",
+   "fragment": "partner_iso2 <> 'XX'",
+   "ops": [
+    "drop_conjunct"
+   ],
+   "mids": [
+    "m08"
+   ],
+   "tids": [
+    "t00",
+    "t01"
+   ]
+  }
+ ],
+ "check": {
+  "round": 0,
+  "base_agree": 1.0,
+  "tests_ok": 4,
+  "tests_run": 4
+ }
+}
