@@ -10,7 +10,7 @@
 </div>
 
 <p align="center">
-Ziting Wang<sup>1</sup>, Mengying Xu<sup>1</sup>, Zheng Wang<sup>1</sup>, Yunyang Liu<sup>2</sup>, Zuhao Yang<sup>1</sup>, Yanyu Chen<sup>3</sup>, Rui Lin<sup>2</sup>, Xinghan Ren<sup>1</sup>, Yichu Chen<sup>1</sup>, Chengyi Zhang<sup>1</sup>, Zhongyi Liu<sup>2</sup>, Zili Wang<sup>3</sup>, Keming Wu<sup>3</sup>, Chuanjie Gong<sup>1</sup>, Xiaoying Tan<sup>2</sup>, Luning Wang<sup>3</sup>, Cong Wang<sup>2</sup>, Ran Bai<sup>2</sup>, Zhenghai Zhang<sup>2</sup>, Wei Liu<sup>2</sup>, Yang Ren<sup>2</sup>, Xun Xue<sup>2</sup>, Gao Cong<sup>1</sup>
+Ziting Wang<sup>1</sup>, Mengying Xu<sup>1</sup>, Zheng Wang<sup>1</sup>, Yunyang Liu<sup>2</sup>, Zuhao Yang<sup>1</sup>, Yanyu Chen<sup>3</sup>, Rui Lin<sup>2</sup>, Xinghan Ren<sup>1</sup>, Yichu Chen<sup>1</sup>, Chengyi Zhang<sup>1</sup>, Zhongyi Liu<sup>2</sup>, Zili Wang<sup>3</sup>, Keming Wu<sup>3</sup>, Chuanjie Gong<sup>1</sup>, Xiaoyin Tan<sup>2</sup>, Luning Wang<sup>3</sup>, Cong Wang<sup>2</sup>, Ran Bai<sup>2</sup>, Zhenghai Zhang<sup>2</sup>, Wei Liu<sup>2</sup>, Yang Ren<sup>2</sup>, Xun Xue<sup>2</sup>, Gao Cong<sup>1</sup>
 </p>
 
 <p align="center">
@@ -178,7 +178,7 @@ If you find FDABench2 useful, please cite:
 ```bibtex
 @inproceedings{wang2027fdabench2,
   title     = {From Solving Data Tasks to Learning a Data Space: Benchmarking Learning Capabilities of Data Agents},
-  author    = {Wang, Ziting and Xu, Mengying and Wang, Zheng and Liu, Yunyang and Yang, Zuhao and Chen, Yanyu and Lin, Rui and Ren, Xinghan and Chen, Yichu and Zhang, Chengyi and Liu, Zhongyi and Wang, Zili and Wu, Keming and Gong, Chuanjie and Tan, Xiaoying and Wang, Luning and Wang, Cong and Bai, Ran and Zhang, Zhenghai and Liu, Wei and Ren, Yang and Xue, Xun and Cong, Gao},
+  author    = {Wang, Ziting and Xu, Mengying and Wang, Zheng and Liu, Yunyang and Yang, Zuhao and Chen, Yanyu and Lin, Rui and Ren, Xinghan and Chen, Yichu and Zhang, Chengyi and Liu, Zhongyi and Wang, Zili and Wu, Keming and Gong, Chuanjie and Tan, Xiaoyin and Wang, Luning and Wang, Cong and Bai, Ran and Zhang, Zhenghai and Liu, Wei and Ren, Yang and Xue, Xun and Cong, Gao},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2027}
 }
