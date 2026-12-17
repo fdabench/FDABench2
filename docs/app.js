@@ -1,5 +1,5 @@
 const REPO = "https://github.com/fdabench/FDABench2";
-const LINKS = { paper: null };
+const LINKS = { paper: "https://arxiv.org/abs/2612.16865" };
 
 const GROUPS = [
   { label: "Overall", keys: ["acc_exp", "usd_per_solve"] },
