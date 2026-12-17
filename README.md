@@ -1,7 +1,6 @@
 <div align="center">
-  <img src="assets/ntu_logo.png" height="40" alt="Nanyang Technological University" />
-  <h1>FDABench2</h1>
-  <h3>From Solving Data Tasks to Learning a Data Space:<br>Benchmarking Learning Capabilities of Data Agents</h3>
+  <h1 align="center">FDABench2</h1>
+  <h3 align="center">From Solving Data Tasks to Learning a Data Space:<br>Benchmarking Learning Capabilities of Data Agents</h3>
   <p>
     &nbsp;&nbsp;🏆 <a href="https://fdabench.github.io/FDABench2/">Leaderboard</a>&nbsp;&nbsp;|&nbsp;&nbsp;
     📑 <a href="https://arxiv.org/abs/2612.16865">Paper</a>&nbsp;&nbsp;|&nbsp;&nbsp;
@@ -160,7 +159,7 @@ FDABench2/
 ├── scripts/quickstart.sh         one entry point: check, setup, data, smoke, lite, full, results, submit
 ├── scripts/get_data.sh           downloads the data spaces from Hugging Face and links them in
 ├── leaderboard/submissions/      one folder per leaderboard entry: submission.json, runs.zip, scores.json
-├── assets/                       figures and logos of this README
+├── assets/                       figures of this README
 ├── docs/                         the leaderboard site (GitHub Pages), built by python -m fdabench2.leaderboard build
 ├── semantic_tests/               semantic tests of data agents' understanding of business rules (future work)
 └── .claude/skills/fdabench2-eval a skill that walks a coding agent through the evaluation (also at .agents/skills/)
